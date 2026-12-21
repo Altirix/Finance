@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows what is left of the ISA and pension allowances of a tax year. Reading accounts from providers and files, and working out gains, come next.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows what is left of the ISA and pension allowances of a tax year, and what you put in and took out in each one. Reading accounts from providers and files, and working out gains, come next.
 
 ## Run it on your computer
 
@@ -56,6 +56,7 @@ pnpm build
 - `apps/web`: the screens.
 - [docs/data-model.md](docs/data-model.md): what is stored, and the rules for money and dates.
 - [docs/allowances.md](docs/allowances.md): how ISA and pension allowances are worked out, and adding a tax year.
+- [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 
 ## License

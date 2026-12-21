@@ -62,6 +62,12 @@ export const GaugeIcon = lineIcon('m12 14 4-4', 'M3.34 19a10 10 0 1 1 17.32 0');
 
 export const TransferIcon = lineIcon('M8 3 4 7l4 4M4 7h16', 'm16 21 4-4-4-4M20 17H4');
 
+/** Lucide "history" (ISC). */
+export const HistoryIcon = lineIcon(
+  'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8',
+  'M3 3v5h5M12 7v5l4 2',
+);
+
 export const ChevronRightIcon = lineIcon('m9 6 6 6-6 6');
 
 export const CloseIcon = lineIcon('M6 6l12 12M18 6 6 18');

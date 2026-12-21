@@ -234,6 +234,32 @@ export const AllowanceAnswer = z.object({
 });
 export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;
 
+const PaidYears = z.array(
+  z.object({
+    year: z.int(),
+    own: MinorAmount,
+    employer: MinorAmount,
+    relief: MinorAmount,
+    bonus: MinorAmount,
+    out: MinorAmount,
+    transferIn: MinorAmount,
+    transferOut: MinorAmount,
+  }),
+);
+/** What was put in and taken out in each tax year, newest first (paid.ts). */
+export const PaidHistoryAnswer = z.object({
+  total: PaidYears,
+  accounts: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      type: z.enum(ACCOUNT_TYPES),
+      currency: Currency,
+      years: PaidYears,
+    }),
+  ),
+});
+
 export const ERROR_CODES = [
   'invalid_request',
   'signed_out',

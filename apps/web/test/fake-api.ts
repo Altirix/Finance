@@ -4,6 +4,7 @@ import {
   NewPayments,
   NewTransfer,
   NewValues,
+  paidHistory,
   PaymentChange,
   summarizeAllowances,
   TaxYearChange,
@@ -14,6 +15,7 @@ import {
   type DailyValue,
   type ErrorCode,
   type Holding,
+  type PaidHistory,
   type Payment,
 } from '@finance/core';
 import { vi } from 'vitest';
@@ -107,6 +109,21 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     };
   }
 
+  const paidByYear = (): PaidHistory => {
+    const accounts = [...state.accounts.values()];
+    return paidHistory(
+      accounts.map((a) => a.account),
+      accounts.flatMap((a) =>
+        a.payments.map((p) => ({
+          ...p,
+          accountId: a.account.id,
+          counterpartAccountId: p.counterpart?.accountId ?? null,
+        })),
+      ),
+      today(),
+    );
+  };
+
   function transfer({ from, to, amount, note, emptied }: NewTransfer): Response {
     const nameOf = (id: string) => state.accounts.get(id)?.account.name ?? '';
     const counterpart = (side: NewTransfer['from']) =>
@@ -174,6 +191,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       }
       return done();
     }
+    if (route === 'GET /paid') return Response.json(paidByYear());
     if (route === 'POST /transfers') return transfer(NewTransfer.parse(body));
     const taxYear = /^(\w+) \/allowances(?:\/(\d+))?$/.exec(route);
     if (taxYear !== null) {

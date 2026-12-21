@@ -1,4 +1,4 @@
-import type { AccountType, InstitutionId } from '@finance/core';
+import type { AccountType, InstitutionId, PaymentKind } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
@@ -32,7 +32,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 2_300_000);
   const oldPension = await add('Old pension', 'other', 'pension_workplace', 410_000);
   const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 512_000);
-  await add('Fund account', 'investengine', 'general', 640_000);
+  const fund = await add('Fund account', 'investengine', 'general', 640_000);
   await add('Coins', 'kraken', 'crypto', 215_000);
   await add('Everyday', 'other', 'current', 125_000);
   await setManualValue(db, pension, dayBefore(today, 30), 2_755_000);
@@ -58,6 +58,20 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     date: dayBefore(today, 10),
     payments: [{ kind: 'government_bonus', amount: 25_000 }],
   });
+  const pay = (accountId: string, kind: PaymentKind, days: number, amount: number) =>
+    addPayments(db, accountId, { date: dayBefore(today, days), payments: [{ kind, amount }] });
+  for (const [days, paid] of [
+    [400, 480_000],
+    [765, 300_000],
+  ] as const) {
+    await pay(isa, 'contribution', days, paid);
+    await pay(pension, 'contribution', days, 192_000);
+    await pay(pension, 'employer_contribution', days, 288_000);
+    await pay(pension, 'tax_relief', days, 48_000);
+  }
+  await pay(fund, 'contribution', 765, 600_000);
+  await pay(fund, 'withdrawal', 400, -150_000);
+  await pay(isa, 'withdrawal', 20, -60_000);
   await addTransfer(db, {
     from: { accountId: oldPension, date: dayBefore(today, 35) },
     to: { accountId: pension, date: dayBefore(today, 33) },

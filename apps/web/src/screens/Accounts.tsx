@@ -13,10 +13,10 @@ import { useQuery } from '@tanstack/react-query';
 import { accountsQuery } from '../api/queries';
 import { Link } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
-import { LinkRow, List, Rows } from '../components/Card';
+import { LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { PlusIcon, WalletIcon } from '../components/icons';
+import { HistoryIcon, PlusIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
@@ -137,6 +137,16 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
           </Link>
         ) : null}
       </MainActions>
+      <PlainRows>
+        <li>
+          <NavRow
+            to="/accounts/paid"
+            Icon={HistoryIcon}
+            label="Money in and out"
+            sub="Paid in and taken out each tax year"
+          />
+        </li>
+      </PlainRows>
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}

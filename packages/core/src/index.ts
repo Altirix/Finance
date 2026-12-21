@@ -6,4 +6,5 @@ export * from './decimal';
 export * from './ledger';
 export * from './lookup';
 export * from './money/index';
+export * from './paid';
 export * from './shares';

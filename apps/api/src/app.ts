@@ -7,7 +7,7 @@ import { errorBody, Refusal } from './http/errors';
 import type { Log } from './log';
 import { accountRoutes } from './routes/accounts';
 import { allowanceRoutes } from './routes/allowances';
-import { paymentRoutes, transferRoutes } from './routes/payments';
+import { paidRoutes, paymentRoutes, transferRoutes } from './routes/payments';
 import { sessionRoutes } from './routes/session';
 import { sameOriginOnly } from './security/cors';
 import { safeErrorLabel } from './security/safe-error';
@@ -50,6 +50,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.route('/v1/accounts', accountRoutes(deps));
   app.route('/v1/accounts/:id/payments', paymentRoutes(deps));
   app.route('/v1/transfers', transferRoutes(deps));
+  app.route('/v1/paid', paidRoutes(deps));
   app.route('/v1/allowances', allowanceRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'There is nothing here.'), 404));

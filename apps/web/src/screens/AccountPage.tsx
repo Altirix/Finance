@@ -18,7 +18,7 @@ import { Card, Row, Rows, RowGroup, ActionRow, NavRow } from '../components/Card
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { EditIcon, PlusIcon, TransferIcon, TrashIcon } from '../components/icons';
+import { EditIcon, HistoryIcon, PlusIcon, TransferIcon, TrashIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
@@ -159,6 +159,14 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         </Card>
       )}
       <RowGroup id="manage" heading="Manage">
+        <li>
+          <NavRow
+            to={`/accounts/paid?account=${account.id}`}
+            Icon={HistoryIcon}
+            label="Money in and out"
+            sub="Paid in and taken out each tax year"
+          />
+        </li>
         <li>
           <NavRow
             to={`/accounts/${account.id}/transfer/new`}

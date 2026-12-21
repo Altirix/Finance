@@ -2,6 +2,7 @@ import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
 import { Allowances } from '../screens/Allowances';
+import { MoneyInOut } from '../screens/MoneyInOut';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
 import { TransferForm } from '../screens/TransferForm';
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },
           { path: '/accounts/values/new', element: <ValuesForm /> },
+          { path: '/accounts/paid', element: <MoneyInOut /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
           { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },

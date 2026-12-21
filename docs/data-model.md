@@ -43,6 +43,8 @@ Three cases need care:
 
 How payments use up the ISA and pension allowances is in [allowances.md](allowances.md).
 
+How each tax year's payments are added up: [money-in-and-out.md](money-in-and-out.md).
+
 ## Which value wins
 
 `daily_values.source` says where a value came from. A value typed in by hand is never replaced by a connection, a file or a price. Otherwise the newest read of a day replaces the older one.
