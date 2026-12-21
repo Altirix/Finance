@@ -75,6 +75,25 @@ describe('accounts', () => {
     expect(await screen.findByRole('link', { name: /My ISA/ })).toHaveTextContent('1,500.50');
   });
 
+  it('shows what share of the total each account and group is', async () => {
+    const { add } = installFakeApi();
+    add({ ...ISA, name: 'First ISA', value: { date: '2026-01-05', amount: 50_000 } });
+    add({ ...ISA, name: 'Second ISA', value: { date: '2026-01-05', amount: 25_000 } });
+    add({ ...ISA, name: 'Pot', type: 'savings', value: { date: '2026-01-05', amount: 25_000 } });
+    add({
+      ...ISA,
+      name: 'Overdrawn',
+      type: 'current',
+      value: { date: '2026-01-05', amount: -900 },
+    });
+    open();
+    const legend = await screen.findByRole('list', { name: 'Share of the total' });
+    const items = within(legend).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(['ISAs 75%', 'Cash 25%']);
+    expect(screen.getByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
+    expect(screen.getByRole('link', { name: /Overdrawn/ })).not.toHaveTextContent('%');
+  });
+
   it('updates, corrects and removes a value', async () => {
     const { state, add } = installFakeApi();
     const id = add(ISA);

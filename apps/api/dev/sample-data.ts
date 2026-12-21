@@ -29,6 +29,8 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
 
   const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 1_120_000);
   const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 2_300_000);
+  await add('Fund account', 'investengine', 'general', 640_000);
+  await add('Coins', 'kraken', 'crypto', 215_000);
   await add('Everyday', 'other', 'current', 125_000);
   await setManualValue(db, pension, dayBefore(today, 30), 2_345_000);
   await recordAccountData(

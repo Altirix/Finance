@@ -133,6 +133,12 @@
   --cat-pink-bar: #ce90a5;
   --cat-brown-bar: #b19282;
   --cat-slate-bar: #9398a0;
+  /* Account groups. Checked for colour blindness, any two side by side, on the page colour. */
+  --color-group-isas: #b19df9;
+  --color-group-pensions: #ea9941;
+  --color-group-investments: #2fa492;
+  --color-group-crypto: #931e5a;
+  --color-group-cash: #0e5794;
   /* Budget bars: near the budget (90% or more) and over it. */
   /* Tracks of bars and of the period control. */
   --color-track: #f0eee9;
@@ -323,4 +329,10 @@
   --cat-pink-bar: #844262;
   --cat-brown-bar: #694b3c;
   --cat-slate-bar: #4e535d;
+  /* Account groups. Checked for colour blindness, any two side by side, on the page colour. */
+  --color-group-isas: #9f8be4;
+  --color-group-pensions: #cd8d18;
+  --color-group-investments: #1eb39e;
+  --color-group-crypto: #b3485f;
+  --color-group-cash: #2266a4;
 }

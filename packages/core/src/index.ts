@@ -5,3 +5,4 @@ export * from './decimal';
 export * from './ledger';
 export * from './lookup';
 export * from './money/index';
+export * from './shares';

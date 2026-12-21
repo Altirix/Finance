@@ -4,6 +4,7 @@ import {
   accountTypeLabel,
   institutionName,
   money,
+  sharesOf,
   sum,
   type Account,
   type AccountGroup,
@@ -19,6 +20,7 @@ import { PlusIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
+import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { Toast, useToast } from '../components/Toast';
 import { LoadProblem, Skeleton } from './parts';
 
@@ -42,6 +44,37 @@ const totalOf = (accounts: readonly Account[]) =>
     ),
     HOME_CURRENCY,
   ).amount;
+
+/** Each account's percentage of the total, by id. Empty while there is nothing to compare. */
+function accountShares(accounts: readonly Account[]): ReadonlyMap<string, number> {
+  const counted = accounts.filter((a) => a.currency === HOME_CURRENCY);
+  const shares = sharesOf(counted.map((a) => a.latest?.amount ?? 0));
+  const found = counted.flatMap((a, i) => {
+    const share = shares[i] ?? null;
+    return share === null ? [] : [[a.id, share] as const];
+  });
+  return new Map(found.length > 1 ? found : []);
+}
+
+/** The groups as parts of the total. A group's percentage is the sum of its accounts'. */
+function groupParts(
+  accounts: readonly Account[],
+  shares: ReadonlyMap<string, number>,
+): SharePart[] {
+  return ACCOUNT_GROUPS.flatMap((group) => {
+    const members = accounts.filter((a) => accountGroupOf(a.type) === group && shares.has(a.id));
+    if (members.length === 0) return [];
+    const amount = totalOf(members);
+    return {
+      id: group,
+      name: GROUP_NAMES[group],
+      amount,
+      share: members.reduce((total, a) => total + (shares.get(a.id) ?? 0), 0),
+      amountText: formatAmount(amount, HOME_CURRENCY),
+      color: `var(--color-group-${group})`,
+    };
+  });
+}
 
 export function Accounts() {
   const accounts = useQuery(accountsQuery);
@@ -80,6 +113,8 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
     );
   }
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
+  const shares = accountShares(accounts);
+  const parts = groupParts(accounts, shares);
   return (
     <div className="stack">
       <AmountHero
@@ -92,11 +127,13 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
       >
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
+      {parts.length < 2 ? null : <ShareBar label="Share of the total" parts={parts} />}
       <MainActions grow>{addAccount}</MainActions>
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}
           group={group}
+          shares={shares}
           accounts={accounts.filter((a) => accountGroupOf(a.type) === group)}
         />
       ))}
@@ -104,7 +141,13 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
   );
 }
 
-function GroupList({ group, accounts }: { group: AccountGroup; accounts: readonly Account[] }) {
+interface GroupListProps {
+  group: AccountGroup;
+  accounts: readonly Account[];
+  shares: ReadonlyMap<string, number>;
+}
+
+function GroupList({ group, accounts, shares }: GroupListProps) {
   if (accounts.length === 0) return null;
   const mixed = accounts.some((a) => a.currency !== HOME_CURRENCY);
   return (
@@ -122,7 +165,7 @@ function GroupList({ group, accounts }: { group: AccountGroup; accounts: readonl
             to={`/accounts/${account.id}`}
             label={account.name}
             sub={`${institutionName(account.institution)} · ${accountTypeLabel(account.type)}`}
-            value={<LatestValue account={account} />}
+            value={<LatestValue account={account} share={shares.get(account.id)} />}
           />
         ))}
       </Rows>
@@ -130,12 +173,15 @@ function GroupList({ group, accounts }: { group: AccountGroup; accounts: readonl
   );
 }
 
-function LatestValue({ account }: { account: Account }) {
+function LatestValue({ account, share }: { account: Account; share: number | undefined }) {
   if (account.latest === null) return 'No value';
   return (
     <span className="split-line__part">
       <span className="text-amount">{formatAmount(account.latest.amount, account.currency)}</span>
-      <span className="text-meta">{dayText(account.latest.date)}</span>
+      <span className="text-meta">
+        {share === undefined ? null : `${shareText(share)} · `}
+        {dayText(account.latest.date)}
+      </span>
     </span>
   );
 }
