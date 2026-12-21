@@ -24,15 +24,24 @@ interface AmountHeroProps {
   tone?: 'gain' | 'loss';
   /** The muted line under the amount. */
   sub?: ReactNode;
+  /** A round button beside the amount. */
+  action?: ReactNode;
   /** The amount, usually `<Money />`; none while there is nothing to show yet. */
   children?: ReactNode;
 }
 
-export function AmountHero({ label, tone, sub, children }: AmountHeroProps) {
+export function AmountHero({ label, tone, sub, action, children }: AmountHeroProps) {
   return (
     <div className="amount-hero-text" data-tone={tone}>
       <p className="amount-hero__label">{label}</p>
-      {children === undefined ? null : <p className="amount-hero__amount">{children}</p>}
+      {children === undefined ? null : action === undefined ? (
+        <p className="amount-hero__amount">{children}</p>
+      ) : (
+        <div className="amount-hero__line">
+          <p className="amount-hero__amount">{children}</p>
+          {action}
+        </div>
+      )}
       {sub === undefined ? null : <p className="amount-hero__sub">{sub}</p>}
     </div>
   );

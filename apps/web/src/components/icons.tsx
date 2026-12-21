@@ -68,6 +68,13 @@ export const HistoryIcon = lineIcon(
   'M3 3v5h5M12 7v5l4 2',
 );
 
+export const RefreshIcon = lineIcon(
+  'M20 11a8 8 0 0 0-14.3-4L4 9',
+  'M4 4v5h5',
+  'M4 13a8 8 0 0 0 14.3 4L20 15',
+  'M20 20v-5h-5',
+);
+
 export const ChevronRightIcon = lineIcon('m9 6 6 6-6 6');
 
 export const CloseIcon = lineIcon('M6 6l12 12M18 6 6 18');

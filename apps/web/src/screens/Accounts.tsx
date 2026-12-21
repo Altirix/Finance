@@ -16,7 +16,7 @@ import { AmountHero, Money } from '../components/AmountHero';
 import { LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { HistoryIcon, PlusIcon, WalletIcon } from '../components/icons';
+import { HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
@@ -120,6 +120,17 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
     <div className="stack">
       <AmountHero
         label="Total value"
+        action={
+          accounts.some(keptByHand) ? (
+            <Link
+              to="/accounts/values/new"
+              className="icon-button icon-button--framed"
+              aria-label="Update values"
+            >
+              <RefreshIcon className="icon icon-button__icon" />
+            </Link>
+          ) : undefined
+        }
         sub={
           foreign === 0
             ? undefined
@@ -129,14 +140,7 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
       {parts.length < 2 ? null : <ShareBar label="Share of the total" parts={parts} />}
-      <MainActions grow>
-        {addAccount}
-        {accounts.some(keptByHand) ? (
-          <Link to="/accounts/values/new" className="button button--secondary">
-            Update values
-          </Link>
-        ) : null}
-      </MainActions>
+      <MainActions grow>{addAccount}</MainActions>
       <PlainRows>
         <li>
           <NavRow
