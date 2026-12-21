@@ -5,6 +5,8 @@ A provider turns what a service or a file says into `AccountData`, and [`record.
 There are two kinds:
 
 - A **`Connector`** reads accounts over the internet with a key. One connection can return several accounts.
+  - `readNow` returns what every account holds and is worth. The person waits for it when they connect, so it takes seconds.
+  - `readHistory` returns orders and cash flows, one part at a time. It runs in the background after `readNow`. Return a `cursor` that says where to go on, and `more: true` until the end. Each part is stored before the next one is asked for.
 - A **`FileReader`** reads one account from a file you exported.
 
 ## Steps
@@ -22,11 +24,20 @@ There are two kinds:
 - **Account currency.** Totals are in the account's currency. `record.ts` refuses data in another one.
 - **Leave out what is not covered.** An empty `holdings` list means that nothing is held. No `holdings` at all means that the source does not say, and the stored list stays.
 - **One line per instrument.** Add up lots of the same fund before returning them.
-- **Use `context.fetch` and `context.signal`,** not the global `fetch`, so tests can answer and a stuck read can be stopped.
+- **Use `context.fetch`, `context.signal` and `context.wait`,** not the global `fetch` or a timer, so tests can answer and a read can be stopped. `send` in `http.ts` does this and names the common problems.
+- **Look back a little.** On a later read, start some days before the last one: orders fill and payments clear late. The same `ref` adds nothing twice.
 
 ## When it fails
 
-- A connector throws `ConnectorError` with one of `key_refused`, `busy`, `unreachable` or `unexpected`. The message is logged, so it must hold no key and nothing from the answer.
+- A connector throws `ConnectorError` with one of the problems in `packages/core/src/connections.ts`. After `busy` in the history, the app waits and asks again. The message is logged, so it must hold no key and nothing from the answer.
 - A file reader throws `FileProblem`. The person reads the message, so say what is wrong and on which line.
 
-Ask for read-only keys. The app never trades or moves money.
+Ask for view-only keys, and refuse a key that can do more with `key_too_powerful` where the provider tells. The app never trades or moves money.
+
+## The daily read
+
+[`connections/service.ts`](../apps/api/src/connections/service.ts) decides which connections are due, runs the reads and stores what went wrong. [`connections/daily.ts`](../apps/api/src/connections/daily.ts) is the app's one timer: add any other daily job to its `jobs` in `main.ts`.
+
+## Crypto accounts
+
+They are kept in pounds. `crypto.ts` turns balances, trades and transfers into `AccountData`, and `pound-price.ts` finds a price in pounds, through dollars or bitcoin when there is no direct one. Coins that move in or out are a `transfer_in` or `transfer_out` at their value at that moment. A coin without any price has no value, and it is left out of the total.

@@ -27,14 +27,27 @@ export function decimalToScaled(text: string): bigint {
   return negative ? -scaled : scaled;
 }
 
-/** One text for each value: "1.50" and "1.500000000000000000" both give "1.5". */
-export function normalizeDecimal(text: string): string {
-  const scaled = decimalToScaled(text);
+/** The text of a decimal held as an integer times 10^18, without zeros at its end. */
+export function scaledToDecimal(scaled: bigint): string {
   const abs = scaled < 0n ? -scaled : scaled;
   const fraction = (abs % SCALE).toString().padStart(DECIMAL_PLACES, '0').replace(/0+$/, '');
   const body = `${abs / SCALE}${fraction === '' ? '' : `.${fraction}`}`;
   return scaled < 0n ? `-${body}` : body;
 }
+
+/** One text for each value: "1.50" and "1.500000000000000000" both give "1.5". */
+export const normalizeDecimal = (text: string): string => scaledToDecimal(decimalToScaled(text));
+
+export const addDecimals = (a: string, b: string): string =>
+  scaledToDecimal(decimalToScaled(a) + decimalToScaled(b));
+
+/** a times b, rounded to 18 places. */
+export const multiplyDecimals = (a: string, b: string): string =>
+  scaledToDecimal(divRound(decimalToScaled(a) * decimalToScaled(b), SCALE, 'halfEven'));
+
+/** a divided by b, rounded to 18 places. Throws RangeError when b is 0. */
+export const divideDecimals = (a: string, b: string): string =>
+  scaledToDecimal(divRound(decimalToScaled(a) * SCALE, decimalToScaled(b), 'halfEven'));
 
 /** `quantity` times `unitPrice` (in major units of `currency`), rounded half away from zero. */
 export function valueOf(quantity: string, unitPrice: string, currency: string): Money {

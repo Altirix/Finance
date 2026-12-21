@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
+import { CONNECTION_PROBLEMS } from '../connections';
 import { isIsoDay } from '../dates';
 import { DATA_SOURCES, INSTRUMENT_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
@@ -90,7 +91,60 @@ export const AccountDetail = z.object({
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
 
+const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(500));
+
+export const NewConnection = z.strictObject({
+  connector: z.string().max(40),
+  /** Names the connection, and its account when it reads only one. */
+  name: AccountName,
+  type: z.enum(ACCOUNT_TYPES),
+  credentials: Credentials,
+  /** An account that is here already and goes on with this connection; null makes a new one. */
+  accountId: z.uuid().nullable(),
+});
+export type NewConnection = z.infer<typeof NewConnection>;
+
+export const NewCredentials = z.strictObject({ credentials: Credentials });
+export type NewCredentials = z.infer<typeof NewCredentials>;
+
+/** A provider that can be connected, and what to type in. */
+export const ConnectorInfo = z.object({
+  id: z.string(),
+  name: z.string(),
+  usualType: z.enum(ACCOUNT_TYPES),
+  credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),
+  /** How to make a view-only key, one step a line. */
+  steps: z.array(z.string()),
+});
+export type ConnectorInfo = z.infer<typeof ConnectorInfo>;
+
+export const Connection = z.object({
+  id: z.uuid(),
+  connector: z.string(),
+  name: z.string(),
+  accounts: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  /** When its accounts were last read, as an ISO instant. */
+  lastReadAt: z.string().nullable(),
+  /** Why the last read failed, or null. */
+  problem: z.enum(CONNECTION_PROBLEMS).nullable(),
+  reading: z.boolean(),
+});
+export type Connection = z.infer<typeof Connection>;
+
+export const ConnectionList = z.object({
+  /** False until the server has the key that encrypts credentials. */
+  ready: z.boolean(),
+  connectors: z.array(ConnectorInfo),
+  connections: z.array(Connection),
+});
+export type ConnectionList = z.infer<typeof ConnectionList>;
+
 export const ERROR_CODES = [
+  ...CONNECTION_PROBLEMS,
+  'connections_off',
+  'already_connected',
+  'cannot_link',
+  'other_account',
   'invalid_request',
   'signed_out',
   'wrong_password',

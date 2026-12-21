@@ -1,4 +1,10 @@
-import type { CashFlowKind, InstrumentKind, OrderSide } from '@finance/core';
+import type {
+  AccountType,
+  CashFlowKind,
+  ConnectionProblem,
+  InstrumentKind,
+  OrderSide,
+} from '@finance/core';
 
 /*
  * How a provider plugs in. A provider turns what a service or a file says into `AccountData`;
@@ -84,23 +90,47 @@ export interface CredentialField {
   secret: boolean;
 }
 
-export interface FetchContext {
+export interface ReadContext {
   credentials: Readonly<Record<string, string>>;
-  /** What the last good read returned, or null on the first one. */
-  cursor: unknown;
   now: Date;
   /** Use this one, not the global: tests replace it. */
   fetch: typeof fetch;
   signal: AbortSignal;
+  /** A pause between requests, to stay under the provider's limits. Rejects when stopped. */
+  wait: (ms: number) => Promise<void>;
 }
 
-/** Reads accounts over the internet with a read-only key. */
+export interface HistoryContext extends ReadContext {
+  /** What the last `readHistory` returned, or null on the first one. */
+  cursor: unknown;
+  /** The accounts of this connection. */
+  accounts: readonly { externalId: string; currency: string }[];
+}
+
+export interface HistoryPart {
+  accounts: { externalId: string; data: AccountData }[];
+  /** Stored after the data, so a read that stops goes on from here. Never put a key in it. */
+  cursor: unknown;
+  /** True: call again for the next part. */
+  more: boolean;
+}
+
+/** Reads accounts over the internet with a view-only key. */
 export interface Connector {
   id: string;
   name: string;
+  usualType: AccountType;
   credentials: readonly CredentialField[];
-  /** Everything new since `cursor`. Throws `ConnectorError`. */
-  read(context: FetchContext): Promise<{ accounts: ProviderAccount[]; cursor: unknown }>;
+  /** How to make a view-only key, one step a line. The person reads them. */
+  steps: readonly string[];
+  /**
+   * What every account holds and is worth now. It answers in seconds: the person waits for it when
+   * they connect. Refuses a key that can do more than read, where the provider tells.
+   * Throws `ConnectorError`.
+   */
+  readNow(context: ReadContext): Promise<ProviderAccount[]>;
+  /** The next part of the orders and cash flows. It runs in the background and may be slow. */
+  readHistory?(context: HistoryContext): Promise<HistoryPart>;
 }
 
 /** Reads one account from a file the person exported. */
@@ -113,14 +143,11 @@ export interface FileReader {
   read(file: { name: string; bytes: Uint8Array }): Promise<AccountData>;
 }
 
-export const CONNECTOR_PROBLEMS = ['key_refused', 'busy', 'unreachable', 'unexpected'] as const;
-export type ConnectorProblem = (typeof CONNECTOR_PROBLEMS)[number];
-
 /** A read that failed. Its message is logged, so it never holds a key or an answer's content. */
 export class ConnectorError extends Error {
   override name = 'ConnectorError';
   constructor(
-    readonly problem: ConnectorProblem,
+    readonly problem: ConnectionProblem,
     message: string,
     /** For `busy`: how long the provider asks to wait. */
     readonly retryAfterSeconds?: number,

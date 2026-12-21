@@ -1,10 +1,13 @@
-import { mkdirSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { londonDay } from '@finance/core';
 import { drizzle } from 'drizzle-orm/pglite';
 import { createApp } from '../src/app';
 import { readPasswordHash, setPassword } from '../src/auth/owner';
+import { startDailyUpdate } from '../src/connections/daily';
+import { createConnections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
 import { makeLog } from '../src/log';
@@ -17,6 +20,8 @@ import { addSampleData } from './sample-data';
  */
 
 const FOLDER = fileURLToPath(new URL('../.data/dev', import.meta.url));
+/** Made on the first start. The keys you connect with here are encrypted with it. */
+const SEAL_KEY_FILE = fileURLToPath(new URL('../.data/credentials-key', import.meta.url));
 const SAMPLE_PASSWORD = 'sample-password';
 
 mkdirSync(FOLDER, { recursive: true });
@@ -30,9 +35,24 @@ if ((await readPasswordHash(db)) === null) {
 }
 console.log(`Sign in with: ${SAMPLE_PASSWORD}`);
 
+if (!existsSync(SEAL_KEY_FILE)) writeFileSync(SEAL_KEY_FILE, randomBytes(32), { mode: 0o600 });
 const log = makeLog('info');
+const connections = createConnections({ db, log, now, sealKey: readFileSync(SEAL_KEY_FILE) });
+const daily = startDailyUpdate({ log, jobs: [connections.readDue] });
+const close = async () => {
+  daily.stop();
+  await connections.stop();
+  await client.close();
+};
 serveUntilStopped(
-  createApp({ db, log, now, publicOrigin: 'http://localhost:5173', trustedProxyHops: 0 }),
+  createApp({
+    db,
+    connections,
+    log,
+    now,
+    publicOrigin: 'http://localhost:5173',
+    trustedProxyHops: 0,
+  }),
   // This computer only: the password above is public.
-  { host: '127.0.0.1', port: 8788, log, close: () => client.close() },
+  { host: '127.0.0.1', port: 8788, log, close },
 );

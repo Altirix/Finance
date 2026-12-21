@@ -1,0 +1,67 @@
+import type { HistoryContext, HistoryPart, Connector } from '../src/providers/types';
+
+export interface Asked {
+  method: string;
+  path: string;
+  query: URLSearchParams;
+  body: URLSearchParams;
+  headers: Headers;
+}
+type Reply = unknown;
+
+/** Stands in for the internet: the first route whose start matches host and path answers. */
+export function fakeInternet(routes: Record<string, (asked: Asked) => Reply>) {
+  const asked: Asked[] = [];
+  const fetch = ((input: string, init: RequestInit = {}) => {
+    const url = new URL(input);
+    const request: Asked = {
+      method: init.method ?? 'GET',
+      path: `${url.hostname}${url.pathname}`,
+      query: url.searchParams,
+      body: new URLSearchParams(typeof init.body === 'string' ? init.body : ''),
+      headers: new Headers(init.headers),
+    };
+    asked.push(request);
+    const route = routes[request.path];
+    if (route === undefined) return Promise.reject(new TypeError(`No route: ${request.path}`));
+    const reply = route(request);
+    return Promise.resolve(reply instanceof Response ? reply : Response.json(reply));
+  }) as typeof globalThis.fetch;
+  return { fetch, asked };
+}
+
+export function contextWith(
+  fetch: typeof globalThis.fetch,
+  more: Partial<HistoryContext> = {},
+): HistoryContext {
+  return {
+    credentials: { key: 'made-up-key', secret: 'bWFkZS11cA==' },
+    now: new Date('2026-12-21T12:00:00Z'),
+    fetch,
+    signal: new AbortController().signal,
+    wait: () => Promise.resolve(),
+    cursor: null,
+    accounts: [{ externalId: 'main', currency: 'GBP' }],
+    ...more,
+  };
+}
+
+/** Reads the whole history, as the service does. */
+export async function readAllHistory(connector: Connector, context: HistoryContext) {
+  const orders = [];
+  const cashFlows = [];
+  let { cursor } = context;
+  for (let calls = 0; ; calls += 1) {
+    if (calls > 100) throw new Error('The history never ends');
+    // Through JSON, as the database keeps it.
+    cursor = JSON.parse(JSON.stringify(cursor)) as unknown;
+    const part: HistoryPart | undefined = await connector.readHistory?.({ ...context, cursor });
+    if (part === undefined) throw new Error('No history');
+    for (const { data } of part.accounts) {
+      orders.push(...(data.orders ?? []));
+      cashFlows.push(...(data.cashFlows ?? []));
+    }
+    ({ cursor } = part);
+    if (!part.more) return { orders, cashFlows, cursor };
+  }
+}

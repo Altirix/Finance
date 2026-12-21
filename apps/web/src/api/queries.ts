@@ -6,7 +6,15 @@ export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.s
 export const accountsQuery = queryOptions({ queryKey: ['accounts'], queryFn: api.accounts });
 export const accountQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) });
+export const connectionsQuery = queryOptions({
+  queryKey: ['connections'],
+  queryFn: api.connections,
+  // A read runs in the background: look again until it ends.
+  refetchInterval: (query) =>
+    query.state.data?.connections.some((c) => c.reading) === true ? READING_MS : false,
+});
 
+const READING_MS = 5000;
 const RETRIES = 2;
 
 function createClient(): QueryClient {
@@ -38,6 +46,14 @@ export const queryClient = createClient();
 /** After any change to accounts: the list and every account are read again. */
 export const accountsChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: accountsQuery.queryKey });
+
+/** After any change to a connection, which can change accounts too. */
+export async function connectionsChanged(): Promise<void> {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: connectionsQuery.queryKey }),
+    accountsChanged(),
+  ]);
+}
 
 /**
  * Once every query on screen has its first answer, or after `limitMs`. A move between screens

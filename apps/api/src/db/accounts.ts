@@ -6,9 +6,9 @@ import {
   type DailyValue,
   type NewAccount,
 } from '@finance/core';
-import { and, asc, desc, eq, getTableColumns, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, notExists, sql } from 'drizzle-orm';
 import type { Database } from './client';
-import { accounts, dailyValues, holdings, instruments } from './schema/index';
+import { accounts, connections, dailyValues, holdings, instruments } from './schema/index';
 
 type ValueRow = typeof dailyValues.$inferSelect;
 
@@ -96,10 +96,25 @@ export async function changeAccount(
   return rows.length > 0;
 }
 
-/** Removes the account with everything stored for it. */
+/**
+ * Removes the account with everything stored for it. A connection that reads no other account goes
+ * too, with its key.
+ */
 export async function deleteAccount(db: Database, id: string): Promise<boolean> {
-  const rows = await db.delete(accounts).where(eq(accounts.id, id)).returning({ id: accounts.id });
-  return rows.length > 0;
+  return db.transaction(async (tx) => {
+    const [gone] = await tx
+      .delete(accounts)
+      .where(eq(accounts.id, id))
+      .returning({ connectionId: accounts.connectionId });
+    if (gone === undefined) return false;
+    if (gone.connectionId !== null) {
+      const others = tx.select().from(accounts).where(eq(accounts.connectionId, connections.id));
+      await tx
+        .delete(connections)
+        .where(and(eq(connections.id, gone.connectionId), notExists(others)));
+    }
+    return true;
+  });
 }
 
 /** Types in the value of a day. It replaces whatever was stored for that day. */
