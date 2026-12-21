@@ -1,0 +1,11 @@
+/* An amount field with its currency code inside, at the end (components/form/fields.tsx
+   MoneyField; part "Amount field"). */
+.money-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.money-field__input {
+  padding-right: 3.5rem;
+}

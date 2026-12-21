@@ -1,0 +1,28 @@
+{
+  "name": "@finance/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "tsx watch dev/main.ts",
+    "start": "tsx src/main.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "set-password": "tsx src/auth/set-password.ts"
+  },
+  "dependencies": {
+    "@finance/core": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.0",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
+  }
+}

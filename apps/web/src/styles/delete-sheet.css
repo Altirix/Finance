@@ -1,0 +1,53 @@
+/* Delete: a short sheet, the thing to delete as a card, the
+   body, and one red button. */
+.delete-sheet__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+}
+
+.delete-sheet__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.delete-sheet__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.delete-sheet__amount {
+  flex: none;
+}
+
+.delete-sheet__body {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A body of several lines (components/ConfirmSheet). */
+div.delete-sheet__body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+div.delete-sheet__body > p {
+  margin: 0;
+}
+
+.delete-sheet__yes {
+  gap: var(--space-2);
+}
+
+.delete-sheet__yes .icon {
+  width: 16px;
+  height: 16px;
+}

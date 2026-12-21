@@ -1,0 +1,12 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+overrides:
+  # drizzle-kit's old loader (dev only) asks for an esbuild with a known advisory.
+  '@esbuild-kit/core-utils>esbuild': '^0.25.0'
+
+# Supply chain guards, as in Balance: a version published less than a day ago is not installed, and
+# a version whose publishing is less trusted than an earlier one of the same package is refused.
+minimumReleaseAge: 1440
+trustPolicy: no-downgrade

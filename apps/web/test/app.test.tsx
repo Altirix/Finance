@@ -1,0 +1,142 @@
+import type { NewAccount } from '@finance/core';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryClient } from '../src/api/queries';
+import { App } from '../src/app/App';
+import { createMemoryRouter } from '../src/app/router';
+import { routes } from '../src/app/routes';
+import { installFakeApi, PASSWORD } from './fake-api';
+
+const ISA: NewAccount = {
+  name: 'Sample ISA',
+  institution: 'trading212',
+  type: 'isa_stocks',
+  currency: 'GBP',
+  value: { date: '2026-01-05', amount: 1_234_567 },
+};
+
+function open(path = '/') {
+  render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  return userEvent.setup();
+}
+
+beforeEach(() => queryClient.clear());
+afterEach(() => vi.unstubAllGlobals());
+
+describe('signing in', () => {
+  it('refuses a wrong password, then opens the accounts', async () => {
+    installFakeApi({ signedIn: false });
+    const user = open();
+    await user.type(await screen.findByLabelText('Password'), 'wrong');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('That is not the password.')).toBeVisible();
+
+    await user.clear(screen.getByLabelText('Password'));
+    await user.type(screen.getByLabelText('Password'), PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('link', { name: /Add account/ })).toBeVisible();
+  });
+
+  it('says what to do while the server has no password', async () => {
+    installFakeApi({ signedIn: false, ready: false });
+    open();
+    expect(await screen.findByText(/No password is set yet/)).toBeVisible();
+  });
+
+  it('comes back when the session ends', async () => {
+    const { state } = installFakeApi();
+    const user = open('/more');
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByLabelText('Password')).toBeVisible();
+    expect(state.signedIn).toBe(false);
+  });
+});
+
+describe('accounts', () => {
+  it('adds an account by hand and shows it in the list', async () => {
+    const { state } = installFakeApi();
+    const user = open();
+    await user.click(await screen.findByRole('link', { name: /Add account/ }));
+
+    await user.click(await screen.findByRole('button', { name: 'Add account' }));
+    expect(state.accounts.size).toBe(0);
+    await user.type(screen.getByLabelText('Value'), '1500.5');
+    await user.type(screen.getByLabelText('Name'), 'My ISA');
+    await user.click(screen.getByRole('button', { name: 'Add account' }));
+
+    expect(await screen.findByRole('heading', { name: 'My ISA' })).toBeVisible();
+    const [stored] = state.accounts.values();
+    expect(stored).toMatchObject({
+      account: { name: 'My ISA', currency: 'GBP' },
+      values: [{ amount: 150_050 }],
+    });
+    await user.click(screen.getByRole('link', { name: 'Accounts' }));
+    expect(await screen.findByRole('link', { name: /My ISA/ })).toHaveTextContent('1,500.50');
+  });
+
+  it('shows what share of the total each account and group is', async () => {
+    const { add } = installFakeApi();
+    add({ ...ISA, name: 'First ISA', value: { date: '2026-01-05', amount: 50_000 } });
+    add({ ...ISA, name: 'Second ISA', value: { date: '2026-01-05', amount: 25_000 } });
+    add({ ...ISA, name: 'Pot', type: 'savings', value: { date: '2026-01-05', amount: 25_000 } });
+    add({
+      ...ISA,
+      name: 'Overdrawn',
+      type: 'current',
+      value: { date: '2026-01-05', amount: -900 },
+    });
+    open();
+    const legend = await screen.findByRole('list', { name: 'Share of the total' });
+    const items = within(legend).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(['ISAs 75%', 'Cash 25%']);
+    expect(screen.getByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
+    expect(screen.getByRole('link', { name: /Overdrawn/ })).not.toHaveTextContent('%');
+  });
+
+  it('updates, corrects and removes a value', async () => {
+    const { state, add } = installFakeApi();
+    const id = add(ISA);
+    const user = open(`/accounts/${id}`);
+    const values = () => state.accounts.get(id)?.values ?? [];
+
+    await user.click(await screen.findByRole('button', { name: 'Update value' }));
+    await user.type(within(screen.getByRole('dialog')).getByLabelText('Value'), '13000');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(values()).toHaveLength(2));
+    expect(values()[1]?.amount).toBe(1_300_000);
+
+    await user.click(await screen.findByRole('button', { name: /5 Jan/ }));
+    await user.click(screen.getByRole('button', { name: 'Remove this value' }));
+    await vi.waitFor(() => expect(values()).toHaveLength(1));
+  });
+
+  it('deletes an account only after a second yes', async () => {
+    const { state, add } = installFakeApi();
+    const user = open(`/accounts/${add(ISA)}`);
+    await user.click(await screen.findByRole('button', { name: 'Delete account' }));
+    expect(state.accounts.size).toBe(1);
+    const sheet = await screen.findByRole('alertdialog');
+    await user.click(within(sheet).getByRole('button', { name: 'Delete account' }));
+    expect(await screen.findByText('Sample ISA was deleted.')).toBeVisible();
+    expect(state.accounts.size).toBe(0);
+  });
+
+  it('keeps the form and says why when the server cannot be reached', async () => {
+    const { state } = installFakeApi();
+    const user = open('/accounts/new');
+    await user.type(await screen.findByLabelText('Value'), '10');
+    await user.type(screen.getByLabelText('Name'), 'My ISA');
+    state.offline = true;
+    await user.click(screen.getByRole('button', { name: 'Add account' }));
+    expect(await screen.findByText(/server cannot be reached/)).toBeVisible();
+    expect(screen.getByLabelText('Name')).toHaveValue('My ISA');
+  });
+});
+
+it('draws no signed-in screen before it knows who is there', async () => {
+  installFakeApi({ signedIn: false });
+  open('/more');
+  expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  expect(await screen.findByLabelText('Password')).toBeVisible();
+});

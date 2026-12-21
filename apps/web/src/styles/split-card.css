@@ -1,0 +1,256 @@
+/* The card: a bordered surface around a list of rows. */
+.split-card {
+  --card-pad-x: var(--space-4);
+  --card-pad-y: var(--space-2);
+  --card-corner: calc(var(--radius-card) - 1px);
+  position: relative;
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+/*
+ * A list (List, PlainRows): the rows on the page with no box and no lines between them. The press
+ * tint reaches 8px past the text and is round at every corner.
+ */
+.plain-list {
+  --card-pad-x: var(--space-2);
+  --row-top-corner: var(--radius-lg);
+  --row-bottom-corner: var(--radius-lg);
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+}
+
+.plain-list .split-line {
+  border-top: 0;
+}
+
+/*
+ * Where a row meets the card's edge, for a tint drawn out to it (below): a row is at the
+ * top when it and every box round it inside the card come first, and at the bottom when they all
+ * come last. It then reaches over the card's padding there and takes the card's corner.
+ */
+.split-card :not(:first-child) {
+  --row-top: 0px;
+  --row-top-corner: 0px;
+}
+
+.split-card :not(:last-child) {
+  --row-bottom: 0px;
+  --row-bottom-corner: 0px;
+}
+
+.split-card > :first-child {
+  --row-top: var(--card-pad-y);
+  --row-top-corner: var(--card-corner);
+}
+
+.split-card > :last-child {
+  --row-bottom: var(--card-pad-y);
+  --row-bottom-corner: var(--card-corner);
+}
+
+/* A card and its name above it. */
+.card-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* A section's name above its rows: mono caps, muted. Controls such as "Preset ▾" sit at the right of its line. */
+.section-label {
+  margin: var(--space-5) 0 var(--space-2);
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-text);
+}
+
+.section-label__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 24px;
+  margin: var(--space-5) 0 var(--space-2);
+  padding-right: var(--space-1);
+}
+
+.section-label__line > .section-label {
+  margin: 0;
+}
+
+/* In a card's section the grid gap spaces it from the card. */
+.card-section > .section-label,
+.card-section > .section-label__line {
+  margin: var(--space-2) 0 0;
+}
+
+/* The first row of a card has no line above it, whatever kind of row it is (a list of rows, an
+   add row, the "Add: + Ana + Ben" chips). */
+.split-card__rows:first-child > .split-line:first-child,
+.split-card__rows:first-child > li:first-child > .split-line,
+.split-card > .split-line:first-child {
+  border-top: 0;
+}
+
+/*
+ * In a card the tint reaches the card's edges, and takes the card's corners where the row meets
+ * them (the edge values above), so it never shows as a box inside the card. It is drawn behind the row,
+ * over the card's padding; a row that already sticks out past the text (--row-reach) reaches
+ * that much less.
+ */
+.split-card :where(.link-row),
+.plain-list :where(.link-row) {
+  position: relative;
+  isolation: isolate;
+}
+
+.split-card :where(.link-row)::before,
+.plain-list :where(.link-row)::before {
+  --row-reach-x: calc(var(--card-pad-x) - var(--row-reach, 0px));
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--row-top, 0px)) calc(-1 * var(--row-reach-x))
+    calc(-1 * var(--row-bottom, 0px));
+  z-index: -1;
+  border-radius: var(--row-top-corner, 0px) var(--row-top-corner, 0px) var(--row-bottom-corner, 0px)
+    var(--row-bottom-corner, 0px);
+  background: var(--color-accent-tint);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-quick) var(--ease-out);
+}
+
+.split-card :where(.link-row):active::before,
+.plain-list :where(.link-row):active::before {
+  opacity: 1;
+  transition: none;
+}
+
+.split-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 46px;
+  border-top: 1px solid var(--color-border);
+}
+
+.split-line__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  /* A row with a second line keeps the same room above and below as a More row. */
+  padding: var(--space-2) 0;
+}
+
+.split-line__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.split-line__sub {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* A worked-out amount at a row's end (Items per person, Money back to). */
+.split-line__amount {
+  flex: none;
+}
+
+.split-line__part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: var(--leading-snug);
+}
+
+/* Divider rule: rows that lead with an icon (More-style) have no lines, and neither does the
+   add row under them. Text-only rows keep theirs. */
+.split-line:has(> .more__row-icon) {
+  border-top: 0;
+}
+
+/* A row that opens the item: label and second line, the value, ›. */
+.link-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.link-row__value {
+  flex: none;
+  font-size: var(--text-sm);
+}
+
+.link-row__chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+
+/* A row whose value is a pick ("Period · All ▾", "File · Choose a CSV ›"): a native select or
+   file input lies unseen over the row. */
+.pick-row {
+  position: relative;
+}
+
+.pick-row__value {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.pick-row__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick-row:has(.pick-row__input:focus-visible) {
+  border-radius: var(--radius-cell);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* An ActionRow inside a card: the card's row height and rules, no inset. */
+.split-line > .more__row {
+  flex: 1;
+  width: auto;
+  min-height: 46px;
+  margin-inline: 0;
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+/* Rows that are links or buttons: the one focus ring, rounded like every other control, a little
+   outside the row's text so it reads as the whole row. */
+.link-row:focus-visible,
+.more__row:focus-visible {
+  border-radius: var(--radius-cell);
+  outline-offset: 4px;
+}
+
+/* A stored value as a button across its card: the day on the left, the amount on the right. */
+.value-row {
+  width: 100%;
+  padding: 0;
+  border-width: 1px 0 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+li:first-child > .value-row {
+  border-top-width: 0;
+}

@@ -1,0 +1,94 @@
+/*
+ * Amount heroes: a mono caps label, the amount in one size (40), the
+ * symbol grey (or a lighter red/green on a balance) and one 0.3em gap before the digits.
+ * Text heroes: components/AmountHero. Typed heroes (Add account, Update value): centred
+ * label, symbol and input over one line (forms.css, typed values); the currency pill under it.
+ */
+.amount-hero__label,
+.money-hero .field__label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-text);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.amount-hero__amount,
+.money-hero .money-field__prefix,
+.money-hero .money-field__input {
+  font-size: var(--text-amount);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-hero__amount {
+  margin: var(--space-1) 0 0;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.amount-hero__sign,
+.money-hero .money-field__prefix {
+  color: var(--color-text-muted);
+}
+
+[data-tone='loss'] .amount-hero__amount {
+  color: var(--color-error);
+}
+
+[data-tone='loss'] .amount-hero__sign {
+  color: var(--color-amount-loss-sign);
+}
+
+[data-tone='gain'] .amount-hero__amount {
+  color: var(--color-success);
+}
+
+[data-tone='gain'] .amount-hero__sign {
+  color: var(--color-amount-gain-sign);
+}
+
+/* The muted line under the amount; an <em> in it takes the accent. */
+.amount-hero__sub {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.amount-hero__sub em {
+  color: var(--color-primary);
+  font-style: normal;
+}
+
+.amount-hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.money-hero {
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+/* One gap between the symbol and the digits, the same 0.3em the text amounts get from U+202F. */
+.money-hero .money-field {
+  justify-content: center;
+  gap: 0.3em;
+  font-size: var(--text-amount);
+}
+
+.money-hero .money-field__input {
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 100%;
+  min-height: 56px;
+  padding: 0;
+  text-align: center;
+}
+
+.money-hero .money-field__input::placeholder {
+  opacity: 0.5;
+}

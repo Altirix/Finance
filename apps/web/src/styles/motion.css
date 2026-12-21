@@ -1,0 +1,254 @@
+/*
+ * Motion: press feedback on every shared control and the move between screens. Times and curves
+ * are tokens (styles/tokens.css --motion-*, --ease-*). Reduced motion turns all of it off
+ * (base.css for elements, the end of this file for screen moves).
+ */
+
+/* Press: compact controls sink a little while held. The two lists follow the shared parts
+   (design/parts.json): a new tappable part joins one of them. */
+:where(.button, .icon-button, .bottom-nav__link, .header-tabs__link, [role='tab']) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-quick) var(--ease-out),
+    border-color var(--motion-quick) var(--ease-out),
+    color var(--motion-quick) var(--ease-out);
+}
+
+:where(.button, .icon-button, .bottom-nav__link, .header-tabs__link, [role='tab']):active:not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  transform: scale(var(--press-scale));
+}
+
+/* Press: full-width rows do not sink (the whole card would wobble); they take the hover tint. */
+:where(.link-row, .split-line) {
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-quick) var(--ease-out);
+}
+
+:where(.link-row):active {
+  background-color: var(--color-accent-tint);
+  /* The tint shows at once on press, and fades out on release. */
+  transition: none;
+}
+
+.sheet-backdrop {
+  animation: motion-fade var(--motion-slow) var(--ease-out);
+}
+
+.sheet {
+  animation: motion-rise var(--motion-slow) var(--ease-out);
+}
+
+/* A closing sheet (components/sheet-leave.ts) sinks back as the scrim fades; taps go through. */
+.sheet-backdrop--leaving {
+  pointer-events: none;
+  animation: motion-fade-out var(--motion-screen) var(--ease-in) forwards;
+}
+
+.sheet-backdrop--leaving > .sheet {
+  animation: motion-rise var(--motion-screen) var(--ease-in) reverse forwards;
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+/*
+ * Screens (app/screen-move.ts starts a view transition on each move and marks its kind on <html>
+ * as data-nav). Names are set only while a move runs: a named element is its own stacking
+ * context, which would trap a sheet drawn inside the page under the tab bar.
+ */
+:root[data-nav]:not([data-nav='page'], [data-nav='swap']) .app-main {
+  view-transition-name: screen;
+}
+
+:root[data-nav]:not([data-nav='page']) .bottom-nav {
+  view-transition-name: tab-bar;
+}
+
+/* Wide window: the page, and the panel beside it (app/panels.ts). A swap names neither: it moves
+   each block of the screen on its own (app/screen-move.ts), and the blocks that show the same
+   after it carry the class stays. */
+:root[data-nav]:not([data-nav='page'], [data-nav='swap']) .app-desk__main {
+  view-transition-name: desk-page;
+}
+
+/*
+ * Every move, whatever the screen, runs in the same three steps, one after the other:
+ *
+ *   1. leave: what goes away fades out where it was (--nav-leave);
+ *   2. move:  what stays slides to its new place, once nothing that leaves still shows
+ *             (--nav-shift, only when something that stays moved);
+ *   3. enter: what comes fades in where it will stay, once everything has moved.
+ *
+ * So two pictures never show over each other, and nothing moves under a part that is still on
+ * its way out. app/screen-move.ts marks what it measured: data-nav-stays when the page shows
+ * the same after the move (a panel opens, closes or changes beside it), data-nav-shift when
+ * that page moved, and data-nav-adds when only something comes (a panel opens): then there is
+ * nothing to wait for in step 1.
+ */
+:root[data-nav] {
+  --nav-leave: var(--motion-quick);
+  --nav-shift: var(--motion-none);
+  --nav-enter: calc(var(--nav-leave) + var(--nav-shift));
+  /* Deeper comes in from the right, back from the left; the rest only fades. */
+  --nav-out-x: 0px;
+  --nav-in-x: 0px;
+}
+
+:root[data-nav='forward'] {
+  --nav-out-x: calc(var(--screen-shift) * -0.5);
+  --nav-in-x: var(--screen-shift);
+}
+
+:root[data-nav='back'] {
+  --nav-out-x: calc(var(--screen-shift) * 0.5);
+  --nav-in-x: calc(var(--screen-shift) * -1);
+}
+
+:root[data-nav][data-nav-adds],
+:root[data-nav='theme'] {
+  --nav-leave: var(--motion-none);
+}
+
+:root[data-nav][data-nav-shift] {
+  --nav-shift: var(--motion-screen);
+}
+
+/* Each part holds its old place and size through step 1, then moves in step 2. A part whose
+   pictures are not the same (step 1 and 3) is not seen moving: it is empty while it does. */
+::view-transition-group(*) {
+  animation-delay: var(--nav-leave);
+  animation-duration: var(--nav-shift);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+}
+
+/* A picture keeps its own size, pinned to the top left: it never stretches between the old and
+   the new height. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: auto;
+  object-fit: none;
+  object-position: left top;
+}
+
+::view-transition-old(*) {
+  animation: motion-leave var(--nav-leave) var(--ease-in) both;
+}
+
+::view-transition-new(*) {
+  animation: motion-enter var(--motion-screen) var(--ease-out) var(--nav-enter) both;
+}
+
+/*
+ * The parts that stay (the same before and after): the tab bar, the blocks of a swap that did
+ * not change, and the rest of the page around the named parts.
+ * They show their new picture all through, and only move (step 2).
+ */
+:root:not([data-nav='theme'], [data-nav='page'])::view-transition-old(root),
+:root:not([data-nav='theme'])::view-transition-old(tab-bar),
+:root:not([data-nav='theme'])::view-transition-old(*.stays) {
+  display: none;
+}
+
+:root:not([data-nav='theme'], [data-nav='page'])::view-transition-new(root),
+:root:not([data-nav='theme'])::view-transition-new(tab-bar),
+:root:not([data-nav='theme'])::view-transition-new(*.stays) {
+  animation: none;
+}
+
+/* The page that stays may still take a new width (the list beside a closing edit form widens).
+   It shows its old picture, in its old place, until what leaves has gone, and only then its new
+   one, whole, as its box moves: by then the panel's old picture has gone and its new one has not
+   come yet, so nothing is beside it, and its search bar and amounts are never cut off. */
+:root[data-nav-stays]::view-transition-old(desk-page) {
+  animation: motion-hide var(--motion-none) var(--nav-leave) both;
+}
+
+:root[data-nav-stays]::view-transition-new(desk-page) {
+  animation: motion-fade var(--motion-none) var(--nav-leave) both;
+}
+
+/* A block of a swap that is there before and after but shows new values (the totals of By
+   category when a day opens) is the same part: it never fades. It shows its old values until
+   what leaves has gone, then its new ones at once, whole, as its box moves to its new place and
+   size; kept inside that box only where it would reach over another block (class held,
+   app/screen-move.ts), so it is never cut off with nothing beside it. */
+:root:not([data-nav='theme'])::view-transition-group(*.held) {
+  overflow: clip;
+}
+
+:root:not([data-nav='theme'])::view-transition-old(*.updates) {
+  animation: motion-hide var(--motion-none) var(--nav-leave) both;
+}
+
+:root:not([data-nav='theme'])::view-transition-new(*.updates) {
+  animation: motion-fade var(--motion-none) var(--nav-leave) both;
+}
+
+@keyframes motion-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A part that is there on one side only (the tab bar under a detail, a panel) goes in step 1 or
+   comes in step 3 like any other, even when it is one that stays. */
+:root[data-nav]::view-transition-old(*):only-child {
+  display: block;
+  animation: motion-leave var(--nav-leave) var(--ease-in) both;
+}
+
+:root[data-nav]::view-transition-new(*):only-child {
+  animation: motion-enter var(--motion-screen) var(--ease-out) var(--nav-enter) both;
+}
+
+@keyframes motion-leave {
+  to {
+    opacity: 0;
+    transform: translateX(var(--nav-out-x));
+  }
+}
+
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--nav-in-x));
+  }
+}
+
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A theme switch fades the whole page, every named part with it, and moves nothing. */
+:root[data-nav='theme']::view-transition-old(*) {
+  animation: motion-fade-out var(--motion-slow) var(--ease-out) both;
+}
+
+:root[data-nav='theme']::view-transition-new(*) {
+  animation: motion-fade var(--motion-slow) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

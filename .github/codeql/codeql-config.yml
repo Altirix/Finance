@@ -1,0 +1,6 @@
+name: Finance CodeQL
+queries:
+  - uses: security-extended
+paths-ignore:
+  - '**/test/**'
+  - '**/dist/**'

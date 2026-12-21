@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141317" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Your investments over time." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <!-- Light or dark before the first paint: the boot screen shows in the app's own theme. -->
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/src/styles/boot.css" />
+    <title>Finance</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="boot" aria-hidden="true">
+      <div class="boot__bar">
+        <div class="boot__bar-inner">
+          <svg
+            class="boot__mark"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 17l6-6 4 4 8-9M15 6h6v6" />
+          </svg>
+          <p class="boot__name">Finance</p>
+        </div>
+      </div>
+      <div class="boot__body">
+        <div class="boot__row boot__row--title"></div>
+        <div class="boot__row boot__row--card"></div>
+        <div class="boot__row boot__row--card"></div>
+        <div class="boot__row boot__row--card"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

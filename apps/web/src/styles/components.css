@@ -1,0 +1,830 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: 20;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* The one content column. The header row, the banners and the main content all use it, so
+   their left edges line up at every width. */
+.app-column {
+  width: 100%;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+/* The header is a floating pill: 12px from the screen edges, a surface with a line border.
+   The bar around it is see-through; only the pill takes taps. */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: calc(env(safe-area-inset-top) + var(--size-header-gap)) var(--size-header-gap) 0;
+  pointer-events: none;
+}
+
+.app-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: calc(var(--size-content-max) - 2 * var(--size-header-gap));
+  min-height: var(--size-header);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--size-header) / 2);
+  background: var(--color-header-bg);
+  pointer-events: auto;
+}
+
+/* The brand: the mark and the word, in Maple Mono 500. */
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--size-touch);
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  text-decoration: none;
+}
+
+a.app-brand {
+  border-radius: var(--radius-pill);
+}
+
+a.app-brand:hover {
+  color: inherit;
+}
+
+.app-brand__name {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.app-brand__mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent-text);
+}
+
+/* The brand mark (components/BrandMark.tsx). Strokes use the text colour; the tile, the brand. */
+.brand-mark {
+  width: var(--size-mark);
+  height: var(--size-mark);
+}
+
+.app-main {
+  flex: 1;
+  padding-block: var(--space-6) var(--space-4);
+  /* Room for the floating tab bar, so the last card can scroll clear of it. */
+  padding-bottom: calc(var(--size-nav-space) + var(--space-4) + env(safe-area-inset-bottom));
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+/* Entry screens have no bottom navigation. */
+.app-main--bare {
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+/* Tab bar: a floating full pill, inset from the screen edges, a translucent surface with a
+   blur and a soft two-layer shadow. The active tab has the accent colour and a heavier icon
+   stroke, no fill behind it; the label keeps its weight. */
+.bottom-nav {
+  position: fixed;
+  left: var(--size-nav-gap);
+  right: var(--size-nav-gap);
+  bottom: calc(var(--size-nav-gap) + env(safe-area-inset-bottom));
+  z-index: 10;
+  max-width: calc(var(--size-content-max) - 2 * var(--size-nav-gap));
+  margin-inline: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--size-nav) / 2);
+  background: var(--color-nav-bg);
+  box-shadow: var(--shadow-nav);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.bottom-nav__list {
+  display: flex;
+  gap: var(--space-0-5);
+}
+
+.bottom-nav__item {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Concentric with the bar: 32 - 1 (border) - 6 (padding) = 25. */
+.bottom-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: calc(var(--size-nav) - 14px);
+  min-width: 0;
+  padding: var(--space-1) var(--space-0-5);
+  border-radius: calc(var(--size-nav) / 2 - 7px);
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  text-decoration: none;
+}
+
+.bottom-nav__link:hover {
+  color: var(--color-text);
+}
+
+/* A label never wraps into its neighbour, even at 200% text size: it is cut with an ellipsis. */
+.bottom-nav__label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bottom-nav__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+.bottom-nav__link[aria-current='page'] {
+  color: var(--color-accent-strong);
+}
+
+.bottom-nav__link[aria-current='page'] .bottom-nav__icon {
+  stroke-width: 2.1;
+}
+
+/* Buttons and links: pills. Primary is the accent fill; secondary is the surface with a line
+   border. Vertical padding keeps a label that wraps from touching the frame. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-button);
+  min-width: var(--size-touch);
+  padding: var(--space-2) 22px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-quick) var(--ease-out),
+    border-color var(--motion-quick) var(--ease-out),
+    transform var(--motion-press) var(--ease-out);
+}
+
+/* A line icon before the words, such as the pencil of Enter the items by hand. */
+.button > .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+.button:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.button:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+  transform: scale(0.98);
+}
+
+/* Secondary: grey filled, no frame. Danger text on it stays red (.detail-delete). */
+.button--secondary {
+  border-color: transparent;
+  background: var(--color-sunken);
+  color: var(--color-text);
+}
+
+.button--secondary:hover,
+.button--secondary:active {
+  border-color: transparent;
+  background: var(--color-skeleton);
+  color: var(--color-text);
+}
+
+/* Destructive action: the error colour, filled. */
+.button--danger,
+.button--danger:hover,
+.button--danger:active {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+/* Quiet text button: no frame, no fill. */
+.button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-accent-text);
+}
+
+.button--ghost:hover,
+.button--ghost:active {
+  border-color: transparent;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+}
+
+/* Disabled: the normal look at 45% opacity, and no press. */
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+
+.button:disabled:hover,
+.button[aria-disabled='true']:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.button--secondary:disabled:hover,
+.button--secondary[aria-disabled='true']:hover {
+  border-color: transparent;
+  background: var(--color-sunken);
+}
+
+.button--ghost:disabled:hover,
+.button--ghost[aria-disabled='true']:hover {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* A screen's main actions in one row: the phone's one
+   big action fills the row; on a wide window each keeps its own width. The icon keeps its own
+   stroke. */
+.main-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.main-actions > .button {
+  padding-inline: var(--space-5);
+}
+
+.main-actions--grow > :first-child {
+  flex: 1;
+}
+
+.main-actions .button > .icon {
+  stroke-width: 2;
+}
+
+/* Round 44px button that holds one icon. Its accessible name is an aria-label. */
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.icon-button:hover {
+  background: var(--color-sunken);
+  color: inherit;
+}
+
+.icon-button--framed {
+  border-color: var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-text);
+}
+
+.icon-button--framed:hover {
+  border-color: var(--color-border-strong);
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+/* The icon of a header button. */
+.icon-button__icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+/* The screen's bar in the header pill (components/HeaderSlot.tsx): back button, title in Maple
+   Mono 500 16, optional action. A title that is the first thing in the pill sits 18px from its
+   edge (5 of pill padding + 13). */
+.screen-bar {
+  display: flex;
+  /* Never squeezed to nothing: a wide sync pill (an error with its reason) wraps under it. */
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.screen-bar[hidden] {
+  display: none;
+}
+
+/* A bar outside the shell (a unit test, a view that is not a route) stands in the page. */
+.screen-bar--inline {
+  margin-bottom: var(--space-4);
+}
+
+.page-header__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-bar > .page-header__title:first-child,
+.app-brand {
+  padding-inline-start: var(--space-3);
+}
+
+/* The app name in a screen's own bar takes the room before its buttons. */
+.screen-bar > .app-brand {
+  flex: 1;
+}
+
+/* After Back the name sits at the gap, as a title after Back does. */
+.screen-bar > .screen-bar__back + .app-brand {
+  padding-inline-start: 0;
+}
+
+.page-header__action {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* More: one list of rows per section. */
+.more {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Rows reach the card's edges on hover, the text stays in line with the card's padding. */
+.more__row {
+  display: flex;
+  margin: 0 calc(-1 * var(--space-2));
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 54px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.more__row--button {
+  font: inherit;
+  /* The row's negative margins reach the card's edges; the width has to grow by them too. */
+  width: calc(100% + 2 * var(--space-2));
+  text-align: left;
+}
+
+.more__row--disabled,
+.more__row--button:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* Leave, Delete and Sign out: label and icon in the error red, also on hover. */
+.more__row--danger,
+.more__row--danger .more__row-icon,
+button.more__row--danger:hover {
+  color: var(--color-error);
+}
+
+a.more__row:hover,
+a.more__row[aria-current='true'],
+button.more__row:hover {
+  background: var(--color-accent-tint);
+  color: var(--color-text);
+}
+
+/* Leave and Delete as links beside a panel (wide window): red when marked or hovered too. */
+a.more__row--danger:hover,
+a.more__row--danger[aria-current='true'] {
+  color: var(--color-error);
+}
+
+.more__row-text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) 0;
+}
+
+.more__row-label {
+  display: block;
+  overflow-wrap: break-word;
+  /* A row with a sub line stays 54px. */
+  line-height: var(--leading-snug);
+}
+
+.more__row-sub {
+  display: block;
+  margin-top: 1px;
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  line-height: var(--leading-snug);
+}
+
+.more__row-icon {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin-inline: var(--space-0-5);
+  color: var(--color-accent-text);
+  stroke-width: 1.8;
+}
+
+/* The icon in a round tile (ActionRow `tile`). */
+.more__row-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-text);
+}
+
+.more__row-tile--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.more__row-tile .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+.more__row-value {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.more__row-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+  stroke-width: 2.2;
+}
+
+/* Loading skeleton: grey rows that pulse. Still when the owner asks for less motion. */
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.skeleton__row {
+  height: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-skeleton);
+  animation: skeleton-pulse var(--motion-pulse) ease-in-out infinite;
+}
+
+.skeleton__row--title {
+  width: 55%;
+  height: 1.75rem;
+}
+
+.skeleton__row--card {
+  height: 4.5rem;
+  border-radius: var(--radius-card);
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__row {
+    animation: none;
+  }
+}
+
+/* Phone: the screen's bar gives its parts to the header row, so the sync pill stays in that one
+   row: after the title, before the screen's buttons. The
+   title gives up room first (ellipsis), so the pill never wraps onto the pill's rounded edge. */
+.app-shell:not(.app-shell--wide) .app-header .screen-bar {
+  display: contents;
+}
+
+.app-shell:not(.app-shell--wide) .app-header .screen-bar[hidden] {
+  display: none;
+}
+
+.app-shell:not(.app-shell--wide) .app-header .screen-bar > * {
+  order: 2;
+}
+
+.app-shell:not(.app-shell--wide)
+  .app-header
+  .screen-bar
+  > :is(.screen-bar__back, .page-header__title, .app-brand) {
+  order: 0;
+}
+
+.app-shell:not(.app-shell--wide) .app-header :is(.page-header__title, .app-brand) {
+  flex: 1 1 0;
+}
+
+/* A long name ends in an ellipsis there, as titles do, instead of breaking the row. */
+.app-shell:not(.app-shell--wide) .app-header .app-brand__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Toast: a short "done" message that floats above the tab bar (no tab bar: above the bottom
+   edge) and leaves after a few seconds. Fixed, so it never moves the page under it. */
+.toast-region {
+  position: fixed;
+  left: var(--size-nav-gap);
+  right: var(--size-nav-gap);
+  bottom: calc(var(--size-nav-space) + var(--space-4) + env(safe-area-inset-bottom));
+  z-index: 10;
+  max-width: calc(var(--size-content-max) - 2 * var(--size-nav-gap));
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.toast {
+  box-shadow: var(--shadow-menu);
+  pointer-events: auto;
+  animation: toast-in var(--motion-quick) var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* A whole page with nothing to show: tile, title, one line, one action. */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  margin: 56px var(--space-2) 0;
+  text-align: center;
+}
+
+.empty-state__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-card);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.empty-state__tile .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+}
+
+.empty-state__title {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-title);
+}
+
+.empty-state__text {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.empty-state > .button {
+  margin-top: var(--space-5);
+}
+
+/* Done: good news in place of a list, a round tint tile. */
+.empty-state--done {
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-6) 0 var(--space-2);
+}
+
+.empty-state--done .empty-state__tile {
+  margin-bottom: var(--space-5);
+  border-radius: 50%;
+  background: var(--color-accent-tint);
+  color: var(--color-primary);
+}
+
+.empty-state--done .empty-state__tile .icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+
+.empty-state--done .empty-state__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.empty-state--done .empty-state__text {
+  margin: 0;
+  font-size: inherit;
+}
+
+/* A page that stands for an event: mark, heading, one line,
+   one full-width action. Left-aligned, unlike .empty-state. */
+.status-page {
+  display: grid;
+  justify-items: start;
+  margin-top: var(--space-6);
+}
+
+.status-page__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--color-track);
+  color: var(--color-text-soft);
+}
+
+.status-page__tile .icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.8;
+}
+
+.status-page__code {
+  margin: var(--space-4) 0 0;
+  color: var(--color-accent-soft-border);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.status-page__title {
+  margin: 18px 0 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.status-page__code + .status-page__title {
+  margin-top: var(--space-1);
+}
+
+.status-page__text {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.status-page__text > p {
+  margin: 0;
+}
+
+.status-page__text > * + * {
+  margin-top: var(--space-2);
+}
+
+.status-page > .button {
+  justify-self: stretch;
+  margin-top: 28px;
+}
+
+/* Nothing in a card or a sheet list: one muted line. */
+.empty-line {
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.split-card > .empty-line:first-child {
+  padding-top: var(--space-3);
+}
+
+.crash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--size-content-max);
+  margin: var(--space-4) auto;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+/* Disclosure: a summary row that is a flex row has no marker of its own, so a chevron at the end
+   shows that it opens. It turns up while the details are open. */
+details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::after {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(45deg);
+}
+
+details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+/* Full-screen forms (Add account, Edit account): no tab bar. With no room kept for
+   it, every sticky footer (form actions) sits at the bottom edge. */
+.app-shell--sheet {
+  --size-nav-space: 0px;
+}

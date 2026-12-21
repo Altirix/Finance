@@ -1,0 +1,214 @@
+import type { DataSource } from '@finance/core';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
+import { instrumentKey } from '../providers/instrument-key';
+import type { AccountData, ProviderInstrument } from '../providers/types';
+import type { Database, Transaction } from './client';
+import {
+  accounts,
+  cashFlows,
+  dailyValues,
+  holdings,
+  holdingValues,
+  instruments,
+  orders,
+} from './schema/index';
+
+/** Rows in one statement: Postgres takes at most 65,535 parameters. */
+const CHUNK = 1000;
+
+function chunks<T>(rows: readonly T[]): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < rows.length; i += CHUNK) out.push(rows.slice(i, i + CHUNK));
+  return out;
+}
+
+/** The last row wins for each key: one statement may not touch the same row twice. */
+const lastByKey = <T>(rows: readonly T[], key: (row: T) => string): T[] => [
+  ...new Map(rows.map((row) => [key(row), row])).values(),
+];
+
+export class RecordError extends Error {
+  override name = 'RecordError';
+}
+
+/**
+ * Stores what a provider or a file said about one account, all of it or none. Running it again
+ * with the same data changes nothing:
+ *
+ * - a day's value replaces the stored one, unless that was typed in by hand;
+ * - holdings replace the current list, unless a newer day is already stored;
+ * - orders and cash flows are found again by their `ref`.
+ *
+ * `provider` is the id of the connector or file reader.
+ */
+export async function recordAccountData(
+  db: Database,
+  target: { accountId: string; provider: string; source: Exclude<DataSource, 'manual'> },
+  data: AccountData,
+): Promise<void> {
+  const { accountId, provider, source } = target;
+  await db.transaction(async (tx) => {
+    // The lock makes two reads of one account wait for each other.
+    const [account] = await tx
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, accountId))
+      .for('update');
+    if (account === undefined) throw new RecordError('The account no longer exists');
+    if (account.currency !== data.currency) {
+      throw new RecordError(`The account is in ${account.currency}, the data in ${data.currency}`);
+    }
+
+    const idOf = await storeInstruments(tx, provider, data);
+
+    const values = (data.values ?? []).map((v) => ({
+      accountId,
+      date: v.date,
+      valueMinor: v.total,
+      cashMinor: v.cash,
+      source,
+    }));
+    for (const rows of chunks(lastByKey(values, (v) => v.date))) {
+      await tx
+        .insert(dailyValues)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [dailyValues.accountId, dailyValues.date],
+          set: {
+            valueMinor: sql`excluded.value_minor`,
+            cashMinor: sql`excluded.cash_minor`,
+            source: sql`excluded.source`,
+          },
+          setWhere: ne(dailyValues.source, 'manual'),
+        });
+    }
+
+    if (data.holdings !== undefined) {
+      const { date, items } = data.holdings;
+      const held = items.map((h) => ({
+        accountId,
+        instrumentId: idOf(h.instrument),
+        quantity: h.quantity,
+        costMinor: h.cost,
+        valueMinor: h.value,
+      }));
+      if (new Set(held.map((h) => h.instrumentId)).size !== held.length) {
+        // Dropping or adding up lots here would hide a mistake of the provider's code.
+        throw new RecordError('The holdings list one instrument twice');
+      }
+      await tx
+        .delete(holdingValues)
+        .where(and(eq(holdingValues.accountId, accountId), eq(holdingValues.date, date)));
+      for (const rows of chunks(held)) {
+        await tx.insert(holdingValues).values(rows.map((h) => ({ ...h, date })));
+      }
+      if (account.holdingsOn === null || account.holdingsOn <= date) {
+        await tx.delete(holdings).where(eq(holdings.accountId, accountId));
+        for (const rows of chunks(held)) await tx.insert(holdings).values(rows);
+        await tx.update(accounts).set({ holdingsOn: date }).where(eq(accounts.id, accountId));
+      }
+    }
+
+    const orderRows = (data.orders ?? []).map((o) => ({
+      accountId,
+      instrumentId: idOf(o.instrument),
+      ref: o.ref,
+      side: o.side,
+      executedAt: o.executedAt,
+      quantity: o.quantity,
+      unitPrice: o.unitPrice,
+      priceCurrency: o.priceCurrency,
+      totalMinor: o.total,
+      feesMinor: o.fees,
+      source,
+    }));
+    for (const rows of chunks(lastByKey(orderRows, (o) => o.ref))) {
+      await tx
+        .insert(orders)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [orders.accountId, orders.ref],
+          set: {
+            instrumentId: sql`excluded.instrument_id`,
+            side: sql`excluded.side`,
+            executedAt: sql`excluded.executed_at`,
+            quantity: sql`excluded.quantity`,
+            unitPrice: sql`excluded.unit_price`,
+            priceCurrency: sql`excluded.price_currency`,
+            totalMinor: sql`excluded.total_minor`,
+            feesMinor: sql`excluded.fees_minor`,
+            source: sql`excluded.source`,
+          },
+        });
+    }
+
+    const flowRows = (data.cashFlows ?? []).map((f) => ({
+      accountId,
+      ref: f.ref,
+      kind: f.kind,
+      date: f.date,
+      amountMinor: f.amount,
+      instrumentId: f.instrument === null ? null : idOf(f.instrument),
+      note: f.note,
+      source,
+    }));
+    for (const rows of chunks(lastByKey(flowRows, (f) => f.ref))) {
+      await tx
+        .insert(cashFlows)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [cashFlows.accountId, cashFlows.ref],
+          set: {
+            kind: sql`excluded.kind`,
+            date: sql`excluded.date`,
+            amountMinor: sql`excluded.amount_minor`,
+            instrumentId: sql`excluded.instrument_id`,
+            note: sql`excluded.note`,
+            source: sql`excluded.source`,
+          },
+        });
+    }
+  });
+}
+
+/** Stores the instruments the data names, and returns how to find the row of each. */
+async function storeInstruments(
+  tx: Transaction,
+  provider: string,
+  data: AccountData,
+): Promise<(instrument: ProviderInstrument) => string> {
+  const named = [
+    ...(data.holdings?.items ?? []).map((h) => h.instrument),
+    ...(data.orders ?? []).map((o) => o.instrument),
+    ...(data.cashFlows ?? []).flatMap((f) => (f.instrument === null ? [] : [f.instrument])),
+  ];
+  const wanted = lastByKey(
+    named.map((i) => {
+      const key = instrumentKey(provider, i);
+      const isin = key.startsWith('isin:') ? key.slice('isin:'.length) : null;
+      return { key, kind: i.kind, name: i.name, symbol: i.symbol, isin };
+    }),
+    (row) => row.key,
+    // Sorted, so two accounts read at once lock shared instruments in the same order.
+  ).sort((a, b) => (a.key < b.key ? -1 : 1));
+  const ids = new Map<string, string>();
+  for (const rows of chunks(wanted)) {
+    // The first name an instrument got stays: two providers would otherwise swap it every day.
+    await tx.insert(instruments).values(rows).onConflictDoNothing({ target: instruments.key });
+    const found = await tx
+      .select({ id: instruments.id, key: instruments.key })
+      .from(instruments)
+      .where(
+        inArray(
+          instruments.key,
+          rows.map((r) => r.key),
+        ),
+      );
+    for (const row of found) ids.set(row.key, row.id);
+  }
+  return (instrument) => {
+    const id = ids.get(instrumentKey(provider, instrument));
+    if (id === undefined) throw new Error('An instrument was not stored');
+    return id;
+  };
+}

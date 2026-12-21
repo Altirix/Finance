@@ -1,0 +1,338 @@
+/* Design tokens only. No selectors other than :root and media queries.
+   Every text colour passes WCAG AA (4.5:1) on the backgrounds it is used on, in both themes.
+   test/tokens-contrast.test.ts checks the pairs; add a pair there when a new one is used. */
+:root {
+  color-scheme: light;
+
+  /* Maple Mono for every text in the app, self-hosted (styles/fonts.css). It covers Latin only,
+     so other scripts (Arabic, Hebrew, Greek, Cyrillic, CJK) fall back to the system fonts (e2e
+     support/painted-fonts.ts checks every design screen draws only the shipped faces). */
+  --font:
+    'Maple Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Noto Sans Mono',
+    monospace;
+  /* Plain text is Maple Mono Light; labels, names and amounts set 500 or 700 themselves. */
+  --weight-text: 300;
+
+  --color-bg: #fafaf8;
+  --color-surface: #ffffff;
+  /* Icon buttons, inputs at rest, quiet fills. */
+  --color-sunken: #f5f4f1;
+  /* Borders and the rules between rows. */
+  --color-border: #ebe9e4;
+  /* Field borders and the border of a hovered secondary button. */
+  --color-border-strong: #e3e1db;
+
+  --color-text: #26252b;
+  --color-text-muted: #66646e;
+  /* Icons on plain tiles. */
+  --color-text-soft: #4a4852;
+
+  /* Accent: the primary fill and the focus ring. Text in the accent colour uses accent-text. */
+  --color-primary: #7a68a6;
+  --color-primary-hover: #6b5a9e;
+  --color-primary-pressed: #5d4c91;
+  --color-on-primary: #ffffff;
+  --color-accent-text: #6b5a9e;
+  /* Text on the accent tint (the active tab), a step darker than accent-text. */
+  --color-accent-strong: #5d4c91;
+  /* Highlight cards. */
+  --color-accent-soft: #f5f3f9;
+  --color-accent-soft-border: #e7e2f1;
+  /* The active tab, a hovered row. */
+  --color-accent-tint: #f0edf6;
+  --color-focus: #7a68a6;
+
+  /* The header is a surface pill; these names stay for the parts that read them. */
+  --color-header-bg: #ffffff;
+  --color-on-header: #26252b;
+
+  /* Status. Losses and errors share one colour; gains and success share another. */
+  --color-error: #b3402c;
+  --color-on-error: #ffffff;
+  --color-error-bg: #fbeeeb;
+  --color-success: #2e7a4d;
+  --color-success-bg: #eaf4ee;
+  /* The − or + and £ of a balance hero, lighter than its digits; 3:1 on the page. */
+  --color-amount-loss-sign: #c87869;
+  --color-amount-gain-sign: #619a78;
+  /* Warning: a warm amber. Info: the accent family. */
+  --color-warning-bg: #fbf3e2;
+  /* Edges of the warning and error boxes. */
+  /* Activity: an entry changed on two devices at once. */
+  --color-info-bg: #f5f3f9;
+
+  --color-disabled-text: #66646e;
+  --color-skeleton: #f0eee9;
+
+  /* Brand tile of the landing hero. */
+
+  /* The floating tab bar: a translucent surface over the page. */
+  --color-nav-bg: rgb(255 255 255 / 0.88);
+  --shadow-nav: 0 1px 2px rgb(20 18 30 / 0.06), 0 10px 28px rgb(20 18 30 / 0.08);
+
+  /* The dashed outline of an "add" tile (I'm not listed). */
+
+  /* Search: applied filter chips, the dashed tokens, the "Filter instead?" card. */
+  --color-token-dashed: #d6d3cc;
+  /* The page behind a filter sheet. */
+  --color-sheet-scrim: rgb(20 19 23 / 32%);
+  --shadow-sheet: 0 -8px 30px rgb(0 0 0 / 12%);
+  /* The chosen segment of a segmented track. */
+  /* A menu that opens over a card. */
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 12%);
+  /* The page behind a sheet. */
+  --color-picker-scrim: rgb(20 18 30 / 45%);
+
+  /* Category tiles: one tone per chart colour token (category icon spec, gap 53). */
+  --cat-red-bg: #fae3e3;
+  --cat-red-fg: #881818;
+  --cat-orange-bg: #fce9df;
+  --cat-orange-fg: #913707;
+  --cat-amber-bg: #f8f0de;
+  --cat-amber-fg: #7d5602;
+  --cat-lime-bg: #ebf3e0;
+  --cat-lime-fg: #3f6508;
+  --cat-green-bg: #e1f3e7;
+  --cat-green-fg: #0e652e;
+  --cat-teal-bg: #e0f1f0;
+  --cat-teal-fg: #085c54;
+  --cat-cyan-bg: #dff1f5;
+  --cat-cyan-fg: #055a6e;
+  --cat-sky-bg: #deeff8;
+  --cat-sky-fg: #01527b;
+  --cat-blue-bg: #e3ebfc;
+  --cat-blue-fg: #173d92;
+  --cat-indigo-bg: #e8e7fc;
+  --cat-indigo-fg: #312b8e;
+  --cat-violet-bg: #eee5fd;
+  --cat-violet-fg: #4d2493;
+  --cat-purple-bg: #f1e4fc;
+  --cat-purple-fg: #5b2091;
+  --cat-fuchsia-bg: #f7e3f9;
+  --cat-fuchsia-fg: #771883;
+  --cat-pink-bg: #fae3ed;
+  --cat-pink-fg: #88184a;
+  --cat-brown-bg: #f1e6e0;
+  --cat-brown-fg: #5b2809;
+  --cat-slate-bg: #e7e9ec;
+  --cat-slate-fg: #2c3541;
+  /* Bars: a soft tone of each chart colour. */
+  --cat-red-bar: #ce908b;
+  --cat-orange-bar: #d29e87;
+  --cat-amber-bar: #c3ad88;
+  --cat-lime-bar: #9fb689;
+  --cat-green-bar: #8db696;
+  --cat-teal-bar: #8bb0ab;
+  --cat-cyan-bar: #89afba;
+  --cat-sky-bar: #87abc3;
+  --cat-blue-bar: #89a1d1;
+  --cat-indigo-bar: #9398d0;
+  --cat-violet-bar: #a495d2;
+  --cat-purple-bar: #ae93d1;
+  --cat-fuchsia-bar: #c291c8;
+  --cat-pink-bar: #ce90a5;
+  --cat-brown-bar: #b19282;
+  --cat-slate-bar: #9398a0;
+  /* Account groups. Checked for colour blindness, any two side by side, on the page colour. */
+  --color-group-isas: #b19df9;
+  --color-group-pensions: #ea9941;
+  --color-group-investments: #2fa492;
+  --color-group-crypto: #931e5a;
+  --color-group-cash: #0e5794;
+  /* Budget bars: near the budget (90% or more) and over it. */
+  /* Tracks of bars and of the period control. */
+  --color-track: #f0eee9;
+
+  /* Spacing: a 4px grid, plus 2 for hairline gaps. */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* One radius rule. A pill is height / 2 (999px gives that at any height). A card is 20 on a
+     phone and 24 on a wide screen. A shape inside another is concentric:
+     inner radius = outer radius - border - padding. */
+  --radius-pill: 999px;
+  --radius-card: 20px;
+  /* A field is 48 high, so 24 makes it a pill; a text area keeps the same corners. */
+  --radius-field: 24px;
+  /* A row of a list (its hover and focus shape). */
+  --radius-row: 12px;
+  /* A block inside a sheet or card that is not a pill: tiles, banners, inner cards. */
+  --radius-lg: 16px;
+  /* Heat cells and other small squares. */
+  --radius-cell: 8px;
+  /* Bars, ticks and marks a few pixels high. */
+  --radius-xs: 4px;
+  /* A field or a small block inside a card. */
+  --radius-sm: 10px;
+  --radius-md: var(--radius-card);
+
+  --size-touch: 44px;
+  --size-field: 48px;
+  --size-button: 52px;
+  --size-header: 56px;
+  --size-nav: 64px;
+  /* Space between the screen edges and the floating header, and the floating tab bar. */
+  --size-header-gap: 12px;
+  --size-nav-gap: 16px;
+  /* The room the floating header and tab bar take at the top and bottom of the screen, for
+     sticky bars and scroll padding. */
+  --size-header-space: calc(var(--size-header) + var(--size-header-gap));
+  --size-nav-space: calc(var(--size-nav) + var(--size-nav-gap) + var(--space-2));
+  --size-content-max: 640px;
+  --size-mark: 24px;
+
+  /* Type: tab 11, label 12 to 13, body 15, title 16 to 17, amount 40, heading 34,
+     display 38 phone / 64 wide. */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-label: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-title: 1.0625rem;
+  /* Body text: Inter 400 15. */
+  --text-body: 0.9375rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  /* Headings: Maple Mono 400 34. */
+  --text-2xl: 2.125rem;
+  --text-display: 2.375rem;
+  --text-amount: 2.5rem;
+  /* The amount typed in a hero. */
+  --text-hero: 2.75rem;
+  --text-heading-wide: 3rem;
+  --text-display-wide: 4rem;
+
+  --leading-none: 1;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.5;
+  /* Eyebrows: caps at +0.08em. */
+  --tracking-caps: 0.08em;
+  --tracking-tight: -0.01em;
+
+  /* Motion (styles/motion.css). Short and quiet: a press answers at once, a screen settles in
+     under a quarter second. Every transition and animation reads these, never a raw time. */
+  --motion-none: 0s;
+  --motion-press: 90ms;
+  --motion-quick: 150ms;
+  --motion-screen: 220ms;
+  --motion-slow: 280ms;
+  /* Loops: a loading block breathes, the sync dot blinks while a save is out. */
+  --motion-pulse: 1.4s;
+  --motion-blink: 1s;
+  /* A list row that just opened beside the list flashes once, long enough to catch the eye. */
+  --motion-found: 1.2s;
+  /* Out: starts fast, lands soft (things arriving). In: starts soft (things leaving). */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* How far a pressed control sinks, and how far a new screen slides in from. */
+  --press-scale: 0.96;
+  --screen-shift: 24px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --radius-card: 24px;
+  }
+}
+
+/* Dark: features/theme/theme.ts sets data-theme from the owner's pick or the system. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #141317;
+  --color-surface: #1d1c22;
+  --color-sunken: #25232a;
+  --color-border: #2e2c35;
+  --color-border-strong: #36343d;
+  --color-text: #ecebef;
+  --color-text-muted: #a9a6b3;
+  --color-text-soft: #cfccd6;
+  --color-primary: #b3a5d9;
+  --color-primary-hover: #c2b6e6;
+  --color-primary-pressed: #d3c9f1;
+  --color-on-primary: #17151c;
+  --color-accent-text: #c2b6e6;
+  --color-accent-strong: #d3c9f1;
+  --color-accent-soft: #221f2b;
+  --color-accent-soft-border: #332d42;
+  --color-accent-tint: #2d2838;
+  --color-focus: #b3a5d9;
+  --color-header-bg: #1d1c22;
+  --color-on-header: #ecebef;
+  --color-error: #f08a73;
+  --color-on-error: #17151c;
+  --color-error-bg: #2e1c19;
+  --color-success: #6fc795;
+  --color-success-bg: #1c2a22;
+  --color-amount-loss-sign: #985a4e;
+  --color-amount-gain-sign: #4b7f63;
+  --color-warning-bg: #2c2417;
+  --color-info-bg: #221f2b;
+  --color-disabled-text: #a9a6b3;
+  --color-skeleton: #27252d;
+  --color-nav-bg: rgb(29 28 34 / 0.86);
+  --shadow-nav: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 28px rgb(0 0 0 / 0.35);
+  --color-track: #27252d;
+  --color-token-dashed: #4a4852;
+  --cat-red-bg: #431e23;
+  --cat-red-fg: #e97878;
+  --cat-orange-bg: #46281e;
+  --cat-orange-fg: #f29768;
+  --cat-amber-bg: #40321c;
+  --cat-amber-fg: #deb663;
+  --cat-lime-bg: #2b371e;
+  --cat-lime-fg: #a0c669;
+  --cat-green-bg: #1c372a;
+  --cat-green-fg: #6fc68f;
+  --cat-teal-bg: #1a3436;
+  --cat-teal-fg: #69bdb5;
+  --cat-cyan-bg: #19333f;
+  --cat-cyan-fg: #66bbcf;
+  --cat-sky-bg: #183143;
+  --cat-sky-fg: #62b3dc;
+  --cat-blue-bg: #1f2a4a;
+  --cat-blue-fg: #789ef3;
+  --cat-indigo-bg: #272449;
+  --cat-indigo-fg: #928cef;
+  --cat-violet-bg: #30224b;
+  --cat-violet-fg: #ae85f4;
+  --cat-purple-bg: #35214a;
+  --cat-purple-fg: #bc81f2;
+  --cat-fuchsia-bg: #3e1e45;
+  --cat-fuchsia-fg: #d878e4;
+  --cat-pink-bg: #431e33;
+  --cat-pink-fg: #e979ab;
+  --cat-brown-bg: #34231e;
+  --cat-brown-fg: #bb896a;
+  --cat-slate-bg: #252730;
+  --cat-slate-fg: #8d96a2;
+  --cat-red-bar: #844145;
+  --cat-orange-bar: #8a543b;
+  --cat-amber-bar: #7e6638;
+  --cat-lime-bar: #596f3c;
+  --cat-green-bar: #3d6f52;
+  --cat-teal-bar: #396a68;
+  --cat-cyan-bar: #376878;
+  --cat-sky-bar: #35647f;
+  --cat-blue-bar: #42588d;
+  --cat-indigo-bar: #514d8a;
+  --cat-violet-bar: #62498e;
+  --cat-purple-bar: #6a478c;
+  --cat-fuchsia-bar: #7b4184;
+  --cat-pink-bar: #844262;
+  --cat-brown-bar: #694b3c;
+  --cat-slate-bar: #4e535d;
+  /* Account groups. Checked for colour blindness, any two side by side, on the page colour. */
+  --color-group-isas: #9f8be4;
+  --color-group-pensions: #cd8d18;
+  --color-group-investments: #1eb39e;
+  --color-group-crypto: #b3485f;
+  --color-group-cash: #2266a4;
+}

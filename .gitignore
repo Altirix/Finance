@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.data
+.env
+*.local
+.DS_Store
+
+# Real statements, exports and balances never go in this public repository.
+/private/
+*.csv
+*.xlsx
+!**/test/fixtures/*.csv
+!**/test/fixtures/*.xlsx

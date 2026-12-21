@@ -1,0 +1,108 @@
+/* Cold start: a static app bar and grey rows, drawn from index.html before any script runs.
+   It covers the app until the first screen is whole (app/screen-move.ts showFirstScreen), then
+   goes. Plain values with token fallbacks, because the token file may load later. Light or dark
+   follows <html data-theme>, set before the first paint by public/theme.js. */
+.boot {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-bg, #fafaf8);
+  color: var(--color-text, #26252b);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+
+/* The same floating pill as the app header. */
+.boot__bar {
+  padding: calc(env(safe-area-inset-top) + 12px) 12px 0;
+}
+
+.boot__bar-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 616px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border, #ebe9e4);
+  border-radius: var(--radius-pill);
+  background: var(--color-header-bg, #ffffff);
+  color: var(--color-on-header, #26252b);
+}
+
+.boot__mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-primary, #7a68a6);
+}
+
+.boot__name {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.boot__body {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.boot__row {
+  height: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-skeleton, #f0eee9);
+  animation: boot-pulse 1.4s ease-in-out infinite;
+}
+
+.boot__row--title {
+  width: 55%;
+  height: 1.75rem;
+}
+
+.boot__row--card {
+  height: 4.5rem;
+  border-radius: var(--radius-card);
+}
+
+@keyframes boot-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+:root[data-theme='dark'] .boot {
+  background: var(--color-bg, #141317);
+  color: var(--color-text, #ecebef);
+}
+
+:root[data-theme='dark'] .boot__bar-inner {
+  border-color: var(--color-border, #2e2c35);
+  background: var(--color-header-bg, #1d1c22);
+  color: var(--color-on-header, #ecebef);
+}
+
+:root[data-theme='dark'] .boot__mark {
+  color: var(--color-primary, #b3a5d9);
+}
+
+:root[data-theme='dark'] .boot__row {
+  background: var(--color-skeleton, #27252d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot__row {
+    animation: none;
+  }
+}

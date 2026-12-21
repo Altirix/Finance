@@ -1,0 +1,31 @@
+# Nothing is merged on its own. A new version waits 7 days, so one that is pulled soon after
+# publishing never reaches a pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: gomod
+    directory: /tools/audit
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      go-tools:
+        patterns: ['*']
