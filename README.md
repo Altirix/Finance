@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, and record what each one is worth on a day. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin. Reading accounts from providers and files comes next.
+You can sign in, add accounts by hand, and record what each one is worth on a day. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. Reading accounts from providers and files comes next.
 
 ## Run it on your computer
 

@@ -1,9 +1,15 @@
 import {
   costFromOrders,
+  gainsOfHolding,
   HOME_CURRENCY,
   londonDay,
   normalizeDecimal,
   sumKnown,
+  type AccountOfHolding,
+  type AccountType,
+  type DatedOrder,
+  type GainsAnswer,
+  type HoldingGains,
   type InstrumentDetail,
   type Position,
 } from '@finance/core';
@@ -46,6 +52,13 @@ export async function listPositions(
 
 type Held = typeof holdings.$inferSelect;
 
+const toDated = (o: typeof orders.$inferSelect): DatedOrder => ({
+  side: o.side,
+  quantity: o.quantity,
+  total: o.totalMinor,
+  date: londonDay(o.executedAt),
+});
+
 async function costsFromOrders(
   db: Database,
   unknown: readonly Held[],
@@ -71,10 +84,103 @@ async function costsFromOrders(
     unknown.map((h) => {
       const mine = made
         .filter((o) => o.accountId === h.accountId && o.instrumentId === h.instrumentId)
-        .map((o) => ({ side: o.side, quantity: o.quantity, total: o.totalMinor }));
+        .map(toDated);
       return [h, costFromOrders(mine, h.quantity)];
     }),
   );
+}
+
+const NO_GAINS: HoldingGains = { unrealised: 0, matched: false, years: [] };
+
+/** The gains of every holding in one currency, or of one instrument only. */
+export async function readGains(
+  db: Database,
+  currency: string,
+  instrumentId?: string,
+): Promise<GainsAnswer> {
+  const mine = await db
+    .select({ id: accounts.id, type: accounts.type })
+    .from(accounts)
+    .where(eq(accounts.currency, currency));
+  const typeOf = new Map(mine.map((a) => [a.id, a.type]));
+  const made = await db
+    .select()
+    .from(orders)
+    .where(instrumentId === undefined ? undefined : eq(orders.instrumentId, instrumentId))
+    .orderBy(asc(orders.executedAt), asc(orders.ref));
+  const paid = await db
+    .select()
+    .from(cashFlows)
+    .where(
+      and(
+        eq(cashFlows.kind, 'dividend'),
+        instrumentId === undefined ? undefined : eq(cashFlows.instrumentId, instrumentId),
+      ),
+    );
+  const positions = await listPositions(db, instrumentId === undefined ? {} : { instrumentId });
+
+  // The accounts that have or had each instrument, with what gains.ts needs of them.
+  const found = new Map<string, Map<string, AccountOfHolding & Collected>>();
+  const partOf = (instrument: string, accountId: string) => {
+    const type = typeOf.get(accountId);
+    if (type === undefined) return null;
+    const parts = found.get(instrument) ?? new Map<string, AccountOfHolding & Collected>();
+    found.set(instrument, parts);
+    const part = parts.get(accountId) ?? { type, orders: [], held: null, dividends: [] };
+    parts.set(accountId, part);
+    return part;
+  };
+  for (const order of made)
+    partOf(order.instrumentId, order.accountId)?.orders.push(toDated(order));
+  for (const { instrumentId: instrument, accountId, quantity, cost, value } of positions) {
+    const part = partOf(instrument, accountId);
+    if (part !== null) part.held = { quantity, cost, value };
+  }
+  const other: Paid[] = [];
+  for (const { accountId, instrumentId: instrument, date, amountMinor: amount } of paid) {
+    const type = typeOf.get(accountId);
+    if (type === undefined) continue;
+    if (instrument === null) other.push({ type, date, amount });
+    else partOf(instrument, accountId)?.dividends.push({ date, amount });
+  }
+  const names =
+    found.size === 0
+      ? []
+      : await db
+          .select({ id: instruments.id, name: instruments.name })
+          .from(instruments)
+          .where(inArray(instruments.id, [...found.keys()]))
+          .orderBy(asc(instruments.name), asc(instruments.id));
+  return {
+    holdings: names.map(({ id, name }) => {
+      const parts = [...(found.get(id)?.values() ?? [])];
+      return {
+        ...gainsOfHolding(parts),
+        instrumentId: id,
+        name,
+        held: parts.some((p) => p.held !== null),
+      };
+    }),
+    otherDividends: gainsOfHolding(
+      other.map(({ type, ...dividend }) => ({
+        type,
+        orders: [],
+        held: null,
+        dividends: [dividend],
+      })),
+    ).years,
+  };
+}
+
+interface Paid {
+  type: AccountType;
+  date: string;
+  amount: number;
+}
+/** The lists of an `AccountOfHolding` while they are filled. */
+interface Collected {
+  orders: DatedOrder[];
+  dividends: Omit<Paid, 'type'>[];
 }
 
 /** One fund, share or coin across the accounts. Null when there is no such instrument. */
@@ -93,11 +199,6 @@ export async function readInstrument(db: Database, id: string): Promise<Instrume
     .innerJoin(accounts, eq(accounts.id, orders.accountId))
     .where(eq(orders.instrumentId, id))
     .orderBy(desc(orders.executedAt), desc(orders.ref));
-  const paid = await db
-    .select({ amount: cashFlows.amountMinor, currency: accounts.currency })
-    .from(cashFlows)
-    .innerJoin(accounts, eq(accounts.id, cashFlows.accountId))
-    .where(and(eq(cashFlows.instrumentId, id), eq(cashFlows.kind, 'dividend')));
   const positions = await listPositions(db, { instrumentId: id });
 
   // Amounts in two currencies cannot be added up.
@@ -106,7 +207,21 @@ export async function readInstrument(db: Database, id: string): Promise<Instrume
     ...[...kept, ...made].map((r) => r.account.currency),
   ];
   const currency = used.includes(HOME_CURRENCY) ? HOME_CURRENCY : (used[0] ?? HOME_CURRENCY);
-  const mine = kept.filter((k) => k.account.currency === currency).map((k) => k.row);
+  const oldestFirst = made.map((m) => m.order).reverse();
+  const mine = kept
+    .filter((k) => k.account.currency === currency)
+    .map(({ row }) => ({
+      ...row,
+      costMinor:
+        row.costMinor ??
+        costFromOrders(
+          oldestFirst
+            .filter((o) => o.accountId === row.accountId)
+            .map(toDated)
+            .filter((o) => o.date <= row.date),
+          row.quantity,
+        ),
+    }));
   return {
     name: instrument.name,
     symbol: instrument.symbol,
@@ -125,9 +240,7 @@ export async function readInstrument(db: Database, id: string): Promise<Instrume
         priceCurrency: order.priceCurrency,
         total: order.totalMinor,
       })),
-    dividends: paid
-      .filter((p) => p.currency === currency)
-      .reduce((total, p) => total + p.amount, 0),
+    gains: (await readGains(db, currency, id)).holdings[0] ?? NO_GAINS,
   };
 }
 

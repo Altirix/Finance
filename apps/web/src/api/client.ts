@@ -3,6 +3,7 @@ import {
   AccountGrowth,
   AccountList,
   ErrorAnswer,
+  GainsAnswer,
   InstrumentDetail,
   PositionList,
   SessionState,
@@ -55,6 +56,7 @@ export const api = {
   accountGrowth: async (id: string, from: string | null) =>
     (await read(`${accountPath(id)}/growth${since(from)}`, AccountGrowth)).growth,
   positions: async () => (await read('/holdings', PositionList)).positions,
+  gains: () => read('/gains', GainsAnswer),
   instrument: (id: string) => read(`/holdings/${encodeURIComponent(id)}`, InstrumentDetail),
   addAccount: async (account: NewAccount) =>
     z.object({ id: z.string() }).parse(await (await send('POST', '/accounts', account)).json()).id,

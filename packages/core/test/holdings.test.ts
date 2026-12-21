@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import {
-  addDecimals,
-  costFromOrders,
-  holdingGain,
-  sumKnown,
-  type OrderForCost,
-} from '../src/index';
+import { addDecimals, costFromOrders, holdingGain, sumKnown, type DatedOrder } from '../src/index';
 
-const buy = (quantity: string, total: number): OrderForCost => ({ side: 'buy', quantity, total });
-const sell = (quantity: string, total: number): OrderForCost => ({ side: 'sell', quantity, total });
+const date = '2026-05-01';
+const buy = (quantity: string, total: number): DatedOrder => ({
+  side: 'buy',
+  quantity,
+  total,
+  date,
+});
+const sell = (quantity: string, total: number): DatedOrder => ({
+  ...buy(quantity, total),
+  side: 'sell',
+});
 
 describe('costFromOrders', () => {
   it('takes the average cost off for a sale, whatever it was sold for', () => {

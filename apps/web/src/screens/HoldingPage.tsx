@@ -2,8 +2,11 @@ import {
   addDecimals,
   holdingGain,
   sumKnown,
+  sumYears,
+  taxYearName,
   type InstrumentDetail,
   type Order,
+  type YearGains,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,8 +16,9 @@ import { AmountHero, Money } from '../components/AmountHero';
 import { Card, LinkRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
-import { formatAmount } from '../components/money';
+import { formatAmount, formatChange } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
+import { GainSplit, GainValue, unknownText } from './GainParts';
 import { Change } from './GrowthParts';
 import { LoadProblem, Skeleton } from './parts';
 
@@ -38,7 +42,7 @@ export function HoldingPage() {
 }
 
 function HoldingView(detail: InstrumentDetail) {
-  const { currency, positions, history, orders, dividends, symbol } = detail;
+  const { currency, positions, history, orders, gains, symbol } = detail;
   const value = sumKnown(positions.map((p) => p.value));
   const cost = sumKnown(positions.map((p) => p.cost));
   const grown = positions.length === 0 ? null : holdingGain({ cost, value });
@@ -73,33 +77,31 @@ function HoldingView(detail: InstrumentDetail) {
           baseName="Cost"
         />
       )}
-      {positions.length === 0 && dividends === 0 ? null : (
+      {positions.length === 0 ? null : (
         <Card id="facts" title="Your holding">
           <Rows>
-            {positions.length === 0 ? null : (
-              <>
-                <Row label="Quantity">
-                  <span className="split-line__amount">
-                    {symbol === null ? quantity : `${quantity} ${symbol}`}
-                  </span>
-                </Row>
-                <Row label="Cost">
-                  {cost === null ? (
-                    <span className="split-line__amount">Not known</span>
-                  ) : (
-                    amount(cost)
-                  )}
-                </Row>
-              </>
-            )}
-            {dividends === 0 ? null : (
-              <Row label="Dividends" sub="Not part of the gain above">
-                {amount(dividends)}
-              </Row>
-            )}
+            <Row label="Quantity">
+              <span className="split-line__amount">
+                {symbol === null ? quantity : `${quantity} ${symbol}`}
+              </span>
+            </Row>
+            <Row label="Cost">
+              {cost === null ? <span className="split-line__amount">Not known</span> : amount(cost)}
+            </Row>
           </Rows>
         </Card>
       )}
+      <GainSplit
+        id="gains"
+        title="Gains"
+        sums={sumYears(gains.years)}
+        unrealised={{
+          amount: gains.unrealised,
+          note: gains.matched ? 'After HMRC’s share matching' : undefined,
+        }}
+        currency={currency}
+      />
+      <GainYears years={gains.years} currency={currency} />
       {positions.length === 0 ? null : (
         <Card id="held-in" title="Held in">
           <Rows>
@@ -117,6 +119,35 @@ function HoldingView(detail: InstrumentDetail) {
       )}
       <Orders orders={orders} currency={currency} />
     </div>
+  );
+}
+
+/** What was sold and paid out in each tax year, newest first. */
+function GainYears({ years, currency }: { years: readonly YearGains[]; currency: string }) {
+  if (years.length === 0) return null;
+  return (
+    <Card id="gain-years" title="By tax year">
+      <Rows>
+        {[...new Set(years.map((y) => y.year))].map((year) => {
+          const sums = sumYears(years.filter((y) => y.year === year));
+          return (
+            <Row
+              key={year}
+              label={taxYearName(year)}
+              sub={
+                unknownText(sums) ??
+                `${formatChange(sums.realised, currency)} realised · ${formatAmount(sums.dividends, currency)} dividends`
+              }
+            >
+              <GainValue
+                amount={sums.unknownSales > 0 ? null : sums.realised + sums.dividends}
+                currency={currency}
+              />
+            </Row>
+          );
+        })}
+      </Rows>
+    </Card>
   );
 }
 

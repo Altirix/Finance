@@ -1,4 +1,10 @@
-import { AccountGrowth, InstrumentDetail, PositionList, TotalGrowth } from '@finance/core';
+import {
+  AccountGrowth,
+  GainsAnswer,
+  InstrumentDetail,
+  PositionList,
+  TotalGrowth,
+} from '@finance/core';
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createAccount } from '../src/db/accounts';
@@ -130,6 +136,7 @@ describe('holdings', () => {
     expect(await positions()).toMatchObject([
       { accountName: 'Sample ISA', quantity: '10', cost: 50_000, value: 60_000 },
     ]);
+    expect((await instrument()).history).toMatchObject([{ value: 60_000, cost: 50_000 }]);
     await record(id, held('2026-12-11', 60_000, null, '11'));
     expect(await positions()).toMatchObject([{ cost: null }]);
   });
@@ -170,5 +177,59 @@ describe('holdings', () => {
       { date: '2026-12-01', value: 50_000, cost: 40_000 },
       { date: '2026-12-05', value: 0, cost: 0 },
     ]);
+  });
+});
+
+describe('gains', () => {
+  const sale = order({
+    ref: 'two',
+    side: 'sell',
+    quantity: '4',
+    total: 30_000,
+    executedAt: new Date('2026-12-10T10:00:00Z'),
+  });
+  const dividend = (ref: string, instrument: ProviderInstrument | null) => ({
+    ref,
+    kind: 'dividend' as const,
+    date: '2026-12-12',
+    amount: 500,
+    instrument,
+    note: null,
+  });
+
+  it('splits them into sold, held and paid out', async () => {
+    const isa = await add();
+    const general = await add({ name: 'General', type: 'general' });
+    await add({ name: 'Dollars', currency: 'USD' });
+    await record(isa, {
+      ...held('2026-12-20', 36_000, 30_000, '6'),
+      orders: [order({}), sale],
+      cashFlows: [dividend('a', FUND), dividend('b', null)],
+    });
+    await record(general, { ...held('2026-12-20', 6_000, 5_000, '1'), orders: [sale] });
+    const answer = GainsAnswer.parse(await get('/gains'));
+    const sheltered = { year: 2026, sheltered: true };
+    expect(answer).toMatchObject({
+      holdings: [
+        {
+          name: 'Example Fund',
+          held: true,
+          unrealised: 7_000,
+          years: [
+            { year: 2026, sheltered: false, realised: 0, proceeds: 30_000, unknownSales: 1 },
+            { ...sheltered, realised: 10_000, dividends: 500, unknownSales: 0 },
+          ],
+        },
+      ],
+      otherDividends: [{ ...sheltered, dividends: 500 }],
+    });
+    const id = answer.holdings[0]?.instrumentId;
+    const detail = InstrumentDetail.parse(await get(`/holdings/${id}`));
+    expect(detail.gains.years).toEqual(answer.holdings[0]?.years);
+  });
+
+  it('needs a sign-in, and is empty at first', async () => {
+    expect((await openBrowser(db).send('GET', '/gains')).status).toBe(401);
+    expect(await get('/gains')).toEqual({ holdings: [], otherDividends: [] });
   });
 });

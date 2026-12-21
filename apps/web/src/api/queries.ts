@@ -28,6 +28,7 @@ export const positionsQuery = queryOptions({
   queryKey: ['accounts', 'holdings'],
   queryFn: api.positions,
 });
+export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryFn: api.gains });
 export const instrumentQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
 

@@ -2,7 +2,7 @@ import type { AccountType, InstitutionId } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { recordAccountData } from '../src/db/record';
-import type { ProviderInstrument } from '../src/providers/types';
+import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
 
 /* Made-up accounts for local development. Nothing here is anyone's real money. */
 
@@ -29,6 +29,24 @@ const priceOn = (week: number, start: number, climb: number, swing: number) =>
     start * (1 + (climb * week) / WEEKS + swing * Math.sin(week / 4) * Math.cos(week / 9)),
   );
 
+const order = (
+  instrument: ProviderInstrument,
+  side: 'buy' | 'sell',
+  date: string,
+  units: number,
+  price: number,
+): ProviderOrder => ({
+  ref: `${instrument.localId}-${side}-${date}`,
+  instrument,
+  side,
+  executedAt: new Date(`${date}T10:00:00Z`),
+  quantity: String(units),
+  unitPrice: (price / 100).toFixed(2),
+  priceCurrency: 'GBP',
+  total: units * price,
+  fees: 0,
+});
+
 /** An ISA read every week for more than a year: payments, orders, dividends and holdings. */
 async function addIsaHistory(db: Database, accountId: string, today: string): Promise<void> {
   const target = { accountId, provider: 'sample', source: 'file' as const };
@@ -37,6 +55,12 @@ async function addIsaHistory(db: Database, accountId: string, today: string): Pr
     { instrument: UK, start: 1_250, climb: 0.03, swing: 0.06, units: 280, cost: 350_000 },
   ];
   let cash = 20_000;
+  // What was bought before the first week, so the orders are complete.
+  const before = funds.map(({ instrument, units, cost }) => ({
+    ...order(instrument, 'buy', dayBefore(today, WEEKS * 7 + 30), units, 0),
+    unitPrice: (cost / units / 100).toFixed(2),
+    total: cost,
+  }));
   for (let week = 0; week <= WEEKS; week += 1) {
     const date = dayBefore(today, (WEEKS - week) * 7);
     const pays = week > 0 && week % 4 === 0;
@@ -49,18 +73,18 @@ async function addIsaHistory(db: Database, accountId: string, today: string): Pr
       fund.units += units;
       fund.cost += total;
       cash -= total;
-      return {
-        ref: `${fund.instrument.localId}-${week}`,
-        instrument: fund.instrument,
-        side: 'buy' as const,
-        executedAt: new Date(`${date}T10:00:00Z`),
-        quantity: String(units),
-        unitPrice: (price / 100).toFixed(2),
-        priceCurrency: 'GBP',
-        total,
-        fees: 0,
-      };
+      return order(fund.instrument, 'buy', date, units, price);
     });
+    // A part of the UK fund is sold once.
+    const sold = week === 46 ? 120 : 0;
+    const [, uk] = funds;
+    if (sold > 0 && uk !== undefined) {
+      const price = priceOn(week, uk.start, uk.climb, uk.swing);
+      uk.cost -= Math.round((uk.cost * sold) / uk.units);
+      uk.units -= sold;
+      cash += sold * price;
+      orders.push(order(uk.instrument, 'sell', date, sold, price));
+    }
     const dividend = week > 0 && week % 13 === 0 ? 3_150 : 0;
     cash += dividend;
     const items = funds.map((fund) => ({
@@ -74,7 +98,7 @@ async function addIsaHistory(db: Database, accountId: string, today: string): Pr
       currency: 'GBP',
       values: [{ date, total: items.reduce((sum, i) => sum + i.value, cash), cash }],
       holdings: { date, items },
-      orders,
+      orders: week === 0 ? before : orders,
       cashFlows: [
         ...(pays
           ? [{ ...flow, ref: `pay-${week}`, kind: 'contribution' as const, amount: PAYMENT }]
@@ -145,8 +169,14 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
       values: [{ date: dayBefore(today, 60), total: 662_400, cash: 0 }],
       holdings: {
         date: dayBefore(today, 60),
-        items: [{ instrument: WORLD, quantity: '64.25', cost: null, value: 662_400 }],
+        items: [{ instrument: WORLD, quantity: '65', cost: null, value: 662_400 }],
       },
+      // Sold in part and bought back within 30 days, so the share matching rules show.
+      orders: [
+        order(WORLD, 'buy', dayBefore(today, 215), 70, 9_100),
+        order(WORLD, 'sell', dayBefore(today, 100), 25, 9_900),
+        order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700),
+      ],
     },
   );
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);

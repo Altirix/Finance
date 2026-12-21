@@ -162,6 +162,41 @@ export const Order = z.object({
 });
 export type Order = z.infer<typeof Order>;
 
+/** What one holding, or several, gained in a tax year (tax-year.ts). */
+export const YearGains = z.object({
+  year: z.int(),
+  /** In ISAs and pensions, where gains are not taxed. The rest is a row of its own. */
+  sheltered: z.boolean(),
+  /** Made by selling: what the sales brought in, less what those units had cost. */
+  realised: MinorAmount,
+  /** What the sales brought in, those of unknown cost included. */
+  proceeds: MinorAmount,
+  dividends: MinorAmount,
+  /** Sales left out of `realised`, because orders before them are missing. */
+  unknownSales: z.int().min(0),
+});
+export type YearGains = z.infer<typeof YearGains>;
+
+export const HoldingGains = z.object({
+  /** On what is still held; null when a cost or a value is not known. */
+  unrealised: MinorAmount.nullable(),
+  /** HMRC's share matching gave another cost than the average, so part of the gain moved. */
+  matched: z.boolean(),
+  /** Newest first. A year in which nothing happened is not here. */
+  years: z.array(YearGains),
+});
+export type HoldingGains = z.infer<typeof HoldingGains>;
+
+/** The gains of every holding in pounds, those sold included. */
+export const GainsAnswer = z.object({
+  holdings: z.array(
+    HoldingGains.extend({ instrumentId: z.uuid(), name: z.string(), held: z.boolean() }),
+  ),
+  /** Dividends that the provider did not link to a holding. */
+  otherDividends: z.array(YearGains),
+});
+export type GainsAnswer = z.infer<typeof GainsAnswer>;
+
 export const InstrumentDetail = z.object({
   name: z.string(),
   symbol: z.string().nullable(),
@@ -173,7 +208,7 @@ export const InstrumentDetail = z.object({
   history: z.array(z.object({ date: IsoDay, value: MinorAmount, cost: MinorAmount.nullable() })),
   /** Newest first. */
   orders: z.array(Order),
-  dividends: MinorAmount,
+  gains: HoldingGains,
 });
 export type InstrumentDetail = z.infer<typeof InstrumentDetail>;
 

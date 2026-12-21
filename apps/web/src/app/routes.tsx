@@ -1,6 +1,7 @@
 import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
+import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
 import { Holdings } from '../screens/Holdings';
 import { More } from '../screens/More';
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
           { path: '/holdings', element: <Holdings /> },
+          { path: '/holdings/gains', element: <Gains /> },
           { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/more', element: <More /> },
           { path: '*', element: <NotFound /> },

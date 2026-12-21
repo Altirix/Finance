@@ -51,3 +51,40 @@ This is another question: what you hold now against what you paid for it.
     gain = value - cost
 
 It leaves out dividends and anything already sold. When the provider gives no cost, it is worked out from the orders at average cost, but only if they add up to exactly the quantity held. Otherwise the cost stays unknown.
+
+## Realised, unrealised and dividends
+
+The Gains page and each holding split the gain on holdings in three:
+
+- **Realised:** what sales brought in, less what those units had cost. It belongs to the tax year of the sale.
+- **Unrealised:** value less cost of what is still held. It is a figure of today, so it has no year.
+- **Dividends:** paid out, whether they were reinvested or not. A reinvested one also adds to the cost of the holding, so it is not counted twice.
+
+The total is not the growth of an account: growth also has interest and account fees, and starts at the first recorded value.
+
+**What a sale cost** depends on where the holding is ([`gains.ts`](../packages/core/src/gains.ts), [`matching.ts`](../packages/core/src/matching.ts)):
+
+- **In an ISA or a pension:** the average cost in that account.
+- **Everywhere else, crypto included:** HMRC's matching, over all those accounts as one. A sale is matched with purchases of the same day, then with purchases in the 30 days after it (the earliest sale first), then with the average cost of the rest (the section 104 holding). See [HS284](https://www.gov.uk/government/publications/shares-and-capital-gains-tax-hs284-self-assessment-helpsheet/hs284-shares-and-capital-gains-tax-2026), [CG51560](https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg51560) and [CRYPTO22200](https://www.gov.uk/hmrc-internal-manuals/cryptoassets-manual/crypto22200).
+
+Providers give the average cost of what is left. When the matching gives another one, the difference moves from realised to unrealised or back, and the page says so. The total stays the same.
+
+**Orders have to be complete.** They must add up to exactly what is held now. If they do not (an older order, a share split or a transfer is missing), the sales are counted as of unknown cost and left out, never guessed.
+
+This is not a tax return. It does not know about the yearly exempt amount, losses carried forward, accumulation fund income, share reorganisations or time spent living abroad.
+
+### Example
+
+| Day         | Order   | Total     |
+| ----------- | ------- | --------- |
+| 10 Apr 2026 | Buy 100 | £1,000.00 |
+| 1 Jun 2026  | Sell 40 | £600.00   |
+| 15 Jun 2026 | Buy 10  | £140.00   |
+
+The 70 units left are worth £1,050.
+
+- **By HMRC's rules:** 10 of the 40 are matched with the purchase two weeks later (£140), and 30 with the first one (£300). Realised: 600 - 440 = **£160**. The 70 left cost £700, so unrealised is **£350**.
+- **In an ISA:** the 40 cost £400. Realised: **£200**. The 70 left cost £740, so unrealised is **£310**.
+- Both ways the whole gain is £510.
+
+`packages/core/test/gains.test.ts` checks these numbers, and two examples of HS284.

@@ -1,4 +1,12 @@
-import { londonDay, monthsBefore, type Holding, type NewAccount } from '@finance/core';
+import {
+  londonDay,
+  monthsBefore,
+  taxYearName,
+  taxYearOf,
+  type Holding,
+  type NewAccount,
+  type YearGains,
+} from '@finance/core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,6 +36,16 @@ const FUND: Holding = {
   cost: 40_000,
   value: 50_000,
 };
+
+const year = (change: Partial<YearGains>): YearGains => ({
+  year: 2026,
+  sheltered: false,
+  realised: 0,
+  proceeds: 0,
+  dividends: 0,
+  unknownSales: 0,
+  ...change,
+});
 
 function open(path: string) {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
@@ -130,7 +148,11 @@ describe('holdings', () => {
           total: 90_000,
         },
       ],
-      dividends: 0,
+      gains: {
+        unrealised: 0,
+        matched: false,
+        years: [year({ realised: 12_000, proceeds: 90_000, dividends: 500 })],
+      },
     });
     const user = open('/holdings');
     const row = await screen.findByRole('link', { name: /Example Fund/ });
@@ -139,6 +161,11 @@ describe('holdings', () => {
     expect(screen.getByText(/without 1 of unknown cost/)).toBeVisible();
     await user.click(row);
     expect(await screen.findByText('Not held any more')).toBeVisible();
+    const gains = within(screen.getByRole('region', { name: 'Gains' }));
+    const rows = gains.getAllByRole('listitem').map((r) => r.textContent);
+    expect(rows[0]).toMatch(/^Realised.*\+£.120\.00$/);
+    expect(rows[3]).toMatch(/^Total\+£.125\.00$/);
+    expect(screen.getByText('2026-27')).toBeVisible();
     expect(screen.getByText('Sold 3')).toBeVisible();
     expect(screen.getByRole('slider', { name: /Value over time/ })).toBeVisible();
   });
@@ -147,6 +174,52 @@ describe('holdings', () => {
     installFakeApi();
     open('/holdings');
     expect(await screen.findByText('No holdings yet')).toBeVisible();
+  });
+});
+
+describe('gains', () => {
+  it('splits a tax year by whether it is in an ISA, and changes year', async () => {
+    const { state } = installFakeApi();
+    const now = taxYearOf(TODAY);
+    const { instrumentId, name } = FUND;
+    state.gains = {
+      holdings: [
+        {
+          instrumentId,
+          name,
+          held: true,
+          unrealised: 4_000,
+          matched: true,
+          years: [
+            year({ year: now, realised: 3_000, proceeds: 9_000 }),
+            year({ year: now, sheltered: true, realised: -1_000, proceeds: 2_000 }),
+            year({ year: now - 1, proceeds: 700, unknownSales: 1 }),
+          ],
+        },
+      ],
+      otherDividends: [year({ year: now, sheltered: true, dividends: 250 })],
+    };
+    const user = open('/holdings/gains');
+    const region = (title: string) => within(screen.getByRole('region', { name: title }));
+    expect(await screen.findByText('Without 1 sale of unknown cost')).toBeVisible();
+    expect(region('All time').getByText(/\+£.40\.00/)).toBeVisible();
+    // One sale has no known cost, so there is no total to give.
+    expect(region('All time').getByText('Not known')).toBeVisible();
+    expect(region('Outside ISAs and pensions').getByText(/\+£.30\.00/)).toBeVisible();
+    expect(region('In ISAs and pensions').getByText(/−£.10\.00/)).toBeVisible();
+    expect(screen.getByRole('link', { name: /Example Fund/ })).toHaveTextContent('20.00');
+    expect(screen.getByText('Other dividends')).toBeVisible();
+
+    await user.click(screen.getByRole('combobox', { name: 'Year' }));
+    await user.click(screen.getByRole('option', { name: taxYearName(now - 1) }));
+    expect(screen.queryByRole('region', { name: 'In ISAs and pensions' })).toBeNull();
+    expect(screen.getByRole('link', { name: /Example Fund/ })).toHaveTextContent('Not known');
+  });
+
+  it('says how they come in while there are none', async () => {
+    installFakeApi();
+    open('/holdings/gains');
+    expect(await screen.findByText('No gains yet')).toBeVisible();
   });
 });
 

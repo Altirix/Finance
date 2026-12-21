@@ -9,6 +9,7 @@ import {
   type DailyValue,
   type ErrorCode,
   type FlowOnDay,
+  type GainsAnswer,
   type Growth,
   type Holding,
   type InstrumentDetail,
@@ -37,6 +38,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     offline: false,
     accounts: new Map<string, Stored>(),
     instruments: new Map<string, InstrumentDetail>(),
+    gains: { holdings: [], otherDividends: [] } as GainsAnswer,
   };
 
   const detail = ({ account, values, holdings }: Stored): AccountDetail => {
@@ -110,6 +112,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
         }),
       });
     }
+    if (route === 'GET /gains') return Response.json(state.gains);
     if (route === 'GET /holdings') {
       return Response.json({
         positions: all.flatMap(({ account, holdings }) =>

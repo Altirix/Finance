@@ -10,7 +10,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { positionsQuery } from '../api/queries';
 import { AmountHero, Money } from '../components/AmountHero';
-import { List, Rows } from '../components/Card';
+import { LinkRow, List, PlainRows, Rows } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
 import { formatAmount } from '../components/money';
@@ -98,6 +98,13 @@ function HoldingList({ positions }: { positions: readonly Position[] }) {
       >
         <Money text={formatAmount(total, HOME_CURRENCY)} />
       </AmountHero>
+      <PlainRows>
+        <LinkRow
+          to="/holdings/gains"
+          label="Gains"
+          sub="Realised, unrealised and dividends, by tax year"
+        />
+      </PlainRows>
       {KIND_GROUPS.map(({ id, name, kinds }) => {
         const rows = held.filter((h) => kinds.includes(h.kind));
         if (rows.length === 0) return null;
