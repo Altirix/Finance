@@ -23,6 +23,7 @@ import { PageHeader } from '../components/PageHeader';
 import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { Toast, useToast } from '../components/Toast';
 import { LoadProblem, Skeleton } from './parts';
+import { keptByHand } from './payment-text';
 
 const GROUP_NAMES: Record<AccountGroup, string> = {
   isas: 'ISAs',
@@ -128,7 +129,14 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
       {parts.length < 2 ? null : <ShareBar label="Share of the total" parts={parts} />}
-      <MainActions grow>{addAccount}</MainActions>
+      <MainActions grow>
+        {addAccount}
+        {accounts.some(keptByHand) ? (
+          <Link to="/accounts/values/new" className="button button--secondary">
+            Update values
+          </Link>
+        ) : null}
+      </MainActions>
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}

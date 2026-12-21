@@ -1,4 +1,5 @@
 export * from './accounts';
+export * from './allowances';
 export * from './api/index';
 export * from './dates';
 export * from './decimal';

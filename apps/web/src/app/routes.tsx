@@ -1,8 +1,11 @@
 import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
+import { Allowances } from '../screens/Allowances';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
+import { TransferForm } from '../screens/TransferForm';
+import { ValuesForm } from '../screens/ValuesForm';
 import { SignedInOnly } from './App';
 import { AppShell } from './AppShell';
 import { CrashScreen } from './ErrorBoundary';
@@ -20,8 +23,11 @@ export const routes: RouteObject[] = [
           { path: '/', element: <Navigate to="/accounts" replace /> },
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },
+          { path: '/accounts/values/new', element: <ValuesForm /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
+          { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
+          { path: '/allowances', element: <Allowances /> },
           { path: '/more', element: <More /> },
           { path: '*', element: <NotFound /> },
         ],

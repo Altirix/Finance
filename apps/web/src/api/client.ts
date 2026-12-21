@@ -1,11 +1,18 @@
 import {
   AccountDetail,
   AccountList,
+  AllowanceAnswer,
   ErrorAnswer,
+  PaymentList,
   SessionState,
   type AccountChange,
   type ErrorCode,
   type NewAccount,
+  type NewPayments,
+  type NewTransfer,
+  type NewValues,
+  type PaymentChange,
+  type TaxYearChange,
 } from '@finance/core';
 import { z } from 'zod';
 
@@ -52,6 +59,19 @@ export const api = {
   setValue: (id: string, date: string, amount: number) =>
     send('PUT', `${accountPath(id)}/values/${date}`, { amount }),
   deleteValue: (id: string, date: string) => send('DELETE', `${accountPath(id)}/values/${date}`),
+  setValues: (input: NewValues) => send('POST', '/accounts/values', input),
+  payments: async (id: string) => (await read(`${accountPath(id)}/payments`, PaymentList)).payments,
+  addPayments: (id: string, input: NewPayments) =>
+    send('POST', `${accountPath(id)}/payments`, input),
+  changePayment: (id: string, paymentId: string, change: PaymentChange) =>
+    send('PUT', `${accountPath(id)}/payments/${paymentId}`, change),
+  deletePayment: (id: string, paymentId: string) =>
+    send('DELETE', `${accountPath(id)}/payments/${paymentId}`),
+  addTransfer: (input: NewTransfer) => send('POST', '/transfers', input),
+  /** The tax year that is running, when no year is given. */
+  allowances: (year: number | null) =>
+    read(year === null ? '/allowances' : `/allowances/${year}`, AllowanceAnswer),
+  setTaxYear: (year: number, change: TaxYearChange) => send('PUT', `/allowances/${year}`, change),
 };
 
 /** What to tell the person when a step failed. */
@@ -66,6 +86,10 @@ export function problemText(error: unknown): string {
       return 'Too many attempts. Wait a few minutes, then try again.';
     case 'date_in_future':
       return 'The date is in the future.';
+    case 'transfer_mismatch':
+      return 'Money cannot transfer between these two accounts.';
+    case 'tapered_limit_range':
+      return 'That is not a possible lower limit for this tax year.';
     case 'not_found':
       return 'This account no longer exists.';
     default:

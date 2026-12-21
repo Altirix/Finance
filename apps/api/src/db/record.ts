@@ -37,7 +37,7 @@ export class RecordError extends Error {
  *
  * - a day's value replaces the stored one, unless that was typed in by hand;
  * - holdings replace the current list, unless a newer day is already stored;
- * - orders and cash flows are found again by their `ref`.
+ * - orders and cash flows are found again by their `ref`; a cash flow corrected by hand stays.
  *
  * `provider` is the id of the connector or file reader.
  */
@@ -166,6 +166,7 @@ export async function recordAccountData(
             note: sql`excluded.note`,
             source: sql`excluded.source`,
           },
+          setWhere: ne(cashFlows.source, 'manual'),
         });
     }
   });
