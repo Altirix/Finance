@@ -1,0 +1,285 @@
+import {
+  accountTypeLabel,
+  institutionName,
+  type Account,
+  type DailyValue,
+  type Holding,
+} from '@finance/core';
+import { useQuery } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { api, problemText } from '../api/client';
+import { accountQuery, accountsChanged, queryClient } from '../api/queries';
+import { Link, useNavigate, useParams } from '../app/router';
+import { AmountHero, Money } from '../components/AmountHero';
+import { AmountInput } from '../components/AmountInput';
+import { BottomSheet } from '../components/BottomSheet';
+import { Card, Row, Rows, RowGroup, ActionRow } from '../components/Card';
+import { ConfirmSheet } from '../components/ConfirmSheet';
+import { dayText, today } from '../components/dates';
+import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { EditIcon, PlusIcon, TrashIcon } from '../components/icons';
+import { MainActions } from '../components/MainActions';
+import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
+import { FieldError } from '../components/Notice';
+import { PageHeader } from '../components/PageHeader';
+import { Toast, useToast } from '../components/Toast';
+import { useModal } from '../components/useModal';
+import { useSubmit } from '../components/useSubmit';
+import { dayError, readAmount } from './amount-text';
+import { LoadProblem, Skeleton } from './parts';
+import '../styles/details-card.css';
+
+/** Older values stay closed until asked for: an account read daily has hundreds. */
+const VALUES_SHOWN = 10;
+
+export function AccountPage() {
+  const { accountId = '' } = useParams<'accountId'>();
+  const detail = useQuery(accountQuery(accountId));
+  const toast = useToast();
+  return (
+    <section aria-labelledby="screen-title">
+      <PageHeader
+        title={detail.data?.account.name ?? 'Account'}
+        backTo="/accounts"
+        action={
+          detail.data === undefined ? undefined : (
+            <Link
+              to={`/accounts/${accountId}/edit`}
+              className="icon-button icon-button--framed"
+              aria-label="Edit account"
+            >
+              <EditIcon className="icon icon-button__icon" />
+            </Link>
+          )
+        }
+      />
+      {detail.data !== undefined ? (
+        <AccountView key={accountId} {...detail.data} notify={toast.show} />
+      ) : detail.isError ? (
+        <LoadProblem error={detail.error} onRetry={() => void detail.refetch()} />
+      ) : (
+        <Skeleton />
+      )}
+      <Toast message={toast.message} onDone={toast.clear} />
+    </section>
+  );
+}
+
+type Sheet = { kind: 'value'; value: DailyValue | null } | { kind: 'delete' };
+
+interface AccountViewProps {
+  account: Account;
+  values: readonly DailyValue[];
+  holdings: readonly Holding[];
+  notify: (message: string) => void;
+}
+
+function AccountView({ account, values, holdings, notify }: AccountViewProps) {
+  const navigate = useNavigate();
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [all, setAll] = useState(false);
+  const close = () => setSheet(null);
+  const shown = all ? values : values.slice(0, VALUES_SHOWN);
+  return (
+    <div className="stack">
+      <AmountHero
+        label={account.latest === null ? 'No value yet' : `Value · ${dayText(account.latest.date)}`}
+        sub={`${institutionName(account.institution)} · ${accountTypeLabel(account.type)}`}
+      >
+        {account.latest === null ? undefined : (
+          <Money text={formatAmount(account.latest.amount, account.currency)} />
+        )}
+      </AmountHero>
+      <MainActions grow>
+        <button
+          type="button"
+          className="button"
+          onClick={() => setSheet({ kind: 'value', value: null })}
+        >
+          <PlusIcon className="icon" />
+          Update value
+        </button>
+      </MainActions>
+      {holdings.length === 0 ? null : (
+        <Card id="holdings" title="Holdings">
+          <Rows>
+            {holdings.map((h) => (
+              <Row
+                key={h.instrumentId}
+                label={h.name}
+                sub={h.symbol === null ? h.quantity : `${h.quantity} ${h.symbol}`}
+              >
+                <span className="text-amount split-line__amount">
+                  {h.value === null ? 'No value' : formatAmount(h.value, account.currency)}
+                </span>
+              </Row>
+            ))}
+          </Rows>
+        </Card>
+      )}
+      {values.length === 0 ? null : (
+        <Card id="values" title="Values">
+          <Rows>
+            {shown.map((value) => (
+              <li key={value.date}>
+                <button
+                  type="button"
+                  className="split-line link-row value-row"
+                  onClick={() => setSheet({ kind: 'value', value })}
+                >
+                  <span className="split-line__who">{dayText(value.date)}</span>
+                  <span className="text-amount">
+                    {formatAmount(value.amount, account.currency)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </Rows>
+          {shown.length === values.length ? null : (
+            <button type="button" className="button button--ghost" onClick={() => setAll(true)}>
+              Show all {values.length}
+            </button>
+          )}
+        </Card>
+      )}
+      <RowGroup id="manage" heading="Manage">
+        <li>
+          <ActionRow
+            Icon={TrashIcon}
+            End={null}
+            danger
+            label="Delete account"
+            onClick={() => setSheet({ kind: 'delete' })}
+          />
+        </li>
+      </RowGroup>
+      {sheet?.kind === 'value' ? (
+        <ValueSheet
+          account={account}
+          value={sheet.value}
+          onClose={close}
+          onDone={(message) => {
+            close();
+            notify(message);
+          }}
+        />
+      ) : null}
+      {sheet?.kind === 'delete' ? (
+        <ConfirmSheet
+          portal
+          title="Delete this account?"
+          closeLabel="Keep the account"
+          name={account.name}
+          meta={institutionName(account.institution)}
+          yes="Delete account"
+          failed="The account was not deleted. Try again."
+          onClose={close}
+          onYes={async () => {
+            await api.deleteAccount(account.id);
+            await navigate('/accounts', {
+              replace: true,
+              state: { notice: `${account.name} was deleted.` },
+            });
+            queryClient.removeQueries({ queryKey: accountQuery(account.id).queryKey });
+            await accountsChanged();
+          }}
+        >
+          <p>Its values, holdings and history go too. This cannot be undone.</p>
+        </ConfirmSheet>
+      ) : null}
+    </div>
+  );
+}
+
+interface ValueSheetProps {
+  account: Account;
+  /** The stored value to change, or null for a new one. */
+  value: DailyValue | null;
+  onClose: () => void;
+  onDone: (message: string) => void;
+}
+
+/** Types in what the account was worth on a day, or changes or removes a stored value. */
+function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
+  const titleId = useId();
+  const { currency } = account;
+  const [text, setText] = useState(value === null ? '' : amountToInputText(value.amount, currency));
+  const [date, setDate] = useState(value?.date ?? today());
+  const amount = readAmount(text, currency);
+  const badDay = dayError(date, today());
+  const form = useSubmit(problemText, () => {
+    if (amount.amount === null) return 'value-amount';
+    if (badDay !== null) return 'value-date';
+    const minor = amount.amount;
+    return async () => {
+      await api.setValue(account.id, date, minor);
+      await accountsChanged();
+      onDone('Value saved.');
+    };
+  });
+  const modal = useModal(onClose, form.busy);
+  const dayProblem = form.attempted ? badDay : null;
+  return (
+    <BottomSheet
+      modal={modal}
+      titleId={titleId}
+      title={value === null ? 'Update value' : dayText(value.date)}
+      closeLabel="Close"
+      busy={form.busy}
+      onClose={onClose}
+    >
+      <form noValidate className="stack" onSubmit={form.onSubmit}>
+        <AmountInput
+          id="value-amount"
+          label="Value"
+          currency={currency}
+          value={text}
+          error={form.attempted ? amount.error : null}
+          autoFocus
+          onChange={(next) => setText(cleanAmountText(next))}
+        />
+        {value === null ? (
+          <>
+            <Card id="value-day" title="Day">
+              <Rows>
+                <FieldRow
+                  id="value-date"
+                  name="value-date"
+                  type="date"
+                  label="Value on"
+                  max={today()}
+                  value={date}
+                  error={dayProblem}
+                  onChange={(event) => setDate(event.target.value)}
+                />
+              </Rows>
+            </Card>
+            <FieldProblems
+              problems={problemsOf([{ id: 'value-date', value: date, error: dayProblem }])}
+            />
+          </>
+        ) : null}
+        <FieldError>{form.problem}</FieldError>
+        <button type="submit" className="button button--block" disabled={form.busy}>
+          {form.busy ? 'Saving' : 'Save'}
+        </button>
+        {value === null ? null : (
+          <button
+            type="button"
+            className="button button--block button--secondary"
+            disabled={form.busy}
+            onClick={() =>
+              form.run(async () => {
+                await api.deleteValue(account.id, value.date);
+                await accountsChanged();
+                onDone('Value removed.');
+              })
+            }
+          >
+            Remove this value
+          </button>
+        )}
+      </form>
+    </BottomSheet>
+  );
+}

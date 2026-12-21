@@ -1,0 +1,74 @@
+import {
+  AccountDetail,
+  AccountList,
+  ErrorAnswer,
+  SessionState,
+  type AccountChange,
+  type ErrorCode,
+  type NewAccount,
+} from '@finance/core';
+import { z } from 'zod';
+
+/** A request the API refused, or one that never reached it (`offline`). */
+export class ApiError extends Error {
+  override name = 'ApiError';
+  constructor(readonly code: ErrorCode | 'offline') {
+    super(code);
+  }
+}
+
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(`/v1${path}`, {
+      method,
+      ...(body === undefined
+        ? {}
+        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new ApiError('offline');
+  }
+  if (response.ok) return response;
+  const answer = ErrorAnswer.safeParse(await response.json().catch(() => null));
+  throw new ApiError(answer.success ? answer.data.error.code : 'internal_error');
+}
+
+const read = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
+  schema.parse(await (await send('GET', path)).json());
+
+const accountPath = (id: string) => `/accounts/${encodeURIComponent(id)}`;
+
+export const api = {
+  session: () => read('/session', SessionState),
+  signIn: (password: string) => send('POST', '/session', { password }),
+  signOut: () => send('DELETE', '/session'),
+  accounts: async () => (await read('/accounts', AccountList)).accounts,
+  account: (id: string) => read(accountPath(id), AccountDetail),
+  addAccount: async (account: NewAccount) =>
+    z.object({ id: z.string() }).parse(await (await send('POST', '/accounts', account)).json()).id,
+  changeAccount: (id: string, change: AccountChange) => send('PATCH', accountPath(id), change),
+  deleteAccount: (id: string) => send('DELETE', accountPath(id)),
+  setValue: (id: string, date: string, amount: number) =>
+    send('PUT', `${accountPath(id)}/values/${date}`, { amount }),
+  deleteValue: (id: string, date: string) => send('DELETE', `${accountPath(id)}/values/${date}`),
+};
+
+/** What to tell the person when a step failed. */
+export function problemText(error: unknown): string {
+  const code = error instanceof ApiError ? error.code : null;
+  switch (code) {
+    case 'offline':
+      return 'The server cannot be reached. Check your connection and try again.';
+    case 'wrong_password':
+      return 'That is not the password.';
+    case 'too_many_attempts':
+      return 'Too many attempts. Wait a few minutes, then try again.';
+    case 'date_in_future':
+      return 'The date is in the future.';
+    case 'not_found':
+      return 'This account no longer exists.';
+    default:
+      return 'That did not work. Try again.';
+  }
+}

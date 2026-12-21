@@ -1,0 +1,166 @@
+/*
+ * The desktop shell, from 960px
+ * wide (`.app-shell--wide`, app/wide.ts). The header pill spans 1180px
+ * and holds the app name, the screen as "/ title", the tabs as text and the screen's action.
+ * Under it: the main column and a 380px side column, 48px apart.
+ */
+.app-shell--wide {
+  --size-content-max: 1180px;
+  /* The tabs are in the header: no tab bar to keep room for at the bottom. */
+  --size-nav-space: 0px;
+}
+
+.app-shell--wide .app-header {
+  padding-inline: var(--space-6);
+}
+
+.app-shell--wide .app-header__inner {
+  flex-wrap: nowrap;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  position: relative;
+  /* The screen's one action (share, +) sits in a slot kept at the pill's end on every screen, so
+     the tabs stay in the same place whether a screen has an action or not. */
+  padding-inline-end: calc(var(--space-1) + var(--size-touch) + var(--space-3));
+}
+
+.app-shell--wide .app-brand {
+  flex: none;
+  font-size: var(--text-title);
+}
+
+/* The screen's bar gives its parts to the pill: title after the app name, action after the tabs. */
+.app-shell--wide .app-header .screen-bar {
+  display: contents;
+}
+
+.app-shell--wide .app-header .screen-bar[hidden],
+.app-shell--wide .app-header .screen-bar > .app-brand {
+  display: none;
+}
+
+.app-shell--wide .app-header .page-header__title {
+  flex: 0 1 auto;
+  padding-inline-start: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-text);
+  text-transform: lowercase;
+}
+
+/* A title first in its bar (no Back, no hidden brand) keeps no phone inset, so it sits
+   as close to the app name as on every other screen. */
+.app-shell--wide .app-header .page-header__title:first-child {
+  padding-inline-start: 0;
+}
+
+.app-shell--wide .app-header .page-header__title::before {
+  content: '/ ';
+}
+
+/* Back leads the pill, where it sits on a phone and where people look for it, in a slot kept at
+   the pill's start on every screen: the app name stays in the same place with or without Back.
+   The end slot is only for the screen's action. */
+.app-shell--wide .app-header__inner {
+  padding-inline-start: calc(var(--space-1) + var(--size-touch) + var(--space-3));
+}
+
+.app-shell--wide .app-header .app-brand {
+  padding-inline-start: 0;
+}
+
+.app-shell--wide .app-header .screen-bar > .screen-bar__back {
+  position: absolute;
+  inset-inline-start: var(--space-1);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.app-shell--wide .app-header .screen-bar > .page-header__action,
+.app-shell--wide .app-header .screen-bar > .icon-button:not(.screen-bar__back) {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.header-tabs {
+  order: 2;
+  margin-inline-start: auto;
+}
+
+.header-tabs__list {
+  display: flex;
+}
+
+/* A text tab; the open one in the accent, bold, with a dot under it. */
+.header-tabs__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.header-tabs__link:hover {
+  color: var(--color-text);
+}
+
+.header-tabs__link[aria-current='page'] {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.header-tabs__link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.app-shell--wide .app-main {
+  padding-bottom: var(--space-8);
+}
+
+.app-desk {
+  --size-side: 380px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--size-side);
+  align-items: start;
+  gap: var(--space-8);
+}
+
+/* A screen with nothing in the side column (More): its one column keeps the
+   main column's width and is centred under the header, not left under a centred header. */
+.app-desk:has(> .app-side[hidden]) {
+  grid-template-columns: minmax(
+    0,
+    calc(var(--size-content-max) - var(--size-side) - var(--space-8))
+  );
+  justify-content: center;
+}
+
+.app-desk__main {
+  min-width: 0;
+}
+
+/* One track no wider than the column: a long line (the invite link) ellipsizes instead of
+   stretching every side card past 380px. */
+.app-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.app-side[hidden] {
+  display: none;
+}

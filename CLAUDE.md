@@ -1,0 +1,11 @@
+# Finance
+
+One person's investments over time. README.md says how to run it; docs/ holds the data rules and how providers plug in.
+
+- This repository is public. Use made-up names, amounts and keys only, in code, tests, screenshots and pull requests.
+- Money is integer minor units; quantities, prices and rates are decimal text. Read docs/data-model.md before touching either.
+- The layers: `packages/core` has no I/O; `apps/web` and `apps/api` meet only in core, whose `api/` holds every request and answer as a zod schema.
+- Everything under `/v1` after the session middleware in `apps/api/src/app.ts` needs a sign-in. Keep new routes below it.
+- The look is Balance's (github.com/Altirix/balance, `apps/web`). Use the parts in `apps/web/src/components` and the tokens in `styles/tokens.css`. When a part is missing, copy it from Balance and leave out what Finance does not use.
+- Screens are designed for a phone first, in both themes. Check a new one at 390px and 1280px, light and dark.
+- `pnpm check` before a pull request. A schema change needs a migration, and only one branch can own the next number: see the end of docs/data-model.md.

@@ -1,0 +1,56 @@
+import { ownEntry } from './lookup';
+
+/** What an account is for tax and grouping. Stored as text: rename the label, never the key. */
+export const ACCOUNT_TYPES = [
+  'isa_stocks',
+  'isa_cash',
+  'isa_lifetime',
+  'pension_workplace',
+  'pension_personal',
+  'general',
+  'crypto',
+  'savings',
+  'current',
+] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
+
+/** The sections of the accounts screen, in the order shown. */
+export const ACCOUNT_GROUPS = ['isas', 'pensions', 'investments', 'crypto', 'cash'] as const;
+export type AccountGroup = (typeof ACCOUNT_GROUPS)[number];
+
+const TYPE_FACTS: Record<AccountType, { label: string; group: AccountGroup }> = {
+  isa_stocks: { label: 'Stocks and shares ISA', group: 'isas' },
+  isa_cash: { label: 'Cash ISA', group: 'isas' },
+  isa_lifetime: { label: 'Lifetime ISA', group: 'isas' },
+  pension_workplace: { label: 'Workplace pension', group: 'pensions' },
+  pension_personal: { label: 'Personal pension (SIPP)', group: 'pensions' },
+  general: { label: 'General investment account', group: 'investments' },
+  crypto: { label: 'Crypto', group: 'crypto' },
+  savings: { label: 'Savings account', group: 'cash' },
+  current: { label: 'Current account', group: 'cash' },
+};
+
+export const accountTypeLabel = (type: AccountType): string => TYPE_FACTS[type].label;
+export const accountGroupOf = (type: AccountType): AccountGroup => TYPE_FACTS[type].group;
+
+/**
+ * Who holds the money. This is not the connector that reads it: SnapTrade, for example, is a
+ * connector that reads accounts held at AJ Bell and Robinhood.
+ */
+export const INSTITUTIONS = {
+  trading212: { name: 'Trading 212', usualType: 'isa_stocks' },
+  ajbell: { name: 'AJ Bell', usualType: 'isa_stocks' },
+  investengine: { name: 'InvestEngine', usualType: 'isa_stocks' },
+  robinhood: { name: 'Robinhood', usualType: 'general' },
+  legalandgeneral: { name: 'Legal & General', usualType: 'pension_workplace' },
+  mercer: { name: 'Mercer (Aviva)', usualType: 'pension_workplace' },
+  kraken: { name: 'Kraken', usualType: 'crypto' },
+  binance: { name: 'Binance', usualType: 'crypto' },
+  other: { name: 'Bank or other', usualType: 'current' },
+} as const satisfies Record<string, { name: string; usualType: AccountType }>;
+export type InstitutionId = keyof typeof INSTITUTIONS;
+
+export const INSTITUTION_IDS = Object.keys(INSTITUTIONS) as [InstitutionId, ...InstitutionId[]];
+
+export const institutionName = (id: string): string =>
+  ownEntry<{ name: string }>(INSTITUTIONS, id)?.name ?? id;

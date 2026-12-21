@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: pnpm typecheck
+
+      # A schema change with no migration would reach the server as a missing column.
+      - name: Migrations match the schema
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm --filter @finance/api db:generate
+          if [ -n "$(git status --porcelain -- apps/api/drizzle)" ]; then
+            git status --porcelain -- apps/api/drizzle
+            echo 'The schema has changes with no migration. Run: pnpm --filter @finance/api db:generate' >&2
+            exit 1
+          fi
+
+      - name: Build the web app
+        if: ${{ !cancelled() }}
+        run: pnpm build
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Tests
+        run: pnpm test
+
+  # The API tests again, on the Postgres a server runs instead of the in-memory one.
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: API tests on Postgres
+        run: pnpm vitest run --project @finance/api
+        env:
+          FINANCE_TEST_POSTGRES_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: New dependencies
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          fail-on-scopes: runtime
+          comment-summary-in-pr: never
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every commit of the pull request: a key that a later commit removes is still public.
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/audit/go.mod
+          cache-dependency-path: tools/audit/go.sum
+
+      - name: Install the audit tools
+        run: |
+          go -C tools/audit build -o "$RUNNER_TEMP/audit/" \
+            github.com/rhysd/actionlint/cmd/actionlint github.com/zricethezav/gitleaks/v8
+          echo "$RUNNER_TEMP/audit" >> "$GITHUB_PATH"
+
+      - name: Secrets (gitleaks)
+        if: ${{ !cancelled() }}
+        run: gitleaks git . --no-banner --redact
+
+      - name: Workflows (actionlint)
+        if: ${{ !cancelled() }}
+        run: actionlint
+
+      - uses: ./.github/actions/setup
+
+      - name: Known vulnerabilities
+        if: ${{ !cancelled() }}
+        run: pnpm audit --prod --audit-level moderate
+
+  # The one check to require: red when any job above failed or was cancelled. Add new jobs to `needs`.
+  ci-ok:
+    name: CI result
+    needs: [check, test, postgres, audit]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$RESULTS" | jq -e 'any(.[]; .result != "success" and .result != "skipped")' > /dev/null; then
+            echo 'A job above failed or was cancelled.' >&2
+            exit 1
+          fi
+        env:
+          RESULTS: ${{ toJSON(needs) }}

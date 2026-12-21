@@ -1,0 +1,274 @@
+import type {
+  AccountType,
+  CashFlowKind,
+  DataSource,
+  InstrumentKind,
+  OrderSide,
+} from '@finance/core';
+import {
+  ACCOUNT_TYPES,
+  CASH_FLOW_KINDS,
+  DATA_SOURCES,
+  INSTRUMENT_KINDS,
+  ORDER_SIDES,
+} from '@finance/core';
+import { sql } from 'drizzle-orm';
+import {
+  type AnyPgColumn,
+  bigint,
+  check,
+  date,
+  index,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+/*
+ * Rules that hold in every table (docs/data-model.md explains them):
+ *
+ * - `*_minor` is money: an integer in minor units (pence) of the ACCOUNT's currency.
+ * - quantities, unit prices and rates are numeric(38, 18), read as text, never as a number.
+ *   A unit price is in major units: UK shares quoted in pence (GBX) are divided by 100 first.
+ * - a `date` is a London day.
+ */
+
+const minor = (name: string) => bigint(name, { mode: 'number' });
+const decimal = (name: string) => numeric(name, { precision: 38, scale: 18 });
+const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
+const day = (name: string) => date(name, { mode: 'string' });
+const oneOf = (column: AnyPgColumn, values: readonly string[]) =>
+  sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(', '))})`;
+const currencyShape = (column: AnyPgColumn) => sql`${column} ~ '^[A-Z]{3}$'`;
+
+/** The one person who signs in: a single row. */
+export const owner = pgTable(
+  'owner',
+  {
+    id: smallint('id').primaryKey().default(1),
+    passwordHash: text('password_hash').notNull(),
+    passwordSetAt: instant('password_set_at').notNull(),
+  },
+  (t) => [check('owner_single_row', sql`${t.id} = 1`)],
+);
+
+export const sessions = pgTable('sessions', {
+  /** SHA-256 of the cookie's token, so a copy of the database opens no session. */
+  tokenHash: text('token_hash').primaryKey(),
+  createdAt: instant('created_at').notNull(),
+  expiresAt: instant('expires_at').notNull(),
+});
+
+/** A login or key that reads one or more accounts. The connector is in src/providers. */
+export const connections = pgTable('connections', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  connector: text('connector').notNull(),
+  label: text('label').notNull(),
+  /** Encrypted by the app before it is stored. Never plain text, never logged, never sent out. */
+  sealedCredentials: text('sealed_credentials'),
+  /** Where the next read starts; only the connector understands it. */
+  cursor: jsonb('cursor').$type<unknown>(),
+  lastSyncedAt: instant('last_synced_at'),
+  /** A `ConnectorError` kind, or null after a good read. */
+  lastProblem: text('last_problem'),
+  createdAt: instant('created_at').notNull().defaultNow(),
+});
+
+export const accounts = pgTable(
+  'accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    /** Who holds the money (INSTITUTIONS in @finance/core). */
+    institution: text('institution').notNull(),
+    type: text('type').$type<AccountType>().notNull(),
+    /** Fixed once made: every amount of the account is in it. */
+    currency: text('currency').notNull(),
+    /** Null: kept by hand or from files. */
+    connectionId: uuid('connection_id').references(() => connections.id, { onDelete: 'set null' }),
+    /** The provider's own id of the account. */
+    externalId: text('external_id'),
+    /** The day `holdings` shows, so an older file never replaces a newer list. */
+    holdingsOn: day('holdings_on'),
+    createdAt: instant('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    unique('accounts_connection_external').on(t.connectionId, t.externalId),
+    check('accounts_type', oneOf(t.type, ACCOUNT_TYPES)),
+    check('accounts_currency', currencyShape(t.currency)),
+  ],
+);
+
+const accountId = () =>
+  uuid('account_id')
+    .notNull()
+    .references(() => accounts.id, { onDelete: 'cascade' });
+
+/** A fund, share or coin, once for all accounts that hold it. */
+export const instruments = pgTable(
+  'instruments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** `isin:GB00…`, `crypto:BTC` or `<connector>:<its id>` (src/providers/instrument-key.ts). */
+    key: text('key').notNull().unique(),
+    kind: text('kind').$type<InstrumentKind>().notNull(),
+    name: text('name').notNull(),
+    symbol: text('symbol'),
+    isin: text('isin'),
+  },
+  (t) => [check('instruments_kind', oneOf(t.kind, INSTRUMENT_KINDS))],
+);
+
+const instrumentId = () =>
+  uuid('instrument_id')
+    .notNull()
+    .references(() => instruments.id);
+
+/** What an account holds now. */
+export const holdings = pgTable(
+  'holdings',
+  {
+    accountId: accountId(),
+    instrumentId: instrumentId(),
+    quantity: decimal('quantity').notNull(),
+    /** What was paid for the quantity held; null when unknown. */
+    costMinor: minor('cost_minor'),
+    valueMinor: minor('value_minor'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.instrumentId] }),
+    index('holdings_instrument').on(t.instrumentId),
+  ],
+);
+
+/** What an account held at the end of each day it was read. */
+export const holdingValues = pgTable(
+  'holding_values',
+  {
+    accountId: accountId(),
+    instrumentId: instrumentId(),
+    date: day('date').notNull(),
+    quantity: decimal('quantity').notNull(),
+    costMinor: minor('cost_minor'),
+    valueMinor: minor('value_minor'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.date, t.instrumentId] }),
+    index('holding_values_instrument').on(t.instrumentId, t.date),
+  ],
+);
+
+/** The whole account's value at the end of a day, cash included. */
+export const dailyValues = pgTable(
+  'daily_values',
+  {
+    accountId: accountId(),
+    date: day('date').notNull(),
+    valueMinor: minor('value_minor').notNull(),
+    /** The part of the value that is not invested; null when unknown. */
+    cashMinor: minor('cash_minor'),
+    source: text('source').$type<DataSource>().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.date] }),
+    check('daily_values_source', oneOf(t.source, DATA_SOURCES)),
+  ],
+);
+
+export const orders = pgTable(
+  'orders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: accountId(),
+    instrumentId: instrumentId(),
+    /** Unique in the account: the provider's order id, so a second read or file adds nothing. */
+    ref: text('ref').notNull(),
+    side: text('side').$type<OrderSide>().notNull(),
+    executedAt: instant('executed_at').notNull(),
+    quantity: decimal('quantity').notNull(),
+    unitPrice: decimal('unit_price').notNull(),
+    priceCurrency: text('price_currency').notNull(),
+    /** What it cost (buy) or brought in (sell), fees included. Never below zero. */
+    totalMinor: minor('total_minor').notNull(),
+    /** The part of the total that was fees and taxes; null when unknown. */
+    feesMinor: minor('fees_minor'),
+    source: text('source').$type<DataSource>().notNull(),
+  },
+  (t) => [
+    unique('orders_account_ref').on(t.accountId, t.ref),
+    index('orders_account_time').on(t.accountId, t.executedAt),
+    index('orders_instrument').on(t.instrumentId),
+    check('orders_side', oneOf(t.side, ORDER_SIDES)),
+    check('orders_source', oneOf(t.source, DATA_SOURCES)),
+    check('orders_currency', currencyShape(t.priceCurrency)),
+    check('orders_amounts', sql`${t.quantity} > 0 and ${t.totalMinor} >= 0`),
+  ],
+);
+
+/** Money in and out of an account that is not an order: payments, transfers, dividends, fees. */
+export const cashFlows = pgTable(
+  'cash_flows',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: accountId(),
+    ref: text('ref').notNull(),
+    kind: text('kind').$type<CashFlowKind>().notNull(),
+    /** Decides the tax year. */
+    date: day('date').notNull(),
+    /** Above zero into the account, below zero out of it. */
+    amountMinor: minor('amount_minor').notNull(),
+    /** What paid a dividend. */
+    instrumentId: uuid('instrument_id').references(() => instruments.id),
+    /** The other side of a transfer between two of the accounts here. */
+    counterpartId: uuid('counterpart_id').references((): AnyPgColumn => cashFlows.id, {
+      onDelete: 'set null',
+    }),
+    note: text('note'),
+    source: text('source').$type<DataSource>().notNull(),
+  },
+  (t) => [
+    unique('cash_flows_account_ref').on(t.accountId, t.ref),
+    index('cash_flows_account_date').on(t.accountId, t.date),
+    index('cash_flows_instrument').on(t.instrumentId),
+    index('cash_flows_counterpart').on(t.counterpartId),
+    check('cash_flows_kind', oneOf(t.kind, CASH_FLOW_KINDS)),
+    check('cash_flows_source', oneOf(t.source, DATA_SOURCES)),
+    check('cash_flows_amount', sql`${t.amountMinor} <> 0`),
+  ],
+);
+
+/** Closing prices from a price service, for holdings whose provider gives none. */
+export const prices = pgTable(
+  'prices',
+  {
+    instrumentId: instrumentId(),
+    date: day('date').notNull(),
+    price: decimal('price').notNull(),
+    currency: text('currency').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.instrumentId, t.date] }),
+    check('prices_currency', currencyShape(t.currency)),
+  ],
+);
+
+/** How much of `currency` one pound bought on a day. */
+export const fxRates = pgTable(
+  'fx_rates',
+  {
+    currency: text('currency').notNull(),
+    date: day('date').notNull(),
+    perPound: decimal('per_pound').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.currency, t.date] }),
+    check('fx_rates_currency', currencyShape(t.currency)),
+    check('fx_rates_positive', sql`${t.perPound} > 0`),
+  ],
+);

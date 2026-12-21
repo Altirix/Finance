@@ -1,0 +1,75 @@
+import {
+  checkPlaceholders,
+  envReader,
+  isLoopbackHost,
+  readChoice,
+  readDatabaseUrl,
+  readInt,
+  urlPassword,
+  type Env,
+  type Get,
+} from './env';
+
+export const LOG_LEVELS = ['debug', 'info', 'warn', 'error', 'silent'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
+export class ConfigError extends Error {
+  override name = 'ConfigError';
+  constructor(readonly issues: string[]) {
+    super(`Invalid configuration:\n${issues.map((i) => `  - ${i}`).join('\n')}`);
+  }
+}
+
+function databaseUrlOf(get: Get, issues: string[]): string {
+  const url = readDatabaseUrl(get, issues) ?? '';
+  checkPlaceholders(issues, [['DATABASE_URL', urlPassword(url)]]);
+  return url;
+}
+
+/** For the command line tools, which need the database and nothing else. */
+export function loadDatabaseConfig(env: Env): { databaseUrl: string } {
+  const issues: string[] = [];
+  const databaseUrl = databaseUrlOf(envReader(env), issues);
+  if (issues.length > 0) throw new ConfigError(issues);
+  return { databaseUrl };
+}
+
+/** An https origin with no path; http only for this machine. */
+function readOrigin(get: Get, issues: string[]): string {
+  const raw = get('PUBLIC_ORIGIN') ?? '';
+  const url = URL.canParse(raw) ? new URL(raw) : null;
+  const secure =
+    url?.protocol === 'https:' || (url?.protocol === 'http:' && isLoopbackHost(url.hostname));
+  if (url === null || !secure || url.origin !== raw.replace(/\/$/, '')) {
+    issues.push('PUBLIC_ORIGIN must be an https origin with no path, such as https://example.org');
+    return '';
+  }
+  return url.origin;
+}
+
+export interface ApiConfig {
+  databaseUrl: string;
+  host: string;
+  port: number;
+  logLevel: LogLevel;
+  /** Where the browser opens the app. */
+  publicOrigin: string;
+  /** Reverse proxies in front that each add their peer to X-Forwarded-For; 0: direct. */
+  trustedProxyHops: number;
+}
+
+/** Reads and checks the settings. Throws ConfigError that lists every problem. */
+export function loadConfig(env: Env): ApiConfig {
+  const issues: string[] = [];
+  const get = envReader(env);
+  const config = {
+    databaseUrl: databaseUrlOf(get, issues),
+    host: get('API_HOST') ?? '127.0.0.1',
+    port: readInt(get, issues, 'API_PORT', 8788, 1, 65535) ?? 0,
+    logLevel: readChoice(get, issues, 'LOG_LEVEL', LOG_LEVELS, 'info') ?? 'info',
+    publicOrigin: readOrigin(get, issues),
+    trustedProxyHops: readInt(get, issues, 'TRUSTED_PROXY_HOPS', 1, 0, 5) ?? 0,
+  };
+  if (issues.length > 0) throw new ConfigError(issues);
+  return config;
+}
