@@ -16,8 +16,15 @@ export interface SharePart {
 /** "33%", or "<1%" for a part too small to round up. */
 export const shareText = (share: number): string => (share === 0 ? '<1%' : `${share}%`);
 
+interface ShareBarProps {
+  label: string;
+  parts: readonly SharePart[];
+  /** Each part on its own line, with its amount. */
+  amounts?: boolean;
+}
+
 /** One whole split into its parts: a thin bar, then each part's name and percentage. */
-export function ShareBar({ label, parts }: { label: string; parts: readonly SharePart[] }) {
+export function ShareBar({ label, parts, amounts = false }: ShareBarProps) {
   return (
     <div className="share-bar">
       <div className="share-bar__track" aria-hidden="true">
@@ -30,11 +37,18 @@ export function ShareBar({ label, parts }: { label: string; parts: readonly Shar
           />
         ))}
       </div>
-      <ul className="share-bar__legend" aria-label={label}>
+      <ul
+        className={amounts ? 'share-bar__legend share-bar__legend--lines' : 'share-bar__legend'}
+        aria-label={label}
+      >
         {parts.map((part) => (
           <li key={part.id} className="share-bar__item">
-            <span className="share-bar__mark" aria-hidden="true" style={{ color: part.color }} />
-            {part.name} <span className="share-bar__share">{shareText(part.share)}</span>
+            <span className="share-bar__name">
+              <span className="share-bar__mark" aria-hidden="true" style={{ color: part.color }} />
+              {part.name}
+            </span>{' '}
+            {amounts ? <span className="share-bar__amount">{part.amountText} </span> : null}
+            <span className="share-bar__share">{shareText(part.share)}</span>
           </li>
         ))}
       </ul>

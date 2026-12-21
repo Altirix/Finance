@@ -98,9 +98,17 @@ html:has(.app-shell--sheet .form-actions) {
    the screen, so a bar with a top line reads as a box. It fades in over the content instead,
    in the page's colour. The modal panel is a card of its own and keeps its bar. */
 @media (min-width: 641px) {
-  .form-actions {
+  .form-actions,
+  .app-shell--sheet .form-actions {
     padding-top: var(--space-6);
     border-top: 0;
     background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-6));
+  }
+}
+
+/* On a desktop window the button follows the form, not the far bottom edge of a tall window. */
+@media (min-width: 960px) {
+  .app-shell--sheet .app-main .form-actions {
+    margin-top: 0;
   }
 }

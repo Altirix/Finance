@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { instrumentQuery } from '../api/queries';
 import { useParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
+import { Beside } from '../components/Beside';
 import { Card, LinkRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
@@ -77,46 +78,52 @@ function HoldingView(detail: InstrumentDetail) {
           baseName="Cost"
         />
       )}
-      {positions.length === 0 ? null : (
-        <Card id="facts" title="Your holding">
-          <Rows>
-            <Row label="Quantity">
-              <span className="split-line__amount">
-                {symbol === null ? quantity : `${quantity} ${symbol}`}
-              </span>
-            </Row>
-            <Row label="Cost">
-              {cost === null ? <span className="split-line__amount">Not known</span> : amount(cost)}
-            </Row>
-          </Rows>
-        </Card>
-      )}
-      <GainSplit
-        id="gains"
-        title="Gains"
-        sums={sumYears(gains.years)}
-        unrealised={{
-          amount: gains.unrealised,
-          note: gains.matched ? 'After HMRC’s share matching' : undefined,
-        }}
-        currency={currency}
-      />
-      <GainYears years={gains.years} currency={currency} />
-      {positions.length === 0 ? null : (
-        <Card id="held-in" title="Held in">
-          <Rows>
-            {positions.map((p) => (
-              <LinkRow
-                key={p.accountId}
-                to={`/accounts/${p.accountId}`}
-                label={p.accountName}
-                sub={p.quantity}
-                value={p.value === null ? 'No value' : amount(p.value)}
-              />
-            ))}
-          </Rows>
-        </Card>
-      )}
+      <Beside>
+        {positions.length === 0 ? null : (
+          <Card id="facts" title="Your holding">
+            <Rows>
+              <Row label="Quantity">
+                <span className="split-line__amount">
+                  {symbol === null ? quantity : `${quantity} ${symbol}`}
+                </span>
+              </Row>
+              <Row label="Cost">
+                {cost === null ? (
+                  <span className="split-line__amount">Not known</span>
+                ) : (
+                  amount(cost)
+                )}
+              </Row>
+            </Rows>
+          </Card>
+        )}
+        <GainSplit
+          id="gains"
+          title="Gains"
+          sums={sumYears(gains.years)}
+          unrealised={{
+            amount: gains.unrealised,
+            note: gains.matched ? 'After HMRC’s share matching' : undefined,
+          }}
+          currency={currency}
+        />
+        <GainYears years={gains.years} currency={currency} />
+        {positions.length === 0 ? null : (
+          <Card id="held-in" title="Held in">
+            <Rows>
+              {positions.map((p) => (
+                <LinkRow
+                  key={p.accountId}
+                  to={`/accounts/${p.accountId}`}
+                  label={p.accountName}
+                  sub={p.quantity}
+                  value={p.value === null ? 'No value' : amount(p.value)}
+                />
+              ))}
+            </Rows>
+          </Card>
+        )}
+      </Beside>
       <Orders orders={orders} currency={currency} />
     </div>
   );

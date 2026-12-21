@@ -1,0 +1,42 @@
+/* The figures at the end of a list row (components/RowFigures). */
+.row-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: var(--leading-snug);
+}
+
+/* In the main column of a wide window each figure has its own column: note, change, value. */
+@media (min-width: 1120px) {
+  .app-desk__main .plain-list .row-figures {
+    display: grid;
+    grid-template-columns: 8.5rem 9.75rem 7.5rem;
+    align-items: baseline;
+    justify-items: end;
+    gap: var(--space-3);
+  }
+
+  .app-desk__main .plain-list .row-figures > * {
+    grid-row: 1;
+  }
+
+  .app-desk__main .plain-list .row-figures__note {
+    grid-column: 1;
+  }
+
+  .app-desk__main .plain-list .row-figures__change {
+    grid-column: 2;
+  }
+
+  .app-desk__main .plain-list .row-figures__value {
+    grid-column: 3;
+  }
+
+  /* The columns take room from the name: a long one goes on a second line, not out of sight. */
+  .app-desk__main
+    .plain-list
+    .split-line__who:has(+ .link-row__value > .row-figures)
+    > .split-line__name {
+    white-space: normal;
+  }
+}
