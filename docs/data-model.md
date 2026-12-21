@@ -40,6 +40,8 @@ Three cases need care:
 - A move between providers is a transfer, not a withdrawal and a new payment. It uses no ISA allowance. When both accounts are here, `counterpart_id` links the two sides.
 - Amounts are signed: above zero is into the account, below zero is out of it.
 
+[gains.md](gains.md) shows how the sums use this.
+
 ## Which value wins
 
 `daily_values.source` says where a value came from. A value typed in by hand is never replaced by a connection, a file or a price. Otherwise the newest read of a day replaces the older one.

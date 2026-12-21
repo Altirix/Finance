@@ -1,9 +1,10 @@
 import { NavLink } from '../app/router';
-import { MoreIcon, WalletIcon } from './icons';
+import { HoldingsIcon, MoreIcon, WalletIcon } from './icons';
 
 /** The app's tabs. An account's own pages belong to Accounts. */
 const NAV_ITEMS = [
   { to: '/accounts', Icon: WalletIcon, label: 'Accounts' },
+  { to: '/holdings', Icon: HoldingsIcon, label: 'Holdings' },
   { to: '/more', Icon: MoreIcon, label: 'More' },
 ] as const;
 

@@ -1,11 +1,15 @@
+import { IsoDay } from '@finance/core';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { hasSession } from './auth/sessions';
 import type { Database } from './db/client';
+import { readTotalGrowth } from './db/growth';
 import { errorBody, Refusal } from './http/errors';
+import { readQuery } from './http/request';
 import type { Log } from './log';
 import { accountRoutes } from './routes/accounts';
+import { holdingRoutes } from './routes/holdings';
 import { sessionRoutes } from './routes/session';
 import { sameOriginOnly } from './security/cors';
 import { safeErrorLabel } from './security/safe-error';
@@ -46,6 +50,10 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     await next();
   });
   app.route('/v1/accounts', accountRoutes(deps));
+  app.route('/v1/holdings', holdingRoutes(deps));
+  app.get('/v1/growth', async (c) =>
+    c.json(await readTotalGrowth(deps.db, readQuery(c, 'from', IsoDay))),
+  );
 
   app.notFound((c) => c.json(errorBody('not_found', 'There is nothing here.'), 404));
   app.onError((err, c) => {

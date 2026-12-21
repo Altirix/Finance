@@ -17,48 +17,137 @@ const etf = (name: string, symbol: string): ProviderInstrument => ({
   localId: symbol,
 });
 
+const WORLD = etf('Example World ETF', 'EXWD');
+const UK = etf('Example UK Shares ETF', 'EXUK');
+const WEEKS = 60;
+/** Every fourth week 400 pounds goes in, and buys both funds. */
+const PAYMENT = 40_000;
+
+/** A price in pence that climbs with some bad weeks, the same on every run. */
+const priceOn = (week: number, start: number, climb: number, swing: number) =>
+  Math.round(
+    start * (1 + (climb * week) / WEEKS + swing * Math.sin(week / 4) * Math.cos(week / 9)),
+  );
+
+/** An ISA read every week for more than a year: payments, orders, dividends and holdings. */
+async function addIsaHistory(db: Database, accountId: string, today: string): Promise<void> {
+  const target = { accountId, provider: 'sample', source: 'file' as const };
+  const funds = [
+    { instrument: WORLD, start: 9_000, climb: 0.18, swing: 0.05, units: 60, cost: 540_000 },
+    { instrument: UK, start: 1_250, climb: 0.03, swing: 0.06, units: 280, cost: 350_000 },
+  ];
+  let cash = 20_000;
+  for (let week = 0; week <= WEEKS; week += 1) {
+    const date = dayBefore(today, (WEEKS - week) * 7);
+    const pays = week > 0 && week % 4 === 0;
+    if (pays) cash += PAYMENT;
+    const orders = funds.flatMap((fund) => {
+      const price = priceOn(week, fund.start, fund.climb, fund.swing);
+      const units = pays ? Math.floor(PAYMENT / 2 / price) : 0;
+      if (units === 0) return [];
+      const total = units * price;
+      fund.units += units;
+      fund.cost += total;
+      cash -= total;
+      return {
+        ref: `${fund.instrument.localId}-${week}`,
+        instrument: fund.instrument,
+        side: 'buy' as const,
+        executedAt: new Date(`${date}T10:00:00Z`),
+        quantity: String(units),
+        unitPrice: (price / 100).toFixed(2),
+        priceCurrency: 'GBP',
+        total,
+        fees: 0,
+      };
+    });
+    const dividend = week > 0 && week % 13 === 0 ? 3_150 : 0;
+    cash += dividend;
+    const items = funds.map((fund) => ({
+      instrument: fund.instrument,
+      quantity: String(fund.units),
+      cost: fund.cost,
+      value: fund.units * priceOn(week, fund.start, fund.climb, fund.swing),
+    }));
+    const flow = { date, instrument: null, note: null };
+    await recordAccountData(db, target, {
+      currency: 'GBP',
+      values: [{ date, total: items.reduce((sum, i) => sum + i.value, cash), cash }],
+      holdings: { date, items },
+      orders,
+      cashFlows: [
+        ...(pays
+          ? [{ ...flow, ref: `pay-${week}`, kind: 'contribution' as const, amount: PAYMENT }]
+          : []),
+        ...(dividend > 0
+          ? [
+              {
+                ...flow,
+                ref: `dividend-${week}`,
+                kind: 'dividend' as const,
+                amount: dividend,
+                instrument: UK,
+              },
+            ]
+          : []),
+      ],
+    });
+  }
+}
+
 export async function addSampleData(db: Database, today: string): Promise<void> {
-  const add = (name: string, institution: InstitutionId, type: AccountType, amount: number) =>
+  const add = (
+    name: string,
+    institution: InstitutionId,
+    type: AccountType,
+    amount: number,
+    daysAgo: number,
+  ) =>
     createAccount(db, {
       name,
       institution,
       type,
       currency: 'GBP',
-      value: { date: dayBefore(today, 60), amount },
+      value: { date: dayBefore(today, daysAgo), amount },
     });
 
-  const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 1_120_000);
-  const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 2_300_000);
-  await add('Fund account', 'investengine', 'general', 640_000);
-  await add('Coins', 'kraken', 'crypto', 215_000);
-  await add('Everyday', 'other', 'current', 125_000);
+  const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 910_000, WEEKS * 7);
+  const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 1_850_000, 330);
+  const funds = await add('Fund account', 'investengine', 'general', 640_000, 210);
+  const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
+  await add('Everyday', 'other', 'current', 125_000, 12);
+  await addIsaHistory(db, isa, today);
+
+  // A pension typed in every three months, with a payment each month.
+  await setManualValue(db, pension, dayBefore(today, 240), 1_968_000);
+  await setManualValue(db, pension, dayBefore(today, 150), 2_041_500);
   await setManualValue(db, pension, dayBefore(today, 30), 2_345_000);
   await recordAccountData(
     db,
-    { accountId: isa, provider: 'sample', source: 'file' },
+    { accountId: pension, provider: 'sample', source: 'file' },
     {
       currency: 'GBP',
-      values: [
-        { date: dayBefore(today, 30), total: 1_168_050, cash: 5_000 },
-        { date: today, total: 1_234_567, cash: 4_567 },
-      ],
+      cashFlows: Array.from({ length: 10 }, (_, i) => ({
+        ref: `pension-${i}`,
+        kind: i % 2 === 0 ? ('contribution' as const) : ('employer_contribution' as const),
+        date: dayBefore(today, 320 - i * 30),
+        amount: 32_000,
+        instrument: null,
+        note: null,
+      })),
+    },
+  );
+  await recordAccountData(
+    db,
+    { accountId: funds, provider: 'sample', source: 'file' },
+    {
+      currency: 'GBP',
+      values: [{ date: dayBefore(today, 60), total: 662_400, cash: 0 }],
       holdings: {
-        date: today,
-        items: [
-          {
-            instrument: etf('Example World ETF', 'EXWD'),
-            quantity: '82.5',
-            cost: 760_000,
-            value: 850_000,
-          },
-          {
-            instrument: etf('Example UK Shares ETF', 'EXUK'),
-            quantity: '310.25',
-            cost: 395_000,
-            value: 380_000,
-          },
-        ],
+        date: dayBefore(today, 60),
+        items: [{ instrument: WORLD, quantity: '64.25', cost: null, value: 662_400 }],
       },
     },
   );
+  await setManualValue(db, coins, dayBefore(today, 5), 189_400);
 }

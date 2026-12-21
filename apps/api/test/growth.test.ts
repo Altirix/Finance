@@ -1,0 +1,174 @@
+import { AccountGrowth, InstrumentDetail, PositionList, TotalGrowth } from '@finance/core';
+import { createHash } from 'node:crypto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createAccount } from '../src/db/accounts';
+import type { Database } from '../src/db/client';
+import { recordAccountData } from '../src/db/record';
+import { sessions } from '../src/db/schema/index';
+import type { AccountData, ProviderInstrument, ProviderOrder } from '../src/providers/types';
+import { openBrowser, openTestDb, SAMPLE_ACCOUNT } from './support';
+
+const FUND: ProviderInstrument = {
+  kind: 'fund',
+  name: 'Example Fund',
+  symbol: null,
+  isin: 'GB00EXAMPL12',
+  localId: 'fund-1',
+};
+const OTHER: ProviderInstrument = { ...FUND, name: 'Other Fund', isin: null, localId: 'fund-2' };
+
+let db: Database;
+let browser: ReturnType<typeof openBrowser>;
+beforeEach(async () => {
+  db = await openTestDb();
+  browser = openBrowser(db);
+  await db.insert(sessions).values({
+    tokenHash: createHash('sha256').update('test-token').digest('hex'),
+    createdAt: new Date('2026-12-21T00:00:00Z'),
+    expiresAt: new Date('2027-01-20T00:00:00Z'),
+  });
+  browser.setCookie('__Host-finance=test-token');
+});
+
+const get = async (path: string) => (await browser.send('GET', path)).json;
+const total = async (query = '') => TotalGrowth.parse(await get(`/growth${query}`));
+const add = (change: Partial<typeof SAMPLE_ACCOUNT> = {}) =>
+  createAccount(db, { ...SAMPLE_ACCOUNT, ...change });
+const record = (
+  accountId: string,
+  data: Omit<AccountData, 'currency'>,
+  source: 'file' | 'prices' = 'file',
+) => recordAccountData(db, { accountId, provider: 'one', source }, { currency: 'GBP', ...data });
+const held = (date: string, value: number | null, cost: number | null, quantity = '10') => ({
+  holdings: { date, items: [{ instrument: FUND, quantity, cost, value }] },
+});
+const order = (change: Partial<ProviderOrder>): ProviderOrder => ({
+  ref: 'one',
+  instrument: FUND,
+  side: 'buy',
+  executedAt: new Date('2026-12-02T10:00:00Z'),
+  quantity: '10',
+  unitPrice: '50',
+  priceCurrency: 'GBP',
+  total: 50_000,
+  fees: 0,
+  ...change,
+});
+
+describe('growth', () => {
+  it('keeps payments apart from growth, in one account and in the total', async () => {
+    const id = await add();
+    await add({ name: 'Second' });
+    await record(id, {
+      values: [{ date: '2026-12-20', total: 153_000, cash: 0 }],
+      cashFlows: [
+        {
+          ref: 'pay',
+          kind: 'contribution',
+          date: '2026-12-02',
+          amount: 50_000,
+          instrument: null,
+          note: null,
+        },
+      ],
+    });
+    const { growth } = AccountGrowth.parse(await get(`/accounts/${id}/growth`));
+    expect(growth?.summary).toMatchObject({ paidIn: 50_000, gain: 3_000, hasPayments: true });
+    expect(growth?.summary.returned).toBeCloseTo(0.02, 10);
+
+    const all = await total();
+    expect(all.growth?.summary).toMatchObject({ start: 200_000, gain: 3_000, value: 253_000 });
+    expect(all.accounts.map((a) => a.summary.gain)).toEqual([3_000, 0]);
+    expect((await total('?from=2026-12-20')).growth?.summary.gain).toBe(0);
+  });
+
+  it('leaves out bank accounts and other currencies', async () => {
+    const bank = await add({ type: 'current' });
+    await add({ currency: 'USD' });
+    expect(await total()).toEqual({ growth: null, accounts: [] });
+    expect(await get(`/accounts/${bank}/growth`)).toEqual({ growth: null });
+  });
+
+  it('counts orders as payments for values made from prices with no cash', async () => {
+    const id = await add({ value: { date: '2026-11-01', amount: 1 } });
+    await browser.send('DELETE', `/accounts/${id}/values/2026-11-01`);
+    await record(
+      id,
+      {
+        values: [
+          { date: '2026-12-01', total: 100_000, cash: null },
+          { date: '2026-12-02', total: 151_000, cash: null },
+        ],
+        orders: [order({ fees: 100 })],
+      },
+      'prices',
+    );
+    const { growth } = AccountGrowth.parse(await get(`/accounts/${id}/growth`));
+    expect(growth?.summary).toMatchObject({ paidIn: 50_000, gain: 1_000, costs: 100 });
+  });
+
+  it('refuses a wrong day and an unknown account', async () => {
+    expect((await browser.send('GET', '/growth?from=soon')).status).toBe(400);
+    const none = '00000000-0000-4000-8000-000000000000';
+    expect((await browser.send('GET', `/accounts/${none}/growth`)).status).toBe(404);
+    expect((await browser.send('GET', `/holdings/${none}`)).status).toBe(404);
+    expect((await openBrowser(db).send('GET', '/growth')).status).toBe(401);
+    expect((await openBrowser(db).send('GET', '/holdings')).status).toBe(401);
+  });
+});
+
+describe('holdings', () => {
+  const positions = async () => PositionList.parse(await get('/holdings')).positions;
+  const instrument = async () => {
+    const id = (await positions()).find((p) => p.name === FUND.name)?.instrumentId;
+    return InstrumentDetail.parse(await get(`/holdings/${id}`));
+  };
+
+  it('works out a missing cost from the orders', async () => {
+    const id = await add();
+    await record(id, { ...held('2026-12-10', 60_000, null), orders: [order({})] });
+    expect(await positions()).toMatchObject([
+      { accountName: 'Sample ISA', quantity: '10', cost: 50_000, value: 60_000 },
+    ]);
+    await record(id, held('2026-12-11', 60_000, null, '11'));
+    expect(await positions()).toMatchObject([{ cost: null }]);
+  });
+
+  it('adds up one fund over the accounts that hold it', async () => {
+    const [a, b] = [await add(), await add({ name: 'Second' })];
+    const dollars = await add({ name: 'Dollars', currency: 'USD' });
+    await record(a, { ...held('2026-12-01', 50_000, 40_000), orders: [order({})] });
+    await record(b, held('2026-12-05', 7_000, 6_000, '1'));
+    await record(a, held('2026-12-10', 55_000, 40_000));
+    await record(b, held('2026-12-11', null, null, '1'));
+    await recordAccountData(
+      db,
+      { accountId: dollars, provider: 'one', source: 'file' },
+      { currency: 'USD', ...held('2026-12-10', 1, 1) },
+    );
+    const detail = await instrument();
+    expect(detail).toMatchObject({ currency: 'GBP', orders: [{ date: '2026-12-02' }] });
+    expect(detail.positions.map((p) => p.accountName)).toEqual(['Sample ISA', 'Second']);
+    expect(detail.history).toEqual([
+      { date: '2026-12-01', value: 50_000, cost: 40_000 },
+      { date: '2026-12-05', value: 57_000, cost: 46_000 },
+      { date: '2026-12-10', value: 62_000, cost: 46_000 },
+      { date: '2026-12-11', value: 62_000, cost: 46_000 },
+    ]);
+  });
+
+  it('ends the history when the fund was sold', async () => {
+    const id = await add();
+    await record(id, held('2026-12-01', 50_000, 40_000));
+    const other = { instrument: OTHER, quantity: '1', cost: null, value: 1_000 };
+    const key = (await positions())[0]?.instrumentId;
+    await record(id, { holdings: { date: '2026-12-05', items: [other] } });
+    await record(id, { holdings: { date: '2026-12-08', items: [] } });
+    const detail = InstrumentDetail.parse(await get(`/holdings/${key}`));
+    expect(detail.positions).toEqual([]);
+    expect(detail.history).toEqual([
+      { date: '2026-12-01', value: 50_000, cost: 40_000 },
+      { date: '2026-12-05', value: 0, cost: 0 },
+    ]);
+  });
+});

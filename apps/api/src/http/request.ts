@@ -22,3 +22,12 @@ export function readParam<T>(c: Context, name: string, schema: z.ZodType<T>): T 
   if (!parsed.success) throw new Refusal(404, 'not_found', 'There is nothing here.');
   return parsed.data;
 }
+
+/** A query value checked against `schema`, or null when it is left out. */
+export function readQuery<T>(c: Context, name: string, schema: z.ZodType<T>): T | null {
+  const raw = c.req.query(name);
+  if (raw === undefined) return null;
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) throw new Refusal(400, 'invalid_request', `Check: ${name}`);
+  return parsed.data;
+}

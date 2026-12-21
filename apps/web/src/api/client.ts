@@ -1,8 +1,12 @@
 import {
   AccountDetail,
+  AccountGrowth,
   AccountList,
   ErrorAnswer,
+  InstrumentDetail,
+  PositionList,
   SessionState,
+  TotalGrowth,
   type AccountChange,
   type ErrorCode,
   type NewAccount,
@@ -37,6 +41,8 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
 const read = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
   schema.parse(await (await send('GET', path)).json());
 
+const since = (from: string | null) => (from === null ? '' : `?from=${from}`);
+
 const accountPath = (id: string) => `/accounts/${encodeURIComponent(id)}`;
 
 export const api = {
@@ -45,6 +51,11 @@ export const api = {
   signOut: () => send('DELETE', '/session'),
   accounts: async () => (await read('/accounts', AccountList)).accounts,
   account: (id: string) => read(accountPath(id), AccountDetail),
+  growth: (from: string | null) => read(`/growth${since(from)}`, TotalGrowth),
+  accountGrowth: async (id: string, from: string | null) =>
+    (await read(`${accountPath(id)}/growth${since(from)}`, AccountGrowth)).growth,
+  positions: async () => (await read('/holdings', PositionList)).positions,
+  instrument: (id: string) => read(`/holdings/${encodeURIComponent(id)}`, InstrumentDetail),
   addAccount: async (account: NewAccount) =>
     z.object({ id: z.string() }).parse(await (await send('POST', '/accounts', account)).json()).id,
   changeAccount: (id: string, change: AccountChange) => send('PATCH', accountPath(id), change),
@@ -67,7 +78,7 @@ export function problemText(error: unknown): string {
     case 'date_in_future':
       return 'The date is in the future.';
     case 'not_found':
-      return 'This account no longer exists.';
+      return 'This no longer exists.';
     default:
       return 'That did not work. Try again.';
   }

@@ -1,0 +1,129 @@
+import {
+  addDecimals,
+  holdingGain,
+  HOME_CURRENCY,
+  sharesOf,
+  sumKnown,
+  type InstrumentKind,
+  type Position,
+} from '@finance/core';
+import { useQuery } from '@tanstack/react-query';
+import { positionsQuery } from '../api/queries';
+import { AmountHero, Money } from '../components/AmountHero';
+import { List, Rows } from '../components/Card';
+import { EmptyState } from '../components/EmptyState';
+import { HoldingsIcon } from '../components/icons';
+import { formatAmount } from '../components/money';
+import { PageHeader } from '../components/PageHeader';
+import { shareText } from '../components/ShareBar';
+import { Change } from './GrowthParts';
+import { HoldingRow } from './HoldingRow';
+import { LoadProblem, Skeleton } from './parts';
+
+const KIND_GROUPS: readonly { id: string; name: string; kinds: readonly InstrumentKind[] }[] = [
+  { id: 'funds', name: 'Funds and ETFs', kinds: ['fund', 'etf'] },
+  { id: 'shares', name: 'Shares', kinds: ['share'] },
+  { id: 'coins', name: 'Crypto', kinds: ['crypto'] },
+  { id: 'others', name: 'Bonds and other', kinds: ['bond', 'other'] },
+];
+
+/** The same fund in two accounts is one row. Its cost is unknown when it is in one of them. */
+function byInstrument(positions: readonly Position[]) {
+  const ids = [...new Set(positions.map((p) => p.instrumentId))];
+  return ids
+    .flatMap((id) => {
+      const parts = positions.filter((p) => p.instrumentId === id);
+      const [first] = parts;
+      if (first === undefined) return [];
+      return {
+        ...first,
+        quantity: addDecimals(parts.map((p) => p.quantity)),
+        cost: sumKnown(parts.map((p) => p.cost)),
+        value: sumKnown(parts.map((p) => p.value)),
+      };
+    })
+    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+}
+
+export function Holdings() {
+  const positions = useQuery(positionsQuery);
+  return (
+    <section aria-labelledby="screen-title">
+      <PageHeader title="Holdings" />
+      {positions.data !== undefined ? (
+        <HoldingList positions={positions.data} />
+      ) : positions.isError ? (
+        <LoadProblem error={positions.error} onRetry={() => void positions.refetch()} />
+      ) : (
+        <Skeleton />
+      )}
+    </section>
+  );
+}
+
+function HoldingList({ positions }: { positions: readonly Position[] }) {
+  const held = byInstrument(positions.filter((p) => p.currency === HOME_CURRENCY));
+  if (held.length === 0) {
+    return (
+      <EmptyState
+        icon={<HoldingsIcon />}
+        title="No holdings yet"
+        text="The funds, shares and coins of an account show here once they come in from its provider or a file."
+      />
+    );
+  }
+  const shares = sharesOf(held.map((h) => h.value ?? 0));
+  const shareOf = new Map(held.map((h, i) => [h.instrumentId, shares[i] ?? null]));
+  const total = held.reduce((sum, h) => sum + (h.value ?? 0), 0);
+  // The gain of the ones with a cost, so one unknown cost does not hide all the others.
+  const known = held.filter((h) => holdingGain(h) !== null);
+  const gain = holdingGain({
+    cost: sumKnown(known.map((h) => h.cost)),
+    value: sumKnown(known.map((h) => h.value)),
+  });
+  const unknown = held.length - known.length;
+  const foreign = positions.some((p) => p.currency !== HOME_CURRENCY);
+  return (
+    <div className="stack">
+      <AmountHero
+        label="Value of holdings"
+        sub={
+          known.length === 0 || gain === null ? undefined : (
+            <>
+              <Change amount={gain.gain} currency={HOME_CURRENCY} returned={gain.returned} /> on
+              what you paid{unknown === 0 ? '' : `, without ${unknown} of unknown cost or value`}
+            </>
+          )
+        }
+      >
+        <Money text={formatAmount(total, HOME_CURRENCY)} />
+      </AmountHero>
+      {KIND_GROUPS.map(({ id, name, kinds }) => {
+        const rows = held.filter((h) => kinds.includes(h.kind));
+        if (rows.length === 0) return null;
+        return (
+          <List key={id} id={`kind-${id}`} title={name}>
+            <Rows>
+              {rows.map((h) => {
+                const share = shareOf.get(h.instrumentId) ?? null;
+                return (
+                  <HoldingRow
+                    key={h.instrumentId}
+                    holding={h}
+                    currency={HOME_CURRENCY}
+                    note={share === null || held.length < 2 ? undefined : shareText(share)}
+                  />
+                );
+              })}
+            </Rows>
+          </List>
+        );
+      })}
+      {foreign ? (
+        <p className="empty-line">
+          Accounts in another currency show their holdings on their own page.
+        </p>
+      ) : null}
+    </div>
+  );
+}

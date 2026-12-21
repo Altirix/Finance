@@ -1,4 +1,4 @@
-import { QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
 import { api, ApiError } from './client';
 
 /** What the screens read, kept between screens and read again when it may have changed. */
@@ -6,6 +6,30 @@ export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.s
 export const accountsQuery = queryOptions({ queryKey: ['accounts'], queryFn: api.accounts });
 export const accountQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) });
+
+/*
+ * Everything below is worked out from the accounts. Its keys start with the key of the accounts, so
+ * `accountsChanged` and signing out reach it too.
+ */
+/** `from` is the first day of the period; the last period stays on screen while a new one loads. */
+export const growthQuery = (from: string | null) =>
+  queryOptions({
+    queryKey: ['accounts', 'growth', from],
+    queryFn: () => api.growth(from),
+    placeholderData: keepPreviousData,
+  });
+export const accountGrowthQuery = (id: string, from: string | null) =>
+  queryOptions({
+    queryKey: ['accounts', id, 'growth', from],
+    queryFn: () => api.accountGrowth(id, from),
+    placeholderData: keepPreviousData,
+  });
+export const positionsQuery = queryOptions({
+  queryKey: ['accounts', 'holdings'],
+  queryFn: api.positions,
+});
+export const instrumentQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
 
 const RETRIES = 2;
 

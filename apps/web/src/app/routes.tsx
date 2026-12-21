@@ -1,6 +1,8 @@
 import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
+import { HoldingPage } from '../screens/HoldingPage';
+import { Holdings } from '../screens/Holdings';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
 import { SignedInOnly } from './App';
@@ -22,6 +24,8 @@ export const routes: RouteObject[] = [
           { path: '/accounts/new', element: <AccountForm /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
+          { path: '/holdings', element: <Holdings /> },
+          { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/more', element: <More /> },
           { path: '*', element: <NotFound /> },
         ],
