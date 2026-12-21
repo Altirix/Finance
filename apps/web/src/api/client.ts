@@ -12,6 +12,7 @@ import {
   type NewTransfer,
   type NewValues,
   type PaymentChange,
+  type TaxBandChange,
   type TaxYearChange,
 } from '@finance/core';
 import { z } from 'zod';
@@ -72,6 +73,8 @@ export const api = {
   allowances: (year: number | null) =>
     read(year === null ? '/allowances' : `/allowances/${year}`, AllowanceAnswer),
   setTaxYear: (year: number, change: TaxYearChange) => send('PUT', `/allowances/${year}`, change),
+  setTaxBand: (year: number, change: TaxBandChange) =>
+    send('PUT', `/allowances/${year}/tax-band`, change),
 };
 
 /** What to tell the person when a step failed. */

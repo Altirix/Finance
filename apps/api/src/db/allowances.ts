@@ -1,9 +1,11 @@
 import {
   FIRST_TAX_YEAR,
   summarizeAllowances,
+  summarizeInterest,
   taxYearOf,
   taxYearStart,
   type AllowanceAnswer,
+  type TaxBand,
   type TaxYearChange,
 } from '@finance/core';
 import { and, asc, eq, gte, inArray } from 'drizzle-orm';
@@ -44,11 +46,13 @@ export async function readAllowances(
           'tax_relief',
           'government_bonus',
           'transfer_in',
+          'interest',
         ]),
       ),
     );
+  const yearRows = await db.select().from(taxYears);
   const facts = new Map(
-    (await db.select().from(taxYears)).map((row) => [
+    yearRows.map((row) => [
       row.year,
       {
         pensionLimit: row.pensionLimit,
@@ -67,6 +71,12 @@ export async function readAllowances(
     years: Array.from({ length: current - first + 1 }, (_, i) => current - i),
     facts: facts.get(year) ?? { pensionLimit: 'standard', taperedLimit: null, pensionTotal: null },
     summary: summarizeAllowances(year, accountRows, flows, facts),
+    interest: summarizeInterest(
+      year,
+      accountRows,
+      flows,
+      yearRows.find((row) => row.year === year)?.taxBand ?? null,
+    ),
   };
 }
 
@@ -80,4 +90,16 @@ export async function setTaxYear(db: Database, year: number, change: TaxYearChan
     .insert(taxYears)
     .values({ year, ...row })
     .onConflictDoUpdate({ target: taxYears.year, set: row });
+}
+
+/** Kept apart from the pension facts, so saving one never changes the other. */
+export async function setTaxBand(
+  db: Database,
+  year: number,
+  taxBand: TaxBand | null,
+): Promise<void> {
+  await db
+    .insert(taxYears)
+    .values({ year, pensionLimit: 'standard', taxBand })
+    .onConflictDoUpdate({ target: taxYears.year, set: { taxBand } });
 }

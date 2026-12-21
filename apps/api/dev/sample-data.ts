@@ -32,7 +32,8 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 2_300_000);
   const oldPension = await add('Old pension', 'other', 'pension_workplace', 410_000);
   const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 512_000);
-  await add('Fund account', 'investengine', 'general', 640_000);
+  const general = await add('Fund account', 'investengine', 'general', 640_000);
+  const savings = await add('Rainy day savings', 'other', 'savings', 1_450_000);
   await add('Coins', 'kraken', 'crypto', 215_000);
   await add('Everyday', 'other', 'current', 125_000);
   await setManualValue(db, pension, dayBefore(today, 30), 2_755_000);
@@ -57,6 +58,23 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await addPayments(db, lifetime, {
     date: dayBefore(today, 10),
     payments: [{ kind: 'government_bonus', amount: 25_000 }],
+  });
+  for (const [days, amount] of [
+    [160, 5_310],
+    [130, 5_335],
+    [100, 5_358],
+    [70, 5_382],
+    [40, 5_407],
+    [10, 5_431],
+  ] as const) {
+    await addPayments(db, savings, {
+      date: dayBefore(today, days),
+      payments: [{ kind: 'interest', amount }],
+    });
+  }
+  await addPayments(db, general, {
+    date: dayBefore(today, 20),
+    payments: [{ kind: 'interest', amount: 1_264 }],
   });
   await addTransfer(db, {
     from: { accountId: oldPension, date: dayBefore(today, 35) },

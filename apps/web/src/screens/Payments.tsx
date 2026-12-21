@@ -1,11 +1,12 @@
 import {
   accountGroupOf,
   basicRateRelief,
+  hasTaxableInterest,
   isMoneyOut,
   paymentKindsOf,
   type Account,
   type Payment,
-  type PaymentKind,
+  type EntryKind,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
@@ -26,6 +27,7 @@ import { otherSide, paymentKindName } from './payment-text';
 import '../styles/details-card.css';
 
 const PAYMENTS_SHOWN = 6;
+const INTEREST_SHOWN = 3;
 
 /** What was paid in, added and moved. Nothing is drawn while there is none. */
 export function PaymentsCard({
@@ -36,15 +38,63 @@ export function PaymentsCard({
   onOpen: (payment: Payment) => void;
 }) {
   const payments = useQuery(paymentsQuery(account.id));
-  const [all, setAll] = useState(false);
   if (payments.isError) {
     return <LoadProblem error={payments.error} onRetry={() => void payments.refetch()} />;
   }
-  const rows = payments.data ?? [];
+  const rows = (payments.data ?? []).filter((p) => p.kind !== 'interest');
   if (rows.length === 0) return null;
-  const shown = all ? rows : rows.slice(0, PAYMENTS_SHOWN);
   return (
     <Card id="payments" title="Payments">
+      <PaymentRows account={account} rows={rows} count={PAYMENTS_SHOWN} onOpen={onOpen} />
+    </Card>
+  );
+}
+
+/**
+ * Interest on its own, as some accounts pay it every day. It is always here for an account whose
+ * interest can be taxed, with a way to add it.
+ */
+export function InterestCard({
+  account,
+  onOpen,
+  onAdd,
+}: {
+  account: Account;
+  onOpen: (payment: Payment) => void;
+  onAdd: () => void;
+}) {
+  // PaymentsCard reads the same list and says so when it cannot be loaded.
+  const rows = (useQuery(paymentsQuery(account.id)).data ?? []).filter(
+    (p) => p.kind === 'interest',
+  );
+  const taxable = hasTaxableInterest(account.type);
+  if (rows.length === 0 && !taxable) return null;
+  return (
+    <Card id="interest" title="Interest">
+      <PaymentRows account={account} rows={rows} count={INTEREST_SHOWN} onOpen={onOpen} />
+      {taxable ? (
+        <button type="button" className="button button--ghost" onClick={onAdd}>
+          Add interest
+        </button>
+      ) : null}
+    </Card>
+  );
+}
+
+interface PaymentRowsProps {
+  account: Account;
+  rows: readonly Payment[];
+  /** How many are shown before the rest is asked for. */
+  count: number;
+  onOpen: (payment: Payment) => void;
+}
+
+function PaymentRows({ account, rows, count, onOpen }: PaymentRowsProps) {
+  const [all, setAll] = useState(false);
+  if (rows.length === 0) return null;
+  const shown = all ? rows : rows.slice(0, count);
+  return (
+    <>
       <Rows>
         {shown.map((payment) => {
           const other = otherSide(payment);
@@ -75,7 +125,7 @@ export function PaymentsCard({
           Show all {rows.length}
         </button>
       )}
-    </Card>
+    </>
   );
 }
 
@@ -85,14 +135,20 @@ interface SheetProps {
   onDone: (message: string) => void;
 }
 
-/** Adds a payment, or corrects or removes one. */
-export function PaymentSheet({ payment, ...props }: SheetProps & { payment: Payment | null }) {
+interface OneSheetProps extends SheetProps {
+  payment: Payment | null;
+  /** The kind a new one starts with. */
+  newKind: EntryKind;
+}
+
+/** Adds a payment or interest, or corrects or removes one. */
+export function PaymentSheet({ payment, newKind, ...props }: OneSheetProps) {
   const pension = accountGroupOf(props.account.type) === 'pensions';
   if (payment === null && pension) return <PensionPaymentSheet {...props} />;
   if (payment !== null && payment.counterpart !== null) {
     return <LinkedTransferSheet {...props} payment={payment} />;
   }
-  return <OnePaymentSheet {...props} payment={payment} />;
+  return <OnePaymentSheet {...props} payment={payment} newKind={newKind} />;
 }
 
 function DateCard(props: { value: string; error: string | null; onChange: (day: string) => void }) {
@@ -132,6 +188,12 @@ function RemoveButton({
   payment: Payment;
   onDone: (message: string) => void;
 }) {
+  const what =
+    payment.counterpart !== null
+      ? 'Transfer'
+      : payment.kind === 'interest'
+        ? 'Interest'
+        : 'Payment';
   return (
     <button
       type="button"
@@ -141,34 +203,30 @@ function RemoveButton({
         form.run(async () => {
           await api.deletePayment(account.id, payment.id);
           await accountsChanged();
-          onDone(payment.counterpart === null ? 'Payment removed.' : 'Transfer removed.');
+          onDone(`${what} removed.`);
         })
       }
     >
-      {payment.counterpart === null ? 'Remove this payment' : 'Remove this transfer'}
+      Remove this {what.toLowerCase()}
     </button>
   );
 }
 
-function OnePaymentSheet({
-  account,
-  payment,
-  onClose,
-  onDone,
-}: SheetProps & { payment: Payment | null }) {
+function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneSheetProps) {
   const titleId = useId();
   const { currency } = account;
   const usual = paymentKindsOf(account.type);
   // A connection or file can take a transfer for a payment, so an existing one can become either.
-  const kinds: PaymentKind[] =
+  const kinds: EntryKind[] =
     payment === null
       ? [...usual]
-      : [...new Set<PaymentKind>([...usual, 'transfer_in', 'transfer_out', payment.kind])];
-  const [kind, setKind] = useState<PaymentKind>(payment?.kind ?? 'contribution');
+      : [...new Set<EntryKind>([...usual, 'transfer_in', 'transfer_out', payment.kind])];
+  const [kind, setKind] = useState<EntryKind>(payment?.kind ?? newKind);
   const [text, setText] = useState(
     payment === null ? '' : amountToInputText(Math.abs(payment.amount), currency),
   );
   const [date, setDate] = useState(payment?.date ?? today());
+  const what = kind === 'interest' ? 'interest' : 'payment';
   const amount = readAmount(text, currency);
   const amountError = amount.error ?? (amount.amount > 0 ? null : 'Enter an amount above zero');
   const badDay = dayError(date, today());
@@ -183,7 +241,7 @@ function OnePaymentSheet({
         await api.changePayment(account.id, payment.id, { kind, date, amount: signed });
       }
       await accountsChanged();
-      onDone('Payment saved.');
+      onDone(kind === 'interest' ? 'Interest saved.' : 'Payment saved.');
     };
   });
   const modal = useModal(onClose, form.busy);
@@ -192,7 +250,7 @@ function OnePaymentSheet({
     <BottomSheet
       modal={modal}
       titleId={titleId}
-      title={payment === null ? 'Add payment' : 'Edit payment'}
+      title={`${payment === null ? 'Add' : 'Edit'} ${what}`}
       closeLabel="Close"
       busy={form.busy}
       onClose={onClose}
@@ -223,6 +281,12 @@ function OnePaymentSheet({
         <FieldProblems
           problems={problemsOf([{ id: 'payment-date', value: date, error: dayProblem }])}
         />
+        {kind === 'interest' && hasTaxableInterest(account.type) ? (
+          <p className="text-meta">
+            Use the amount before tax and the day it was paid. One total for a tax year works too,
+            with a date in that year. For a joint account, enter only your share.
+          </p>
+        ) : null}
         <SaveButton form={form} />
         {payment?.removable === true ? (
           <RemoveButton form={form} account={account} payment={payment} onDone={onDone} />

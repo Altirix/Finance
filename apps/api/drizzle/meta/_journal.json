@@ -15,6 +15,13 @@
       "when": 1797891388400,
       "tag": "0001_allowances",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797894061034,
+      "tag": "0002_savings_interest",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ export * from './allowances';
 export * from './api/index';
 export * from './dates';
 export * from './decimal';
+export * from './interest';
 export * from './ledger';
 export * from './lookup';
 export * from './money/index';

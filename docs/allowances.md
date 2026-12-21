@@ -25,3 +25,16 @@ Checked on 21 December 2026: [pension rates](https://www.gov.uk/government/publi
 - Unused allowance of the three years before can be added, [this year first, then the oldest](https://gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm055100). A year that went over its own limit already used some of the years before it.
 - An earlier year counts only after the person gives its total. The app cannot know that every payment is recorded, or that they were in a pension that year, and showing too much room could cost them tax.
 - A lower limit is set by the person: `tapered` for a high income, with their own amount, or `drawn` after taking taxable money from a pension. With `drawn` nothing is carried forward to or from that year. The full rule has a second allowance for defined benefit pensions, which the app does not cover.
+
+## Interest
+
+The sums are in [`packages/core/src/interest.ts`](../packages/core/src/interest.ts).
+
+- Every `interest` above zero in a general, savings or current account counts, on the day it was paid. ISAs and pensions are free of tax. Crypto rewards are stored as `interest` too, but the savings allowance does not cover them.
+- The [personal savings allowance](https://www.gov.uk/apply-tax-free-interest-on-savings/how-much-is-tax-free) is £1,000 at the basic rate, £500 at the higher rate and nothing at the additional rate. The person chooses the band for each tax year, because the app does not know their income. Until then no allowance is shown.
+- Interest charged, such as on an overdraft, is [not taken off](https://www.litrg.org.uk/savings-property/tax-savings-and-investments/tax-savings-income).
+- With other income under £17,570, part or all of the £5,000 starting rate for savings can apply as well, and an unused personal allowance covers interest too. The app says so but does not work it out.
+- Interest in another currency is not in the total. The screen says when there is some.
+- A bond fund can pay out interest that its platform calls a dividend. It is taxed as interest, but the app leaves it out.
+
+Checked on 21 December 2026. The [tax rates on savings rise in April 2027](https://taxscape.deloitte.com/uk-budget/budget-2026/measures-budget-2026/savings-and-property-income-tax-rate-increases.aspx), but this allowance stays the same.
