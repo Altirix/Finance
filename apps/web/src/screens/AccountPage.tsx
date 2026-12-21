@@ -13,11 +13,11 @@ import { Link, useNavigate, useParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { BottomSheet } from '../components/BottomSheet';
-import { Card, Row, Rows, RowGroup, ActionRow } from '../components/Card';
+import { Card, NavRow, Row, Rows, RowGroup, ActionRow } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { EditIcon, PlusIcon, TrashIcon } from '../components/icons';
+import { ChartIcon, EditIcon, PlusIcon, TrashIcon, UploadIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
@@ -28,6 +28,9 @@ import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
 import { LoadProblem, Skeleton } from './parts';
 import '../styles/details-card.css';
+
+/** The providers whose exported files the app can read. */
+const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine']);
 
 /** Older values stay closed until asked for: an account read daily has hundreds. */
 const VALUES_SHOWN = 10;
@@ -143,6 +146,20 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         </Card>
       )}
       <RowGroup id="manage" heading="Manage">
+        {FILE_INSTITUTIONS.has(account.institution) ? (
+          <>
+            <li>
+              <NavRow
+                Icon={UploadIcon}
+                label="Import files"
+                to={`/accounts/${account.id}/import`}
+              />
+            </li>
+            <li>
+              <NavRow Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
+            </li>
+          </>
+        ) : null}
         <li>
           <ActionRow
             Icon={TrashIcon}

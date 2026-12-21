@@ -90,6 +90,67 @@ export const AccountDetail = z.object({
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
 
+/** What a file import did, or would do when it is only a preview. */
+export const ImportReport = z.object({
+  files: z.array(
+    z.object({
+      name: z.string(),
+      /** Such as "AJ Bell transaction history". */
+      kind: z.string(),
+      from: IsoDay.nullable(),
+      to: IsoDay.nullable(),
+      /** Rows that are left out because the app does not know their kind. */
+      skipped: z.array(z.object({ line: z.int(), text: z.string() })),
+    }),
+  ),
+  /** `known`: already stored, so nothing is added. */
+  orders: z.object({ added: z.int(), known: z.int() }),
+  /** `typed`: left out, because the same payment was typed in by hand. */
+  cashFlows: z.object({ added: z.int(), known: z.int(), typed: z.int() }),
+  /** What the account holds after the import, from all orders stored. */
+  holdings: z.array(z.object({ name: z.string(), quantity: z.string() })),
+  /** Sold more than was bought: orders from before the files are missing. */
+  incomplete: z.array(z.string()),
+});
+export type ImportReport = z.infer<typeof ImportReport>;
+
+/** All files of one import together. */
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+export const MAX_IMPORT_FILES = 20;
+
+/** Where a price service finds the price of an instrument. */
+export const PriceListing = z.strictObject({
+  /** The service's code, such as "EXWD.LSE". */
+  code: z.string().regex(/^[\w.&-]{1,40}$/),
+  name: z.string().max(200),
+  /** As the service quotes it: GBX is pence. */
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  isin: z.string().max(12).nullable(),
+});
+export type PriceListing = z.infer<typeof PriceListing>;
+
+export const AccountPrices = z.object({
+  /** False: the server has no key for the price service. */
+  ready: z.boolean(),
+  /** What the account holds and where its price comes from. */
+  items: z.array(
+    z.object({
+      instrumentId: z.uuid(),
+      name: z.string(),
+      listing: z.string().nullable(),
+      latest: z.object({ date: IsoDay, price: z.string(), currency: Currency }).nullable(),
+    }),
+  ),
+});
+export type AccountPrices = z.infer<typeof AccountPrices>;
+export const ListingSearch = z.object({ listings: z.array(PriceListing) });
+/** Another instrument here with the same ISIN, which is then the same fund under another name. */
+export const ListingChosen = z.object({
+  same: z.object({ instrumentId: z.uuid(), name: z.string() }).nullable(),
+});
+export type ListingChosen = z.infer<typeof ListingChosen>;
+export const JoinInstruments = z.strictObject({ into: z.uuid() });
+
 export const ERROR_CODES = [
   'invalid_request',
   'signed_out',
@@ -98,6 +159,9 @@ export const ERROR_CODES = [
   'not_ready',
   'not_found',
   'date_in_future',
+  'file_problem',
+  'account_connected',
+  'prices_unavailable',
   'cross_origin',
   'http_error',
   'internal_error',

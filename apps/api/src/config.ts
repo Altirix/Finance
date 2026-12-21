@@ -54,6 +54,8 @@ export interface ApiConfig {
   logLevel: LogLevel;
   /** Where the browser opens the app. */
   publicOrigin: string;
+  /** For daily prices of holdings that come from files; null: none are fetched. */
+  eodhdKey: string | null;
   /** Reverse proxies in front that each add their peer to X-Forwarded-For; 0: direct. */
   trustedProxyHops: number;
 }
@@ -68,6 +70,7 @@ export function loadConfig(env: Env): ApiConfig {
     port: readInt(get, issues, 'API_PORT', 8788, 1, 65535) ?? 0,
     logLevel: readChoice(get, issues, 'LOG_LEVEL', LOG_LEVELS, 'info') ?? 'info',
     publicOrigin: readOrigin(get, issues),
+    eodhdKey: get('EODHD_API_KEY') ?? null,
     trustedProxyHops: readInt(get, issues, 'TRUSTED_PROXY_HOPS', 1, 0, 5) ?? 0,
   };
   if (issues.length > 0) throw new ConfigError(issues);

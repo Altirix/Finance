@@ -1,18 +1,27 @@
 import {
   AccountDetail,
   AccountList,
+  AccountPrices,
   ErrorAnswer,
+  ImportReport,
+  ListingChosen,
+  ListingSearch,
   SessionState,
   type AccountChange,
   type ErrorCode,
   type NewAccount,
+  type PriceListing,
 } from '@finance/core';
 import { z } from 'zod';
 
 /** A request the API refused, or one that never reached it (`offline`). */
 export class ApiError extends Error {
   override name = 'ApiError';
-  constructor(readonly code: ErrorCode | 'offline') {
+  constructor(
+    readonly code: ErrorCode | 'offline',
+    /** The server's words, for a problem only it can name. */
+    readonly detail = '',
+  ) {
     super(code);
   }
 }
@@ -24,14 +33,17 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
       method,
       ...(body === undefined
         ? {}
-        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+        : body instanceof FormData
+          ? { body }
+          : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     });
   } catch {
     throw new ApiError('offline');
   }
   if (response.ok) return response;
   const answer = ErrorAnswer.safeParse(await response.json().catch(() => null));
-  throw new ApiError(answer.success ? answer.data.error.code : 'internal_error');
+  if (!answer.success) throw new ApiError('internal_error');
+  throw new ApiError(answer.data.error.code, answer.data.error.message);
 }
 
 const read = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
@@ -51,6 +63,22 @@ export const api = {
   deleteAccount: (id: string) => send('DELETE', accountPath(id)),
   setValue: (id: string, date: string, amount: number) =>
     send('PUT', `${accountPath(id)}/values/${date}`, { amount }),
+  /** With `preview` nothing is stored: the answer says what an import would do. */
+  importFiles: async (id: string, files: readonly File[], preview: boolean) => {
+    const form = new FormData();
+    for (const file of files) form.append('file', file);
+    const path = `${accountPath(id)}/import${preview ? '?preview=1' : ''}`;
+    return ImportReport.parse(await (await send('POST', path, form)).json());
+  },
+  prices: (id: string) => read(`${accountPath(id)}/prices`, AccountPrices),
+  searchListings: async (query: string) =>
+    (await read(`/listings?q=${encodeURIComponent(query)}`, ListingSearch)).listings,
+  chooseListing: async (instrumentId: string, listing: PriceListing) => {
+    const response = await send('PUT', `/instruments/${instrumentId}/listing`, listing);
+    return ListingChosen.parse(await response.json());
+  },
+  joinInstruments: (instrumentId: string, into: string) =>
+    send('POST', `/instruments/${instrumentId}/join`, { into }),
   deleteValue: (id: string, date: string) => send('DELETE', `${accountPath(id)}/values/${date}`),
 };
 
@@ -66,6 +94,10 @@ export function problemText(error: unknown): string {
       return 'Too many attempts. Wait a few minutes, then try again.';
     case 'date_in_future':
       return 'The date is in the future.';
+    case 'file_problem':
+    case 'account_connected':
+    case 'prices_unavailable':
+      return (error as ApiError).detail;
     case 'not_found':
       return 'This account no longer exists.';
     default:

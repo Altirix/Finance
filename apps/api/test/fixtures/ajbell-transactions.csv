@@ -1,0 +1,5 @@
+﻿Date,Transaction,Description,Quantity,Amount (GBP),Reference
+15/12/2026,Sale,Example Mining PLC,10,60,SAMPLE04
+10/12/2026,Purchase,Example Mining PLC,30,150,SAMPLE03
+02/12/2026,Purchase,Example Global UCITS ETF GBP,5,222.71,SAMPLE02
+01/12/2026,Transfer In,Example Bond Fund Acc,100,400,SAMPLE01

@@ -63,6 +63,10 @@ export const CloseIcon = lineIcon('M6 6l12 12M18 6 6 18');
 
 export const CheckIcon = lineIcon('M5 12l5 5L20 7');
 
+export const UploadIcon = lineIcon('M12 21V9M7 14l5-5 5 5M4 3h16');
+
+export const ChartIcon = lineIcon('M4 20h16M7 20v-7M12 20V5M17 20v-10');
+
 export const PlusIcon = lineIcon('M12 5v14M5 12h14');
 
 export const MoonIcon = lineIcon('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z');

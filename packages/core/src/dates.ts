@@ -23,3 +23,27 @@ const LONDON_DAY = new Intl.DateTimeFormat('en-CA', {
 export function londonDay(instant: Date): string {
   return LONDON_DAY.format(instant);
 }
+
+/** The day `days` after an ISO day (before it when below zero). */
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+const LONDON_CLOCK = new Intl.DateTimeFormat('en-GB', {
+  timeZone: HOME_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** The instant a London clock shows `time` (HH:MM:SS) on `day`: UTC in winter, an hour earlier in summer. */
+export function londonInstant(day: string, time: string): Date {
+  const asUtc = new Date(`${day}T${time}Z`);
+  const hourEarlier = new Date(asUtc.getTime() - 3_600_000);
+  const shown = `${londonDay(hourEarlier)} ${LONDON_CLOCK.format(hourEarlier)}`;
+  return shown === `${day} ${time.slice(0, 5)}` ? hourEarlier : asUtc;
+}
+
+/** The hour of the day in London, 0 to 23. */
+export const londonHour = (instant: Date): number =>
+  Number(LONDON_CLOCK.format(instant).slice(0, 2));

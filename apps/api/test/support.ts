@@ -4,12 +4,14 @@ import { sql } from 'drizzle-orm';
 import { drizzle as onServer } from 'drizzle-orm/node-postgres';
 import { drizzle } from 'drizzle-orm/pglite';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { afterAll } from 'vitest';
 import { createApp } from '../src/app';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
 import { silentLog } from '../src/log';
+import type { PriceSource } from '../src/prices/source';
 
 const ORIGIN = 'https://finance.example.org';
 
@@ -62,31 +64,34 @@ export async function openTestDb(): Promise<Database> {
 }
 
 /** A browser on the app: it keeps its cookie between requests. */
-export function openBrowser(db: Database, options: { now?: () => Date } = {}) {
+export function openBrowser(
+  db: Database,
+  options: { now?: () => Date; prices?: PriceSource } = {},
+) {
   const app = createApp({
     db,
     log: silentLog,
     now: options.now ?? (() => new Date('2026-12-21T12:00:00Z')),
+    prices: options.prices ?? null,
     publicOrigin: ORIGIN,
     trustedProxyHops: 1,
   });
   let cookie: string | null = null;
-  const send = async (
+  const sendRaw = async (
     method: string,
     path: string,
-    body?: unknown,
-    headers: Record<string, string> = {},
+    body: string | FormData | undefined,
+    headers: Record<string, string>,
   ) => {
     const response = await app.request(`${ORIGIN}/v1${path}`, {
       method,
       headers: {
         origin: ORIGIN,
         'x-forwarded-for': '192.0.2.1',
-        'content-type': 'application/json',
         ...(cookie === null ? {} : { cookie }),
         ...headers,
       },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { body }),
     });
     const set = response.headers.get('set-cookie');
     if (set !== null) cookie = set.includes('Max-Age=0') ? null : (set.split(';')[0] ?? null);
@@ -97,7 +102,22 @@ export function openBrowser(db: Database, options: { now?: () => Date } = {}) {
       json: text === '' ? null : (JSON.parse(text) as unknown),
     };
   };
-  return { send, cookie: () => cookie, setCookie: (value: string) => (cookie = value) };
+  const send = (
+    method: string,
+    path: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ) =>
+    sendRaw(method, path, body === undefined ? undefined : JSON.stringify(body), {
+      'content-type': 'application/json',
+      ...headers,
+    });
+  const upload = (path: string, files: Readonly<Record<string, string>>) => {
+    const form = new FormData();
+    for (const [name, text] of Object.entries(files)) form.append('file', new File([text], name));
+    return sendRaw('POST', path, form, {});
+  };
+  return { send, upload, cookie: () => cookie, setCookie: (value: string) => (cookie = value) };
 }
 
 export const SAMPLE_ACCOUNT: NewAccount = {
@@ -107,3 +127,7 @@ export const SAMPLE_ACCOUNT: NewAccount = {
   currency: 'GBP',
   value: { date: '2026-12-01', amount: 100_000 },
 };
+
+/** A made-up export in test/fixtures. */
+export const fixture = (name: string): string =>
+  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');

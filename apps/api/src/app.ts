@@ -1,3 +1,4 @@
+import { MAX_IMPORT_BYTES } from '@finance/core';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
@@ -5,7 +6,9 @@ import { hasSession } from './auth/sessions';
 import type { Database } from './db/client';
 import { errorBody, Refusal } from './http/errors';
 import type { Log } from './log';
+import type { PriceSource } from './prices/source';
 import { accountRoutes } from './routes/accounts';
+import { importRoutes } from './routes/imports';
 import { sessionRoutes } from './routes/session';
 import { sameOriginOnly } from './security/cors';
 import { safeErrorLabel } from './security/safe-error';
@@ -14,6 +17,8 @@ export interface AppDeps {
   db: Database;
   log: Log;
   now: () => Date;
+  /** Daily prices for holdings from files. Null: the server has no key for them. */
+  prices: PriceSource | null;
   publicOrigin: string;
   /** The app is on https, so its cookie is sent on https only. */
   secure: boolean;
@@ -21,6 +26,9 @@ export interface AppDeps {
 }
 
 const MAX_BODY_BYTES = 64 * 1024;
+/** The form around the files adds a little. */
+const MAX_UPLOAD_BYTES = MAX_IMPORT_BYTES + MAX_BODY_BYTES;
+const UPLOAD_PATH = /^\/v1\/accounts\/[^/]+\/import$/;
 
 export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   const deps: AppDeps = { ...options, secure: options.publicOrigin.startsWith('https:') };
@@ -33,7 +41,9 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     c.header('Referrer-Policy', 'no-referrer');
     c.header('Cache-Control', 'no-store');
   });
-  app.use('*', bodyLimit({ maxSize: MAX_BODY_BYTES }));
+  const small = bodyLimit({ maxSize: MAX_BODY_BYTES });
+  // Files are the only large bodies, and only a signed-in browser gets to send one (below).
+  app.use('*', (c, next) => (UPLOAD_PATH.test(c.req.path) ? next() : small(c, next)));
 
   app.get('/v1/healthz', (c) => c.json({ ok: true }));
   app.route('/v1/session', sessionRoutes(deps));
@@ -45,7 +55,9 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     }
     await next();
   });
+  app.use('/v1/accounts/:id/import', bodyLimit({ maxSize: MAX_UPLOAD_BYTES }));
   app.route('/v1/accounts', accountRoutes(deps));
+  app.route('/v1', importRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'There is nothing here.'), 404));
   app.onError((err, c) => {

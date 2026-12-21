@@ -27,18 +27,31 @@ export function decimalToScaled(text: string): bigint {
   return negative ? -scaled : scaled;
 }
 
-/** One text for each value: "1.50" and "1.500000000000000000" both give "1.5". */
-export function normalizeDecimal(text: string): string {
-  const scaled = decimalToScaled(text);
+/** The shortest text of a decimal that was multiplied by 10^18. */
+export function scaledToDecimal(scaled: bigint): string {
   const abs = scaled < 0n ? -scaled : scaled;
   const fraction = (abs % SCALE).toString().padStart(DECIMAL_PLACES, '0').replace(/0+$/, '');
   const body = `${abs / SCALE}${fraction === '' ? '' : `.${fraction}`}`;
   return scaled < 0n ? `-${body}` : body;
 }
 
+/** One text for each value: "1.50" and "1.500000000000000000" both give "1.5". */
+export const normalizeDecimal = (text: string): string => scaledToDecimal(decimalToScaled(text));
+
 /** `quantity` times `unitPrice` (in major units of `currency`), rounded half away from zero. */
 export function valueOf(quantity: string, unitPrice: string, currency: string): Money {
   const product = decimalToScaled(quantity) * decimalToScaled(unitPrice);
   const minor = product * 10n ** BigInt(currencyExponent(currency));
   return moneyFromBigInt(divRound(minor, SCALE * SCALE, 'halfAwayFromZero'), currency);
+}
+
+/** Unit prices worked out from a total keep this many places. */
+const DERIVED_PRICE_PLACES = 8;
+
+/** What one unit cost when `quantity` (above zero) cost `total`, in major units. */
+export function unitPriceOf(total: Money, quantity: string): string {
+  const step = 10n ** BigInt(DECIMAL_PLACES - DERIVED_PRICE_PLACES);
+  const numerator = BigInt(total.amount) * SCALE * 10n ** BigInt(DERIVED_PRICE_PLACES);
+  const denominator = decimalToScaled(quantity) * 10n ** BigInt(currencyExponent(total.currency));
+  return scaledToDecimal(divRound(numerator, denominator, 'halfAwayFromZero') * step);
 }

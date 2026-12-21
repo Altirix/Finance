@@ -1,4 +1,5 @@
-import type { CashFlowKind, InstrumentKind, OrderSide } from '@finance/core';
+import type { CashFlowKind, InstitutionId, InstrumentKind, OrderSide } from '@finance/core';
+import type { CsvRow } from './csv';
 
 /*
  * How a provider plugs in. A provider turns what a service or a file says into `AccountData`;
@@ -64,6 +65,8 @@ export interface AccountData {
   holdings?: { date: string; items: ProviderHolding[] };
   orders?: ProviderOrder[];
   cashFlows?: ProviderCashFlow[];
+  /** The cash at the end of a day, where the source gives it apart from the account's value. */
+  cashBalances?: { date: string; amount: number }[];
 }
 
 /** An account a connection can see. */
@@ -103,14 +106,22 @@ export interface Connector {
   read(context: FetchContext): Promise<{ accounts: ProviderAccount[]; cursor: unknown }>;
 }
 
-/** Reads one account from a file the person exported. */
+/** What a file says about an account, and the rows whose kind the reader does not know. */
+export interface FileContent {
+  data: AccountData;
+  skipped: { line: number; text: string }[];
+}
+
+/** Reads one kind of CSV file the person exported. */
 export interface FileReader {
-  id: string;
-  name: string;
-  /** For the file picker, such as ".csv". */
-  accept: string;
-  /** Throws `FileProblem` when it is not a file of this kind. */
-  read(file: { name: string; bytes: Uint8Array }): Promise<AccountData>;
+  /** What `localId` of an instrument belongs to: files of one provider share it. */
+  provider: InstitutionId;
+  /** Such as "AJ Bell transaction history". */
+  kind: string;
+  /** The columns that tell this file from others. */
+  columns: readonly string[];
+  /** Throws `FileProblem` when a row cannot be read. */
+  read(rows: readonly CsvRow[]): FileContent;
 }
 
 export const CONNECTOR_PROBLEMS = ['key_refused', 'busy', 'unreachable', 'unexpected'] as const;

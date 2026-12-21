@@ -6,6 +6,9 @@ export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.s
 export const accountsQuery = queryOptions({ queryKey: ['accounts'], queryFn: api.accounts });
 export const accountQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) });
+/** Under the account's key, so a change to accounts reads it again. */
+export const pricesQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', id, 'prices'], queryFn: () => api.prices(id) });
 
 const RETRIES = 2;
 

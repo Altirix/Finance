@@ -8,6 +8,7 @@ import { readPasswordHash, setPassword } from '../src/auth/owner';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
 import { makeLog } from '../src/log';
+import { eodhd } from '../src/prices/eodhd';
 import { serveUntilStopped } from '../src/serve';
 import { addSampleData } from './sample-data';
 
@@ -31,8 +32,10 @@ if ((await readPasswordHash(db)) === null) {
 console.log(`Sign in with: ${SAMPLE_PASSWORD}`);
 
 const log = makeLog('info');
+const key = process.env.EODHD_API_KEY;
+const prices = key ? eodhd(key) : null;
 serveUntilStopped(
-  createApp({ db, log, now, publicOrigin: 'http://localhost:5173', trustedProxyHops: 0 }),
+  createApp({ db, log, now, prices, publicOrigin: 'http://localhost:5173', trustedProxyHops: 0 }),
   // This computer only: the password above is public.
   { host: '127.0.0.1', port: 8788, log, close: () => client.close() },
 );
