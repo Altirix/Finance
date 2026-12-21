@@ -28,6 +28,17 @@
   overflow-wrap: anywhere;
 }
 
+/* The amount with a round button after it (the refresh of the total). */
+.amount-hero__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.amount-hero__line > .amount-hero__amount {
+  min-width: 0;
+}
+
 .amount-hero__sign,
 .money-hero .money-field__prefix {
   color: var(--color-text-muted);
