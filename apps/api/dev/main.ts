@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import { londonDay } from '@finance/core';
+import { isRecord, londonDay } from '@finance/core';
 import { drizzle } from 'drizzle-orm/pglite';
 import { createApp } from '../src/app';
 import { readPasswordHash, setPassword } from '../src/auth/owner';
@@ -35,7 +35,12 @@ if ((await readPasswordHash(db)) === null) {
 }
 console.log(`Sign in with: ${SAMPLE_PASSWORD}`);
 
-if (!existsSync(SEAL_KEY_FILE)) writeFileSync(SEAL_KEY_FILE, randomBytes(32), { mode: 0o600 });
+try {
+  // `wx` makes the file only when there is none.
+  writeFileSync(SEAL_KEY_FILE, randomBytes(32), { mode: 0o600, flag: 'wx' });
+} catch (err) {
+  if (!isRecord(err) || err.code !== 'EEXIST') throw err;
+}
 const log = makeLog('info');
 const connections = createConnections({ db, log, now, sealKey: readFileSync(SEAL_KEY_FILE) });
 const daily = startDailyUpdate({ log, jobs: [connections.readDue] });
