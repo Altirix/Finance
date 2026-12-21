@@ -6,18 +6,30 @@ const HOUR_MS = 3_600_000;
 /** The price service has the closing prices of the evening before by then. */
 const FIRST_HOUR = 6;
 
-/** Updates the prices now and every hour from the morning on. A day's work is done once. */
+/**
+ * The daily price job. Call it as often as wanted: it works at most once an hour and from the
+ * morning on. The price service counts failed requests too, so a failure also waits for the hour.
+ */
+export function priceJob(deps: PriceDeps): () => Promise<void> {
+  let last: number | null = null;
+  return async () => {
+    const now = deps.now();
+    if (londonHour(now) < FIRST_HOUR) return;
+    if (last !== null && now.getTime() - last < HOUR_MS) return;
+    last = now.getTime();
+    await updatePrices(deps);
+  };
+}
+
+const CHECK_MS = 5 * 60_000;
+
 export function startPriceTimer(deps: PriceDeps): void {
-  let running = false;
+  const job = priceJob(deps);
   const run = () => {
-    if (running || londonHour(deps.now()) < FIRST_HOUR) return;
-    running = true;
-    updatePrices(deps)
-      .catch((error: unknown) => deps.log('error', `price update failed: ${safeErrorLabel(error)}`))
-      .finally(() => {
-        running = false;
-      });
+    job().catch((error: unknown) =>
+      deps.log('error', `price update failed: ${safeErrorLabel(error)}`),
+    );
   };
   run();
-  setInterval(run, HOUR_MS).unref();
+  setInterval(run, CHECK_MS).unref();
 }

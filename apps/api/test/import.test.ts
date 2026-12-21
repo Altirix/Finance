@@ -23,6 +23,7 @@ import {
 } from '../src/db/schema/index';
 import { silentLog } from '../src/log';
 import { PriceError, type PriceSource } from '../src/prices/source';
+import { priceJob } from '../src/prices/timer';
 import { updatePrices } from '../src/prices/update';
 import { fixture, openBrowser, openTestDb, SAMPLE_ACCOUNT } from './support';
 
@@ -278,6 +279,25 @@ describe('daily prices', () => {
     state.fail = null;
     await updatePrices({ db, log: silentLog, prices: source, now: () => NOW });
     expect((await detail()).account.latest).toMatchObject({ date: '2026-12-21', amount: 111_000 });
+  });
+
+  it('asks a failing service again after an hour, and not before the morning', async () => {
+    const { source, calls, state } = fakePrices({});
+    const { importIt } = await setUp('investengine', source);
+    state.fail = new PriceError('limit_reached');
+    await importIt(TRADES);
+    calls.length = 0;
+    let now = '';
+    const job = priceJob({ db, log: silentLog, prices: source, now: () => new Date(now) });
+    const callsAt = async (time: string) => {
+      now = `2026-12-22T${time}:00Z`;
+      await job();
+      return calls.length;
+    };
+    expect(await callsAt('05:55')).toBe(0);
+    expect(await callsAt('06:00')).toBe(1);
+    expect(await callsAt('06:55')).toBe(1);
+    expect(await callsAt('07:00')).toBe(2);
   });
 
   it('adds the cash of an AJ Bell statement once every holding has a price', async () => {
