@@ -33,6 +33,14 @@ const TYPE_FACTS: Record<AccountType, { label: string; group: AccountGroup }> = 
 export const accountTypeLabel = (type: AccountType): string => TYPE_FACTS[type].label;
 export const accountGroupOf = (type: AccountType): AccountGroup => TYPE_FACTS[type].group;
 
+const TAXED: ReadonlySet<AccountType> = new Set(['general', 'savings', 'current']);
+
+/**
+ * True for accounts whose interest is savings income. ISAs and pensions are free of tax, and what
+ * a crypto account calls interest is a reward, which the savings allowance does not cover.
+ */
+export const hasTaxableInterest = (type: AccountType): boolean => TAXED.has(type);
+
 /**
  * Who holds the money. This is not the connector that reads it: SnapTrade, for example, is a
  * connector that reads accounts held at AJ Bell and Robinhood.

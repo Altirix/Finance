@@ -1,4 +1,4 @@
-import type { AccountType } from './accounts';
+import { hasTaxableInterest, type AccountType } from './accounts';
 import { ALLOWANCE_CURRENCY, taxYearOf, type Allowance } from './allowances';
 import type { CashFlowKind } from './ledger';
 
@@ -17,14 +17,6 @@ export const SAVINGS_ALLOWANCE: Readonly<Record<TaxBand, number>> = {
   higher: 50_000,
   additional: 0,
 };
-
-const TAXED: ReadonlySet<AccountType> = new Set(['general', 'savings', 'current']);
-
-/**
- * True for accounts whose interest is savings income. ISAs and pensions are free of tax, and what
- * a crypto account calls interest is a reward, which this allowance does not cover.
- */
-export const hasTaxableInterest = (type: AccountType): boolean => TAXED.has(type);
 
 export interface InterestSummary {
   /** Null: the person has not said, so there is no allowance to measure against. */

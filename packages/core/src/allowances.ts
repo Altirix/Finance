@@ -1,5 +1,4 @@
-import { accountGroupOf, type AccountType } from './accounts';
-import { hasTaxableInterest } from './interest';
+import { accountGroupOf, hasTaxableInterest, type AccountType } from './accounts';
 import type { CashFlowKind, EntryKind } from './ledger';
 
 /*
