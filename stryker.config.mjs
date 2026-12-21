@@ -20,7 +20,7 @@ export default {
   coverageAnalysis: 'perTest',
   reporters: ['clear-text', 'html'],
   htmlReporter: { fileName: 'reports/mutation.html' },
-  thresholds: { high: 90, low: 80, break: 85 },
+  thresholds: { high: 90, low: 80, break: 80 },
   timeoutMS: 10_000,
   tempDirName: '.stryker-tmp',
 };

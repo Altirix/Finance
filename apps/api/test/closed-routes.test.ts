@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { createApp } from '../src/app';
-import { silentLog } from '../src/log';
-import { openTestDb } from './support';
+import { openBrowser, openTestDb } from './support';
 
-const ORIGIN = 'https://finance.example.org';
 /** The only routes that answer someone who is not signed in. */
 const OPEN = [
   'DELETE /v1/session',
@@ -14,13 +11,7 @@ const OPEN = [
 ] as const;
 
 it('answers 401 without a session on every route but the open ones', async () => {
-  const app = createApp({
-    db: await openTestDb(),
-    log: silentLog,
-    now: () => new Date('2026-12-21T12:00:00Z'),
-    publicOrigin: ORIGIN,
-    trustedProxyHops: 0,
-  });
+  const { app, send } = openBrowser(await openTestDb());
   // `ALL` is middleware. The list comes from the app itself, so a new route is in it at once.
   const routes = new Set(
     app.routes.filter((r) => r.method !== 'ALL').map((r) => `${r.method} ${r.path}`),
@@ -32,9 +23,11 @@ it('answers 401 without a session on every route but the open ones', async () =>
   const answered: string[] = [];
   for (const route of closed) {
     const [method = '', path = ''] = route.split(' ');
-    const url = ORIGIN + path.replace(/:[^/]+/g, () => randomUUID());
-    const response = await app.request(url, { method, headers: { origin: ORIGIN } });
-    if (response.status !== 401) answered.push(`${route}: ${response.status}`);
+    const { status } = await send(
+      method,
+      path.replace(/^\/v1/, '').replace(/:[^/]+/g, () => randomUUID()),
+    );
+    if (status !== 401) answered.push(`${route}: ${status}`);
   }
   expect(answered).toEqual([]);
 });
