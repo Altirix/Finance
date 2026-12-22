@@ -2,10 +2,12 @@ import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import type { Account, AccountPrices, ConnectionList } from '@finance/core';
+import type { Account, AccountPrices, BenchmarkAnswer, ConnectionList } from '@finance/core';
 import { drizzle } from 'drizzle-orm/pglite';
+import { Hono } from 'hono';
 import { createApp } from '../src/app';
-import { setPassword } from '../src/auth/owner';
+import { openSession } from '../src/auth/sessions';
+import { createSsoClient } from '../src/auth/sso-client';
 import { createConnections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
@@ -19,7 +21,14 @@ import { addSampleData } from './sample-data';
 
 const DAY = '2026-12-15';
 const ORIGIN = 'http://design.example.org';
-const PASSWORD = 'sample-password';
+const SSO = {
+  issuer: 'https://sso.example.org',
+  clientId: 'finance',
+  clientSecret: 'unused',
+  name: 'Kanidm',
+  allowedGroups: ['finance_users@example.org'],
+  sessionDays: 30,
+};
 /** Every answer a screen reads. `:account` and `:holding` stand for each one there is. */
 const PATHS = [
   '/session',
@@ -28,6 +37,7 @@ const PATHS = [
   '/holdings',
   '/gains',
   '/paid',
+  '/benchmark',
   '/allowances',
   '/connections',
   '/accounts/:account',
@@ -41,7 +51,6 @@ const client = new PGlite();
 await migrateConnection(client);
 const db: Database = drizzle(client, { schema: dbSchema });
 await addSampleData(db, DAY);
-await setPassword(db, PASSWORD);
 const day = `${DAY}T12:00:00Z`;
 const now = () => new Date(day);
 const log = makeLog('error');
@@ -53,16 +62,16 @@ const app = createApp({
   now,
   prices: null,
   publicOrigin: ORIGIN,
+  sso: { ...SSO, client: createSsoClient(SSO, ORIGIN) },
   trustedProxyHops: 0,
 });
 
-const signIn = await app.request('/v1/session', {
-  method: 'POST',
-  headers: { origin: ORIGIN, 'content-type': 'application/json' },
-  body: JSON.stringify({ password: PASSWORD }),
+// A session without the provider: no screen of the fixture is about signing in.
+const signIn = new Hono().get('/', async (c) => {
+  await openSession(db, c, { secure: false, now: now(), days: 1 });
+  return c.body(null, 204);
 });
-const cookie = signIn.headers.get('set-cookie')?.split(';')[0];
-if (!signIn.ok || cookie === undefined) throw new Error(`Sign-in answered ${signIn.status}`);
+const cookie = (await signIn.request('/')).headers.get('set-cookie')?.split(';')[0];
 
 /** Made-up ids that stay the same, so recording again changes only what really changed. */
 const ids = new Map<string, string>();
@@ -94,6 +103,8 @@ for (const pattern of PATHS) {
   const paths = key === undefined ? [pattern] : each[key].map((id) => pattern.replace(key, id));
   for (const path of paths) answers[steady(path)] = JSON.parse(steady(await get(path)));
 }
+// The sample has a year of index prices, as a server with a key has.
+(answers['/benchmark'] as BenchmarkAnswer).ready = true;
 // No provider is asked here: what one would have answered is made up.
 const accountNamed = (name: string) => {
   const list = answers['/accounts'] as { accounts: Account[] };

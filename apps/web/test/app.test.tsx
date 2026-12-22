@@ -3,11 +3,16 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryClient } from '../src/api/queries';
+import { goTo } from '../src/api/leave';
 import { App } from '../src/app/App';
 import { createMemoryRouter } from '../src/app/router';
 import { routes } from '../src/app/routes';
 import { today } from '../src/components/dates';
-import { installFakeApi, PASSWORD } from './fake-api';
+import { installFakeApi, SSO_PAGE } from './fake-api';
+
+vi.mock('../src/api/leave', () => ({ goTo: vi.fn() }));
+
+const continueButton = () => screen.getByRole('button', { name: 'Continue with Sample SSO' });
 
 const ISA: NewAccount = {
   name: 'Sample ISA',
@@ -26,30 +31,33 @@ beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('signing in', () => {
-  it('refuses a wrong password, then opens the accounts', async () => {
-    installFakeApi({ signedIn: false });
-    const user = open();
-    await user.type(await screen.findByLabelText('Password'), 'wrong');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByText('That is not the password.')).toBeVisible();
+  it('goes to the provider, and says which page to come back to', async () => {
+    const { state } = installFakeApi({ signedIn: false });
+    const user = open('/holdings?sign-in=cancelled&year=2026');
+    expect(await screen.findByText(/The sign-in at Sample SSO was stopped/)).toBeVisible();
+    state.offline = true;
+    await user.click(continueButton());
+    expect(await screen.findByText(/server cannot be reached/)).toBeVisible();
 
-    await user.clear(screen.getByLabelText('Password'));
-    await user.type(screen.getByLabelText('Password'), PASSWORD);
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('link', { name: /Add account/ })).toBeVisible();
+    state.offline = false;
+    await user.click(continueButton());
+    await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(SSO_PAGE));
+    expect(state.signInFrom).toBe('/holdings?year=2026');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('says what to do while the server has no password', async () => {
-    installFakeApi({ signedIn: false, ready: false });
-    open();
-    expect(await screen.findByText(/No password is set yet/)).toBeVisible();
+  it('shows no reason that it does not know', async () => {
+    installFakeApi({ signedIn: false });
+    open('/?sign-in=<b>rubbish</b>');
+    expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('comes back when the session ends', async () => {
     const { state } = installFakeApi();
     const user = open('/more');
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
-    expect(await screen.findByLabelText('Password')).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
     expect(state.signedIn).toBe(false);
   });
 });
@@ -122,11 +130,12 @@ describe('accounts', () => {
       type: 'current',
       value: { date: '2026-01-05', amount: -900 },
     });
-    open();
+    const user = open();
     const legend = await screen.findByRole('list', { name: 'Share of the total' });
     const items = within(legend).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual(['ISAs 75%', 'Cash 25%']);
-    expect(screen.getByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
+    await user.click(screen.getByRole('link', { name: 'Accounts' }));
+    expect(await screen.findByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
     expect(screen.getByRole('link', { name: /Overdrawn/ })).not.toHaveTextContent('%');
   });
 
@@ -174,5 +183,5 @@ it('draws no signed-in screen before it knows who is there', async () => {
   installFakeApi({ signedIn: false });
   open('/more');
   expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
-  expect(await screen.findByLabelText('Password')).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
 });

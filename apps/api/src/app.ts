@@ -3,6 +3,8 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { hasSession } from './auth/sessions';
+import type { SsoClient } from './auth/sso-client';
+import type { SsoConfig } from './auth/sso-config';
 import type { Connections } from './connections/service';
 import type { Database } from './db/client';
 import { readTotalGrowth } from './db/growth';
@@ -14,6 +16,7 @@ import type { Log } from './log';
 import type { PriceSource } from './prices/source';
 import { accountRoutes } from './routes/accounts';
 import { allowanceRoutes } from './routes/allowances';
+import { benchmarkRoutes } from './routes/benchmark';
 import { connectionRoutes } from './routes/connections';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
@@ -32,6 +35,8 @@ export interface AppDeps {
   publicOrigin: string;
   /** The app is on https, so its cookie is sent on https only. */
   secure: boolean;
+  /** The only way in. */
+  sso: Pick<SsoConfig, 'name' | 'sessionDays'> & { client: SsoClient };
   trustedProxyHops: number;
 }
 
@@ -73,6 +78,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.get('/v1/growth', async (c) =>
     c.json(await readTotalGrowth(deps.db, readQuery(c, 'from', IsoDay))),
   );
+  app.route('/v1/benchmark', benchmarkRoutes(deps));
   app.route('/v1/accounts/:id/payments', paymentRoutes(deps));
   app.route('/v1/transfers', transferRoutes(deps));
   app.route('/v1/paid', paidRoutes(deps));

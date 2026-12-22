@@ -136,8 +136,9 @@ a.app-brand:hover {
   gap: var(--space-0-5);
 }
 
+/* Each tab is as wide as its name needs, so five names fit a phone. */
 .bottom-nav__item {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 

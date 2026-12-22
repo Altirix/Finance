@@ -99,7 +99,7 @@ it('saves the values of the accounts that were typed, in one go', async () => {
   const { state, add } = installFakeApi();
   const isa = add(LIFETIME);
   const pension = add(PENSION);
-  const user = open('/accounts');
+  const user = open('/overview');
   await user.click(await screen.findByRole('button', { name: 'Update values' }));
   await user.click(await screen.findByRole('button', { name: 'Save values' }));
   expect(screen.getByText('Enter at least one value.')).toBeVisible();
@@ -327,4 +327,14 @@ describe('dividends and capital gains', () => {
     open('/allowances/gains');
     expect(await screen.findByText(/Nothing was sold outside ISAs/)).toBeVisible();
   });
+});
+
+it('shows on the overview what is left for the kinds of account there are', async () => {
+  const { add } = installFakeApi();
+  add(LIFETIME);
+  const user = open('/overview');
+  const left = await screen.findByRole('region', { name: 'Left to pay in this tax year' });
+  expect(within(left).queryByText('Pensions')).toBeNull();
+  await user.click(within(left).getByRole('link', { name: /ISAs/ }));
+  expect(await screen.findByRole('heading', { name: 'Allowances' })).toBeVisible();
 });

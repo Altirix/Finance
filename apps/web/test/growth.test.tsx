@@ -93,14 +93,14 @@ describe('growth', () => {
     expect(chart).toHaveAttribute('aria-valuenow', '2');
   });
 
-  it('changes the whole main page to the chosen period', async () => {
+  it('changes the whole overview to the chosen period', async () => {
     addGrownIsa(installFakeApi());
-    const user = open('/accounts');
+    const user = open('/overview');
     const growth = within(await screen.findByRole('region', { name: 'Growth' }));
     expect(growth.getAllByText(/180\.00/)[0]).toHaveAttribute('data-change', 'gain');
     await user.click(growth.getByRole('radio', { name: '3 months' }));
     await vi.waitFor(() => expect(growth.getAllByText(/\+£.80\.00/)[0]).toBeVisible());
-    expect(screen.getByRole('link', { name: /Sample ISA/ })).toHaveTextContent('80.00');
+    expect(screen.getByRole('region', { name: 'How it grew' })).toHaveTextContent(/80\.00/);
     await user.click(growth.getByRole('radio', { name: '1 month' }));
     expect(await growth.findByText(/No new value was recorded/)).toBeVisible();
   });
@@ -111,9 +111,11 @@ describe('growth', () => {
     api.state.accounts.get(id)?.values.push({ date: ago(1), amount: 90_000, source: 'manual' });
     const bank = api.add({ ...ISA, name: 'Everyday', type: 'current' });
     api.state.accounts.get(bank)?.values.push({ date: ago(1), amount: 5, source: 'manual' });
-    open('/accounts');
+    const user = open('/overview');
     expect(await screen.findByText(/recorded for Sample ISA, so/)).toBeVisible();
-    expect(screen.getByRole('link', { name: /Sample ISA/ })).toHaveTextContent('−£');
+    expect(screen.getByText('Growth leaves out bank and savings accounts.')).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Accounts' }));
+    expect(await screen.findByRole('link', { name: /Sample ISA/ })).toHaveTextContent('−£');
     expect(screen.getByRole('link', { name: /Everyday/ })).not.toHaveTextContent('−£');
   });
 });

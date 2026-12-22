@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
+import { BENCHMARK_IDS } from '../benchmark';
 import { CONNECTION_PROBLEMS } from '../connections';
 import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
@@ -23,13 +24,36 @@ export const HOME_CURRENCY = 'GBP';
 
 const AccountName = z.string().trim().min(1).max(MAX_ACCOUNT_NAME);
 
-export const SignIn = z.strictObject({ password: z.string().min(1).max(200) });
-export type SignIn = z.infer<typeof SignIn>;
+/** Signing in starts here and goes on at the SSO provider. */
+export const SignInStart = z.strictObject({
+  /** The path to open once signed in. */
+  from: z.string().startsWith('/').max(500),
+});
+export type SignInStart = z.infer<typeof SignInStart>;
+
+export const SignInStarted = z.object({
+  /** The provider's page. The browser goes there. */
+  url: z.url({ protocol: /^https?$/ }),
+});
+export type SignInStarted = z.infer<typeof SignInStarted>;
+
+/** Why the browser came back from the provider without being signed in. */
+export const SIGN_IN_PROBLEMS = [
+  'cancelled',
+  'not_allowed',
+  'expired',
+  'too_many',
+  'unavailable',
+  'failed',
+] as const;
+export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];
+/** The part of the address that holds it. */
+export const SIGN_IN_PROBLEM_PARAM = 'sign-in';
 
 export const SessionState = z.object({
   signedIn: z.boolean(),
-  /** False until a password is set on the server: nobody can sign in yet. */
-  ready: z.boolean(),
+  /** The name of the SSO provider, for the button. */
+  provider: z.string(),
 });
 export type SessionState = z.infer<typeof SessionState>;
 
@@ -201,6 +225,42 @@ export const TotalGrowth = z.object({
   accounts: z.array(z.object({ id: z.uuid(), summary: GrowthSummary })),
 });
 export type TotalGrowth = z.infer<typeof TotalGrowth>;
+
+/** Accounts beside the same payments in an index fund (benchmark.ts). */
+export const ComparisonSummary = z.object({
+  /** The first and last day of a recorded value that the index has a price for. */
+  from: IsoDay,
+  to: IsoDay,
+  value: MinorAmount,
+  /** What the starting value and the payments since would be worth in the index. */
+  indexValue: MinorAmount,
+  /** As in `GrowthSummary`: whatever was paid in and when. Both are worked out the same way. */
+  returned: z.number().nullable(),
+  indexReturned: z.number().nullable(),
+  hasPayments: z.boolean(),
+});
+export type ComparisonSummary = z.infer<typeof ComparisonSummary>;
+
+export const Comparison = z.object({
+  summary: ComparisonSummary,
+  points: z.array(z.object({ date: IsoDay, value: MinorAmount, indexValue: MinorAmount })),
+});
+export type Comparison = z.infer<typeof Comparison>;
+
+export const BenchmarkChange = z.strictObject({ benchmark: z.enum(BENCHMARK_IDS) });
+export type BenchmarkChange = z.infer<typeof BenchmarkChange>;
+
+export const BenchmarkAnswer = z.object({
+  benchmark: z.enum(BENCHMARK_IDS),
+  /** False: the server has no key for the price service. */
+  ready: z.boolean(),
+  /** The first day the index has a price for; null when there are no prices yet. */
+  pricesFrom: IsoDay.nullable(),
+  /** Every investment account in pounds together. Null: no day has both a value and a price. */
+  total: Comparison.nullable(),
+  accounts: z.array(z.object({ id: z.uuid(), name: z.string(), summary: ComparisonSummary })),
+});
+export type BenchmarkAnswer = z.infer<typeof BenchmarkAnswer>;
 
 /** What one account holds of an instrument. */
 export const Position = Holding.extend({
@@ -565,9 +625,8 @@ export const ERROR_CODES = [
   'other_account',
   'invalid_request',
   'signed_out',
-  'wrong_password',
+  'sso_unavailable',
   'too_many_attempts',
-  'not_ready',
   'not_found',
   'date_in_future',
   'transfer_mismatch',

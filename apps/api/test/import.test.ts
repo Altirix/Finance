@@ -7,7 +7,6 @@ import {
 } from '@finance/core';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { setPassword } from '../src/auth/owner';
 import { createAccount } from '../src/db/accounts';
 import { recordAccountData } from '../src/db/record';
 import type { Database } from '../src/db/client';
@@ -26,10 +25,9 @@ import { silentLog } from '../src/log';
 import { PriceError, type PriceSource } from '../src/prices/source';
 import { priceJob } from '../src/prices/timer';
 import { updatePrices } from '../src/prices/update';
-import { fixture, openBrowser, openTestDb, SAMPLE_ACCOUNT } from './support';
+import { fixture, openBrowser, openSignedIn, openTestDb, SAMPLE_ACCOUNT } from './support';
 
 const NOW = new Date('2026-12-21T12:00:00Z');
-const PASSWORD = 'sample-password';
 
 const WORLD: PriceListing = {
   code: 'EXWD.LSE',
@@ -84,13 +82,11 @@ function fakePrices(daily: Record<string, string>) {
 let db: Database;
 beforeEach(async () => {
   db = await openTestDb();
-  await setPassword(db, PASSWORD);
 });
 
 async function setUp(institution: InstitutionId, prices?: PriceSource) {
   const accountId = await createAccount(db, { ...SAMPLE_ACCOUNT, institution });
-  const browser = openBrowser(db, { now: () => NOW, prices });
-  await browser.send('POST', '/session', { password: PASSWORD });
+  const browser = await openSignedIn(db, { now: () => NOW, prices });
   const send = async (files: Record<string, string>, query = '') =>
     browser.upload(`/accounts/${accountId}/import${query}`, files);
   return {
@@ -315,7 +311,8 @@ describe('daily prices', () => {
     const callsAt = async (time: string) => {
       now = `2026-12-22T${time}:00Z`;
       await job();
-      return calls.length;
+      // The index of the benchmark is asked for on its own (benchmark.test.ts).
+      return calls.filter((call) => !call.includes('VWRP')).length;
     };
     expect(await callsAt('05:55')).toBe(0);
     expect(await callsAt('06:00')).toBe(1);

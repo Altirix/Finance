@@ -1,11 +1,14 @@
 import {
   accountHistory,
+  compareWithIndex,
   growthOf,
   HOME_CURRENCY,
   londonDay,
   tracksGrowth,
   type AccountHistory,
+  type BenchmarkAnswer,
   type Growth,
+  type IndexPrice,
   type TotalGrowth,
 } from '@finance/core';
 import { asc, eq, inArray } from 'drizzle-orm';
@@ -84,22 +87,47 @@ async function histories(
   return found;
 }
 
-/** All investment accounts in pounds since `from`, together and one by one. */
-export async function readTotalGrowth(db: Database, from: string | null): Promise<TotalGrowth> {
+/** Every investment account in pounds that has a value, oldest account first. */
+async function investments(db: Database) {
   const rows = await db
-    .select({ id: accounts.id, type: accounts.type })
+    .select({ id: accounts.id, name: accounts.name, type: accounts.type })
     .from(accounts)
     .where(eq(accounts.currency, HOME_CURRENCY))
     .orderBy(asc(accounts.createdAt), asc(accounts.id));
+  const tracked = rows.filter((row) => tracksGrowth(row.type));
   const found = await histories(
     db,
-    rows.filter((row) => tracksGrowth(row.type)).map((row) => row.id),
+    tracked.map((row) => row.id),
   );
+  return { found, names: new Map(tracked.map((row) => [row.id, row.name])) };
+}
+
+/** All investment accounts in pounds since `from`, together and one by one. */
+export async function readTotalGrowth(db: Database, from: string | null): Promise<TotalGrowth> {
+  const { found } = await investments(db);
   return {
     growth: growthOf([...found.values()], from),
     accounts: [...found].flatMap(([id, history]) => {
       const growth = growthOf([history], from);
       return growth === null ? [] : [{ id, summary: growth.summary }];
+    }),
+  };
+}
+
+/** The same accounts beside an index, together and one by one. */
+export async function readComparison(
+  db: Database,
+  prices: readonly IndexPrice[],
+  from: string | null,
+): Promise<Pick<BenchmarkAnswer, 'total' | 'accounts'>> {
+  const { found, names } = await investments(db);
+  return {
+    total: compareWithIndex([...found.values()], prices, from),
+    accounts: [...found].flatMap(([id, history]) => {
+      const compared = compareWithIndex([history], prices, from);
+      return compared === null
+        ? []
+        : [{ id, name: names.get(id) ?? '', summary: compared.summary }];
     }),
   };
 }

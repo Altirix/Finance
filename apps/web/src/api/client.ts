@@ -5,6 +5,7 @@ import {
   AccountPrices,
   AddedAccounts,
   AllowanceAnswer,
+  BenchmarkAnswer,
   ConnectionList,
   ErrorAnswer,
   GainsAnswer,
@@ -16,8 +17,10 @@ import {
   PaymentList,
   PositionList,
   SessionState,
+  SignInStarted,
   TotalGrowth,
   type AccountChange,
+  type BenchmarkId,
   type ConnectionProblem,
   type EarlierLossesChange,
   type ErrorCode,
@@ -77,13 +80,17 @@ const connectionPath = (id: string) => `/connections/${encodeURIComponent(id)}`;
 
 export const api = {
   session: () => read('/session', SessionState),
-  signIn: (password: string) => send('POST', '/session', { password }),
+  /** The provider's page, which then sends the browser back to `from`. */
+  startSignIn: async (from: string) =>
+    SignInStarted.parse(await (await send('POST', '/session', { from })).json()),
   signOut: () => send('DELETE', '/session'),
   accounts: async () => (await read('/accounts', AccountList)).accounts,
   account: (id: string) => read(accountPath(id), AccountDetail),
   growth: (from: string | null) => read(`/growth${since(from)}`, TotalGrowth),
   accountGrowth: async (id: string, from: string | null) =>
     (await read(`${accountPath(id)}/growth${since(from)}`, AccountGrowth)).growth,
+  benchmark: (from: string | null) => read(`/benchmark${since(from)}`, BenchmarkAnswer),
+  setBenchmark: (benchmark: BenchmarkId) => send('PUT', '/benchmark', { benchmark }),
   positions: async () => (await read('/holdings', PositionList)).positions,
   gains: () => read('/gains', GainsAnswer),
   instrument: (id: string) => read(`/holdings/${encodeURIComponent(id)}`, InstrumentDetail),
@@ -169,8 +176,8 @@ export function problemText(error: unknown): string {
   switch (code) {
     case 'offline':
       return 'The server cannot be reached. Check your connection and try again.';
-    case 'wrong_password':
-      return 'That is not the password.';
+    case 'sso_unavailable':
+      return 'The sign-in provider cannot be reached. Try again later.';
     case 'too_many_attempts':
       return 'Too many attempts. Wait a few minutes, then try again.';
     case 'date_in_future':

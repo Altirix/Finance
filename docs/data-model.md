@@ -14,8 +14,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 
 | Table                | One row is                                                                                                            |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `owner`              | The one person who signs in. There is only ever one row.                                                              |
-| `sessions`           | A signed-in browser. Only a hash of its cookie is kept.                                                               |
+| `sessions`           | A signed-in browser. Only a hash of its cookie is kept, and nothing about the person.                                 |
 | `connections`        | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).                                        |
 | `accounts`           | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...).                              |
 | `instruments`        | A fund, share or coin, shared by all accounts that hold it.                                                           |
@@ -29,6 +28,8 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `cash_balances`      | The cash in an account at the end of a day, as a file says.                                                           |
 | `instrument_aliases` | Another key of an instrument, after two names turned out to be one fund.                                              |
 | `fx_rates`           | How much of a currency one pound bought on a day.                                                                     |
+| `benchmark_prices`   | A closing price of a fund that stands for an index ([benchmark.md](benchmark.md)).                                    |
+| `benchmark_choice`   | The index to compare with. No row until prices were read or one was picked.                                           |
 | `tax_years`          | What only the person knows about a tax year: their pension limit, pension total, tax band and earlier capital losses. |
 
 ## What counts as growth

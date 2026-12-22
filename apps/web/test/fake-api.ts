@@ -1,6 +1,8 @@
 import {
   AccountChange,
   accountHistory,
+  BenchmarkChange,
+  compareWithIndex,
   growthOf,
   NewAccount,
   NewConnection,
@@ -9,6 +11,7 @@ import {
   NewPayments,
   NewTransfer,
   NewValues,
+  SignInStart,
   paidHistory,
   PaymentChange,
   summarizeAllowances,
@@ -22,6 +25,8 @@ import {
   ValueChange,
   type AllowanceAnswer,
   type AccountDetail,
+  type BenchmarkAnswer,
+  type IndexPrice,
   type Connection,
   type ConnectorInfo,
   type DailyValue,
@@ -42,7 +47,8 @@ import {
 import { vi } from 'vitest';
 import { today } from '../src/components/dates';
 
-export const PASSWORD = 'sample-password';
+/** Where signing in goes on. */
+export const SSO_PAGE = 'https://sso.example.org/authorize';
 
 interface Stored {
   account: Omit<AccountDetail['account'], 'latest'>;
@@ -88,10 +94,11 @@ export const CONNECTORS: ConnectorInfo[] = [
 ];
 
 /** Stands in for the API in memory. The screens reach it through `fetch`, as they do the real one. */
-export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } = {}) {
+export function installFakeApi(options: { signedIn?: boolean } = {}) {
   const state = {
     signedIn: options.signedIn ?? true,
-    ready: options.ready ?? true,
+    /** The path a sign-in started from. */
+    signInFrom: null as string | null,
     /** True: every request fails before it is answered. */
     offline: false,
     accounts: new Map<string, Stored>(),
@@ -113,6 +120,9 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     keyProblem: null as ErrorCode | null,
     instruments: new Map<string, InstrumentDetail>(),
     gains: { holdings: [], otherDividends: [] } as GainsAnswer,
+    benchmark: 'all_world' as BenchmarkAnswer['benchmark'],
+    pricesReady: true,
+    indexPrices: [] as IndexPrice[],
     taxYears: new Map<number, TaxYearChange>(),
     taxBands: new Map<number, TaxBand | null>(),
     dividends: [] as IncomeFlow[],
@@ -131,19 +141,35 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     };
   };
 
+  const histories = (stored: readonly Stored[]) =>
+    stored
+      .filter((s) => tracksGrowth(s.account.type))
+      .flatMap(
+        (s) =>
+          accountHistory(
+            s.values.map((v) => ({ date: v.date, value: v.amount })),
+            s.payments,
+          ) ?? [],
+      );
   const growth = (stored: readonly Stored[], from: string | null): Growth | null =>
-    growthOf(
-      stored
-        .filter((s) => tracksGrowth(s.account.type))
-        .flatMap(
-          (s) =>
-            accountHistory(
-              s.values.map((v) => ({ date: v.date, value: v.amount })),
-              s.payments,
-            ) ?? [],
-        ),
-      from,
-    );
+    growthOf(histories(stored), from);
+
+  function benchmark(from: string | null): BenchmarkAnswer {
+    const all = [...state.accounts.values()];
+    const compare = (stored: readonly Stored[]) =>
+      compareWithIndex(histories(stored), state.indexPrices, from);
+    return {
+      benchmark: state.benchmark,
+      ready: state.pricesReady,
+      pricesFrom: state.indexPrices[0]?.date ?? null,
+      total: compare(all),
+      accounts: all.flatMap((s) => {
+        const own = compare([s]);
+        const { id, name } = s.account;
+        return own === null ? [] : [{ id, name, summary: own.summary }];
+      }),
+    };
+  }
 
   function add(
     input: NewAccount,
@@ -313,13 +339,11 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     const from = url.searchParams.get('from');
     const all = [...state.accounts.values()];
     if (route === 'GET /session') {
-      return Response.json({ signedIn: state.signedIn, ready: state.ready });
+      return Response.json({ signedIn: state.signedIn, provider: 'Sample SSO' });
     }
     if (route === 'POST /session') {
-      if ((body as { password: string }).password !== PASSWORD)
-        return problem(401, 'wrong_password');
-      state.signedIn = true;
-      return done();
+      state.signInFrom = SignInStart.parse(body).from;
+      return Response.json({ url: SSO_PAGE });
     }
     if (!state.signedIn) return problem(401, 'signed_out');
     if (route === 'DELETE /session') {
@@ -365,6 +389,11 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
           return own === null ? [] : [{ id: s.account.id, summary: own.summary }];
         }),
       });
+    }
+    if (route === 'GET /benchmark') return Response.json(benchmark(from));
+    if (route === 'PUT /benchmark') {
+      state.benchmark = BenchmarkChange.parse(body).benchmark;
+      return done();
     }
     if (route === 'GET /gains') return Response.json(state.gains);
     if (route === 'GET /holdings') {

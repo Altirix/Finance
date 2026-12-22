@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { isRecord, londonDay } from '@finance/core';
 import { drizzle } from 'drizzle-orm/pglite';
 import { createApp } from '../src/app';
-import { readPasswordHash, setPassword } from '../src/auth/owner';
+import { createSsoClient } from '../src/auth/sso-client';
 import { startDailyUpdate } from '../src/connections/daily';
 import { createConnections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
@@ -15,6 +15,7 @@ import { eodhd } from '../src/prices/eodhd';
 import { priceJob } from '../src/prices/timer';
 import { serveUntilStopped } from '../src/serve';
 import { addSampleData } from './sample-data';
+import { startSampleSso } from './sample-sso';
 
 /*
  * The API for local development (`pnpm dev`): Postgres in this process (PGlite), kept in
@@ -28,18 +29,14 @@ const FOLDER =
 const SEAL_KEY_FILE = `${FOLDER}/../credentials-key`;
 const PORT = Number(process.env.FINANCE_DEV_PORT ?? 8788);
 const ORIGIN = process.env.FINANCE_DEV_ORIGIN ?? 'http://localhost:5173';
-const SAMPLE_PASSWORD = 'sample-password';
 
+const isNew = !existsSync(`${FOLDER}/PG_VERSION`);
 mkdirSync(FOLDER, { recursive: true });
 const client = new PGlite(FOLDER);
 await migrateConnection(client);
 const db: Database = drizzle(client, { schema: dbSchema });
 const now = () => new Date();
-if ((await readPasswordHash(db)) === null) {
-  await addSampleData(db, londonDay(now()));
-  await setPassword(db, SAMPLE_PASSWORD);
-}
-console.log(`Sign in with: ${SAMPLE_PASSWORD}`);
+if (isNew) await addSampleData(db, londonDay(now()));
 
 try {
   // `wx` makes the file only when there is none.
@@ -55,7 +52,9 @@ const daily = startDailyUpdate({
   log,
   jobs: [connections.readDue, priceJob({ db, log, now, prices })],
 });
+const sso = await startSampleSso();
 const close = async () => {
+  await sso.server.stop();
   daily.stop();
   await connections.stop();
   await client.close();
@@ -68,8 +67,9 @@ serveUntilStopped(
     now,
     prices,
     publicOrigin: ORIGIN,
+    sso: { ...sso.config, client: createSsoClient(sso.config, ORIGIN) },
     trustedProxyHops: 0,
   }),
-  // This computer only: the password above is public.
+  // This computer only: the sample sign-in lets everyone in.
   { host: '127.0.0.1', port: PORT, log, close },
 );

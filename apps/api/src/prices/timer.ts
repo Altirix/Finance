@@ -1,4 +1,5 @@
 import { londonHour } from '@finance/core';
+import { updateBenchmark } from './benchmark';
 import { updatePrices, type PriceDeps } from './update';
 
 const HOUR_MS = 3_600_000;
@@ -16,6 +17,8 @@ export function priceJob(deps: PriceDeps): () => Promise<void> {
     if (londonHour(now) < FIRST_HOUR) return;
     if (last !== null && now.getTime() - last < HOUR_MS) return;
     last = now.getTime();
+    // The values of accounts come first when the day's requests run out.
     await updatePrices(deps);
+    await updateBenchmark(deps);
   };
 }

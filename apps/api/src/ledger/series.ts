@@ -2,9 +2,6 @@ import { addDays, currencyExponent, decimalToScaled, divRound } from '@finance/c
 
 /* Prices and exchange rates by day, and what a quantity is worth. No I/O. */
 
-/** How long the last price still counts: long enough for Christmas and Easter closures. */
-export const MAX_PRICE_AGE_DAYS = 7;
-
 /** Reads the newest entry on or before a day. Days must be asked for in rising order. */
 export class Series<T extends { date: string }> {
   private at = -1;

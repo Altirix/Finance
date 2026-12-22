@@ -7,6 +7,7 @@ const OPEN = [
   'DELETE /v1/session',
   'GET /v1/healthz',
   'GET /v1/session',
+  'GET /v1/session/callback',
   'POST /v1/session',
 ] as const;
 

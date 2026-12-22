@@ -18,6 +18,8 @@ interface HistoryChartProps {
   currency: string;
   /** The name of the dashed line; left out when the chart has none. */
   baseName?: string;
+  /** What the gap between the two lines is, for a screen reader: growth, unless it is said here. */
+  gapName?: string;
   /** The values are changes, written with their sign. */
   signed?: boolean;
   /** A control at the end of the line of figures. */
@@ -61,11 +63,11 @@ const monthEnds = (points: readonly ChartPoint[]): ChartPoint[] =>
   points.filter((p, i) => points[i + 1]?.date.slice(0, 7) !== p.date.slice(0, 7)).reverse();
 
 /**
- * Value over time, with a dashed base line if there is one: the gap between them is the growth. Moving over the
+ * Value over time, with a dashed base line if there is one: the gap between them is the growth, or what `gapName` says. Moving over the
  * chart, or the arrow keys, picks a day, and the figures above it change to that day.
  */
 export function HistoryChart(props: HistoryChartProps) {
-  const { label, points, currency, baseName, action } = props;
+  const { label, points, currency, baseName, gapName = 'Growth', action } = props;
   const text = props.signed === true ? formatChange : formatAmount;
   const [picked, setPicked] = useState<number | null>(null);
   const tableId = useId();
@@ -107,7 +109,7 @@ export function HistoryChart(props: HistoryChartProps) {
     setPicked(Math.min(Math.max(to, 0), last));
   };
 
-  const growth = point.base == null ? null : formatChange(point.value - point.base, currency);
+  const gap = point.base == null ? null : formatChange(point.value - point.base, currency);
   const value = text(point.value, currency);
   const baseText = point.base == null ? 'Not known' : formatAmount(point.base, currency);
   return (
@@ -138,7 +140,7 @@ export function HistoryChart(props: HistoryChartProps) {
             dayText(point.date),
             `${props.signed === true ? 'growth' : 'value'} ${value}`,
             ...(baseName === undefined ? [] : [`${baseName.toLowerCase()} ${baseText}`]),
-            ...(growth === null ? [] : [`growth ${growth}`]),
+            ...(gap === null ? [] : [`${gapName.toLowerCase()} ${gap}`]),
           ].join(', ')}
           onPointerMove={pick}
           onPointerDown={pick}

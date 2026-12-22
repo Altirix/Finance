@@ -1,5 +1,5 @@
 {
-  "id": "a5ee4e85-1fce-48fb-8379-b755b5b7bdb2",
+  "id": "44cabd3f-d4cf-476f-a985-4d09441f85cc",
   "prevId": "d94a2637-bf90-4e25-a235-81416f62ce86",
   "version": "7",
   "dialect": "postgresql",
@@ -1029,43 +1029,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.owner": {
-      "name": "owner",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "smallint",
-          "primaryKey": true,
-          "notNull": true,
-          "default": 1
-        },
-        "password_hash": {
-          "name": "password_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "password_set_at": {
-          "name": "password_set_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "owner_single_row": {
-          "name": "owner_single_row",
-          "value": "\"owner\".\"id\" = 1"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.price_listings": {
       "name": "price_listings",
       "schema": "",
@@ -1256,12 +1219,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "earlier_losses_minor": {
-          "name": "earlier_losses_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -1285,10 +1242,6 @@
         "tax_years_amounts": {
           "name": "tax_years_amounts",
           "value": "\"tax_years\".\"tapered_limit_minor\" >= 0 and \"tax_years\".\"pension_total_minor\" >= 0"
-        },
-        "tax_years_earlier_losses": {
-          "name": "tax_years_earlier_losses",
-          "value": "\"tax_years\".\"earlier_losses_minor\" >= 0"
         }
       },
       "isRLSEnabled": false
