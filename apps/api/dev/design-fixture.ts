@@ -45,6 +45,7 @@ const PATHS = [
   '/spending/rules',
   '/bills',
   '/forecast',
+  '/fees',
   '/accounts/:account',
   '/accounts/:account/growth',
   '/accounts/:account/payments',

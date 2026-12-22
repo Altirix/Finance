@@ -818,6 +818,36 @@ export type ForecastInput = z.infer<typeof ForecastInput>;
 export const ForecastAnswer = z.object({ plan: ForecastInput.nullable() });
 export type ForecastAnswer = z.infer<typeof ForecastAnswer>;
 
+/** A yearly charge in percent. Funds give it with up to three places, such as 0.055. */
+const ChargeRate = z.string().regex(/^\d{1,2}(\.\d{1,3})?$/, 'Use a percentage such as 0.22');
+
+/** Null: back to the fee the platform publishes, if this app knows it (fees.ts). */
+export const AccountFeeChange = z.strictObject({
+  fee: z.strictObject({ rate: ChargeRate, most: PoundsIn.nullable(), fixed: PoundsIn }).nullable(),
+});
+export type AccountFeeChange = z.infer<typeof AccountFeeChange>;
+
+/** Null: not known. */
+export const FundChargeChange = z.strictObject({ charge: ChargeRate.nullable() });
+export type FundChargeChange = z.infer<typeof FundChargeChange>;
+
+/** What the yearly cost is worked out from (fees.ts explains each). */
+export const FeesAnswer = z.object({
+  accounts: z.array(
+    Account.extend({
+      holdings: z.array(
+        Holding.pick({ instrumentId: true, name: true, kind: true, value: true }).extend({
+          charge: z.string().nullable(),
+        }),
+      ),
+      fee: AccountFeeChange.shape.fee,
+      charged: MinorAmount,
+      dealing: MinorAmount,
+    }),
+  ),
+});
+export type FeesAnswer = z.infer<typeof FeesAnswer>;
+
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,
   'connections_off',

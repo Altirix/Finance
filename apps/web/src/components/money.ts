@@ -64,6 +64,9 @@ export function formatPercent(part: number): string {
   return `${sign}${digits}%`;
 }
 
+/** 0.0024 as "0.24%": a share that is small and has no direction, such as a fee. */
+export const formatShare = (part: number): string => `${(part * 100).toFixed(2)}%`;
+
 const SHORT = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 2 });
 
 /** For the scale of a chart: "£12.5K". Never for an amount that matters to the penny. */

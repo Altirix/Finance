@@ -112,6 +112,13 @@ export const HourglassIcon = lineIcon(
   'M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2',
 );
 
+/** Lucide "percent" (ISC). */
+export const PercentIcon = lineIcon(
+  'M19 5 5 19',
+  'M9 6.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+  'M20 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+);
+
 export const PlusIcon = lineIcon('M12 5v14M5 12h14');
 
 export const MoonIcon = lineIcon('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z');

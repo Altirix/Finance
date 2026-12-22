@@ -6,7 +6,8 @@ The Forecast page, under Overview, says how likely it is that the money lasts af
 
 - **1,000 futures.** Each one gets its own ups and downs, month by month, from today to the last age of the plan. The chance is the share of futures in which every month could be paid for.
 - **The same futures each time.** Nothing changes on its own between two visits but the accounts and the day, so a different chance comes from a different plan. Every future has a mirror image, in which each rise is a fall.
-- **Today's money.** Growth is above inflation, and payments in, spending and the State Pension keep up with prices.
+- **Today's money.** Growth is above inflation and before fees, and payments in, spending and the State Pension keep up with prices.
+- **Fees come off the growth.** The yearly fees of the investments that the forecast counts, as a share of their value ([fees.md](fees.md)), are taken off the growth of every future. The page shows what they take off the usual balance.
 - **Growth is what a usual future gets.** Half of them do better, half worse. In each month, growth is drawn from a normal distribution of its logarithm.
 - **Poor, usual and good** are the futures that 10%, 50% and 90% are below, each looked up on its own at every age. So the lines are not one future, and the balances by kind do not add up to the total. The chart's bands go from 10% to 30% (poor), to 70% (usual) and to 90% (good).
 
@@ -40,7 +41,7 @@ All can be changed on the page. Checked on 22 December 2026.
 - State Pension: [£241.30 a week in 2026/27](https://commonslibrary.parliament.uk/research-briefings/cbp-10139/), £12,547.60 a year. Not everyone gets the full amount.
 - State Pension age: 66, 67 or 68 by date of birth, in whole years. The law has [68 phased in from 2044 to 2046](https://www.royallondon.com/guides-tools/pension-guides/pension-basics/state-pension-age-increase-what-you-need-to-know/), for people born from April 1977, and a review may change it.
 - Pensions open at 57, [the lowest age from April 2028](https://www.gov.uk/government/publications/increasing-the-normal-minimum-pension-age-for-pensions-tax). A scheme can have another age.
-- Growth of 4% a year above inflation and a swing of 15% are a guess for a portfolio that is mostly shares. They are not a figure from a source.
+- Growth of 4% a year above inflation, before fees, and a swing of 15% are a guess for a portfolio that is mostly shares. They are not a figure from a source.
 
 ## The two answers under "To last in 9 of 10 futures"
 

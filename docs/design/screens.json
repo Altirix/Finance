@@ -190,6 +190,20 @@
       }
     },
     {
+      "id": "fees",
+      "name": "Fees",
+      "path": "/overview/fees",
+      "heights": {
+        "phone": 1300
+      }
+    },
+    {
+      "id": "fees-account",
+      "name": "Yearly fee of an account",
+      "path": "/overview/fees",
+      "press": "Lifetime ISA 0.25% a year, the published fee £ 12.80"
+    },
+    {
       "id": "allowances",
       "name": "Allowances",
       "path": "/allowances",

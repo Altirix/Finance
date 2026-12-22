@@ -33,6 +33,8 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `tax_years`          | What only the person knows about a tax year: their pension limit, pension total, tax band and earlier capital losses.                                        |
 | `saver_money`        | What there is to pay into regular savers, and the easy-access rate. A single row ([regular-savers.md](regular-savers.md)).                                   |
 | `forecast_plan`      | When the person stops work and what they spend then. A single row ([forecast.md](forecast.md)).                                                              |
+| `account_fees`       | What a platform or pension charges in a year, when you typed it in ([fees.md](fees.md)).                                                                     |
+| `fund_charges`       | The ongoing charge of a fund, in percent a year. No row: not known.                                                                                          |
 | `regular_savers`     | A regular saver that is open or could be opened. It is not an account: its balance is in no total.                                                           |
 | `bank_payments`      | What a bank account paid and got, with the category the bank gave it and the one you picked ([spending.md](spending.md)). It is in no growth or payment sum. |
 | `category_rules`     | A text, and the category of every bank payment that has it.                                                                                                  |

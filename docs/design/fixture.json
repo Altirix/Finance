@@ -122,7 +122,7 @@
      "paidIn": 1044000,
      "bonus": 25000,
      "income": 43600,
-     "costs": 0,
+     "costs": 595,
      "gain": 275916,
      "value": 5731916,
      "returned": 0.08232247551544192,
@@ -555,7 +555,7 @@
       "paidIn": 0,
       "bonus": 0,
       "income": 31000,
-      "costs": 0,
+      "costs": 595,
       "gain": 22400,
       "value": 662400,
       "returned": 0.03499999999999992,
@@ -2773,6 +2773,173 @@
     "countCrypto": false
    }
   },
+  "/fees": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Stocks ISA",
+     "institution": "trading212",
+     "type": "isa_stocks",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-12-15",
+      "amount": 1688116,
+      "source": "file"
+     },
+     "holdings": [
+      {
+       "instrumentId": "00000000-0000-4000-8000-000000000009",
+       "name": "Example World ETF",
+       "kind": "etf",
+       "value": 914844,
+       "charge": "0.22"
+      },
+      {
+       "instrumentId": "00000000-0000-4000-8000-000000000010",
+       "name": "Example UK Shares ETF",
+       "kind": "etf",
+       "value": 514538,
+       "charge": null
+      }
+     ],
+     "fee": null,
+     "charged": 0,
+     "dealing": 0
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Work pension",
+     "institution": "legalandgeneral",
+     "type": "pension_workplace",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-11-15",
+      "amount": 2680000,
+      "source": "manual"
+     },
+     "holdings": [],
+     "fee": {
+      "rate": "0.4",
+      "most": null,
+      "fixed": 0
+     },
+     "charged": 0,
+     "dealing": 0
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Old pension",
+     "institution": "other",
+     "type": "pension_workplace",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-11-10",
+      "amount": 0,
+      "source": "manual"
+     },
+     "holdings": [],
+     "fee": null,
+     "charged": 0,
+     "dealing": 0
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Lifetime ISA",
+     "institution": "ajbell",
+     "type": "isa_lifetime",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-12-10",
+      "amount": 512000,
+      "source": "manual"
+     },
+     "holdings": [],
+     "fee": null,
+     "charged": 0,
+     "dealing": 0
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "Fund account",
+     "institution": "investengine",
+     "type": "general",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-10-16",
+      "amount": 662400,
+      "source": "file"
+     },
+     "holdings": [
+      {
+       "instrumentId": "00000000-0000-4000-8000-000000000009",
+       "name": "Example World ETF",
+       "kind": "etf",
+       "value": 662400,
+       "charge": "0.22"
+      }
+     ],
+     "fee": null,
+     "charged": 0,
+     "dealing": 595
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "name": "Coins",
+     "institution": "kraken",
+     "type": "crypto",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-12-10",
+      "amount": 189400,
+      "source": "manual"
+     },
+     "holdings": [],
+     "fee": null,
+     "charged": 0,
+     "dealing": 0
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000007",
+     "name": "Rainy day savings",
+     "institution": "other",
+     "type": "savings",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-05-29",
+      "amount": 1450000,
+      "source": "manual"
+     },
+     "holdings": [],
+     "fee": null,
+     "charged": 0,
+     "dealing": 0
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000008",
+     "name": "Everyday",
+     "institution": "other",
+     "type": "current",
+     "currency": "GBP",
+     "flexible": false,
+     "latest": {
+      "date": "2026-12-03",
+      "amount": 125000,
+      "source": "manual"
+     },
+     "holdings": [],
+     "fee": null,
+     "charged": 0,
+     "dealing": 0
+    }
+   ]
+  },
   "/accounts/00000000-0000-4000-8000-000000000001": {
    "account": {
     "id": "00000000-0000-4000-8000-000000000001",
@@ -3764,7 +3931,7 @@
      "paidIn": 0,
      "bonus": 0,
      "income": 31000,
-     "costs": 0,
+     "costs": 595,
      "gain": 22400,
      "value": 662400,
      "returned": 0.03499999999999992,
@@ -4042,9 +4209,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000058",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4062,18 +4229,8 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000060",
-     "kind": "contribution",
-     "date": "2026-10-31",
-     "amount": 16000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000061",
      "kind": "employer_contribution",
-     "date": "2026-10-01",
+     "date": "2026-10-31",
      "amount": 24000,
      "note": null,
      "source": "manual",
@@ -4081,7 +4238,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000062",
+     "id": "00000000-0000-4000-8000-000000000061",
      "kind": "tax_relief",
      "date": "2026-10-01",
      "amount": 4000,
@@ -4091,10 +4248,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000063",
+     "id": "00000000-0000-4000-8000-000000000062",
      "kind": "contribution",
      "date": "2026-10-01",
      "amount": 16000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000063",
+     "kind": "employer_contribution",
+     "date": "2026-10-01",
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4182,9 +4349,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000072",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2025-10-11",
-     "amount": 192000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4192,9 +4359,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000073",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2025-10-11",
-     "amount": 48000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4212,9 +4379,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000075",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2024-11-10",
-     "amount": 288000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4232,9 +4399,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000077",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2024-11-10",
-     "amount": 192000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
