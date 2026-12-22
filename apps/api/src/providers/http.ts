@@ -7,6 +7,8 @@ export interface Answer {
   status: number;
   /** The JSON of the answer, or null when it is something else. */
   body: unknown;
+  /** The answer as it came, for a provider that does not speak JSON. */
+  text: string;
 }
 
 /**
@@ -48,9 +50,9 @@ export async function send(
     throw new ConnectorError('unreachable', `${provider} answered ${status}`);
   }
   try {
-    return { status, body: JSON.parse(text) as unknown };
+    return { status, body: JSON.parse(text) as unknown, text };
   } catch {
-    return { status, body: null };
+    return { status, body: null, text };
   }
 }
 

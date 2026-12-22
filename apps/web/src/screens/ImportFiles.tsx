@@ -19,6 +19,8 @@ const WHERE: Readonly<Record<string, string>> = {
     'At AJ Bell, open History and download two CSV files for the same dates: the transaction history and the cash statement.',
   investengine:
     'At InvestEngine, open Reports, make a Trading statement for one portfolio and download it as CSV.',
+  freetrade:
+    'In the Freetrade app, open Activity, choose to export it, and pick All activity. Export each account on its own.',
 };
 
 const ROWS_SHOWN = 8;
@@ -33,7 +35,8 @@ export function ImportFiles() {
           <ImportView
             accountId={accountId}
             where={
-              WHERE[data.account.institution] ?? 'Files can come from AJ Bell or InvestEngine.'
+              WHERE[data.account.institution] ??
+              'Files can come from AJ Bell, InvestEngine or Freetrade.'
             }
           />
         )}

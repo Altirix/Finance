@@ -45,7 +45,7 @@ import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
 /** The providers whose exported files the app can read. */
-const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine']);
+const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine', 'freetrade']);
 
 /** Older values stay closed until asked for: an account read daily has hundreds. */
 const VALUES_SHOWN = 10;

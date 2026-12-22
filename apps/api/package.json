@@ -15,6 +15,7 @@
     "@finance/core": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.4",
     "hono": "^5.0.0",
     "openid-client": "6.9.1",

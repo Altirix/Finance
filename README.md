@@ -2,9 +2,11 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell and InvestEngine fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Interactive Brokers, eToro, Alpaca, tastytrade, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell, InvestEngine and Freetrade fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
 
-AJ Bell and Robinhood can be read every day too, through [SnapTrade](https://snaptrade.com).
+AJ Bell, Hargreaves Lansdown, Vanguard UK, Robinhood and [many other brokers](https://snaptrade.com/brokerage-integrations) can be read every day too, through [SnapTrade](https://snaptrade.com).
+
+The connections to Interactive Brokers, eToro, Alpaca and tastytrade follow the providers' documents and are tested with made-up answers only: nobody has tried them on a real account yet.
 
 ## Run it on your computer
 
@@ -73,19 +75,21 @@ openssl rand -base64 32
 
 Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
 
-Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212 does not tell what a key can do, so leave everything about placing orders off there.
+Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212, Alpaca and eToro do not tell what a key can do, so allow only reading there.
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
-- The server must reach `live.trading212.com`, `api.snaptrade.com`, `api.kraken.com` and `api.binance.com`. Binance and Robinhood also need Kraken's public prices, to turn dollars into pounds.
-- AJ Bell and Robinhood have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
+- The server must reach the providers you connect: `live.trading212.com`, `api.snaptrade.com`, `ndcdyn.interactivebrokers.com`, `public-api.etoro.com`, `api.alpaca.markets`, `api.tastyworks.com`, `api.kraken.com` and `api.binance.com`. Those with accounts in dollars also need Kraken's public prices, to turn dollars into pounds.
+- eToro does not list deposits. Add what you paid in and took out by hand, or it counts as growth.
+- AJ Bell, Robinhood and many other brokers have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 
 ## Import files
 
-Open an account at AJ Bell or InvestEngine and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
+Open an account at AJ Bell, InvestEngine or Freetrade and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
 
 - **AJ Bell:** from the history page, the transaction history and the cash statement, both as CSV and for the same dates.
 - **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
+- **Freetrade:** the activity feed with all activity, as CSV, one for each account. It has no cash balance either.
 
 If SnapTrade reads your AJ Bell account, you need no files. If it stops working, add a new AJ Bell account, import the files there and delete the old one: files are refused on an account that a connection has filled.
 
@@ -95,7 +99,7 @@ Start with the oldest orders: what an account holds is worked out from all its o
 
 Files say what you hold, not what it is worth today. Prices come from [EODHD](https://eodhd.com/pricing). Its free plan allows 20 requests a day with a year of history, and the app needs about one a day for each holding. Make a free account there, set `EODHD_API_KEY`, and restart the API.
 
-InvestEngine holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
+InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
 
 ## Prices of an index
 
