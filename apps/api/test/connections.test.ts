@@ -6,6 +6,7 @@ import { setPassword } from '../src/auth/owner';
 import { createConnections } from '../src/connections/service';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
+import { recordAccountData } from '../src/db/record';
 import { accounts, cashFlows, connections } from '../src/db/schema/index';
 import { silentLog } from '../src/log';
 import { ConnectorError, type Connector, type HistoryPart } from '../src/providers/types';
@@ -392,6 +393,19 @@ describe('a key that reads several accounts', () => {
     brokers = [{ externalId: 'isa', failed: true }];
     expect(errorCode(await connect({ connector: 'snaptrade' }))).toBe('sign_in_again');
     expect(await db.select().from(accounts)).toEqual([]);
+  });
+
+  it('starts a new account when files filled the old one since', async () => {
+    const { id, send, connect } = await connected();
+    await send('DELETE', `/connections/${id}`);
+    const [old] = await db.select().from(accounts).where(eq(accounts.externalId, 'isa'));
+    await recordAccountData(
+      db,
+      { accountId: old?.id ?? '', provider: 'ajbell', source: 'file' },
+      { currency: 'GBP', cashFlows: [flow('from-a-file')] },
+    );
+    expect((await connect({ connector: 'snaptrade' })).status).toBe(201);
+    expect((await stored()).map((line) => line.split(':')[0])).toEqual(['isa', 'isa', 'lisa']);
   });
 
   it('looks for more only where a key can have more, and with a key that opens', async () => {

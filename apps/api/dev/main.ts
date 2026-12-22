@@ -11,6 +11,8 @@ import { createConnections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
 import { makeLog } from '../src/log';
+import { eodhd } from '../src/prices/eodhd';
+import { priceJob } from '../src/prices/timer';
 import { serveUntilStopped } from '../src/serve';
 import { addSampleData } from './sample-data';
 
@@ -47,7 +49,12 @@ try {
 }
 const log = makeLog('info');
 const connections = createConnections({ db, log, now, sealKey: readFileSync(SEAL_KEY_FILE) });
-const daily = startDailyUpdate({ log, jobs: [connections.readDue] });
+const key = process.env.EODHD_API_KEY;
+const prices = key ? eodhd(key) : null;
+const daily = startDailyUpdate({
+  log,
+  jobs: [connections.readDue, priceJob({ db, log, now, prices })],
+});
 const close = async () => {
   daily.stop();
   await connections.stop();
@@ -59,6 +66,7 @@ serveUntilStopped(
     connections,
     log,
     now,
+    prices,
     publicOrigin: ORIGIN,
     trustedProxyHops: 0,
   }),

@@ -23,6 +23,9 @@ import {
   type GainsAnswer,
   type Growth,
   type Holding,
+  type ImportReport,
+  type AccountPrices,
+  type PriceListing,
   type InstrumentDetail,
   type Payment,
 } from '@finance/core';
@@ -35,11 +38,12 @@ interface Stored {
   account: Omit<AccountDetail['account'], 'latest'>;
   values: DailyValue[];
   holdings: Holding[];
+  prices: AccountPrices;
   payments: Payment[];
 }
 
-const problem = (status: number, code: ErrorCode) =>
-  Response.json({ error: { code, message: code } }, { status });
+const problem = (status: number, code: ErrorCode, message: string = code) =>
+  Response.json({ error: { code, message } }, { status });
 const done = () => new Response(null, { status: 204 });
 
 const KEYS = [
@@ -81,6 +85,14 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     /** True: every request fails before it is answered. */
     offline: false,
     accounts: new Map<string, Stored>(),
+    /** The answer to an import, or its refusal. */
+    report: null as ImportReport | string | null,
+    imported: [] as string[][],
+    listings: [] as PriceListing[],
+    /** What a chosen listing turns out to be the same as. */
+    same: null as { instrumentId: string; name: string } | null,
+    chosen: [] as { instrumentId: string; code: string }[],
+    joined: [] as string[],
     connectionsReady: true,
     /** What the next look for new accounts finds. */
     newAccounts: 0,
@@ -129,6 +141,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       values: [{ ...value, source: 'manual' }],
       holdings,
       payments: [],
+      prices: { ready: true, items: [] },
     });
     for (const flow of payments) pay(id, flow);
     return id;
@@ -280,6 +293,28 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     if (route === 'POST /accounts') {
       return Response.json({ id: add(NewAccount.parse(body)) }, { status: 201 });
     }
+    if (/^POST \/accounts\/[^/]+\/import$/.test(route) && body instanceof FormData) {
+      if (typeof state.report === 'string') return problem(422, 'file_problem', state.report);
+      const names = body.getAll('file').map((file) => (file as File).name);
+      if (!url.searchParams.has('preview')) state.imported.push(names);
+      return Response.json(state.report);
+    }
+    if (route === 'GET /listings') return Response.json({ listings: state.listings });
+    const chosen = /^(PUT|POST) \/instruments\/([^/]+)\/(listing|join)$/.exec(route);
+    if (chosen !== null) {
+      const instrumentId = chosen[2] ?? '';
+      if (chosen[3] === 'join') {
+        state.joined.push(instrumentId, (body as { into: string }).into);
+        return done();
+      }
+      state.chosen.push({ instrumentId, code: (body as PriceListing).code });
+      return Response.json({ same: state.same });
+    }
+    const pricesOf = /^GET \/accounts\/([^/]+)\/prices$/.exec(route)?.[1];
+    if (pricesOf !== undefined) {
+      const account = state.accounts.get(pricesOf);
+      return account === undefined ? problem(404, 'not_found') : Response.json(account.prices);
+    }
     if (route.includes(' /connections')) return answerConnections(route, body);
     if (route === 'GET /growth') {
       return Response.json({
@@ -348,7 +383,8 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
 
   vi.stubGlobal('fetch', (path: string, init?: RequestInit) => {
     if (state.offline) return Promise.reject(new TypeError('Failed to fetch'));
-    const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    const body: unknown =
+      typeof init?.body === 'string' ? JSON.parse(init.body) : (init?.body ?? undefined);
     return Promise.resolve(answer(init?.method ?? 'GET', path, body));
   });
   return { state, add, pay };

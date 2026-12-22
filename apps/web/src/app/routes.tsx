@@ -8,8 +8,10 @@ import { Allowances } from '../screens/Allowances';
 import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
 import { Holdings } from '../screens/Holdings';
+import { ImportFiles } from '../screens/ImportFiles';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
+import { Prices } from '../screens/Prices';
 import { TransferForm } from '../screens/TransferForm';
 import { ValuesForm } from '../screens/ValuesForm';
 import { SignedInOnly } from './App';
@@ -31,6 +33,8 @@ export const routes: RouteObject[] = [
           { path: '/accounts/new', element: <AccountForm /> },
           { path: '/accounts/values/new', element: <ValuesForm /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
+          { path: '/accounts/:accountId/import', element: <ImportFiles /> },
+          { path: '/accounts/:accountId/prices', element: <Prices /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
           { path: '/holdings', element: <Holdings /> },
           { path: '/holdings/gains', element: <Gains /> },

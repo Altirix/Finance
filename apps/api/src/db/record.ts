@@ -5,10 +5,12 @@ import type { AccountData, ProviderInstrument } from '../providers/types';
 import type { Database, Transaction } from './client';
 import {
   accounts,
+  cashBalances,
   cashFlows,
   dailyValues,
   holdings,
   holdingValues,
+  instrumentAliases,
   instruments,
   orders,
 } from './schema/index';
@@ -16,7 +18,7 @@ import {
 /** Rows in one statement: Postgres takes at most 65,535 parameters. */
 const CHUNK = 1000;
 
-function chunks<T>(rows: readonly T[]): T[][] {
+export function chunks<T>(rows: readonly T[]): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < rows.length; i += CHUNK) out.push(rows.slice(i, i + CHUNK));
   return out;
@@ -109,6 +111,21 @@ export async function recordAccountData(
       }
     }
 
+    const balances = (data.cashBalances ?? []).map((b) => ({
+      accountId,
+      date: b.date,
+      amountMinor: b.amount,
+    }));
+    for (const rows of chunks(lastByKey(balances, (b) => b.date))) {
+      await tx
+        .insert(cashBalances)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [cashBalances.accountId, cashBalances.date],
+          set: { amountMinor: sql`excluded.amount_minor` },
+        });
+    }
+
     const orderRows = (data.orders ?? []).map((o) => ({
       accountId,
       instrumentId: idOf(o.instrument),
@@ -172,6 +189,23 @@ export async function recordAccountData(
   });
 }
 
+/** True when orders, payments or other cash flows of the account came from this source. */
+export async function hasDataFrom(
+  db: Database,
+  accountId: string,
+  source: Exclude<DataSource, 'manual'>,
+): Promise<boolean> {
+  for (const table of [orders, cashFlows]) {
+    const found = await db
+      .select({ ref: table.ref })
+      .from(table)
+      .where(and(eq(table.accountId, accountId), eq(table.source, source)))
+      .limit(1);
+    if (found.length > 0) return true;
+  }
+  return false;
+}
+
 /** Stores the instruments the data names, and returns how to find the row of each. */
 async function storeInstruments(
   tx: Transaction,
@@ -194,15 +228,23 @@ async function storeInstruments(
   ).sort((a, b) => (a.key < b.key ? -1 : 1));
   const ids = new Map<string, string>();
   for (const rows of chunks(wanted)) {
+    const keys = rows.map((r) => r.key);
+    const joined = await tx
+      .select({ id: instrumentAliases.instrumentId, key: instrumentAliases.key })
+      .from(instrumentAliases)
+      .where(inArray(instrumentAliases.key, keys));
+    for (const row of joined) ids.set(row.key, row.id);
+    const own = rows.filter((r) => !ids.has(r.key));
+    if (own.length === 0) continue;
     // The first name an instrument got stays: two providers would otherwise swap it every day.
-    await tx.insert(instruments).values(rows).onConflictDoNothing({ target: instruments.key });
+    await tx.insert(instruments).values(own).onConflictDoNothing({ target: instruments.key });
     const found = await tx
       .select({ id: instruments.id, key: instruments.key })
       .from(instruments)
       .where(
         inArray(
           instruments.key,
-          rows.map((r) => r.key),
+          own.map((r) => r.key),
         ),
       );
     for (const row of found) ids.set(row.key, row.id);

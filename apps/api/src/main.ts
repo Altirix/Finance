@@ -6,6 +6,8 @@ import { createConnections } from './connections/service';
 import { createDbClient } from './db/client';
 import { runMigrations, startErrorLabel } from './db/migrate';
 import { makeLog } from './log';
+import { eodhd } from './prices/eodhd';
+import { priceJob } from './prices/timer';
 import { serveUntilStopped } from './serve';
 
 async function main(): Promise<void> {
@@ -23,12 +25,17 @@ async function main(): Promise<void> {
   }
   const now = () => new Date();
   const connections = createConnections({ db, log, now, sealKey: config.credentialsKey });
-  const daily = startDailyUpdate({ log, jobs: [connections.readDue] });
+  const prices = config.eodhdKey === null ? null : eodhd(config.eodhdKey);
+  const daily = startDailyUpdate({
+    log,
+    jobs: [connections.readDue, priceJob({ db, log, now, prices })],
+  });
   const app = createApp({
     db,
     connections,
     log,
     now,
+    prices,
     publicOrigin: config.publicOrigin,
     trustedProxyHops: config.trustedProxyHops,
   });

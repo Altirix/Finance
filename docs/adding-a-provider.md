@@ -7,14 +7,14 @@ There are two kinds:
 - A **`Connector`** reads accounts over the internet with a key. One connection can return several accounts.
   - `readNow` returns what every account holds and is worth. The person waits for it when they connect, so it takes seconds.
   - `readHistory` returns orders and cash flows, one part at a time. It runs in the background after `readNow`. Return a `cursor` that says where to go on, and `more: true` until the end. Each part is stored before the next one is asked for.
-- A **`FileReader`** reads one account from a file you exported.
+- A **`FileReader`** reads one kind of CSV file you exported. It is found by the file's columns, so a provider with two exports has two readers.
 
 ## Steps
 
 1. If it is new, add the provider to `INSTITUTIONS` in `packages/core/src/accounts.ts`, with the account type it is mostly used for.
 2. Write the connector or reader in `apps/api/src/providers/<id>.ts`.
 3. Add it to the list in `apps/api/src/providers/registry.ts`.
-4. Test it with made-up answers or files. This repository is public, so never commit a real export, balance or key, not even an old one. Example files go in `apps/api/test/fixtures`.
+4. Test it with made-up answers or files. This repository is public, so never commit a real export, balance or key, not even an old one. Example files go in `apps/api/test/fixtures`. `cells.ts` reads UK dates and amounts, and makes refs.
 
 ## What to get right
 
@@ -26,6 +26,8 @@ There are two kinds:
 - **One line per instrument.** Add up lots of the same fund before returning them.
 - **Use `context.fetch`, `context.signal` and `context.wait`,** not the global `fetch` or a timer, so tests can answer and a read can be stopped. `send` in `http.ts` does this and names the common problems.
 - **Look back a little.** On a later read, start some days before the last one: orders fill and payments clear late. The same `ref` adds nothing twice.
+- **Rows you do not know.** A file reader puts them in `skipped`, and the person sees them before importing. Never guess what a payment was.
+- **Holdings from files.** Return the orders; the app works out what is held (docs/data-model.md, "Accounts kept from files").
 
 ## SnapTrade
 

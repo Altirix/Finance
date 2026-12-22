@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key, and AJ Bell and Robinhood through [SnapTrade](https://snaptrade.com). Reading files comes next.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key, and AJ Bell and Robinhood through [SnapTrade](https://snaptrade.com). Files from AJ Bell and InvestEngine fill in orders, payments and holdings, and a price service values those each day.
 
 ## Run it on your computer
 
@@ -28,6 +28,7 @@ The API needs Postgres and these settings, as environment variables:
 | `API_HOST`           | no     | The address to listen on. `127.0.0.1` by default.                                         |
 | `API_PORT`           | no     | `8788` by default.                                                                        |
 | `TRUSTED_PROXY_HOPS` | no     | How many reverse proxies are in front of the API. `1` by default; `0` when there is none. |
+| `EODHD_API_KEY`      | no     | Your key for daily prices. See [Prices](#prices-for-accounts-kept-from-files).            |
 | `LOG_LEVEL`          | no     | `debug`, `info`, `warn`, `error` or `silent`. `info` by default.                          |
 
 ```sh
@@ -57,6 +58,23 @@ Then open More, Connections. The page says how to make a view-only key at each p
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
 - The server must reach `live.trading212.com`, `api.snaptrade.com`, `api.kraken.com` and `api.binance.com`. Binance and Robinhood also need Kraken's public prices, to turn dollars into pounds.
 - AJ Bell and Robinhood have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
+
+## Import files
+
+Open an account at AJ Bell or InvestEngine and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
+
+- **AJ Bell:** from the history page, the transaction history and the cash statement, both as CSV and for the same dates.
+- **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
+
+If SnapTrade reads your AJ Bell account, you need no files. If it stops working, add a new AJ Bell account, import the files there and delete the old one: files are refused on an account that a connection has filled.
+
+Start with the oldest orders: what an account holds is worked out from all its orders.
+
+## Prices for accounts kept from files
+
+Files say what you hold, not what it is worth today. Prices come from [EODHD](https://eodhd.com/pricing). Its free plan allows 20 requests a day with a year of history, and the app needs about one a day for each holding. Make a free account there, set `EODHD_API_KEY`, and restart the API.
+
+InvestEngine holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
 
 ## Check a change
 
