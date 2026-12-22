@@ -23,7 +23,7 @@ export function SignedInOnly() {
   return (
     <AppShell bare>
       {session.data !== undefined ? (
-        <SignIn ready={session.data.ready} />
+        <SignIn provider={session.data.provider} />
       ) : session.isError ? (
         <LoadProblem error={session.error} onRetry={() => void session.refetch()} />
       ) : null}

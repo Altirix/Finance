@@ -2,7 +2,6 @@ import type { AccountDetail, ConnectionList } from '@finance/core';
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { setPassword } from '../src/auth/owner';
 import { createConnections } from '../src/connections/service';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
@@ -10,7 +9,7 @@ import { recordAccountData } from '../src/db/record';
 import { accounts, cashFlows, connections } from '../src/db/schema/index';
 import { silentLog } from '../src/log';
 import { ConnectorError, type Connector, type HistoryPart } from '../src/providers/types';
-import { openBrowser, openTestDb, SAMPLE_ACCOUNT } from './support';
+import { openBrowser, openSignedIn, openTestDb, SAMPLE_ACCOUNT } from './support';
 
 const SECRET = 'made-up-secret-value';
 const CREDENTIALS = { key: 'made-up-key', secret: SECRET };
@@ -108,9 +107,7 @@ function makeService(sealKey: Buffer | null = randomBytes(32)) {
 }
 
 async function signedIn(service = makeService()) {
-  await setPassword(db, 'made-up password');
-  const browser = openBrowser(db, { now: () => clock, connections: service });
-  await browser.send('POST', '/session', { password: 'made-up password' });
+  const browser = await openSignedIn(db, { now: () => clock, connections: service });
   const list = async () => (await browser.send('GET', '/connections')).json as ConnectionList;
   const connect = (more: object = {}) =>
     browser.send('POST', '/connections', {

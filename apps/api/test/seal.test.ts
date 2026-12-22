@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../src/config';
 import { readSealKey, seal, unseal } from '../src/security/seal';
 
 const KEY = randomBytes(32);
@@ -25,11 +24,5 @@ describe('seal', () => {
   it('takes a key of 32 bytes only', () => {
     expect(readSealKey(KEY.toString('base64'))).toEqual(KEY);
     expect(readSealKey(randomBytes(16).toString('base64'))).toBeNull();
-    const env = {
-      DATABASE_URL: 'postgres://finance:s3cret-value@127.0.0.1/finance',
-      PUBLIC_ORIGIN: 'https://finance.example.org',
-    };
-    expect(loadConfig(env).credentialsKey).toBeNull();
-    expect(() => loadConfig({ ...env, CREDENTIALS_KEY: 'too-short' })).toThrow(/CREDENTIALS_KEY/);
   });
 });

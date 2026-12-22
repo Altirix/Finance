@@ -3,16 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { SignInStarted } from '@finance/core';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startSampleSso } from '../dev/sample-sso';
+import { approveAt, ORIGIN } from './support';
 
 /*
- * The two commands of a server, each as its own process, on a real Postgres. Without
- * FINANCE_TEST_POSTGRES_URL there is none to run them on, so CI's `postgres` job runs these.
+ * The server as its own process, on a real Postgres. Without
+ * FINANCE_TEST_POSTGRES_URL there is none to run it on, so CI's `postgres` job runs these.
  */
 
 const SERVER_URL = process.env.FINANCE_TEST_POSTGRES_URL;
-const PASSWORD = 'correct horse battery';
 const API = fileURLToPath(new URL('..', import.meta.url));
 
 function run(script: string, env: Record<string, string>) {
@@ -37,7 +39,7 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-describe.skipIf(SERVER_URL === undefined)('the server commands', () => {
+describe.skipIf(SERVER_URL === undefined)('the server', () => {
   const name = `finance_test_${randomUUID().replaceAll('-', '')}`;
   const admin = new pg.Client({ connectionString: SERVER_URL });
   let databaseUrl = '';
@@ -54,18 +56,17 @@ describe.skipIf(SERVER_URL === undefined)('the server commands', () => {
     await admin.end();
   });
 
-  it('sets a password, starts, signs in with it, and stops when told to', async () => {
-    const setPassword = run('src/auth/set-password.ts', { DATABASE_URL: databaseUrl });
-    setPassword.child.stdin.end(`${PASSWORD}\n${PASSWORD}\n`);
-    expect(await setPassword.ended, setPassword.output()).toBe(0);
-    expect(setPassword.output()).not.toContain(PASSWORD);
-
-    const origin = 'https://finance.example.org';
+  it('starts, signs in through the provider, and stops when told to', async () => {
+    const sso = await startSampleSso();
     const port = await freePort();
     const server = run('src/main.ts', {
       DATABASE_URL: databaseUrl,
-      PUBLIC_ORIGIN: origin,
+      PUBLIC_ORIGIN: ORIGIN,
       API_PORT: String(port),
+      SSO_ISSUER: sso.config.issuer,
+      SSO_CLIENT_ID: sso.config.clientId,
+      SSO_CLIENT_SECRET: sso.config.clientSecret,
+      SSO_ALLOWED_GROUPS: sso.config.allowedGroups.join(','),
     });
     try {
       const at = `http://127.0.0.1:${port}/v1`;
@@ -74,24 +75,25 @@ describe.skipIf(SERVER_URL === undefined)('the server commands', () => {
           timeout: 15_000,
         })
         .toBe(200);
-      const answer = await fetch(`${at}/session`, {
+      const start = await fetch(`${at}/session`, {
         method: 'POST',
-        headers: { origin, 'content-type': 'application/json' },
-        body: JSON.stringify({ password: PASSWORD }),
+        headers: { origin: ORIGIN, 'content-type': 'application/json' },
+        body: JSON.stringify({ from: '/' }),
       });
-      expect(answer.status).toBe(204);
+      const { url } = SignInStarted.parse(await start.json());
+      const back = await fetch(`${at}${await approveAt(url)}`, {
+        redirect: 'manual',
+        headers: { cookie: start.headers.get('set-cookie')?.split(';')[0] ?? '' },
+      });
+      expect(back.headers.get('location')).toBe(`${ORIGIN}/`);
+      expect(back.headers.get('set-cookie')).toContain('__Host-finance=');
     } finally {
       server.child.kill('SIGTERM');
+      await sso.server.stop();
     }
     expect(await server.ended, server.output()).toBe(0);
     expect(server.output()).not.toContain(databaseUrl);
-  });
-
-  it('changes nothing when the two passwords differ', async () => {
-    const { child, ended, output } = run('src/auth/set-password.ts', { DATABASE_URL: databaseUrl });
-    child.stdin.end(`${PASSWORD}\nanother password\n`);
-    expect(await ended).toBe(1);
-    expect(output()).toContain('The two passwords differ');
+    expect(server.output()).not.toContain(sso.config.clientSecret);
   });
 
   it('refuses to start with settings it cannot use, and names each one', async () => {

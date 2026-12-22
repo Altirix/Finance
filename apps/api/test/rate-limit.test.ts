@@ -1,11 +1,6 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import {
-  clientIpKey,
-  createRateLimiter,
-  createWorkGate,
-  normalizeIp,
-} from '../src/security/rate-limit';
+import { clientIpKey, createRateLimiter, normalizeIp } from '../src/security/rate-limit';
 
 describe('createRateLimiter', () => {
   it('refuses past the budget, says how long to wait, and refills with time', () => {
@@ -22,17 +17,6 @@ describe('createRateLimiter', () => {
     now = 29_000;
     expect(limiter.take('a')).toEqual({ allowed: false, retryAfterSeconds: 1 });
     now = 30_000;
-    expect(limiter.take('a').allowed).toBe(true);
-  });
-
-  it('forgets an address that is reset', () => {
-    const limiter = createRateLimiter({
-      budget: { max: 1, windowSeconds: 60 },
-      maxKeys: 10,
-      now: () => 0,
-    });
-    limiter.take('a');
-    limiter.reset('a');
     expect(limiter.take('a').allowed).toBe(true);
   });
 
@@ -84,29 +68,5 @@ describe('clientIpKey', () => {
     expect(await keyOf(1, null, '192.0.2.50')).toBe('192.0.2.50');
     expect(await keyOf(1, 'rubbish')).toBe('unknown');
     expect(await keyOf(3, '192.0.2.1')).toBe('unknown');
-  });
-});
-
-describe('createWorkGate', () => {
-  it('runs one, queues one, refuses the next, and passes the slot on', async () => {
-    const gate = createWorkGate({ running: 1, queued: 1 });
-    const first = gate.enter();
-    const second = gate.enter();
-    expect(gate.enter()).toBeNull();
-    let started = false;
-    void second?.ready.then(() => (started = true));
-    await Promise.resolve();
-    expect(started).toBe(false);
-
-    first?.release();
-    first?.release();
-    await second?.ready;
-    // The second release did not free a slot that is in use.
-    const third = gate.enter();
-    expect(third).not.toBeNull();
-    expect(gate.enter()).toBeNull();
-    // One that gives up in the queue leaves its place to another.
-    third?.release();
-    expect(gate.enter()).not.toBeNull();
   });
 });

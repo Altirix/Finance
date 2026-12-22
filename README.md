@@ -16,11 +16,11 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 and sign in with `sample-password`. Delete the folder `apps/api/.data` to start again.
+Open http://localhost:5173 and press the button: a made-up sign-in lets you in. Delete the folder `apps/api/.data` to start again.
 
 ## Run it on a server
 
-The API needs Postgres and these settings, as environment variables:
+The API needs Postgres, an SSO provider ([below](#sign-in)) and these settings, as environment variables:
 
 | Name                 | Needed | What it is                                                                                |
 | -------------------- | ------ | ----------------------------------------------------------------------------------------- |
@@ -36,13 +36,32 @@ The API needs Postgres and these settings, as environment variables:
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm --filter @finance/api set-password
 pnpm --filter @finance/api start
 ```
 
-- `set-password` asks for the one password of the app. There is no sign-up page. Run it again to change the password; that signs out every browser.
 - `start` applies new database migrations, then serves the API under `/v1`.
 - A web server has to serve `apps/web/dist` at the same address, send `/v1` to the API, and answer every other path with `index.html`.
+
+### Sign-in
+
+Finance has no password of its own. You sign in with your single sign-on (SSO) provider, such as [Kanidm](https://kanidm.com), and with the passkey you keep there. Any OpenID Connect provider works that has PKCE and puts a `groups` claim in the ID token. Give it this redirect address:
+
+```
+https://finance.example.org/v1/session/callback
+```
+
+| Name                 | Needed | What it is                                                                                                                           |
+| -------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `SSO_ISSUER`         | yes    | The provider's issuer address. For Kanidm: `https://sso.example.org/oauth2/openid/<client>`                                          |
+| `SSO_CLIENT_ID`      | yes    | The client you made for Finance there.                                                                                               |
+| `SSO_CLIENT_SECRET`  | yes    | Its secret, sent with HTTP basic authentication.                                                                                     |
+| `SSO_ALLOWED_GROUPS` | yes    | Who may sign in: groups at the provider, with commas between them, written as it sends them. For Kanidm: `finance_users@example.org` |
+| `SSO_NAME`           | no     | The name on the button. `SSO` by default.                                                                                            |
+| `SSO_SESSION_DAYS`   | no     | Days until a browser has to sign in again. `30` by default.                                                                          |
+
+Everyone in those groups sees the same accounts, so allow only yourself. For Kanidm, give the client the scopes `openid` and `groups` for that group.
+
+While the provider is down nobody can sign in, but a browser that is signed in stays so. Taking someone out of the group keeps them from signing in again. To sign out every browser at once, empty the `sessions` table.
 
 ### Connect a provider
 

@@ -1,21 +1,20 @@
-import { expect, PASSWORD, test } from '../support/fixtures.ts';
+import { expect, signIn, test } from '../support/fixtures.ts';
 
-test('signs in and out, and a refused password says so', async ({ page }) => {
-  await page.goto('/accounts');
-  await page.getByLabel('Password').fill('not the password');
-  await page.keyboard.press('Enter');
-  await expect(page.getByText('That is not the password.')).toBeVisible();
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('link', { name: /Stocks ISA/ })).toBeVisible();
+test('signs in through the provider, back to the same page, and out', async ({ page }) => {
+  const button = page.getByRole('button', { name: 'Continue with sample sign-in' });
+  await page.goto('/holdings?sign-in=cancelled');
+  await expect(page.getByText(/The sign-in at sample sign-in was stopped/)).toBeVisible();
+  await signIn(page);
+  await expect(page.getByRole('heading', { name: 'Holdings' })).toBeVisible();
+  await expect(page).toHaveURL(/\/holdings$/);
 
   await page.reload();
-  await expect(page.getByRole('link', { name: /Stocks ISA/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Holdings' })).toBeVisible();
   await page.goto('/more');
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(button).toBeVisible();
   await page.goto('/accounts');
-  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(button).toBeVisible();
 });
 
 test('adds an account, updates its value, renames it and deletes it', async ({

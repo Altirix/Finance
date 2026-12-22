@@ -26,7 +26,7 @@
       "answers": {
         "/session": {
           "signedIn": false,
-          "ready": true
+          "provider": "Kanidm"
         }
       }
     },
