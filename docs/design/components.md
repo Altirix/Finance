@@ -16,6 +16,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | A short form or detail over the page      | `Sheet`                                                                                       |
 | "Are you sure?"                           | `ConfirmSheet`                                                                                |
 | The tax year to show                      | `TaxYearCard`, with more rows about the year inside; `taxYearDays` for its first and last day |
+| Tax bands, allowances and estimated tax   | `TaxParts`: `TaxBandRow`, `PoundsRow`, `TaxText`, `OtherCurrency`                             |
 
 ## Card or list
 

@@ -8,6 +8,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
+import { useShownYear } from '../app/shown-year';
 import { Beside } from '../components/Beside';
 import { ActionRow, Card, List, NavRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
@@ -20,17 +21,10 @@ import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
+import { OtherCurrency, pounds, PoundsRow, TaxBandRow, taxPartsText } from '../components/TaxParts';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
-import {
-  BandRow,
-  OtherCurrency,
-  pounds,
-  PoundsRow,
-  taxPartsText,
-  useShownYear,
-} from './AllowanceParts';
 import { readAmount } from './amount-text';
 import { GainValue, unknownText } from './GainParts';
 
@@ -66,7 +60,7 @@ function ReportView({ answer, onYear, onSaved }: ReportViewProps) {
     <div className="stack">
       <Beside>
         <TaxYearCard year={year} years={years} onChange={onYear}>
-          <BandRow key={year} year={year} band={answer.interest.band} />
+          <TaxBandRow key={year} year={year} band={answer.interest.band} />
         </TaxYearCard>
         <TaxCard report={report} onEdit={() => setEditing(true)} />
       </Beside>

@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
 import { ActionRow, Card, NavRow, Row, Rows, SelectRow } from '../components/Card';
+import { shownYearPath, useShownYear } from '../app/shown-year';
 import { Beside } from '../components/Beside';
 import { today } from '../components/dates';
 import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
@@ -22,20 +23,13 @@ import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
+import { pounds, PoundsRow, TaxBandRow, TaxText } from '../components/TaxParts';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { plural } from '../components/words';
 import { readAmount } from './amount-text';
-import {
-  BandRow,
-  IncomeCard,
-  pounds,
-  PoundsRow,
-  shownYearPath,
-  TaxText,
-  useShownYear,
-} from './AllowanceParts';
+import { IncomeCard } from './IncomeCard';
 import { GainValue } from './GainParts';
 
 type Summary = AllowanceAnswer['summary'];
@@ -80,7 +74,7 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
     <div className="stack">
       <Beside>
         <TaxYearCard year={year} years={years} onChange={onYear}>
-          <BandRow key={year} year={year} band={answer.interest.band} />
+          <TaxBandRow key={year} year={year} band={answer.interest.band} />
         </TaxYearCard>
       </Beside>
       {summary.limitsKnown ? null : (

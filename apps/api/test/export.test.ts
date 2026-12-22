@@ -84,7 +84,13 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
   await db.insert(schema.fxRates).values({ currency: 'USD', date: '2026-12-10', perPound: '1.25' });
   await db
     .insert(schema.taxYears)
-    .values({ year: 2026, pensionLimit: 'standard', pensionTotalMinor: 100, taxBand: 'basic' });
+    .values({
+      year: 2026,
+      pensionLimit: 'standard',
+      pensionTotalMinor: 100,
+      taxBand: 'basic',
+      earlierLossesMinor: 250,
+    });
   const [connection] = await db
     .insert(schema.connections)
     .values({ connector: 'kraken', label: 'My Kraken', sealedCredentials: 'v1.sealed-key' })
@@ -143,7 +149,7 @@ it('gives everything in CSV files, and no secret', async () => {
   expect(files['cash.csv']?.[1]).toBe(`2026-12-10,${isa},Sample ISA,50.00,GBP`);
   expect(files['prices.csv']?.[1]).toBe(`2026-12-10,${fund},95.25,GBP`);
   expect(files['exchange-rates.csv']?.[1]).toBe('2026-12-10,USD,1.25');
-  expect(files['tax-years.csv']?.[1]).toBe('2026-27,standard,,1.00,basic,GBP');
+  expect(files['tax-years.csv']?.[1]).toBe('2026-27,standard,,1.00,basic,2.50,GBP');
 
   const everything = JSON.stringify(files);
   expect(everything).not.toContain('sealed-key');
