@@ -125,7 +125,7 @@ export const AccountDetail = z.object({
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
 
-/** A private key of 4096 bits takes most of it. */
+/** The longest key, or list of addresses, that can be typed in. A 4096-bit private key takes most of it. */
 export const MAX_CREDENTIAL = 5000;
 const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(MAX_CREDENTIAL));
 
@@ -171,6 +171,8 @@ export const ConnectorInfo = z.object({
   usualType: z.enum(ACCOUNT_TYPES),
   /** One key reads several accounts, and can find more later. */
   manyAccounts: z.boolean(),
+  /** What is typed in is public, such as an address: there is no key to make. */
+  keyless: z.boolean(),
   /** Written from the provider's documentation: nobody has read a real account with it yet. */
   untested: z.boolean(),
   /** After typing these in, the person signs in at the provider's own site. */

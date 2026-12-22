@@ -12,7 +12,7 @@ import type {
 
 /* What the crypto exchanges share. Their accounts are kept in pounds. */
 
-const CURRENCIES = new Set(['GBP', 'USD', 'EUR', 'CAD', 'AUD', 'CHF', 'JPY']);
+const CURRENCIES = new Set(['GBP', 'USD', 'EUR', 'CAD', 'AUD', 'CHF', 'JPY', 'CZK']);
 /** Money rather than a coin: it is cash of the account, not a holding. */
 export const isCurrency = (asset: string): boolean => CURRENCIES.has(asset);
 

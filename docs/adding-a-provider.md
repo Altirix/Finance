@@ -26,7 +26,7 @@ There are two kinds:
 - **Leave out what is not covered.** An empty `holdings` list means that nothing is held. No `holdings` at all means that the source does not say, and the stored list stays.
 - **One line per instrument.** Add up lots of the same fund before returning them.
 - **Use `context.fetch`, `context.signal` and `context.wait`,** not the global `fetch` or a timer, so tests can answer and a read can be stopped. `send` in `http.ts` does this and names the common problems.
-- **Look back a little.** On a later read, start some days before the last one: orders fill and payments clear late. The same `ref` adds nothing twice.
+- **Look back a little.** `readInParts` in `walk.ts` keeps the cursor for a list that goes from new to old, and does this. On a later read, start some days before the last one: orders fill and payments clear late. The same `ref` adds nothing twice.
 - **Rows you do not know.** A file reader puts them in `skipped`, and the person sees them before importing. Never guess what a payment was.
 - **Holdings from files.** Return the orders; the app works out what is held (docs/data-model.md, "Accounts kept from files").
 
@@ -62,6 +62,23 @@ Give the connector `signIn` when the provider gives no key to paste. The person 
 - When a renewed token ends the old one, call `context.keep` before you use the new one.
 - `not_approved` keeps the sign-in open, so the person can allow it in the bank's app and press Finish again. `consent_ended` asks for a new sign-in.
 - A sign-in that is under way is kept in memory for 30 minutes.
+
+## Crypto exchanges through ccxt
+
+[`exchanges.ts`](../apps/api/src/providers/exchanges.ts) reads 13 exchanges with one connector and [ccxt](https://docs.ccxt.com), which signs the requests and turns each exchange's words into common ones. Only `ccxt-client.ts` touches the library. It is loaded with the first read, because it takes half a second and 140 MB.
+
+- **Another exchange** is a line in `EXCHANGES`, one in `ExchangeId` and one in `INSTITUTIONS`, and a story in `exchanges.test.ts`. The line says how long a period and how many rows one answer can have: look those up in the exchange's own documentation, not in ccxt.
+- **Full answers.** Exchanges do not agree on which rows they leave out, so a period with a full answer is asked for again in halves.
+- **By pair.** Some list trades only for one pair of coins. The first read asks for every pair with a common quote, and later ones for those that are held or were traded.
+- **Keys.** Where the exchange tells what a key can do, `checkKey` refuses one that can do more than read. For the others the steps ask the person to look.
+- **Left out:** Gemini closed its UK accounts. KuCoin, HTX, WhiteBIT and Luno have no list of trades or deposits that can be read back to the start.
+- Kraken and Binance have connectors of their own, which read more than ccxt does.
+
+## Crypto apps and wallets
+
+- [`coinbase.ts`](../apps/api/src/providers/coinbase.ts) lets ccxt sign the requests, and reads each wallet's transactions itself: simple purchases and rewards are not in the list of trades. A purchase by card also gets a payment in, because that money has no row of its own.
+- [`bitpanda.ts`](../apps/api/src/providers/bitpanda.ts) also holds shares, funds and metals. Bitpanda documents the fields of an operation but not its types, so rewards and fees are told by the words in the type. Check that first against a real account.
+- [`bitcoin.ts`](../apps/api/src/providers/bitcoin.ts) and [`ethereum.ts`](../apps/api/src/providers/ethereum.ts) read public addresses. Set `keyless` on a connector that takes no key, and the form does not speak of one. Bitcoin that moves between your own addresses is a transfer out and one in. Tokens are found by their contract, never by name: anyone can send a worthless token called USDT.
 
 ## Banks
 

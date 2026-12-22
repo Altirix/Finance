@@ -24,7 +24,7 @@ import { SaveBar } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { NotReady } from './Connections';
-import { useConnection } from './useConnection';
+import { replaceText, useConnection } from './useConnection';
 import '../styles/key-steps.css';
 
 const LIST = '/more/connections';
@@ -56,7 +56,7 @@ export function ConnectionForm() {
 export function ReplaceKey() {
   const { connectionId, list, connector } = useConnection();
   return (
-    <Screen title="Replace the key" backTo={`${LIST}/${connectionId}`}>
+    <Screen title={replaceText(connector)} backTo={`${LIST}/${connectionId}`}>
       <Loaded query={list}>
         {({ ready }) =>
           connector === undefined || connector.signIn ? (
@@ -89,6 +89,11 @@ function useKeys(connector: ConnectorInfo | undefined) {
   };
 }
 
+const stepsTitle = ({ keyless, signIn }: ConnectorInfo): string => {
+  if (signIn) return 'Before you sign in';
+  return keyless ? 'What to enter' : 'Make a view-only key';
+};
+
 function KeyCard(props: {
   connector: ConnectorInfo;
   keys: ReturnType<typeof useKeys>;
@@ -97,14 +102,14 @@ function KeyCard(props: {
   const { connector, keys, attempted } = props;
   return (
     <>
-      <Card id="steps" title={connector.signIn ? 'Before you sign in' : 'Make a view-only key'}>
+      <Card id="steps" title={stepsTitle(connector)}>
         <ol className="key-steps">
           {connector.steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
       </Card>
-      <Card id="key" title="Key">
+      <Card id="key" title={connector.keyless ? 'Wallet' : 'Key'}>
         <Rows>
           {connector.signIn ? (
             <FieldRow
@@ -282,7 +287,7 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
           </Rows>
         </Card>
       )}
-      <SaveBar form={form} busyText="Checking the key">
+      <SaveBar form={form} busyText="Checking">
         {connector.signIn ? 'Continue' : 'Connect'}
       </SaveBar>
     </form>
@@ -304,8 +309,8 @@ function NewKeyFields(props: { connectionId: string; connector: ConnectorInfo })
   return (
     <form noValidate className="stack" onSubmit={form.onSubmit}>
       <KeyCard connector={connector} keys={keys} attempted={form.attempted} />
-      <SaveBar form={form} busyText="Checking the key">
-        Save the new key
+      <SaveBar form={form} busyText="Checking">
+        {connector.keyless ? 'Save the new addresses' : 'Save the new key'}
       </SaveBar>
     </form>
   );

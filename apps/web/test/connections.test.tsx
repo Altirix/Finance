@@ -85,13 +85,13 @@ it('shows a problem, and clears it with a new key', async () => {
   const { state } = installFakeApi();
   state.connections = [CONNECTION];
   const user = open(PAGE);
-  expect(await screen.findByText(/did not accept this key/)).toBeVisible();
+  expect(await screen.findByText(/did not accept what you entered/)).toBeVisible();
   await user.click(screen.getByRole('link', { name: 'Replace the key' }));
   await user.type(await screen.findByLabelText('API key'), 'new');
   await user.type(screen.getByLabelText('Secret key'), 'new');
   await user.click(screen.getByRole('button', { name: 'Save the new key' }));
   expect(await screen.findByRole('button', { name: 'Update now' })).toBeEnabled();
-  expect(screen.queryByText(/did not accept this key/)).toBeNull();
+  expect(screen.queryByText(/did not accept what you entered/)).toBeNull();
 });
 
 it('reads now, and disconnects after a second yes', async () => {
@@ -200,4 +200,21 @@ it('signs in again where there is no key to replace', async () => {
   expect(screen.queryByRole('link', { name: 'Replace the key' })).toBeNull();
   await user.click(await screen.findByRole('button', { name: 'Sign in again' }));
   await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(BANK_PAGE));
+});
+
+it('speaks of addresses, not of a key, for a wallet', async () => {
+  const { state } = installFakeApi();
+  const user = open('/more/connections/new');
+  await user.click(await screen.findByLabelText('Provider'));
+  await user.click(screen.getByRole('option', { name: 'Bitcoin wallet' }));
+  expect(screen.getByRole('heading', { name: 'What to enter' })).toBeVisible();
+  expect(screen.queryByText(/view-only key/)).toBeNull();
+  await user.type(screen.getByLabelText('Addresses'), 'made-up');
+  await user.click(screen.getByRole('button', { name: 'Connect' }));
+  await user.click(await screen.findByRole('link', { name: 'Change the addresses' }));
+  await user.type(await screen.findByLabelText('Addresses'), 'made-up another');
+  await user.click(screen.getByRole('button', { name: 'Save the new addresses' }));
+  await user.click(await screen.findByRole('button', { name: 'Disconnect' }));
+  expect(await screen.findByText(/Finance deletes the addresses/)).toBeVisible();
+  expect(state.connected).toMatchObject({ credentials: { addresses: 'made-up' } });
 });
