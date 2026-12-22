@@ -12,6 +12,7 @@ import { FieldRow } from '../components/FieldRow';
 import { ChartIcon } from '../components/icons';
 import { currencySymbol } from '../components/money';
 import { FieldError, Notice } from '../components/Notice';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { Toast, useToast } from '../components/Toast';
 import { useModal } from '../components/useModal';
@@ -23,11 +24,12 @@ type Item = AccountPrices['items'][number];
 
 /** Where the daily price of each holding from files comes from. */
 export function Prices() {
+  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const prices = useQuery(pricesQuery(accountId));
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Prices" backTo={`/accounts/${accountId}`} />
       {prices.data !== undefined ? (
         <PricesView {...prices.data} notify={toast.show} />

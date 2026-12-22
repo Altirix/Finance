@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Connection, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <a
+                href="/more/connections"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Trading 212</h1>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <div class="stack">
+              <div class="main-actions main-actions--grow">
+                <button type="button" class="button">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M20 11a8 8 0 0 0-14.3-4L4 9"></path>
+                    <path d="M4 4v5h5"></path>
+                    <path d="M4 13a8 8 0 0 0 14.3 4L20 15"></path>
+                    <path d="M20 20v-5h-5"></path></svg
+                  >Update now
+                </button>
+              </div>
+              <section class="card-section" aria-labelledby="accounts">
+                <h2 id="accounts" class="text-meta text-caps section-label">
+                  Accounts · read Today, 06:30
+                </h2>
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000001"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Stocks ISA</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="manage">
+                <h2 id="manage" class="text-meta text-caps section-label">Manage</h2>
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <a
+                        href="/more/connections/00000000-0000-4000-8000-000000000100/edit"
+                        class="more__row"
+                        ><svg
+                          class="icon more__row-icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path>
+                          <path d="m15 5 4 4"></path></svg
+                        ><span class="more__row-text"
+                          ><span class="more__row-label">Replace the key</span></span
+                        ><svg
+                          class="icon more__row-chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <button type="button" class="more__row more__row--button more__row--danger">
+                        <svg
+                          class="icon more__row-icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path
+                            d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                          ></path>
+                          <path d="M10 11v6M14 11v6"></path></svg
+                        ><span class="more__row-text"
+                          ><span class="more__row-label">Disconnect</span></span
+                        >
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+            <div class="toast-region" role="status"></div>
+          </section>
+        </main>
+        <nav class="bottom-nav" aria-label="Main">
+          <ul class="bottom-nav__list">
+            <li class="bottom-nav__item">
+              <a href="/accounts" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                  ></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg
+                ><span class="bottom-nav__label">Accounts</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/holdings" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z"
+                  ></path>
+                  <path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path></svg
+                ><span class="bottom-nav__label">Holdings</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/allowances" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m12 14 4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                ><span class="bottom-nav__label">Allowances</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/more" class="bottom-nav__link active" aria-current="page"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg
+                ><span class="bottom-nav__label">More</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>
