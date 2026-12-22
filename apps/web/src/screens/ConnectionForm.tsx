@@ -213,6 +213,12 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
           />
         </Rows>
       </Card>
+      {connector.untested ? (
+        <Notice tone="warning">
+          Nobody has tried {connector.name} with a real account yet. After you connect, compare the
+          value and the payments with what the provider shows.
+        </Notice>
+      ) : null}
       {connector.manyAccounts ? (
         <Notice>
           Every account that the key reads is added, with its own name. Check the type of each one

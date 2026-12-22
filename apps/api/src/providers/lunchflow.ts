@@ -111,6 +111,7 @@ export const lunchFlow: Connector = {
   name: 'Other banks (Lunch Flow)',
   usualType: 'current',
   manyAccounts: true,
+  untested: true,
   credentials: [{ key: 'token', label: 'API key', secret: true }],
   steps: [
     'Look for your bank at lunchflow.app/coverage first. Lunch Flow is a paid service, with a free trial of a week.',

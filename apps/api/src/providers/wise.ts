@@ -54,6 +54,7 @@ export const wise: Connector = {
   name: NAME,
   usualType: 'current',
   manyAccounts: true,
+  untested: true,
   credentials: [{ key: 'token', label: 'API token', secret: true }],
   steps: [
     'Sign in at wise.com, turn on two-step sign-in, and open wise.com/your-account/integrations-and-tools/api-tokens. Some personal accounts do not have this page.',

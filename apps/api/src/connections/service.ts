@@ -261,13 +261,14 @@ export function createConnections(options: ConnectionsOptions) {
   return {
     list: async (): Promise<ConnectionList> => ({
       ready: sealKey !== null,
-      connectors: connectors.map(({ id, name, usualType, credentials, steps, manyAccounts }) => ({
-        id,
-        name,
-        usualType,
-        manyAccounts: manyAccounts === true,
-        credentials: credentials.map((field) => ({ ...field })),
-        steps: [...steps],
+      connectors: connectors.map((c) => ({
+        id: c.id,
+        name: c.name,
+        usualType: c.usualType,
+        manyAccounts: c.manyAccounts === true,
+        untested: c.untested === true,
+        credentials: c.credentials.map((field) => ({ ...field })),
+        steps: [...c.steps],
       })),
       connections: (await listConnections(db)).map((c) => ({ ...c, reading: running.has(c.id) })),
     }),

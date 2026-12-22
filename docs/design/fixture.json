@@ -1510,6 +1510,7 @@
      "name": "Trading 212",
      "usualType": "isa_stocks",
      "manyAccounts": false,
+     "untested": false,
      "credentials": [
       {
        "key": "key",
@@ -1534,6 +1535,7 @@
      "name": "AJ Bell, Robinhood",
      "usualType": "general",
      "manyAccounts": true,
+     "untested": false,
      "credentials": [
       {
        "key": "clientId",
@@ -1558,6 +1560,7 @@
      "name": "Kraken",
      "usualType": "crypto",
      "manyAccounts": false,
+     "untested": false,
      "credentials": [
       {
        "key": "key",
@@ -1581,6 +1584,7 @@
      "name": "Binance",
      "usualType": "crypto",
      "manyAccounts": false,
+     "untested": false,
      "credentials": [
       {
        "key": "key",
@@ -1604,6 +1608,7 @@
      "name": "Starling",
      "usualType": "current",
      "manyAccounts": true,
+     "untested": true,
      "credentials": [
       {
        "key": "token",
@@ -1623,6 +1628,7 @@
      "name": "Other banks (Lunch Flow)",
      "usualType": "current",
      "manyAccounts": true,
+     "untested": true,
      "credentials": [
       {
        "key": "token",
@@ -1643,6 +1649,7 @@
      "name": "Wise",
      "usualType": "current",
      "manyAccounts": true,
+     "untested": true,
      "credentials": [
       {
        "key": "token",
@@ -2973,9 +2980,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000034",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2993,9 +3000,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000036",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3016,9 +3023,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000038",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3026,9 +3033,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000039",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3046,9 +3053,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000041",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-10-01",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3056,9 +3063,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000042",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-10-01",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3156,16 +3163,6 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000052",
-     "kind": "tax_relief",
-     "date": "2025-10-11",
-     "amount": 48000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000053",
      "kind": "contribution",
      "date": "2025-10-11",
      "amount": 192000,
@@ -3175,7 +3172,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000054",
+     "id": "00000000-0000-4000-8000-000000000053",
      "kind": "employer_contribution",
      "date": "2025-10-11",
      "amount": 288000,
@@ -3185,10 +3182,20 @@
      "counterpart": null
     },
     {
+     "id": "00000000-0000-4000-8000-000000000054",
+     "kind": "tax_relief",
+     "date": "2025-10-11",
+     "amount": 48000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
      "id": "00000000-0000-4000-8000-000000000055",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2024-11-10",
-     "amount": 192000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3206,9 +3213,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2024-11-10",
-     "amount": 48000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,

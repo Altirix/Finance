@@ -14,7 +14,8 @@ There are two kinds:
 1. If it is new, add the provider to `INSTITUTIONS` in `packages/core/src/accounts.ts`, with the account type it is mostly used for.
 2. Write the connector or reader in `apps/api/src/providers/<id>.ts`.
 3. Add it to the list in `apps/api/src/providers/registry.ts`.
-4. Test it with made-up answers or files. This repository is public, so never commit a real export, balance or key, not even an old one. Example files go in `apps/api/test/fixtures`. `cells.ts` reads UK dates and amounts, and makes refs.
+4. Set `untested: true` until someone has read a real account with it: the form then warns the person.
+5. Test it with made-up answers or files. This repository is public, so never commit a real export, balance or key, not even an old one. Example files go in `apps/api/test/fixtures`. `cells.ts` reads UK dates and amounts, and makes refs.
 
 ## What to get right
 

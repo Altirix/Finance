@@ -140,6 +140,7 @@ export const starling: Connector = {
   name: NAME,
   usualType: 'current',
   manyAccounts: true,
+  untested: true,
   credentials: [{ key: 'token', label: 'Access token', secret: true }],
   steps: [
     'Sign in at developer.starlingbank.com and link your Starling account.',

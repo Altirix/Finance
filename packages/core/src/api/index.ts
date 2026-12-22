@@ -148,6 +148,8 @@ export const ConnectorInfo = z.object({
   usualType: z.enum(ACCOUNT_TYPES),
   /** One key reads several accounts, and can find more later. */
   manyAccounts: z.boolean(),
+  /** Written from the provider's documentation: nobody has read a real account with it yet. */
+  untested: z.boolean(),
   credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),
   /** How to make a view-only key, one step a line. */
   steps: z.array(z.string()),
