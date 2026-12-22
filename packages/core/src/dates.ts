@@ -23,3 +23,20 @@ const LONDON_DAY = new Intl.DateTimeFormat('en-CA', {
 export function londonDay(instant: Date): string {
   return LONDON_DAY.format(instant);
 }
+
+const DAY_MS = 86_400_000;
+
+/** Whole days from one day to a later one; below zero when `to` is earlier. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+
+/** The same day some months earlier. A month without that day gives its last one. */
+export function monthsBefore(day: string, months: number): string {
+  const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
+  const first = new Date(Date.UTC(year, month - 1 - months, 1));
+  const lastDate = new Date(
+    Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  first.setUTCDate(Math.min(date, lastDate));
+  return first.toISOString().slice(0, 10);
+}

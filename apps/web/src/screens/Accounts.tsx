@@ -2,15 +2,20 @@ import {
   ACCOUNT_GROUPS,
   accountGroupOf,
   accountTypeLabel,
+  HOME_CURRENCY,
   institutionName,
   money,
   sharesOf,
   sum,
+  tracksGrowth,
   type Account,
   type AccountGroup,
+  type GrowthSummary,
+  type TotalGrowth,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { accountsQuery } from '../api/queries';
+import type { ReactNode } from 'react';
+import { accountsQuery, growthQuery } from '../api/queries';
 import { Link } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { LinkRow, List, Rows } from '../components/Card';
@@ -22,6 +27,7 @@ import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
 import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { Toast, useToast } from '../components/Toast';
+import { Change, GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { LoadProblem, Skeleton } from './parts';
 import { keptByHand } from './payment-text';
 
@@ -32,9 +38,6 @@ const GROUP_NAMES: Record<AccountGroup, string> = {
   crypto: 'Crypto',
   cash: 'Cash',
 };
-
-/** The currency of the total. Accounts in another one are left out until rates are stored. */
-const HOME_CURRENCY = 'GBP';
 
 const totalOf = (accounts: readonly Account[]) =>
   sum(
@@ -79,12 +82,32 @@ function groupParts(
 
 export function Accounts() {
   const accounts = useQuery(accountsQuery);
+  const { period, setPeriod, from } = usePeriod();
+  const growth = useQuery(growthQuery(from));
   const toast = useToast();
   return (
     <section aria-labelledby="screen-title">
       <PageHeader title="Accounts" />
       {accounts.data !== undefined ? (
-        <AccountSections accounts={accounts.data} />
+        <AccountSections
+          accounts={accounts.data}
+          growth={growth.data}
+          chart={
+            growth.data?.growth == null ? (
+              growth.isError ? (
+                <LoadProblem error={growth.error} onRetry={() => void growth.refetch()} />
+              ) : null
+            ) : (
+              <GrowthChart
+                growth={growth.data.growth}
+                currency={HOME_CURRENCY}
+                period={period}
+                onPeriod={setPeriod}
+                stale={growth.isPlaceholderData}
+              />
+            )
+          }
+        />
       ) : accounts.isError ? (
         <LoadProblem error={accounts.error} onRetry={() => void accounts.refetch()} />
       ) : (
@@ -102,7 +125,14 @@ const addAccount = (
   </Link>
 );
 
-function AccountSections({ accounts }: { accounts: readonly Account[] }) {
+interface AccountSectionsProps {
+  accounts: readonly Account[];
+  /** Undefined while it loads: the accounts do not wait for it. */
+  growth: TotalGrowth | undefined;
+  chart: ReactNode;
+}
+
+function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
   if (accounts.length === 0) {
     return (
       <EmptyState
@@ -116,6 +146,7 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
   const shares = accountShares(accounts);
   const parts = groupParts(accounts, shares);
+  const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
       <AmountHero
@@ -140,16 +171,41 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
       {parts.length < 2 ? null : <ShareBar label="Share of the total" parts={parts} />}
+      {chart}
       <MainActions grow>{addAccount}</MainActions>
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}
           group={group}
           shares={shares}
+          grown={grown}
           accounts={accounts.filter((a) => accountGroupOf(a.type) === group)}
         />
       ))}
+      {growth?.growth == null ? null : (
+        <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
+      )}
+      {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
+        <p className="empty-line">Growth leaves out bank and savings accounts.</p>
+      )}
+      <UnpaidNote names={accounts.filter((a) => paymentsMissing(grown.get(a.id))).map(nameOf)} />
     </div>
+  );
+}
+
+const nameOf = (account: Account) => account.name;
+
+/** The value changed, and no payment says how much of that was money put in. */
+const paymentsMissing = (summary: GrowthSummary | undefined) =>
+  summary !== undefined && !summary.hasPayments && summary.gain !== 0;
+
+function UnpaidNote({ names }: { names: readonly string[] }) {
+  if (names.length === 0) return null;
+  return (
+    <p className="empty-line">
+      No payments are recorded for {new Intl.ListFormat('en-GB').format(names)}, so every change in
+      value counts as growth.
+    </p>
   );
 }
 
@@ -157,9 +213,11 @@ interface GroupListProps {
   group: AccountGroup;
   accounts: readonly Account[];
   shares: ReadonlyMap<string, number>;
+  /** The growth of the chosen period, by account id. */
+  grown: ReadonlyMap<string, GrowthSummary>;
 }
 
-function GroupList({ group, accounts, shares }: GroupListProps) {
+function GroupList({ group, accounts, shares, grown }: GroupListProps) {
   if (accounts.length === 0) return null;
   const mixed = accounts.some((a) => a.currency !== HOME_CURRENCY);
   return (
@@ -177,7 +235,13 @@ function GroupList({ group, accounts, shares }: GroupListProps) {
             to={`/accounts/${account.id}`}
             label={account.name}
             sub={`${institutionName(account.institution)} · ${accountTypeLabel(account.type)}`}
-            value={<LatestValue account={account} share={shares.get(account.id)} />}
+            value={
+              <LatestValue
+                account={account}
+                share={shares.get(account.id)}
+                growth={grown.get(account.id)}
+              />
+            }
           />
         ))}
       </Rows>
@@ -185,11 +249,22 @@ function GroupList({ group, accounts, shares }: GroupListProps) {
   );
 }
 
-function LatestValue({ account, share }: { account: Account; share: number | undefined }) {
+interface LatestValueProps {
+  account: Account;
+  share: number | undefined;
+  growth: GrowthSummary | undefined;
+}
+
+function LatestValue({ account, share, growth }: LatestValueProps) {
   if (account.latest === null) return 'No value';
   return (
     <span className="split-line__part">
       <span className="text-amount">{formatAmount(account.latest.amount, account.currency)}</span>
+      {growth === undefined || growth.gain === 0 ? null : (
+        <span className="text-meta">
+          <Change amount={growth.gain} currency={account.currency} returned={growth.returned} />
+        </span>
+      )}
       <span className="text-meta">
         {share === undefined ? null : `${shareText(share)} · `}
         {dayText(account.latest.date)}

@@ -1,11 +1,16 @@
+import { HOME_CURRENCY, IsoDay } from '@finance/core';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { hasSession } from './auth/sessions';
 import type { Database } from './db/client';
+import { readTotalGrowth } from './db/growth';
 import { errorBody, Refusal } from './http/errors';
+import { readGains } from './db/holdings';
+import { readQuery } from './http/request';
 import type { Log } from './log';
 import { accountRoutes } from './routes/accounts';
+import { holdingRoutes } from './routes/holdings';
 import { allowanceRoutes } from './routes/allowances';
 import { paymentRoutes, transferRoutes } from './routes/payments';
 import { sessionRoutes } from './routes/session';
@@ -48,6 +53,11 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     await next();
   });
   app.route('/v1/accounts', accountRoutes(deps));
+  app.route('/v1/holdings', holdingRoutes(deps));
+  app.get('/v1/gains', async (c) => c.json(await readGains(deps.db, HOME_CURRENCY)));
+  app.get('/v1/growth', async (c) =>
+    c.json(await readTotalGrowth(deps.db, readQuery(c, 'from', IsoDay))),
+  );
   app.route('/v1/accounts/:id/payments', paymentRoutes(deps));
   app.route('/v1/transfers', transferRoutes(deps));
   app.route('/v1/allowances', allowanceRoutes(deps));

@@ -57,6 +57,12 @@ export const WalletIcon = lineIcon(
   'M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
 );
 
+/** Lucide "chart-pie" (ISC). */
+export const HoldingsIcon = lineIcon(
+  'M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z',
+  'M21.2 15.9A10 10 0 1 1 8 2.8',
+);
+
 /** Lucide "gauge" and "arrow-left-right" (ISC). */
 export const GaugeIcon = lineIcon('m12 14 4-4', 'M3.34 19a10 10 0 1 1 17.32 0');
 

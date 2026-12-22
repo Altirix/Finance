@@ -41,6 +41,7 @@ Three cases need care:
 - A move between providers is a transfer, not a withdrawal and a new payment. It uses no ISA allowance. When both accounts are here, `counterpart_id` links the two sides.
 - Amounts are signed: above zero is into the account, below zero is out of it.
 
+[gains.md](gains.md) shows how the sums use this.
 How payments use up the ISA and pension allowances is in [allowances.md](allowances.md).
 
 ## Which value wins

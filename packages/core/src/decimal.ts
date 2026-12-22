@@ -36,6 +36,14 @@ export function normalizeDecimal(text: string): string {
   return scaled < 0n ? `-${body}` : body;
 }
 
+/** The exact sum. Throws RangeError for text that `isDecimal` refuses. */
+export function addDecimals(items: readonly string[]): string {
+  const sum = items.reduce((total, item) => total + decimalToScaled(item), 0n);
+  const abs = sum < 0n ? -sum : sum;
+  const text = `${abs / SCALE}.${(abs % SCALE).toString().padStart(DECIMAL_PLACES, '0')}`;
+  return normalizeDecimal(sum < 0n ? `-${text}` : text);
+}
+
 /** `quantity` times `unitPrice` (in major units of `currency`), rounded half away from zero. */
 export function valueOf(quantity: string, unitPrice: string, currency: string): Money {
   const product = decimalToScaled(quantity) * decimalToScaled(unitPrice);

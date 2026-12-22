@@ -1,6 +1,9 @@
 import {
   AccountChange,
+  accountHistory,
+  growthOf,
   NewAccount,
+  tracksGrowth,
   NewPayments,
   NewTransfer,
   NewValues,
@@ -13,7 +16,10 @@ import {
   type AccountDetail,
   type DailyValue,
   type ErrorCode,
+  type GainsAnswer,
+  type Growth,
   type Holding,
+  type InstrumentDetail,
   type Payment,
 } from '@finance/core';
 import { vi } from 'vitest';
@@ -40,6 +46,8 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     /** True: every request fails before it is answered. */
     offline: false,
     accounts: new Map<string, Stored>(),
+    instruments: new Map<string, InstrumentDetail>(),
+    gains: { holdings: [], otherDividends: [] } as GainsAnswer,
     taxYears: new Map<number, TaxYearChange>(),
   };
 
@@ -52,7 +60,25 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     };
   };
 
-  function add(input: NewAccount, holdings: Holding[] = []): string {
+  const growth = (stored: readonly Stored[], from: string | null): Growth | null =>
+    growthOf(
+      stored
+        .filter((s) => tracksGrowth(s.account.type))
+        .flatMap(
+          (s) =>
+            accountHistory(
+              s.values.map((v) => ({ date: v.date, value: v.amount })),
+              s.payments,
+            ) ?? [],
+        ),
+      from,
+    );
+
+  function add(
+    input: NewAccount,
+    holdings: Holding[] = [],
+    payments: Partial<Payment>[] = [],
+  ): string {
     const { value, ...fields } = NewAccount.parse(input);
     const id = crypto.randomUUID();
     state.accounts.set(id, {
@@ -61,6 +87,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       holdings,
       payments: [],
     });
+    for (const flow of payments) pay(id, flow);
     return id;
   }
 
@@ -144,7 +171,10 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
   }
 
   function answer(method: string, path: string, body: unknown): Response {
-    const route = `${method} ${path.replace(/^\/v1/, '')}`;
+    const url = new URL(path, 'https://finance.example.org');
+    const route = `${method} ${url.pathname.replace(/^\/v1/, '')}`;
+    const from = url.searchParams.get('from');
+    const all = [...state.accounts.values()];
     if (route === 'GET /session') {
       return Response.json({ signedIn: state.signedIn, ready: state.ready });
     }
@@ -167,6 +197,32 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     if (route === 'POST /accounts') {
       return Response.json({ id: add(NewAccount.parse(body)) }, { status: 201 });
     }
+    if (route === 'GET /growth') {
+      return Response.json({
+        growth: growth(all, from),
+        accounts: all.flatMap((s) => {
+          const own = growth([s], from);
+          return own === null ? [] : [{ id: s.account.id, summary: own.summary }];
+        }),
+      });
+    }
+    if (route === 'GET /gains') return Response.json(state.gains);
+    if (route === 'GET /holdings') {
+      return Response.json({
+        positions: all.flatMap(({ account, holdings }) =>
+          holdings.map((h) => ({
+            ...h,
+            accountId: account.id,
+            accountName: account.name,
+            currency: account.currency,
+          })),
+        ),
+      });
+    }
+    const instrument = state.instruments.get(/^GET \/holdings\/(.+)$/.exec(route)?.[1] ?? '');
+    if (instrument !== undefined) return Response.json(instrument);
+    const grown = state.accounts.get(/^GET \/accounts\/(.+)\/growth$/.exec(route)?.[1] ?? '');
+    if (grown !== undefined) return Response.json({ growth: growth([grown], from) });
     if (route === 'POST /accounts/values') {
       const { date, values } = NewValues.parse(body);
       for (const { accountId, amount } of values) {

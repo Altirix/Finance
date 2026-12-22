@@ -9,12 +9,12 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountQuery, accountsChanged, queryClient } from '../api/queries';
+import { accountGrowthQuery, accountQuery, accountsChanged, queryClient } from '../api/queries';
 import { Link, useNavigate, useParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { BottomSheet } from '../components/BottomSheet';
-import { Card, Row, Rows, RowGroup, ActionRow, NavRow } from '../components/Card';
+import { ActionRow, Card, NavRow, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
@@ -27,6 +27,8 @@ import { Toast, useToast } from '../components/Toast';
 import { useModal } from '../components/useModal';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
+import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
+import { HoldingRow } from './HoldingRow';
 import { LoadProblem, Skeleton } from './parts';
 import { PaymentsCard, PaymentSheet } from './Payments';
 import '../styles/details-card.css';
@@ -95,6 +97,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           <Money text={formatAmount(account.latest.amount, account.currency)} />
         )}
       </AmountHero>
+      <AccountGrowth account={account} />
       <MainActions grow>
         <button
           type="button"
@@ -116,15 +119,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <Card id="holdings" title="Holdings">
           <Rows>
             {holdings.map((h) => (
-              <Row
-                key={h.instrumentId}
-                label={h.name}
-                sub={h.symbol === null ? h.quantity : `${h.quantity} ${h.symbol}`}
-              >
-                <span className="text-amount split-line__amount">
-                  {h.value === null ? 'No value' : formatAmount(h.value, account.currency)}
-                </span>
-              </Row>
+              <HoldingRow key={h.instrumentId} holding={h} currency={account.currency} />
             ))}
           </Rows>
         </Card>
@@ -223,6 +218,34 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         </ConfirmSheet>
       ) : null}
     </div>
+  );
+}
+
+/** Nothing for a bank account, or before the first value. */
+function AccountGrowth({ account }: { account: Account }) {
+  const { period, setPeriod, from } = usePeriod();
+  const query = useQuery(accountGrowthQuery(account.id, from));
+  const growth = query.data;
+  if (query.isError) {
+    return <LoadProblem error={query.error} onRetry={() => void query.refetch()} />;
+  }
+  if (growth == null) return null;
+  return (
+    <>
+      <GrowthChart
+        growth={growth}
+        currency={account.currency}
+        period={period}
+        onPeriod={setPeriod}
+        stale={query.isPlaceholderData}
+      />
+      <GrowthDetails summary={growth.summary} currency={account.currency} />
+      {growth.summary.hasPayments || growth.summary.gain === 0 ? null : (
+        <p className="empty-line">
+          No payments are recorded here, so every change in value counts as growth.
+        </p>
+      )}
+    </>
   );
 }
 

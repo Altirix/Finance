@@ -1,5 +1,4 @@
 import {
-  normalizeDecimal,
   type Account,
   type AccountChange,
   type AccountDetail,
@@ -9,7 +8,8 @@ import {
 } from '@finance/core';
 import { and, asc, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { Database, Transaction } from './client';
-import { accounts, dailyValues, holdings, instruments } from './schema/index';
+import { listPositions } from './holdings';
+import { accounts, dailyValues } from './schema/index';
 
 type ValueRow = typeof dailyValues.$inferSelect;
 
@@ -49,24 +49,10 @@ export async function readAccount(db: Database, id: string): Promise<AccountDeta
     .from(dailyValues)
     .where(eq(dailyValues.accountId, id))
     .orderBy(desc(dailyValues.date));
-  const held = await db
-    .select()
-    .from(holdings)
-    .innerJoin(instruments, eq(instruments.id, holdings.instrumentId))
-    .where(eq(holdings.accountId, id))
-    .orderBy(sql`${holdings.valueMinor} desc nulls last`, asc(instruments.name));
   return {
     account: toAccount(account, values[0] ?? null),
     values: values.map(toValue),
-    holdings: held.map(({ holdings: h, instruments: i }) => ({
-      instrumentId: i.id,
-      name: i.name,
-      symbol: i.symbol,
-      kind: i.kind,
-      quantity: normalizeDecimal(h.quantity),
-      cost: h.costMinor,
-      value: h.valueMinor,
-    })),
+    holdings: await listPositions(db, { accountId: id }),
   };
 }
 

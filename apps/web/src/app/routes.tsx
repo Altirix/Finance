@@ -2,6 +2,9 @@ import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
 import { Allowances } from '../screens/Allowances';
+import { Gains } from '../screens/Gains';
+import { HoldingPage } from '../screens/HoldingPage';
+import { Holdings } from '../screens/Holdings';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
 import { TransferForm } from '../screens/TransferForm';
@@ -26,6 +29,9 @@ export const routes: RouteObject[] = [
           { path: '/accounts/values/new', element: <ValuesForm /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
+          { path: '/holdings', element: <Holdings /> },
+          { path: '/holdings/gains', element: <Gains /> },
+          { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
           { path: '/allowances', element: <Allowances /> },
           { path: '/more', element: <More /> },

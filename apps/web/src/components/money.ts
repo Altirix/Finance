@@ -30,3 +30,22 @@ export function cleanAmountText(raw: string): string {
   const kept = raw.replace(/\u2212/g, '-').replace(/[^0-9.-]/g, '');
   return kept.slice(0, 1) + kept.slice(1).replace(/-/g, '');
 }
+
+/** A change with its sign: "+£ 5.00", "−£ 5.00", and no sign for zero. */
+export const formatChange = (amount: number, currency: string): string =>
+  `${amount > 0 ? '+' : ''}${formatAmount(amount, currency)}`;
+
+/** 0.0523 as "+5.2%". A change too small to show has no sign: "0.0%". */
+export function formatPercent(part: number): string {
+  const digits = (Math.abs(part) * 100).toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const sign = digits === '0.0' ? '' : part < 0 ? '\u2212' : '+';
+  return `${sign}${digits}%`;
+}
+
+const SHORT = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 2 });
+
+/** For the scale of a chart: "£12.5K". Never for an amount that matters to the penny. */
+export function formatShort(amount: number, currency: string): string {
+  const major = Number(formatMoney({ amount: Math.abs(amount), currency }));
+  return `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${SHORT.format(major).toUpperCase()}`;
+}
