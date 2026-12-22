@@ -12,8 +12,9 @@ import {
   setManualValue,
   setManualValues,
 } from '../db/accounts';
+import { readAccountGrowth } from '../db/growth';
 import { notFound } from '../http/errors';
-import { readBody, readParam, refuseFuture } from '../http/request';
+import { readBody, readParam, readQuery, refuseFuture } from '../http/request';
 
 const Id = z.uuid();
 
@@ -35,6 +36,12 @@ export function accountRoutes({ db, now }: AppDeps) {
       const detail = await readAccount(db, readParam(c, 'id', Id));
       if (detail === null) throw notFound();
       return c.json(detail);
+    })
+    .get('/:id/growth', async (c) => {
+      const id = readParam(c, 'id', Id);
+      const answer = await readAccountGrowth(db, id, readQuery(c, 'from', IsoDay));
+      if (answer === null) throw notFound();
+      return c.json(answer);
     })
     .patch('/:id', async (c) => {
       const id = readParam(c, 'id', Id);

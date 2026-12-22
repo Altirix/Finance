@@ -5,6 +5,7 @@ import type {
   InstrumentKind,
   OrderSide,
   PensionLimitKind,
+  TaxBand,
 } from '@finance/core';
 import {
   ACCOUNT_TYPES,
@@ -13,6 +14,7 @@ import {
   INSTRUMENT_KINDS,
   ORDER_SIDES,
   PENSION_LIMIT_KINDS,
+  TAX_BANDS,
 } from '@finance/core';
 import { sql } from 'drizzle-orm';
 import {
@@ -130,6 +132,18 @@ export const instruments = pgTable(
   (t) => [check('instruments_kind', oneOf(t.kind, INSTRUMENT_KINDS))],
 );
 
+/** Another key of an instrument, after two names turned out to be one fund. */
+export const instrumentAliases = pgTable(
+  'instrument_aliases',
+  {
+    key: text('key').primaryKey(),
+    instrumentId: uuid('instrument_id')
+      .notNull()
+      .references(() => instruments.id, { onDelete: 'cascade' }),
+  },
+  (t) => [index('instrument_aliases_instrument').on(t.instrumentId)],
+);
+
 const instrumentId = () =>
   uuid('instrument_id')
     .notNull()
@@ -167,6 +181,17 @@ export const holdingValues = pgTable(
     primaryKey({ columns: [t.accountId, t.date, t.instrumentId] }),
     index('holding_values_instrument').on(t.instrumentId, t.date),
   ],
+);
+
+/** The cash in an account at the end of a day, where a file says so. */
+export const cashBalances = pgTable(
+  'cash_balances',
+  {
+    accountId: accountId(),
+    date: day('date').notNull(),
+    amountMinor: minor('amount_minor').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.accountId, t.date] })],
 );
 
 /** The whole account's value at the end of a day, cash included. */
@@ -263,6 +288,24 @@ export const prices = pgTable(
   ],
 );
 
+/** Where the price service finds an instrument. */
+export const priceListings = pgTable(
+  'price_listings',
+  {
+    instrumentId: uuid('instrument_id')
+      .primaryKey()
+      .references(() => instruments.id, { onDelete: 'cascade' }),
+    /** Such as "EXWD.LSE". Null: looked for and not found. */
+    code: text('code'),
+    /** As quoted, so GBX for pence. Null with `code`. */
+    currency: text('currency'),
+    isin: text('isin'),
+    /** The London day prices were last asked for. Null: not yet. */
+    checkedOn: day('checked_on'),
+  },
+  (t) => [check('price_listings_whole', sql`(${t.code} is null) = (${t.currency} is null)`)],
+);
+
 /** How much of `currency` one pound bought on a day. */
 export const fxRates = pgTable(
   'fx_rates',
@@ -288,9 +331,12 @@ export const taxYears = pgTable(
     taperedLimitMinor: minor('tapered_limit_minor'),
     /** Everything paid into pensions, from statements. In place of the payments recorded. */
     pensionTotalMinor: minor('pension_total_minor'),
+    /** Sets the savings allowance. Null: not given. */
+    taxBand: text('tax_band').$type<TaxBand>(),
   },
   (t) => [
     check('tax_years_pension_limit', oneOf(t.pensionLimit, PENSION_LIMIT_KINDS)),
+    check('tax_years_tax_band', oneOf(t.taxBand, TAX_BANDS)),
     check(
       'tax_years_tapered',
       sql`(${t.pensionLimit} = 'tapered') = (${t.taperedLimitMinor} is not null)`,

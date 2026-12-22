@@ -218,3 +218,45 @@ describe('allowances', () => {
     expect((await browser.send('GET', '/allowances/2016')).status).toBe(404);
   });
 });
+
+describe('interest', () => {
+  const setBand = (year: number, band: string | null) =>
+    browser.send('PUT', `/allowances/${year}/tax-band`, { band });
+
+  it('is recorded like a payment and measured against the band of its year', async () => {
+    const id = await add('Savings', 'savings');
+    expect((await pay(id, 'interest', 30_000)).status).toBe(204);
+    await pay(id, 'interest', 1_000, '2026-04-05');
+    expect(await payments(id)).toMatchObject([
+      { kind: 'interest', removable: true },
+      { kind: 'interest' },
+    ]);
+    expect((await allowances()).interest).toMatchObject({ total: 30_000, allowance: null });
+    expect((await setBand(2026, 'higher')).status).toBe(204);
+    expect((await allowances()).interest.allowance).toEqual({
+      limit: 50_000,
+      used: 30_000,
+      left: 20_000,
+    });
+    expect((await allowances(2025)).interest).toMatchObject({ band: null, total: 1_000 });
+    await setBand(2026, null);
+    expect((await allowances()).interest.band).toBeNull();
+  });
+
+  it('keeps the band and the pension facts of a year apart', async () => {
+    const facts = { pensionLimit: 'standard', taperedLimit: null, pensionTotal: 700_000 };
+    await setBand(2025, 'basic');
+    await browser.send('PUT', '/allowances/2025', facts);
+    await setBand(2025, 'additional');
+    const answer = await allowances(2025);
+    expect(answer.facts).toEqual(facts);
+    expect(answer.interest.band).toBe('additional');
+  });
+
+  it('refuses interest below zero, an unknown band and a year to come', async () => {
+    const id = await add('Savings', 'savings');
+    expect((await pay(id, 'interest', -5)).status).toBe(400);
+    expect((await setBand(2026, 'none')).status).toBe(400);
+    expect((await setBand(2027, 'basic')).status).toBe(404);
+  });
+});

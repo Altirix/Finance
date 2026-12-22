@@ -1,7 +1,7 @@
 import { api, problemText } from '../api/client';
 import { queryClient, sessionQuery } from '../api/queries';
-import { ActionRow, RowGroup } from '../components/Card';
-import { MoonIcon, SignOutIcon, SunIcon } from '../components/icons';
+import { ActionRow, NavRow, RowGroup } from '../components/Card';
+import { LinkIcon, MoonIcon, SignOutIcon, SunIcon } from '../components/icons';
 import { Notice } from '../components/Notice';
 import { PageHeader } from '../components/PageHeader';
 import { useTask } from '../components/useTask';
@@ -13,6 +13,16 @@ export function More() {
   return (
     <section aria-labelledby="screen-title" className="stack">
       <PageHeader title="More" />
+      <RowGroup id="data" heading="Data">
+        <li>
+          <NavRow
+            to="/more/connections"
+            Icon={LinkIcon}
+            label="Connections"
+            sub="Trading 212, Kraken and Binance, read every day"
+          />
+        </li>
+      </RowGroup>
       <RowGroup id="app" heading="App">
         <li>
           <ActionRow
@@ -33,6 +43,7 @@ export function More() {
                 await api.signOut();
                 // Nothing of the accounts stays in this tab's memory.
                 queryClient.removeQueries({ queryKey: ['accounts'] });
+                queryClient.removeQueries({ queryKey: ['connections'] });
                 queryClient.setQueryData(sessionQuery.queryKey, { signedIn: false, ready: true });
               })
             }

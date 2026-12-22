@@ -1,7 +1,7 @@
 import {
   canTransfer,
-  isPaymentKind,
-  PAYMENT_KINDS,
+  ENTRY_KINDS,
+  isEntryKind,
   type NewPayments,
   type NewTransfer,
   type Payment,
@@ -18,7 +18,7 @@ import { accounts, cashFlows } from './schema/index';
 const OWN_REF = 'manual:';
 const ownRef = () => `${OWN_REF}${randomUUID()}`;
 
-/** An account's payments and transfers, newest first; null when there is no such account. */
+/** An account's payments, transfers and interest, newest first; null when there is no such account. */
 export async function listPayments(db: Database, accountId: string): Promise<Payment[] | null> {
   const [account] = await db
     .select({ id: accounts.id })
@@ -31,10 +31,10 @@ export async function listPayments(db: Database, accountId: string): Promise<Pay
     .from(cashFlows)
     .leftJoin(other, eq(other.id, cashFlows.counterpartId))
     .leftJoin(accounts, eq(accounts.id, other.accountId))
-    .where(and(eq(cashFlows.accountId, accountId), inArray(cashFlows.kind, [...PAYMENT_KINDS])))
+    .where(and(eq(cashFlows.accountId, accountId), inArray(cashFlows.kind, [...ENTRY_KINDS])))
     .orderBy(desc(cashFlows.date), desc(cashFlows.id));
   return rows.flatMap(({ flow, otherId, otherName }) =>
-    isPaymentKind(flow.kind)
+    isEntryKind(flow.kind)
       ? {
           id: flow.id,
           kind: flow.kind,
@@ -85,7 +85,7 @@ export const changePayment = (
     const mine = and(
       eq(cashFlows.id, id),
       eq(cashFlows.accountId, accountId),
-      inArray(cashFlows.kind, [...PAYMENT_KINDS]),
+      inArray(cashFlows.kind, [...ENTRY_KINDS]),
     );
     const [old] = await tx.select().from(cashFlows).where(mine).for('update');
     if (old === undefined) return false;

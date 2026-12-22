@@ -286,6 +286,42 @@ export function ActionRow(props: ActionRowProps) {
   );
 }
 
+interface FileRowProps {
+  id: string;
+  label: ReactNode;
+  sub?: ReactNode;
+  /** The chosen files' names, or "Choose files" before any is picked. */
+  value: string;
+  accept: string;
+  disabled?: boolean;
+  onFiles: (files: File[]) => void;
+}
+
+/** A card row that picks files: "Files · Choose files ›". A native file input over the row picks. */
+export function FileRow({ id, label, sub, value, accept, disabled, onFiles }: FileRowProps) {
+  return (
+    <Row label={<label htmlFor={id}>{label}</label>} sub={sub} className="pick-row">
+      <span className="pick-row__value" aria-hidden="true">
+        {value} ›
+      </span>
+      <input
+        id={id}
+        className="pick-row__input"
+        type="file"
+        multiple
+        accept={accept}
+        disabled={disabled}
+        onChange={(event) => {
+          const files = [...(event.target.files ?? [])];
+          // Cleared, so the same file can be picked again after it was changed.
+          event.target.value = '';
+          if (files.length > 0) onFiles(files);
+        }}
+      />
+    </Row>
+  );
+}
+
 interface SelectRowProps<T extends string> {
   id: string;
   label: ReactNode;

@@ -1,4 +1,4 @@
-import { QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
 import { api, ApiError } from './client';
 
 /** What the screens read, kept between screens and read again when it may have changed. */
@@ -6,6 +6,13 @@ export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.s
 export const accountsQuery = queryOptions({ queryKey: ['accounts'], queryFn: api.accounts });
 export const accountQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) });
+export const connectionsQuery = queryOptions({
+  queryKey: ['connections'],
+  queryFn: api.connections,
+  // A read runs in the background: look again until it ends.
+  refetchInterval: (query) =>
+    query.state.data?.connections.some((c) => c.reading) === true ? READING_MS : false,
+});
 export const paymentsQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
 /** Under `accounts` for the same reason as the allowances below. */
@@ -16,7 +23,36 @@ export const allowancesQuery = (year: number | null) =>
     queryKey: ['accounts', 'allowances', year],
     queryFn: () => api.allowances(year),
   });
+/** Under the account's key, so a change to accounts reads it again. */
+export const pricesQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', id, 'prices'], queryFn: () => api.prices(id) });
 
+/*
+ * Everything below is worked out from the accounts. Its keys start with the key of the accounts, so
+ * `accountsChanged` and signing out reach it too.
+ */
+/** `from` is the first day of the period; the last period stays on screen while a new one loads. */
+export const growthQuery = (from: string | null) =>
+  queryOptions({
+    queryKey: ['accounts', 'growth', from],
+    queryFn: () => api.growth(from),
+    placeholderData: keepPreviousData,
+  });
+export const accountGrowthQuery = (id: string, from: string | null) =>
+  queryOptions({
+    queryKey: ['accounts', id, 'growth', from],
+    queryFn: () => api.accountGrowth(id, from),
+    placeholderData: keepPreviousData,
+  });
+export const positionsQuery = queryOptions({
+  queryKey: ['accounts', 'holdings'],
+  queryFn: api.positions,
+});
+export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryFn: api.gains });
+export const instrumentQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
+
+const READING_MS = 5000;
 const RETRIES = 2;
 
 function createClient(): QueryClient {
@@ -48,6 +84,14 @@ export const queryClient = createClient();
 /** After any change to accounts: the list and every account are read again. */
 export const accountsChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: accountsQuery.queryKey });
+
+/** After any change to a connection, which can change accounts too. */
+export async function connectionsChanged(): Promise<void> {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: connectionsQuery.queryKey }),
+    accountsChanged(),
+  ]);
+}
 
 /**
  * Once every query on screen has its first answer, or after `limitMs`. A move between screens

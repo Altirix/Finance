@@ -1,11 +1,14 @@
 import { accountGroupOf, type AccountType } from './accounts';
 import { ALLOWANCE_CURRENCY, taxYearOf } from './allowances';
-import type { PaymentKind } from './ledger';
+import type { PAYMENT_KINDS } from './ledger';
 
 /*
  * What was put into accounts and taken out of them, per tax year. Amounts are minor units.
  * docs/money-in-and-out.md explains what counts as what.
  */
+
+/** The kinds that are paid in, taken out or moved, and not earned. */
+type PaidKind = (typeof PAYMENT_KINDS)[number];
 
 export interface PaidYear {
   /** The tax year, by the calendar year it starts in. */
@@ -31,7 +34,7 @@ export interface PaidAccount {
 
 export interface PaidFlow {
   accountId: string;
-  kind: PaymentKind;
+  kind: PaidKind;
   date: string;
   /** Above zero into the account, below zero out of it. */
   amount: number;
@@ -69,7 +72,7 @@ const emptyYear = (year: number): PaidYear => ({
   transferOut: 0,
 });
 
-function addTo(sum: PaidYear, kind: PaymentKind, amount: number): void {
+function addTo(sum: PaidYear, kind: PaidKind, amount: number): void {
   switch (kind) {
     case 'contribution':
       sum.own += amount;

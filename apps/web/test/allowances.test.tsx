@@ -181,3 +181,46 @@ describe('allowances', () => {
     );
   });
 });
+
+describe('interest', () => {
+  const SAVINGS: NewAccount = { ...PENSION, name: 'Rainy day', type: 'savings' };
+
+  it('adds interest to a savings account and keeps it out of its payments', async () => {
+    const { state, add } = installFakeApi();
+    const id = add(SAVINGS);
+    const user = open(`/accounts/${id}`);
+    await user.click(await screen.findByRole('button', { name: 'Add interest' }));
+    await user.type(screen.getByLabelText('Amount'), '12.34');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() =>
+      expect(state.accounts.get(id)?.payments).toMatchObject([{ kind: 'interest', amount: 1_234 }]),
+    );
+    expect(await card('Interest').findByText(/12\.34/)).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Payments' })).toBeNull();
+  });
+
+  it('is not asked for in an ISA', async () => {
+    const { add } = installFakeApi();
+    open(`/accounts/${add(LIFETIME)}`);
+    expect(await screen.findByRole('button', { name: 'Add payment' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Add interest' })).toBeNull();
+  });
+
+  it('measures the year against the allowance of the tax band that is chosen', async () => {
+    const { state, add, pay } = installFakeApi();
+    pay(add(SAVINGS), { kind: 'interest', amount: 62_000 });
+    pay(add(LIFETIME), { kind: 'interest', amount: 9_900 });
+    const user = open('/allowances');
+    const region = await screen.findByRole('region', { name: 'Taxable interest' });
+    expect(region).toHaveTextContent(/Interest earned£.620\.00/);
+    expect(region).not.toHaveTextContent('Tax-free interest left');
+
+    await user.click(screen.getByLabelText('Your income tax band'));
+    await user.click(screen.getByRole('option', { name: 'Basic rate' }));
+    await vi.waitFor(() => expect(region).toHaveTextContent(/Tax-free interest left£.380\.00/));
+    await user.click(screen.getByLabelText('Your income tax band'));
+    await user.click(screen.getByRole('option', { name: 'Higher rate' }));
+    expect(await screen.findByText(/120\.00 is above your allowance/)).toBeVisible();
+    expect(state.taxBands.get(thisYear)).toBe('higher');
+  });
+});

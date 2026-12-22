@@ -1,0 +1,199 @@
+/* Value over time against what was put in (components/HistoryChart). */
+.history-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.history-chart__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.history-chart__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+/* On a phone the control has its own line, so it stays in place when a second figure comes in. */
+@media (max-width: 47.99rem) {
+  .history-chart__head > .history-chart__figures {
+    flex-basis: 100%;
+  }
+}
+
+.history-chart__figures dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.history-chart__figures dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-chart__key {
+  width: 14px;
+  border-top: 2px solid var(--color-primary);
+}
+
+.history-chart__key--base {
+  border-top: 2px dashed var(--color-text-muted);
+}
+
+.history-chart__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.history-chart__plot {
+  position: relative;
+  height: 200px;
+  border-radius: var(--radius-xs);
+  cursor: crosshair;
+  /* A finger that moves sideways reads the chart; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+
+.history-chart__plot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 6px;
+}
+
+.history-chart__plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.history-chart__plot path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.history-chart__plot .history-chart__grid {
+  stroke: var(--color-border);
+  stroke-width: 1px;
+}
+
+.history-chart__plot .history-chart__gap {
+  fill: var(--color-primary);
+  fill-opacity: 0.1;
+}
+
+.history-chart__plot .history-chart__line {
+  stroke: var(--color-primary);
+  stroke-width: 2px;
+}
+
+.history-chart__plot .history-chart__base {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  stroke-linecap: butt;
+}
+
+.history-chart__plot .history-chart__day {
+  stroke: var(--color-text-muted);
+  stroke-width: 1px;
+}
+
+.history-chart__dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-bg);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* The widest label holds the column open; each one is then placed at its line. */
+.history-chart__scale {
+  position: relative;
+  min-width: 7ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-chart__scale span {
+  position: absolute;
+  right: 0;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+
+.history-chart__days {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+}
+
+.history-chart__more {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.history-chart__more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.history-chart__more summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  border-radius: var(--radius-cell);
+}
+
+.history-chart__more table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-chart__more caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  text-align: start;
+}
+
+.history-chart__more :is(th, td) {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+  font-weight: inherit;
+  text-align: end;
+}
+
+.history-chart__more :is(th, td):first-child {
+  text-align: start;
+}
+
+/* While a new period loads, the old chart stays, paler. */
+.history-chart__stale {
+  opacity: 0.5;
+}
+
+@media (min-width: 48rem) {
+  .history-chart__plot {
+    height: 260px;
+  }
+}

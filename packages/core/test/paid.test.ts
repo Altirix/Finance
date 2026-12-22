@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addedFor, paidHistory, type AccountType, type PaidFlow, type PaymentKind } from '../src';
+import { addedFor, paidHistory, type AccountType, type PaidFlow } from '../src';
 
 const TODAY = '2026-12-21';
 const account = (id: string, type: AccountType, currency = 'GBP') => ({
@@ -10,7 +10,7 @@ const account = (id: string, type: AccountType, currency = 'GBP') => ({
 });
 const flow = (
   accountId: string,
-  kind: PaymentKind,
+  kind: PaidFlow['kind'],
   date: string,
   amount: number,
   counterpartAccountId: string | null = null,

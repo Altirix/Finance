@@ -1,10 +1,4 @@
-import {
-  isPaymentKind,
-  paidHistory,
-  PAYMENT_KINDS,
-  type PaidHistory,
-  type PaymentKind,
-} from '@finance/core';
+import { isEntryKind, paidHistory, PAYMENT_KINDS, type PaidHistory } from '@finance/core';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database } from './client';
@@ -28,6 +22,8 @@ export async function readPaidHistory(db: Database, today: string): Promise<Paid
     .from(cashFlows)
     .leftJoin(other, eq(other.id, cashFlows.counterpartId))
     .where(inArray(cashFlows.kind, [...PAYMENT_KINDS]));
-  const flows = rows.filter((r): r is typeof r & { kind: PaymentKind } => isPaymentKind(r.kind));
+  const flows = rows.flatMap(({ kind, ...row }) =>
+    isEntryKind(kind) && kind !== 'interest' ? { ...row, kind } : [],
+  );
   return paidHistory(accountRows, flows, today);
 }

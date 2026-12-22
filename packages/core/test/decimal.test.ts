@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decimalToScaled, isDecimal, normalizeDecimal, valueOf } from '../src/index';
+import { decimalToScaled, isDecimal, normalizeDecimal, unitPriceOf, valueOf } from '../src/index';
 
 describe('decimals', () => {
   it.each(['0', '12.5', '-0.000000000000000001', '99999999999999999999.9'])('reads %s', (text) => {
@@ -32,5 +32,13 @@ describe('valueOf', () => {
 
   it('uses the minor units of the currency', () => {
     expect(valueOf('3', '1500.4', 'JPY')).toEqual({ amount: 4501, currency: 'JPY' });
+  });
+});
+
+describe('unitPriceOf', () => {
+  it('divides a total by a quantity', () => {
+    expect(unitPriceOf({ amount: 22_271, currency: 'GBP' }, '5')).toBe('44.542');
+    expect(unitPriceOf({ amount: 10_000, currency: 'GBP' }, '3')).toBe('33.33333333');
+    expect(unitPriceOf({ amount: 0, currency: 'GBP' }, '3')).toBe('0');
   });
 });

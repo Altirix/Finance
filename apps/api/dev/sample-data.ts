@@ -1,9 +1,9 @@
-import type { AccountType, InstitutionId, PaymentKind } from '@finance/core';
+import type { AccountType, EntryKind, InstitutionId } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
-import type { ProviderInstrument } from '../src/providers/types';
+import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
 
 /* Made-up accounts for local development. Nothing here is anyone's real money. */
 
@@ -18,24 +18,138 @@ const etf = (name: string, symbol: string): ProviderInstrument => ({
   localId: symbol,
 });
 
+const WORLD = etf('Example World ETF', 'EXWD');
+const UK = etf('Example UK Shares ETF', 'EXUK');
+const WEEKS = 60;
+/** Every fourth week 400 pounds goes in, and buys both funds. */
+const PAYMENT = 40_000;
+
+/** A price in pence that climbs with some bad weeks, the same on every run. */
+const priceOn = (week: number, start: number, climb: number, swing: number) =>
+  Math.round(
+    start * (1 + (climb * week) / WEEKS + swing * Math.sin(week / 4) * Math.cos(week / 9)),
+  );
+
+const order = (
+  instrument: ProviderInstrument,
+  side: 'buy' | 'sell',
+  date: string,
+  units: number,
+  price: number,
+): ProviderOrder => ({
+  ref: `${instrument.localId}-${side}-${date}`,
+  instrument,
+  side,
+  executedAt: new Date(`${date}T10:00:00Z`),
+  quantity: String(units),
+  unitPrice: (price / 100).toFixed(2),
+  priceCurrency: 'GBP',
+  total: units * price,
+  fees: 0,
+});
+
+/** An ISA read every week for more than a year: payments, orders, dividends and holdings. */
+async function addIsaHistory(db: Database, accountId: string, today: string): Promise<void> {
+  const target = { accountId, provider: 'sample', source: 'file' as const };
+  const funds = [
+    { instrument: WORLD, start: 9_000, climb: 0.18, swing: 0.05, units: 60, cost: 540_000 },
+    { instrument: UK, start: 1_250, climb: 0.03, swing: 0.06, units: 280, cost: 350_000 },
+  ];
+  let cash = 20_000;
+  // What was bought before the first week, so the orders are complete.
+  const before = funds.map(({ instrument, units, cost }) => ({
+    ...order(instrument, 'buy', dayBefore(today, WEEKS * 7 + 30), units, 0),
+    unitPrice: (cost / units / 100).toFixed(2),
+    total: cost,
+  }));
+  for (let week = 0; week <= WEEKS; week += 1) {
+    const date = dayBefore(today, (WEEKS - week) * 7);
+    const pays = week > 0 && week % 4 === 0;
+    if (pays) cash += PAYMENT;
+    const orders = funds.flatMap((fund) => {
+      const price = priceOn(week, fund.start, fund.climb, fund.swing);
+      const units = pays ? Math.floor(PAYMENT / 2 / price) : 0;
+      if (units === 0) return [];
+      const total = units * price;
+      fund.units += units;
+      fund.cost += total;
+      cash -= total;
+      return order(fund.instrument, 'buy', date, units, price);
+    });
+    // A part of the UK fund is sold once.
+    const sold = week === 46 ? 120 : 0;
+    const [, uk] = funds;
+    if (sold > 0 && uk !== undefined) {
+      const price = priceOn(week, uk.start, uk.climb, uk.swing);
+      uk.cost -= Math.round((uk.cost * sold) / uk.units);
+      uk.units -= sold;
+      cash += sold * price;
+      orders.push(order(uk.instrument, 'sell', date, sold, price));
+    }
+    const dividend = week > 0 && week % 13 === 0 ? 3_150 : 0;
+    cash += dividend;
+    const items = funds.map((fund) => ({
+      instrument: fund.instrument,
+      quantity: String(fund.units),
+      cost: fund.cost,
+      value: fund.units * priceOn(week, fund.start, fund.climb, fund.swing),
+    }));
+    const flow = { date, instrument: null, note: null };
+    await recordAccountData(db, target, {
+      currency: 'GBP',
+      values: [{ date, total: items.reduce((sum, i) => sum + i.value, cash), cash }],
+      holdings: { date, items },
+      orders: week === 0 ? before : orders,
+      cashFlows: [
+        ...(pays
+          ? [{ ...flow, ref: `pay-${week}`, kind: 'contribution' as const, amount: PAYMENT }]
+          : []),
+        ...(dividend > 0
+          ? [
+              {
+                ...flow,
+                ref: `dividend-${week}`,
+                kind: 'dividend' as const,
+                amount: dividend,
+                instrument: UK,
+              },
+            ]
+          : []),
+      ],
+    });
+  }
+}
+
 export async function addSampleData(db: Database, today: string): Promise<void> {
-  const add = (name: string, institution: InstitutionId, type: AccountType, amount: number) =>
+  const add = (
+    name: string,
+    institution: InstitutionId,
+    type: AccountType,
+    amount: number,
+    daysAgo: number,
+  ) =>
     createAccount(db, {
       name,
       institution,
       type,
       currency: 'GBP',
-      value: { date: dayBefore(today, 60), amount },
+      value: { date: dayBefore(today, daysAgo), amount },
     });
 
-  const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 1_120_000);
-  const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 2_300_000);
-  const oldPension = await add('Old pension', 'other', 'pension_workplace', 410_000);
-  const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 512_000);
-  const fund = await add('Fund account', 'investengine', 'general', 640_000);
-  await add('Coins', 'kraken', 'crypto', 215_000);
-  await add('Everyday', 'other', 'current', 125_000);
-  await setManualValue(db, pension, dayBefore(today, 30), 2_755_000);
+  const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 910_000, WEEKS * 7);
+  const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 1_850_000, 330);
+  const oldPension = await add('Old pension', 'other', 'pension_workplace', 392_000, 200);
+  const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 380_000, 120);
+  const funds = await add('Fund account', 'investengine', 'general', 640_000, 210);
+  const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
+  const savings = await add('Rainy day savings', 'other', 'savings', 1_450_000, 200);
+  await add('Everyday', 'other', 'current', 125_000, 12);
+  await addIsaHistory(db, isa, today);
+
+  // A pension typed in every three months, with a payment each month and an old one moved into it.
+  await setManualValue(db, pension, dayBefore(today, 240), 1_968_000);
+  await setManualValue(db, pension, dayBefore(today, 150), 2_041_500);
+  await setManualValue(db, pension, dayBefore(today, 30), 2_680_000);
   for (const days of [75, 45, 15]) {
     await addPayments(db, pension, {
       date: dayBefore(today, days),
@@ -46,10 +160,6 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
       ],
     });
   }
-  await addPayments(db, isa, {
-    date: dayBefore(today, 40),
-    payments: [{ kind: 'contribution', amount: 250_000 }],
-  });
   await addPayments(db, lifetime, {
     date: dayBefore(today, 50),
     payments: [{ kind: 'contribution', amount: 100_000 }],
@@ -58,10 +168,28 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     date: dayBefore(today, 10),
     payments: [{ kind: 'government_bonus', amount: 25_000 }],
   });
-  const pay = (accountId: string, kind: PaymentKind, days: number, amount: number) =>
+  await setManualValue(db, lifetime, dayBefore(today, 5), 512_000);
+  for (const [days, amount] of [
+    [160, 5_310],
+    [130, 5_335],
+    [100, 5_358],
+    [70, 5_382],
+    [40, 5_407],
+    [10, 5_431],
+  ] as const) {
+    await addPayments(db, savings, {
+      date: dayBefore(today, days),
+      payments: [{ kind: 'interest', amount }],
+    });
+  }
+  await addPayments(db, funds, {
+    date: dayBefore(today, 20),
+    payments: [{ kind: 'interest', amount: 1_264 }],
+  });
+  const pay = (accountId: string, kind: EntryKind, days: number, amount: number) =>
     addPayments(db, accountId, { date: dayBefore(today, days), payments: [{ kind, amount }] });
   for (const [days, paid] of [
-    [400, 480_000],
+    [430, 480_000],
     [765, 300_000],
   ] as const) {
     await pay(isa, 'contribution', days, paid);
@@ -69,9 +197,8 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     await pay(pension, 'employer_contribution', days, 288_000);
     await pay(pension, 'tax_relief', days, 48_000);
   }
-  await pay(fund, 'contribution', 765, 600_000);
-  await pay(fund, 'withdrawal', 400, -150_000);
-  await pay(isa, 'withdrawal', 20, -60_000);
+  await pay(funds, 'contribution', 765, 600_000);
+  await pay(funds, 'withdrawal', 400, -150_000);
   await addTransfer(db, {
     from: { accountId: oldPension, date: dayBefore(today, 35) },
     to: { accountId: pension, date: dayBefore(today, 33) },
@@ -81,30 +208,36 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   });
   await recordAccountData(
     db,
-    { accountId: isa, provider: 'sample', source: 'file' },
+    { accountId: pension, provider: 'sample', source: 'file' },
     {
       currency: 'GBP',
-      values: [
-        { date: dayBefore(today, 30), total: 1_168_050, cash: 5_000 },
-        { date: today, total: 1_234_567, cash: 4_567 },
-      ],
-      holdings: {
-        date: today,
-        items: [
-          {
-            instrument: etf('Example World ETF', 'EXWD'),
-            quantity: '82.5',
-            cost: 760_000,
-            value: 850_000,
-          },
-          {
-            instrument: etf('Example UK Shares ETF', 'EXUK'),
-            quantity: '310.25',
-            cost: 395_000,
-            value: 380_000,
-          },
-        ],
-      },
+      cashFlows: Array.from({ length: 8 }, (_, i) => ({
+        ref: `pension-${i}`,
+        kind: i % 2 === 0 ? ('contribution' as const) : ('employer_contribution' as const),
+        date: dayBefore(today, 320 - i * 30),
+        amount: 32_000,
+        instrument: null,
+        note: null,
+      })),
     },
   );
+  await recordAccountData(
+    db,
+    { accountId: funds, provider: 'sample', source: 'file' },
+    {
+      currency: 'GBP',
+      values: [{ date: dayBefore(today, 60), total: 662_400, cash: 0 }],
+      holdings: {
+        date: dayBefore(today, 60),
+        items: [{ instrument: WORLD, quantity: '65', cost: null, value: 662_400 }],
+      },
+      // Sold in part and bought back within 30 days, so the share matching rules show.
+      orders: [
+        order(WORLD, 'buy', dayBefore(today, 215), 70, 9_100),
+        order(WORLD, 'sell', dayBefore(today, 100), 25, 9_900),
+        order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700),
+      ],
+    },
+  );
+  await setManualValue(db, coins, dayBefore(today, 5), 189_400);
 }
