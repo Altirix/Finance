@@ -7,6 +7,7 @@ import { useNavigate, useParams } from '../app/router';
 import { Card, FileRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { Notice } from '../components/Notice';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { useTask } from '../components/useTask';
 import { LoadProblem, Skeleton } from './parts';
@@ -25,10 +26,11 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString('en-GB')} ${count === 1 ? one : many}`;
 
 export function ImportFiles() {
+  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const detail = useQuery(accountQuery(accountId));
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Import files" backTo={`/accounts/${accountId}`} />
       {detail.data !== undefined ? (
         <ImportView

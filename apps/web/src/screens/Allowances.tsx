@@ -17,6 +17,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
 import { ActionRow, Card, LinkRow, Row, Rows, SelectRow } from '../components/Card';
+import { Beside } from '../components/Beside';
 import { BottomSheet } from '../components/BottomSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
@@ -80,19 +81,21 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
   const leftLabel = running ? 'Left to pay in' : 'Not used';
   return (
     <div className="stack">
-      <Card id="tax-year" title="Tax year">
-        <Rows>
-          <SelectRow
-            id="year"
-            label="Year"
-            sub={`${dayText(taxYearStart(year))} to ${dayText(taxYearEnd(year))}`}
-            value={String(year)}
-            options={years.map(String)}
-            name={(y) => taxYearName(Number(y))}
-            onChange={(y) => onYear(Number(y))}
-          />
-        </Rows>
-      </Card>
+      <Beside>
+        <Card id="tax-year" title="Tax year">
+          <Rows>
+            <SelectRow
+              id="year"
+              label="Year"
+              sub={`${dayText(taxYearStart(year))} to ${dayText(taxYearEnd(year))}`}
+              value={String(year)}
+              options={years.map(String)}
+              name={(y) => taxYearName(Number(y))}
+              onChange={(y) => onYear(Number(y))}
+            />
+          </Rows>
+        </Card>
+      </Beside>
       {summary.limitsKnown ? null : (
         <Notice tone="warning">
           The limits for {taxYearName(year)} are not in the app yet. These are the last known ones.
@@ -146,7 +149,9 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
         </Card>
       )}
       <PensionCards summary={summary} leftLabel={leftLabel} onEdit={onEdit} />
-      <InterestCard key={year} year={year} interest={answer.interest} />
+      <Beside>
+        <InterestCard key={year} year={year} interest={answer.interest} />
+      </Beside>
     </div>
   );
 }

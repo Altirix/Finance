@@ -9,6 +9,7 @@ import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
 import { cleanAmountText, formatAmount } from '../components/money';
 import { Notice } from '../components/Notice';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
@@ -25,9 +26,10 @@ const order = (account: Account) => {
 
 /** Types in what several accounts are worth, in one go. */
 export function ValuesForm() {
+  const titleId = useTitleId();
   const accounts = useQuery(accountsQuery);
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Update values" backTo="/accounts" />
       {accounts.data !== undefined ? (
         <Form accounts={accounts.data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />

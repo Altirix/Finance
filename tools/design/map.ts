@@ -12,7 +12,7 @@ export type Size = (typeof SIZES)[number];
 export interface Screen {
   id: string;
   name: string;
-  /** `{Stocks ISA}` is the id of the account or holding with that name in the fixture. */
+  /** `{Stocks ISA}` is the id of the account, holding or connection of that name in the fixture. */
   path: string;
   /** A button to press before the picture is taken, by its name. */
   press?: string;
@@ -54,9 +54,13 @@ export function pathOf(screen: Screen, { answers }: Fixture): string {
   const { positions } = answers['/holdings'] as {
     positions: { instrumentId: string; name: string }[];
   };
+  const { connections } = answers['/connections'] as {
+    connections: { id: string; name: string }[];
+  };
   return screen.path.replace(/\{(.+?)\}/g, (_, name: string) => {
     const id =
       accounts.find((a) => a.name === name)?.id ??
+      connections.find((c) => c.name === name)?.id ??
       positions.find((p) => p.name === name)?.instrumentId;
     if (id === undefined) throw new Error(`${screen.id}: the fixture has no "${name}"`);
     return id;

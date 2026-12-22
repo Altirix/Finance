@@ -17,7 +17,7 @@ A board is a drawing of one screen as it should look, at one size: `boards/<scre
 pnpm design:compare
 ```
 
-It prints the difference for each screen, size and theme, and fails when one is above `drift.allowed` in `screens.json`. When a difference is meant to stay, add it to `drift.accepted` with a reason. To see the numbers without writing anything:
+It prints the difference for each screen, size and theme, and fails when one is above `drift.allowed` in `screens.json`. When a difference is meant to stay, add it to `drift.accepted` with a reason. To see the numbers without writing anything, as CI does on every pull request:
 
 ```sh
 pnpm design:compare --check
