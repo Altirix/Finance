@@ -266,6 +266,7 @@ export function createConnections(options: ConnectionsOptions) {
         name: c.name,
         usualType: c.usualType,
         manyAccounts: c.manyAccounts === true,
+        keyless: c.keyless === true,
         untested: c.untested === true,
         credentials: c.credentials.map((field) => ({ ...field })),
         steps: [...c.steps],

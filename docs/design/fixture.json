@@ -1510,6 +1510,7 @@
      "name": "Trading 212",
      "usualType": "isa_stocks",
      "manyAccounts": false,
+     "keyless": false,
      "untested": false,
      "credentials": [
       {
@@ -1535,6 +1536,7 @@
      "name": "AJ Bell and others",
      "usualType": "general",
      "manyAccounts": true,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1561,6 +1563,7 @@
      "name": "Interactive Brokers",
      "usualType": "general",
      "manyAccounts": true,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1587,6 +1590,7 @@
      "name": "eToro",
      "usualType": "general",
      "manyAccounts": false,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1612,6 +1616,7 @@
      "name": "Alpaca",
      "usualType": "general",
      "manyAccounts": false,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1637,6 +1642,7 @@
      "name": "tastytrade",
      "usualType": "general",
      "manyAccounts": true,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1662,6 +1668,7 @@
      "name": "Kraken",
      "usualType": "crypto",
      "manyAccounts": false,
+     "keyless": false,
      "untested": false,
      "credentials": [
       {
@@ -1686,6 +1693,7 @@
      "name": "Binance",
      "usualType": "crypto",
      "manyAccounts": false,
+     "keyless": false,
      "untested": false,
      "credentials": [
       {
@@ -1706,10 +1714,439 @@
      ]
     },
     {
+     "id": "coinbase",
+     "name": "Coinbase",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key name",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Private key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in at portal.cdp.coinbase.com, open API keys, then Secret API keys, and create a key.",
+      "Under the advanced settings, turn on only View and choose ECDSA as the signature algorithm.",
+      "Copy the key name, which starts with organizations/, and the whole private key with its BEGIN and END lines.",
+      "Finance refuses a key that can trade or transfer."
+     ]
+    },
+    {
+     "id": "bitpanda",
+     "name": "Bitpanda",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "key",
+       "label": "API key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Bitpanda, open Account settings, then API Keys, and start a new key.",
+      "Turn on only balance and transaction. Finance refuses a key that can trade, stake or change your card.",
+      "Choose the longest expiry. A key lasts a year at most, so replace it here before then."
+     ]
+    },
+    {
+     "id": "revolutx",
+     "name": "Revolut X",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "privateKey",
+       "label": "Private key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Make an Ed25519 key pair on your computer, sign in to exchange.revolut.com, open Profile, then API keys, and add the public key there.",
+      "Give the key only this access: read. Revolut X does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Revolut X lists no deposits and withdrawals, so add those to the account by hand.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "bitstamp",
+     "name": "Bitstamp",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Bitstamp, open Settings, then API access, and create a key.",
+      "Give the key only this access: Account balance and User transactions. Bitstamp does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "okx",
+     "name": "OKX",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      },
+      {
+       "key": "password",
+       "label": "Passphrase",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to OKX, open your profile, then API, and create a key for API trading.",
+      "Give the key only this access: Read. Finance refuses a key that can trade or move money.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "bybit",
+     "name": "Bybit",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Bybit, open your profile, then API, and create a system-generated key.",
+      "Give the key only this access: Read-Only, for orders, trades and assets. Finance refuses a key that can trade or move money.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "cryptocom",
+     "name": "Crypto.com Exchange",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to the Crypto.com Exchange, open Settings, then API Keys, and create a key. This is not the Crypto.com app, which has no keys.",
+      "Give the key only this access: Can Read. Crypto.com Exchange does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "blockchaincom",
+     "name": "Blockchain.com Exchange",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "secret",
+       "label": "API secret",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to exchange.blockchain.com, open Settings, then API, and create a key.",
+      "Give the key only this access: view. Blockchain.com Exchange does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "bitvavo",
+     "name": "Bitvavo",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Bitvavo, open Settings, then API, and request a key.",
+      "Give the key only this access: View information. Bitvavo does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "bitfinex",
+     "name": "Bitfinex",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Bitfinex, open your profile, then API Keys, and create a key.",
+      "Give the key only this access: reading Account Info, Account History, Orders and Wallets. Finance refuses a key that can trade or move money.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "gate",
+     "name": "Gate",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Gate, open your profile, then API Management, and create an APIv4 key.",
+      "Give the key only this access: Read Only, for Spot, Wallet and Account. Gate does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "bitget",
+     "name": "Bitget",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      },
+      {
+       "key": "password",
+       "label": "Passphrase",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Bitget, open your profile, then API Keys, and create a key.",
+      "Give the key only this access: Read-only, for Spot and Wallet. Bitget does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "mexc",
+     "name": "MEXC",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to MEXC, open your profile, then API Management, and create a key.",
+      "Give the key only this access: reading Account, Spot and Withdrawals. MEXC does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "coinmate",
+     "name": "CoinMate",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "uid",
+       "label": "Client ID",
+       "secret": false
+      },
+      {
+       "key": "apiKey",
+       "label": "Public key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Private key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to CoinMate, open your account, then API, and create a key.",
+      "Give the key only this access: Account Info. CoinMate does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "poloniex",
+     "name": "Poloniex",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "API key",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to Poloniex, open your profile, then API Keys, and create a key.",
+      "Give the key only this access: Read. Poloniex does not tell Finance what a key can do, so check that it cannot trade or withdraw.",
+      "Finance reads what is in the ordinary wallets. Coins in earn products and futures are not counted."
+     ]
+    },
+    {
+     "id": "bitcoin",
+     "name": "Bitcoin wallet",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": true,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "addresses",
+       "label": "Addresses",
+       "secret": false
+      }
+     ],
+     "steps": [
+      "Copy every address of the wallet that has received bitcoin, with a space between them. Never enter a private key or the recovery words.",
+      "An extended key, such as an xpub, does not work. Most wallets give a new address for each payment, so an address you leave out is missing from the value. You can add more later.",
+      "Blockstream, which looks the addresses up, sees that they are asked for together."
+     ]
+    },
+    {
+     "id": "ethereum",
+     "name": "Ethereum wallet",
+     "usualType": "crypto",
+     "manyAccounts": false,
+     "keyless": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "address",
+       "label": "Address",
+       "secret": false
+      },
+      {
+       "key": "key",
+       "label": "Blockscout API key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Copy the public address of the wallet, which starts with 0x. Never enter a private key or the recovery words.",
+      "Make a free account at dev.blockscout.com and create an API key there. It only looks up public data.",
+      "Finance reads ether and these tokens on Ethereum itself: USDT, USDC, DAI, WBTC, LINK, UNI, AAVE, SHIB, PEPE. Other tokens and networks, such as Base, are not counted.",
+      "Coins that you stake or lend leave the wallet, so they show as transferred out."
+     ]
+    },
+    {
      "id": "starling",
      "name": "Starling",
      "usualType": "current",
      "manyAccounts": true,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1730,6 +2167,7 @@
      "name": "Other banks (Lunch Flow)",
      "usualType": "current",
      "manyAccounts": true,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -1751,6 +2189,7 @@
      "name": "Wise",
      "usualType": "current",
      "manyAccounts": true,
+     "keyless": false,
      "untested": true,
      "credentials": [
       {
@@ -3082,9 +3521,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000034",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3092,9 +3531,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000035",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3125,9 +3564,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000038",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3135,9 +3574,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000039",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3155,9 +3594,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000041",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-10-01",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3165,9 +3604,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000042",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-10-01",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3265,9 +3704,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000052",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2025-10-11",
-     "amount": 288000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3285,9 +3724,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000054",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2025-10-11",
-     "amount": 192000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3305,9 +3744,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000056",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2024-11-10",
-     "amount": 288000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3315,9 +3754,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2024-11-10",
-     "amount": 48000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,

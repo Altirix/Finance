@@ -10,6 +10,8 @@ overrides:
   # Stryker (dev only) asks for versions with known advisories.
   '@stryker-mutator/core>minimatch': '^11.0.8'
   'typed-rest-client>qs': '^6.16.1'
+  # ccxt pins a ws with a known advisory. Finance opens no web sockets.
+  'ccxt>ws': '^8.22.3'
 
 # Supply chain guards, as in Balance: a version published less than a day ago is not installed, and
 # a version whose publishing is less trusted than an earlier one of the same package is refused.
