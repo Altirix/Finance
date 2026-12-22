@@ -448,7 +448,7 @@ export const forecastPlan = pgTable(
     bornOn: day('born_on').notNull(),
     stopAge: smallint('stop_age').notNull(),
     untilAge: smallint('until_age').notNull(),
-    /** A year, in today's money, with the tax on it. */
+    /** A year, in today's money, after tax. */
     spendingMinor: minor('spending_minor').notNull(),
     pensionMonthlyMinor: minor('pension_monthly_minor').notNull(),
     otherMonthlyMinor: minor('other_monthly_minor').notNull(),
@@ -462,6 +462,7 @@ export const forecastPlan = pgTable(
     swing: decimal('swing').notNull(),
     countSavings: boolean('count_savings').notNull(),
     countCrypto: boolean('count_crypto').notNull(),
+    scottishTax: boolean('scottish_tax').notNull().default(false),
   },
   (t) => [
     check('forecast_plan_single_row', sql`${t.id} = 1`),
@@ -471,6 +472,32 @@ export const forecastPlan = pgTable(
       sql`${t.spendingMinor} >= 0 and ${t.pensionMonthlyMinor} >= 0 and ${t.otherMonthlyMinor} >= 0 and ${t.statePensionMinor} >= 0 and ${t.growth} >= 0 and ${t.swing} >= 0`,
     ),
   ],
+);
+
+/** What a platform or pension charges in a year, when the person typed it in (core fees.ts). */
+export const accountFees = pgTable(
+  'account_fees',
+  {
+    accountId: accountId().primaryKey(),
+    /** In percent of the value. */
+    rate: decimal('rate').notNull(),
+    /** The most that the rate comes to; null when there is no limit. */
+    mostMinor: minor('most_minor'),
+    fixedMinor: minor('fixed_minor').notNull(),
+  },
+  (t) => [
+    check(
+      'account_fees_amounts',
+      sql`${t.rate} >= 0 and ${t.mostMinor} >= 0 and ${t.fixedMinor} >= 0`,
+    ),
+  ],
+);
+
+/** The ongoing charge of a fund in a year, in percent. No row: not known. */
+export const fundCharges = pgTable(
+  'fund_charges',
+  { instrumentId: instrumentId().primaryKey(), charge: decimal('charge').notNull() },
+  (t) => [check('fund_charges_charge', sql`${t.charge} >= 0`)],
 );
 
 /** A regular saver that is open, or that the person could open. In pounds. */

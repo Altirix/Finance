@@ -1,6 +1,6 @@
 import {
-  ALLOWANCE_CURRENCY,
   accountGroupOf,
+  holdsMoney,
   HOME_CURRENCY,
   tracksGrowth,
   type Account,
@@ -16,7 +16,7 @@ import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, NavRow, PlainRows, RowGroup } from '../components/Card';
-import { ChartIcon, GaugeIcon, HourglassIcon } from '../components/icons';
+import { ChartIcon, GaugeIcon, HourglassIcon, PercentIcon } from '../components/icons';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
@@ -53,6 +53,7 @@ export function Overview() {
               ) : (
                 <GrowthChart
                   growth={growth.data.growth}
+                  worth={growth.data.worth}
                   currency={HOME_CURRENCY}
                   period={period}
                   onPeriod={setPeriod}
@@ -78,13 +79,17 @@ interface OverviewPartsProps {
 function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps) {
   const navigate = useNavigate();
   if (accounts.length === 0) return <NoAccounts />;
+  // What is owed, and a home or a car, turn the total into a net worth.
+  const more = accounts.some((a) => !holdsMoney(a.type));
+  const owned = totalOf(accounts.filter((a) => (a.latest?.amount ?? 0) > 0));
+  const owed = owned - totalOf(accounts);
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
   const parts = groupParts(accounts, accountShares(accounts));
   const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
       <AmountHero
-        label="Total value"
+        label={more ? 'Net worth' : 'Total value'}
         action={
           <RefreshButton
             refresh={refresh}
@@ -93,14 +98,19 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
           />
         }
         sub={
-          foreign === 0 ? undefined : `Without ${plural(foreign, 'account')} in another currency`
+          [
+            owed === 0 ? '' : `${pounds(owned)} owned, ${pounds(owed)} owed`,
+            foreign === 0 ? '' : `Without ${plural(foreign, 'account')} in another currency`,
+          ]
+            .filter((line) => line !== '')
+            .join('. ') || undefined
         }
       >
-        <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
+        <Money text={pounds(totalOf(accounts))} />
       </AmountHero>
       <RefreshProblems refresh={refresh} />
       <Reminders />
-      <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
+      <Beside>{parts.length < 2 ? null : <Shares parts={parts} owes={more} />}</Beside>
       {chart}
       <Beside>
         {growth?.growth == null ? null : (
@@ -125,11 +135,23 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
               sub="How long your money could last"
             />
           </li>
+          <li>
+            <NavRow
+              to="/overview/fees"
+              Icon={PercentIcon}
+              label="Fees"
+              sub="What your investments cost a year"
+            />
+          </li>
         </PlainRows>
       </Beside>
       <LeftToPayIn accounts={accounts} />
       {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
-        <p className="empty-line">Growth leaves out bank and savings accounts.</p>
+        <p className="empty-line">
+          {more
+            ? 'Growth and value leave out bank and savings accounts, what else you own, and debts.'
+            : 'Growth leaves out bank and savings accounts.'}
+        </p>
       )}
       <UnpaidNote names={accounts.filter((a) => paymentsMissing(grown.get(a.id))).map(nameOf)} />
     </div>
@@ -137,8 +159,8 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
 }
 
 /** The split of the total: a bar on a phone, a card with the amounts beside a wide page. */
-function Shares({ parts }: { parts: readonly SharePart[] }) {
-  const label = 'Share of the total';
+function Shares({ parts, owes }: { parts: readonly SharePart[]; owes: boolean }) {
+  const label = owes ? 'Share of what you own' : 'Share of the total';
   if (!useWide()) return <ShareBar label={label} parts={parts} />;
   return (
     <Card id="shares" title={label}>
@@ -164,7 +186,6 @@ function LeftToPayIn({ accounts }: { accounts: readonly Account[] }) {
 type Allowance = Pick<AllowanceAnswer['summary']['isa'], 'limit' | 'used' | 'left'>;
 
 function AllowanceRow({ label, limit, used, left }: Allowance & { label: string }) {
-  const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
   return (
     <li>
       <NavRow
@@ -178,6 +199,7 @@ function AllowanceRow({ label, limit, used, left }: Allowance & { label: string 
   );
 }
 
+const pounds = (amount: number) => formatAmount(amount, HOME_CURRENCY);
 const nameOf = (account: Account) => account.name;
 
 /** The value changed, and no payment says how much of that was money put in. */

@@ -1,4 +1,4 @@
-import { accountGroupOf, type AccountType } from './accounts';
+import { accountGroupOf, holdsMoney, type AccountType } from './accounts';
 import { ALLOWANCE_CURRENCY, taxYearOf } from './allowances';
 import type { PAYMENT_KINDS } from './ledger';
 
@@ -110,11 +110,13 @@ function yearsOf(flows: readonly PaidFlow[], thisYear: number): PaidYear[] {
   return [...years.values()];
 }
 
+/** A home or a debt takes no payments, so it is not in the answer. */
 export function paidHistory(
-  accounts: readonly PaidAccount[],
+  all: readonly PaidAccount[],
   flows: readonly PaidFlow[],
   today: string,
 ): PaidHistory {
+  const accounts = all.filter((a) => holdsMoney(a.type));
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const typeOf = (id: string | null) => (id === null ? undefined : byId.get(id)?.type);
 

@@ -6,7 +6,13 @@ it('keeps one plan', async () => {
   expect((await send('GET', '/forecast')).json).toEqual({ plan: null });
   expect((await send('PUT', '/forecast', SAMPLE_PLAN)).status).toBe(204);
   expect((await send('GET', '/forecast')).json).toEqual({ plan: SAMPLE_PLAN });
-  const later = { ...SAMPLE_PLAN, stopAge: 65, growth: '3.25', countCrypto: true };
+  const later = {
+    ...SAMPLE_PLAN,
+    stopAge: 65,
+    growth: '3.25',
+    countCrypto: true,
+    scottishTax: true,
+  };
   expect((await send('PUT', '/forecast', later)).status).toBe(204);
   expect((await send('GET', '/forecast')).json).toEqual({ plan: later });
 });

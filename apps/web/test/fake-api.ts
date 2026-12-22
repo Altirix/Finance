@@ -1,5 +1,6 @@
 import {
   AccountChange,
+  AccountFeeChange,
   accountHistory,
   BenchmarkChange,
   BillInput,
@@ -8,6 +9,7 @@ import {
   findRegular,
   growthOf,
   lastPaid,
+  netWorthOf,
   NewAccount,
   NewConnection,
   NewCredentials,
@@ -31,6 +33,7 @@ import {
   EarlierLossesChange,
   ForecastInput,
   StandInChange,
+  FundChargeChange,
   SaverInput,
   SaverMoneyInput,
   TaxBandChange,
@@ -193,6 +196,10 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     standIns: [] as StandInChange[],
     reminders: [] as Reminder[],
     forecast: null as ForecastInput | null,
+    accountFees: new Map<string, AccountFeeChange['fee']>(),
+    fundCharges: new Map<string, string | null>(),
+    /** What each account paid in fees in the last 12 months. */
+    feesPaid: new Map<string, { charged: number; dealing: number }>(),
     /** Accounts in another currency that sold something. */
     otherSellers: 0,
   };
@@ -494,6 +501,24 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     return route.startsWith('POST ') ? Response.json({ id }, { status: 201 }) : done();
   }
 
+  function answerFees(route: string, body: unknown): Response {
+    const [, kind, id = ''] = /^PUT \/fees\/(\w+)\/(.+)$/.exec(route) ?? [];
+    if (kind === 'accounts') state.accountFees.set(id, AccountFeeChange.parse(body).fee);
+    if (kind === 'funds') state.fundCharges.set(id, FundChargeChange.parse(body).charge);
+    if (kind !== undefined) return done();
+    return Response.json({
+      accounts: [...state.accounts.values()].map((stored) => ({
+        ...detail(stored).account,
+        holdings: stored.holdings.map((h) => ({
+          ...h,
+          charge: state.fundCharges.get(h.instrumentId) ?? null,
+        })),
+        fee: state.accountFees.get(stored.account.id) ?? null,
+        ...(state.feesPaid.get(stored.account.id) ?? { charged: 0, dealing: 0 }),
+      })),
+    });
+  }
+
   function answer(method: string, path: string, body: unknown): Response {
     const url = new URL(path, 'https://finance.example.org');
     const route = `${method} ${url.pathname.replace(/^\/v1/, '')}`;
@@ -548,6 +573,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       state.forecast = ForecastInput.parse(body);
       return done();
     }
+    if (route.includes(' /fees')) return answerFees(route, body);
     if (route.includes(' /savers')) return answerSavers(route, body);
     if (route.includes(' /spending')) return answerSpending(method, route, body);
     if (route.includes(' /bills')) return answerBills(method, route, body);
@@ -558,6 +584,10 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
           const own = growth([s], from);
           return own === null ? [] : [{ id: s.account.id, summary: own.summary }];
         }),
+        worth: netWorthOf(
+          all.map((s) => s.values.map((v) => ({ date: v.date, value: v.amount }))),
+          from,
+        ),
       });
     }
     if (route === 'GET /benchmark') return Response.json(benchmark(from));

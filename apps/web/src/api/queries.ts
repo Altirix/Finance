@@ -108,6 +108,10 @@ export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryF
 export const instrumentQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
 
+export const feesQuery = queryOptions({ queryKey: ['accounts', 'fees'], queryFn: api.fees });
+export const feesChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: feesQuery.queryKey });
+
 const READING_MS = 5000;
 const LISTS_MS = 30_000;
 const RETRIES = 2;

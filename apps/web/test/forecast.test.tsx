@@ -39,6 +39,7 @@ const PLAN: ForecastInput = {
   swing: '0',
   countSavings: true,
   countCrypto: false,
+  scottishTax: false,
 };
 
 beforeEach(() => queryClient.clear());
@@ -115,9 +116,35 @@ it('warns about money that is still locked', async () => {
   state.forecast = { ...PLAN, otherMonthly: 0 };
   add(account('Sample pension', 'pension_workplace', 900_000_00));
   open();
+  // 12,000 a year fits in the Personal Allowance with the quarter that is free of tax.
+  const plan = await card('Your plan');
+  expect(plan).toHaveTextContent(/Tax when pensions pay.*£.0/);
+  expect(plan).not.toHaveTextContent('Tax with the State Pension');
   expect(
     await screen.findByText(/You run short in over 99% of the futures while your pension/),
   ).toBeVisible();
+});
+
+it('shows the tax on pensions, by where the person lives', async () => {
+  const { state, add } = installFakeApi();
+  state.forecast = {
+    ...PLAN,
+    spending: 60_000_00,
+    untilAge: 80,
+    statePension: 12_000_00,
+  };
+  add(account('Sample pension', 'pension_workplace', 900_000_00));
+  const user = open();
+  const plan = await card('Your plan');
+  expect(plan).toHaveTextContent(/Tax when pensions pay.*Tax with the State Pension.*from age 67/);
+  const before = plan.textContent;
+  await user.click(within(plan).getByRole('button', { name: /Spending a year/ }));
+  await user.click(screen.getByLabelText('Income Tax'));
+  await user.click(screen.getByRole('option', { name: 'Scotland' }));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Plan saved.')).toBeVisible();
+  expect(state.forecast.scottishTax).toBe(true);
+  expect((await card('Your plan')).textContent).not.toBe(before);
 });
 
 it('fits someone who has stopped, and a plan that has ended', async () => {

@@ -11,7 +11,8 @@ import {
   type InstitutionId,
   type SpendingCategory,
 } from '@finance/core';
-import { benchmarkPrices, fundLists } from '../src/db/schema/index';
+import { benchmarkPrices, fundLists, instruments } from '../src/db/schema/index';
+import { eq } from 'drizzle-orm';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import { setTaxBand } from '../src/db/allowances';
 import { addBill } from '../src/db/bills';
@@ -19,6 +20,7 @@ import type { Database } from '../src/db/client';
 import { setStandIn } from '../src/db/overlap';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
+import { setAccountFee, setFundCharge } from '../src/db/fees';
 import { setForecastPlan } from '../src/db/forecast';
 import { addSaver, setSaverMoney } from '../src/db/savers';
 import { setRule } from '../src/db/spending';
@@ -326,6 +328,17 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
   const savings = await add('Rainy day savings', 'other', 'savings', 1_450_000, 200);
   const everyday = await add('Everyday', 'other', 'current', 125_000, 12);
+  const home = await add('Home', 'other', 'home', 28_500_000, 400);
+  const mortgage = await add('Mortgage', 'other', 'mortgage', -19_840_000, 400);
+  await add('Credit card', 'other', 'credit_card', -64_250, 12);
+  await setManualValue(db, home, dayBefore(today, 40), 29_250_000);
+  for (const [days, owed] of [
+    [280, 19_610_000],
+    [160, 19_375_000],
+    [40, 19_140_000],
+  ] as const) {
+    await setManualValue(db, mortgage, dayBefore(today, days), -owed);
+  }
   await addIsaHistory(db, isa, today);
 
   // A pension typed in every three months, with a payment each month and an old one moved into it.
@@ -417,7 +430,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
       orders: [
         order(WORLD, 'buy', dayBefore(today, 215), 70, 9_100),
         order(WORLD, 'sell', dayBefore(today, 100), 25, 9_900),
-        order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700),
+        { ...order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700), fees: 595 },
         order(TECH, 'buy', dayBefore(today, 760), 40, 7_500),
         order(TECH, 'sell', dayBefore(today, 60), 40, 17_100),
         order(ENERGY, 'buy', dayBefore(today, 700), 80, 3_000),
@@ -439,6 +452,10 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await addSampleLists(db, pension, today);
   await addSampleSavers(db, today);
   await addSampleSpending(db, everyday, savings, today);
+  // The fee of the AJ Bell account is the published one, and the charge of the UK fund is not known.
+  await setAccountFee(db, pension, { rate: '0.4', most: null, fixed: 0 });
+  const [world] = await db.select().from(instruments).where(eq(instruments.name, WORLD.name));
+  if (world !== undefined) await setFundCharge(db, world.id, '0.22');
   await setForecastPlan(db, {
     bornOn: '1985-05-20',
     stopAge: 60,
@@ -453,6 +470,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     swing: '15',
     countSavings: true,
     countCrypto: false,
+    scottishTax: false,
   });
   // A year of a made-up index: the price service needs a key, which a sample has not.
   await db.insert(benchmarkPrices).values(

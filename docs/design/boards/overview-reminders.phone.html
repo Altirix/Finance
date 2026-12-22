@@ -21,10 +21,10 @@
           <section aria-labelledby="screen-title">
             <div class="stack">
               <div class="amount-hero-text">
-                <p class="amount-hero__label">Total value</p>
+                <p class="amount-hero__label">Net worth</p>
                 <div class="amount-hero__line">
                   <p class="amount-hero__amount">
-                    <span class="amount-hero__sign">£ </span>73,069.16
+                    <span class="amount-hero__sign">£ </span>173,526.66
                   </p>
                   <button
                     type="button"
@@ -51,6 +51,7 @@
                     </svg>
                   </button>
                 </div>
+                <p class="amount-hero__sub">£ 365,569.16 owned, £ 192,042.50 owed</p>
               </div>
               <section class="card-section" aria-labelledby="reminders">
                 <h2 id="reminders" class="text-meta text-caps section-label">Reminders</h2>
@@ -184,31 +185,36 @@
                 <div class="share-bar__track" aria-hidden="true">
                   <span
                     class="share-bar__part"
-                    title="ISAs: £ 22,001.16, 30%"
+                    title="ISAs: £ 22,001.16, 6%"
                     style="flex-grow: 2.20012e6; color: var(--color-group-isas)"
                   ></span
                   ><span
                     class="share-bar__part"
-                    title="Pensions: £ 26,800.00, 37%"
+                    title="Pensions: £ 26,800.00, 7%"
                     style="flex-grow: 2.68e6; color: var(--color-group-pensions)"
                   ></span
                   ><span
                     class="share-bar__part"
-                    title="Investments: £ 6,624.00, 9%"
+                    title="Investments: £ 6,624.00, 2%"
                     style="flex-grow: 662400; color: var(--color-group-investments)"
                   ></span
                   ><span
                     class="share-bar__part"
-                    title="Crypto: £ 1,894.00, 2%"
+                    title="Crypto: £ 1,894.00, 1%"
                     style="flex-grow: 189400; color: var(--color-group-crypto)"
                   ></span
                   ><span
                     class="share-bar__part"
-                    title="Cash: £ 15,750.00, 22%"
+                    title="Cash: £ 15,750.00, 4%"
                     style="flex-grow: 1.575e6; color: var(--color-group-cash)"
+                  ></span
+                  ><span
+                    class="share-bar__part"
+                    title="Property: £ 292,500.00, 80%"
+                    style="flex-grow: 2.925e7; color: var(--color-group-property)"
                   ></span>
                 </div>
-                <ul class="share-bar__legend" aria-label="Share of the total">
+                <ul class="share-bar__legend" aria-label="Share of what you own">
                   <li class="share-bar__item">
                     <span class="share-bar__name"
                       ><span
@@ -218,7 +224,7 @@
                       ></span
                       >ISAs</span
                     >
-                    <span class="share-bar__share">30%</span>
+                    <span class="share-bar__share">6%</span>
                   </li>
                   <li class="share-bar__item">
                     <span class="share-bar__name"
@@ -229,7 +235,7 @@
                       ></span
                       >Pensions</span
                     >
-                    <span class="share-bar__share">37%</span>
+                    <span class="share-bar__share">7%</span>
                   </li>
                   <li class="share-bar__item">
                     <span class="share-bar__name"
@@ -240,7 +246,7 @@
                       ></span
                       >Investments</span
                     >
-                    <span class="share-bar__share">9%</span>
+                    <span class="share-bar__share">2%</span>
                   </li>
                   <li class="share-bar__item">
                     <span class="share-bar__name"
@@ -251,7 +257,7 @@
                       ></span
                       >Crypto</span
                     >
-                    <span class="share-bar__share">2%</span>
+                    <span class="share-bar__share">1%</span>
                   </li>
                   <li class="share-bar__item">
                     <span class="share-bar__name"
@@ -262,7 +268,18 @@
                       ></span
                       >Cash</span
                     >
-                    <span class="share-bar__share">22%</span>
+                    <span class="share-bar__share">4%</span>
+                  </li>
+                  <li class="share-bar__item">
+                    <span class="share-bar__name"
+                      ><span
+                        class="share-bar__mark"
+                        aria-hidden="true"
+                        style="color: var(--color-group-property)"
+                      ></span
+                      >Property</span
+                    >
+                    <span class="share-bar__share">80%</span>
                   </li>
                 </ul>
               </div>
@@ -342,6 +359,13 @@
                             name="_r_2_"
                             value="on"
                           /><span>Value</span></label
+                        ><label class="segments__option"
+                          ><input
+                            class="segments__input"
+                            type="radio"
+                            name="_r_2_"
+                            value="on"
+                          /><span>Net worth</span></label
                         >
                       </fieldset>
                     </div>
@@ -477,7 +501,9 @@
                     <li class="split-line">
                       <span class="split-line__who"
                         ><span class="split-line__name">Growth</span
-                        ><span class="split-line__sub">£ 436.00 dividends, interest</span></span
+                        ><span class="split-line__sub"
+                          >£ 436.00 dividends, interest · £ 5.95 fees, taxes</span
+                        ></span
                       ><span class="text-amount split-line__amount"
                         ><span class="change" data-change="gain">+£ 2,759.16</span></span
                       >
@@ -564,6 +590,43 @@
                       ><span class="more__row-text"
                         ><span class="more__row-label">Forecast</span
                         ><span class="more__row-sub">How long your money could last</span></span
+                      ><svg
+                        class="icon more__row-chevron"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="m9 6 6 6-6 6"></path></svg
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="/overview/fees" class="more__row"
+                      ><svg
+                        class="icon more__row-icon"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="M19 5 5 19"></path>
+                        <path d="M9 6.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"></path>
+                        <path d="M20 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"></path></svg
+                      ><span class="more__row-text"
+                        ><span class="more__row-label">Fees</span
+                        ><span class="more__row-sub">What your investments cost a year</span></span
                       ><svg
                         class="icon more__row-chevron"
                         viewBox="0 0 24 24"
@@ -671,7 +734,9 @@
                   </ul>
                 </div>
               </section>
-              <p class="empty-line">Growth leaves out bank and savings accounts.</p>
+              <p class="empty-line">
+                Growth and value leave out bank and savings accounts, what else you own, and debts.
+              </p>
               <p class="empty-line">
                 No payments are recorded for Coins, so every change in value counts as growth.
               </p>

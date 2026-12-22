@@ -35,6 +35,8 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `tax_years`          | What only the person knows about a tax year: their pension limit, pension total, tax band and earlier capital losses.                                        |
 | `saver_money`        | What there is to pay into regular savers, and the easy-access rate. A single row ([regular-savers.md](regular-savers.md)).                                   |
 | `forecast_plan`      | When the person stops work and what they spend then. A single row ([forecast.md](forecast.md)).                                                              |
+| `account_fees`       | What a platform or pension charges in a year, when you typed it in ([fees.md](fees.md)).                                                                     |
+| `fund_charges`       | The ongoing charge of a fund, in percent a year. No row: not known.                                                                                          |
 | `regular_savers`     | A regular saver that is open or could be opened. It is not an account: its balance is in no total.                                                           |
 | `bank_payments`      | What a bank account paid and got, with the category the bank gave it and the one you picked ([spending.md](spending.md)). It is in no growth or payment sum. |
 | `category_rules`     | A text, and the category of every bank payment that has it.                                                                                                  |
@@ -52,6 +54,15 @@ Three cases need care:
 - The Lifetime ISA bonus is a `government_bonus`. It is kept apart from what you paid in, and it is not growth.
 - A move between providers is a transfer, not a withdrawal and a new payment. It uses no ISA allowance. When both accounts are here, `counterpart_id` links the two sides.
 - Amounts are signed: above zero is into the account, below zero is out of it.
+
+## Homes and debts
+
+A home, a car, a mortgage or a loan is an account too, with values typed in by hand and nothing else. `holdsMoney` in core is false for them, and that keeps them out of growth, payments, transfers, allowances and the forecast.
+
+- **A debt's values are below zero** (`isDebt`), so a sum of accounts takes them off. The screens of the debt itself ask for and show what is owed, above zero.
+- **Net worth** is every account in pounds together (`netWorthOf` in [`net-worth.ts`](../packages/core/src/net-worth.ts)). An account counts from its first value on, so a home added today raises the chart today. Add earlier values to fill in the past.
+- **Paid off or sold** is a value of 0. Deleting the account takes it out of the past too.
+- Provider is stored as `other` and not shown.
 
 [gains.md](gains.md) shows how the sums use this.
 How payments use up the ISA and pension allowances is in [allowances.md](allowances.md).

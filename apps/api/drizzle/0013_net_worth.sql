@@ -1,0 +1,2 @@
+ALTER TABLE "accounts" DROP CONSTRAINT "accounts_type";--> statement-breakpoint
+ALTER TABLE "accounts" ADD CONSTRAINT "accounts_type" CHECK ("accounts"."type" in ('isa_stocks', 'isa_cash', 'isa_lifetime', 'pension_workplace', 'pension_personal', 'general', 'crypto', 'savings', 'current', 'home', 'other_owned', 'mortgage', 'loan', 'student_loan', 'credit_card', 'other_debt'));

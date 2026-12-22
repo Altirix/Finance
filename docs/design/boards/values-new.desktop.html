@@ -53,10 +53,10 @@
               <section aria-labelledby="screen-title">
                 <div class="stack">
                   <div class="amount-hero-text">
-                    <p class="amount-hero__label">Total value</p>
+                    <p class="amount-hero__label">Net worth</p>
                     <div class="amount-hero__line">
                       <p class="amount-hero__amount">
-                        <span class="amount-hero__sign">£ </span>73,069.16
+                        <span class="amount-hero__sign">£ </span>173,526.66
                       </p>
                       <button
                         type="button"
@@ -83,6 +83,7 @@
                         </svg>
                       </button>
                     </div>
+                    <p class="amount-hero__sub">£ 365,569.16 owned, £ 192,042.50 owed</p>
                   </div>
                   <section class="growth" aria-labelledby="growth-title">
                     <div class="growth__head">
@@ -160,6 +161,13 @@
                                 name="_r_2_"
                                 value="on"
                               /><span>Value</span></label
+                            ><label class="segments__option"
+                              ><input
+                                class="segments__input"
+                                type="radio"
+                                name="_r_2_"
+                                value="on"
+                              /><span>Net worth</span></label
                             >
                           </fieldset>
                         </div>
@@ -368,7 +376,10 @@
                       </ul>
                     </div>
                   </section>
-                  <p class="empty-line">Growth leaves out bank and savings accounts.</p>
+                  <p class="empty-line">
+                    Growth and value leave out bank and savings accounts, what else you own, and
+                    debts.
+                  </p>
                   <p class="empty-line">
                     No payments are recorded for Coins, so every change in value counts as growth.
                   </p>
@@ -532,6 +543,62 @@
                               placeholder="£ 1,250.00"
                               value=""
                               name="value-00000000-0000-4000-8000-000000000008"
+                          /></span>
+                        </li>
+                        <li class="split-line details-card__row">
+                          <span class="split-line__who"
+                            ><label
+                              class="split-line__name"
+                              for="value-00000000-0000-4000-8000-000000000009"
+                              >Home</label
+                            ><span class="split-line__sub"
+                              >Home or other property · 5 Nov 2026</span
+                            ></span
+                          ><span class="details-card__field"
+                            ><input
+                              id="value-00000000-0000-4000-8000-000000000009"
+                              class="details-card__input"
+                              inputmode="decimal"
+                              autocomplete="off"
+                              placeholder="£ 292,500.00"
+                              value=""
+                              name="value-00000000-0000-4000-8000-000000000009"
+                          /></span>
+                        </li>
+                        <li class="split-line details-card__row">
+                          <span class="split-line__who"
+                            ><label
+                              class="split-line__name"
+                              for="value-00000000-0000-4000-8000-000000000010"
+                              >Mortgage</label
+                            ><span class="split-line__sub">You owe · 5 Nov 2026</span></span
+                          ><span class="details-card__field"
+                            ><input
+                              id="value-00000000-0000-4000-8000-000000000010"
+                              class="details-card__input"
+                              inputmode="decimal"
+                              autocomplete="off"
+                              placeholder="£ 191,400.00"
+                              value=""
+                              name="value-00000000-0000-4000-8000-000000000010"
+                          /></span>
+                        </li>
+                        <li class="split-line details-card__row">
+                          <span class="split-line__who"
+                            ><label
+                              class="split-line__name"
+                              for="value-00000000-0000-4000-8000-000000000011"
+                              >Credit card</label
+                            ><span class="split-line__sub">You owe · 3 Dec 2026</span></span
+                          ><span class="details-card__field"
+                            ><input
+                              id="value-00000000-0000-4000-8000-000000000011"
+                              class="details-card__input"
+                              inputmode="decimal"
+                              autocomplete="off"
+                              placeholder="£ 642.50"
+                              value=""
+                              name="value-00000000-0000-4000-8000-000000000011"
                           /></span>
                         </li>
                       </ul>

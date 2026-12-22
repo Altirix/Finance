@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import { createAccount } from '../src/db/accounts';
 import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
+import { setAccountFee, setFundCharge } from '../src/db/fees';
 import { setForecastPlan } from '../src/db/forecast';
 import { recordAccountData } from '../src/db/record';
 import { addSaver, setSaverMoney } from '../src/db/savers';
@@ -51,6 +52,8 @@ const EXPORTED = [
   'category_rules',
   'bills',
   'forecast_plan',
+  'account_fees',
+  'fund_charges',
 ];
 
 async function fill(db: Database): Promise<{ isa: string; saver: string }> {
@@ -141,6 +144,8 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
     text: 'Sample Mobile',
   });
   await setForecastPlan(db, SAMPLE_PLAN);
+  await setAccountFee(db, isa, { rate: '0.25', most: 4_200, fixed: 0 });
+  await setFundCharge(db, fund.id, '0.055');
   const [connection] = await db
     .insert(schema.connections)
     .values({ connector: 'kraken', label: 'My Kraken', sealedCredentials: 'v1.sealed-key' })
@@ -205,8 +210,10 @@ it('gives everything in CSV files, and no secret', async () => {
     'Sample saver,6.25,200.00,0.00,yes,12,2027-06-01,400.00,2026-12,GBP',
   );
   expect(files['forecast.csv']?.[1]).toBe(
-    '1985-05-20,60,95,24000.00,600.00,450.00,12547.60,68,57,4,15,yes,no,GBP',
+    '1985-05-20,60,95,24000.00,600.00,450.00,12547.60,68,57,4,15,yes,no,no,GBP',
   );
+  expect(files['fees.csv']?.[1]).toBe(`${isa},Sample ISA,0.25,42.00,0.00,GBP`);
+  expect(files['fund-charges.csv']?.[1]).toBe(`${fund},0.055`);
   expect(files['regular-saver-money.csv']?.[1]).toBe('500.00,250.00,4.5,no,,GBP');
   expect(files['spending.csv']?.[1]).toBe(
     `2026-12-08,${isa},Sample ISA,Corner Cafe,,Eating out,-4.50,GBP`,

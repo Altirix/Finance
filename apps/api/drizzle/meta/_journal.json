@@ -82,8 +82,29 @@
     {
       "idx": 11,
       "version": "7",
-      "when": 1797920146100,
-      "tag": "0011_overlap",
+      "when": 1797919857313,
+      "tag": "0011_forecast_tax",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797920504261,
+      "tag": "0012_fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797921569438,
+      "tag": "0013_net_worth",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797922654017,
+      "tag": "0014_overlap",
       "breakpoints": true
     }
   ]

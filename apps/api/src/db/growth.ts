@@ -4,6 +4,7 @@ import {
   growthOf,
   HOME_CURRENCY,
   londonDay,
+  netWorthOf,
   tracksGrowth,
   type AccountHistory,
   type BenchmarkAnswer,
@@ -102,6 +103,20 @@ async function investments(db: Database) {
   return { found, names: new Map(tracked.map((row) => [row.id, row.name])) };
 }
 
+/** The values of each account in pounds, whatever it is. */
+async function allValues(db: Database) {
+  const rows = await db
+    .select({
+      accountId: dailyValues.accountId,
+      date: dailyValues.date,
+      value: dailyValues.valueMinor,
+    })
+    .from(dailyValues)
+    .innerJoin(accounts, eq(accounts.id, dailyValues.accountId))
+    .where(eq(accounts.currency, HOME_CURRENCY));
+  return [...groupBy(rows).values()];
+}
+
 /** All investment accounts in pounds since `from`, together and one by one. */
 export async function readTotalGrowth(db: Database, from: string | null): Promise<TotalGrowth> {
   const { found } = await investments(db);
@@ -111,6 +126,7 @@ export async function readTotalGrowth(db: Database, from: string | null): Promis
       const growth = growthOf([history], from);
       return growth === null ? [] : [{ id, summary: growth.summary }];
     }),
+    worth: netWorthOf(await allValues(db), from),
   };
 }
 

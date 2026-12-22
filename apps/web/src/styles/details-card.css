@@ -7,6 +7,8 @@
 }
 
 .details-card__input {
+  /* The smallest that is easy to press (WCAG 2.5.8). */
+  min-height: 24px;
   min-width: 0;
   padding: 0;
   border: 0;
