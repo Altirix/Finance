@@ -1,5 +1,5 @@
 {
-  "id": "e80e34b4-fd8f-4873-a246-9bc71bb864e5",
+  "id": "57e83bb0-096d-4f01-9db6-e270a0b89bdb",
   "prevId": "2775c49d-1341-4a35-8aa7-75b5c29f1965",
   "version": "7",
   "dialect": "postgresql",
@@ -1163,68 +1163,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.goals": {
-      "name": "goals",
-      "schema": "",
-      "columns": {
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "target_minor": {
-          "name": "target_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "date": {
-          "name": "date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "growth": {
-          "name": "growth",
-          "type": "numeric(38, 18)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "goals_account_id_accounts_id_fk": {
-          "name": "goals_account_id_accounts_id_fk",
-          "tableFrom": "goals",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "goals_amounts": {
-          "name": "goals_amounts",
-          "value": "\"goals\".\"target_minor\" > 0 and \"goals\".\"growth\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.holding_values": {
       "name": "holding_values",
       "schema": "",
@@ -1540,6 +1478,59 @@
         "instruments_kind": {
           "name": "instruments_kind",
           "value": "\"instruments\".\"kind\" in ('share', 'etf', 'fund', 'bond', 'crypto', 'other')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.mix_target": {
+      "name": "mix_target",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "shares": {
+          "name": "shares",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bonds": {
+          "name": "bonds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cash": {
+          "name": "cash",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "crypto": {
+          "name": "crypto",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "mix_target_single_row": {
+          "name": "mix_target_single_row",
+          "value": "\"mix_target\".\"id\" = 1"
+        },
+        "mix_target_whole": {
+          "name": "mix_target_whole",
+          "value": "\"mix_target\".\"shares\" >= 0 and \"mix_target\".\"bonds\" >= 0 and \"mix_target\".\"cash\" >= 0 and \"mix_target\".\"crypto\" >= 0 and \"mix_target\".\"shares\" + \"mix_target\".\"bonds\" + \"mix_target\".\"cash\" + \"mix_target\".\"crypto\" = 100"
         }
       },
       "isRLSEnabled": false

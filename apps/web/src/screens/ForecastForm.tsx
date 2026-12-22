@@ -23,7 +23,7 @@ import { amountToInputText, formatAmount } from '../components/money';
 import { SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
-import { dayError, readPounds, readPercent } from './amount-text';
+import { dayError, readPounds, readRateUpTo } from './amount-text';
 
 const toText = (amount: number) => amountToInputText(amount, HOME_CURRENCY);
 
@@ -109,8 +109,8 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
       ? { age: usualStateAge, error: null }
       : readAge(texts.statePensionAge);
   const pensionAge = readAge(texts.pensionAge);
-  const growth = readPercent(texts.growth, MAX_FORECAST_GROWTH);
-  const swing = readPercent(texts.swing, MAX_FORECAST_SWING);
+  const growth = readRateUpTo(texts.growth, MAX_FORECAST_GROWTH);
+  const swing = readRateUpTo(texts.swing, MAX_FORECAST_SWING);
   const errors: Record<Field, string | null> = {
     bornOn: born,
     stopAge: stop.error,

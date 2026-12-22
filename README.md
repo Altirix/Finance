@@ -6,6 +6,8 @@ You can sign in, add accounts by hand, record what each one is worth on a day, a
 
 You can give an account a goal, such as a house deposit by a day, and see if you are on track for it.
 
+The Holdings page compares what your money is in with the split you want, and says what to add to next.
+
 The Fees page says what platforms, pensions and funds cost you in a year.
 
 The Forecast page says how likely it is that your money lasts after you stop work.
@@ -165,6 +167,7 @@ The first command is needed once.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
 - [docs/forecast.md](docs/forecast.md): how the retirement forecast works, and what it leaves out.
+- [docs/target-mix.md](docs/target-mix.md): what your money is in, the split you want, and what to add to next, with an example.
 - [docs/fees.md](docs/fees.md): how the yearly cost is worked out, and where the published platform fees come from.
 - [docs/goals.md](docs/goals.md): how the app tells if a goal is on track, with an example.
 - [docs/regular-savers.md](docs/regular-savers.md): how the plan for regular savers is worked out, with an example.

@@ -102,8 +102,16 @@ export const overlapQuery = queryOptions({
   refetchInterval: (query) =>
     query.state.data?.parts.some((p) => p.waiting) === true ? LISTS_MS : false,
 });
-export const overlapChanged = (): Promise<void> =>
-  queryClient.invalidateQueries({ queryKey: overlapQuery.queryKey });
+export const mixQuery = queryOptions({ queryKey: ['accounts', 'mix'], queryFn: api.mix });
+export const mixChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: mixQuery.queryKey });
+/** A fund's list decides what the fund counts as in the mix too. */
+export async function overlapChanged(): Promise<void> {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: overlapQuery.queryKey }),
+    mixChanged(),
+  ]);
+}
 export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryFn: api.gains });
 export const instrumentQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });

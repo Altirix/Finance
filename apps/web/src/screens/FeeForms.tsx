@@ -6,78 +6,12 @@ import {
   type FeesAnswer,
   type FundCost,
 } from '@finance/core';
-import { useState, type ReactNode } from 'react';
-import { api, problemText } from '../api/client';
+import { useState } from 'react';
+import { api } from '../api/client';
 import { feesChanged } from '../api/queries';
-import { Card, Rows } from '../components/Card';
-import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
+import { FieldSheet, type SheetField, type SheetProps } from '../components/FieldSheet';
 import { amountToInputText } from '../components/money';
-import { RemoveButton, SaveRow } from '../components/SaveRow';
-import { Sheet } from '../components/Sheet';
-import { useSubmit } from '../components/useSubmit';
 import { readPounds, readRate } from './amount-text';
-
-interface SheetProps {
-  onClose: () => void;
-  onDone: (message: string) => void;
-}
-
-interface FeeField {
-  id: string;
-  label: string;
-  sub?: string;
-  unit: string;
-  placeholder?: string;
-  value: string;
-  error: string | null;
-  onChange: (text: string) => void;
-}
-
-interface FeeSheetProps extends SheetProps {
-  title: string;
-  heading: string;
-  fields: readonly FeeField[];
-  /** Stores what was typed. Called only when no field has an error. */
-  save: () => Promise<unknown>;
-  /** Takes back what was typed before; null when there is nothing to take back. */
-  clear: { words: string; run: () => Promise<unknown> } | null;
-  /** Where to find the figures. */
-  children: ReactNode;
-}
-
-function FeeSheet({ title, heading, fields, save, clear, children, ...sheet }: FeeSheetProps) {
-  const finish = async (change: Promise<unknown>) => {
-    await change;
-    await feesChanged();
-    sheet.onDone('Fee saved.');
-  };
-  const form = useSubmit(problemText, () => {
-    const wrong = fields.find((f) => f.error !== null);
-    return wrong === undefined ? () => finish(save()) : wrong.id;
-  });
-  const shown = fields.map((f) => ({ ...f, error: form.attempted ? f.error : null }));
-  return (
-    <Sheet title={title} busy={form.busy} onClose={sheet.onClose}>
-      <form noValidate className="stack" onSubmit={form.onSubmit}>
-        <Card id="fee-fields" title={heading}>
-          <Rows>
-            {shown.map((field) => (
-              <AmountRow key={field.id} {...field} />
-            ))}
-          </Rows>
-        </Card>
-        <FieldProblems problems={problemsOf(shown)} />
-        <p className="text-meta">{children}</p>
-        <SaveRow form={form} />
-        {clear === null ? null : (
-          <RemoveButton form={form} run={() => finish(clear.run())}>
-            {clear.words}
-          </RemoveButton>
-        )}
-      </form>
-    </Sheet>
-  );
-}
 
 const toText = (amount: number) => (amount === 0 ? '' : amountToInputText(amount, HOME_CURRENCY));
 /** Funds and platforms give rates such as 0.055%. */
@@ -96,7 +30,7 @@ export function AccountFeeSheet({
   const most = readPounds(mostText, true);
   const fixed = readPounds(fixedText, true);
   const hasPublished = publishedFee(institution, type) !== null;
-  const fields: FeeField[] = [
+  const fields: SheetField[] = [
     {
       id: 'fee-rate',
       label: 'Rate',
@@ -128,8 +62,10 @@ export function AccountFeeSheet({
     },
   ];
   return (
-    <FeeSheet
+    <FieldSheet
       {...sheet}
+      saved="Fee saved."
+      changed={feesChanged}
       title="Yearly fee"
       heading={name}
       fields={fields}
@@ -152,7 +88,7 @@ export function AccountFeeSheet({
       {hasPublished
         ? `Finance uses what ${institutionName(institution)} publishes for a ${accountTypeLabel(type)}. Type a fee here only if yours is different.`
         : 'It is on the fees page of the provider. A workplace pension often has one yearly charge for everything, on your yearly statement.'}
-    </FeeSheet>
+    </FieldSheet>
   );
 }
 
@@ -162,8 +98,10 @@ export function FundChargeSheet({ fund, ...sheet }: SheetProps & { fund: FundCos
   const [text, setText] = useState(charge ?? '');
   const read = readRate(text, RATE_PLACES);
   return (
-    <FeeSheet
+    <FieldSheet
       {...sheet}
+      saved="Fee saved."
+      changed={feesChanged}
       title="Fund charge"
       heading={name}
       fields={[
@@ -186,6 +124,6 @@ export function FundChargeSheet({ fund, ...sheet }: SheetProps & { fund: FundCos
     >
       Look for the ongoing charge, OCF or TER on the fund&apos;s factsheet, or on its page at your
       platform.
-    </FeeSheet>
+    </FieldSheet>
   );
 }

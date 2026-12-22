@@ -20,6 +20,7 @@ export * from './interest';
 export * from './ledger';
 export * from './lookup';
 export * from './matching';
+export * from './mix';
 export * from './money/index';
 export * from './overlap';
 export * from './net-worth';

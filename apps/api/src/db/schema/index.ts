@@ -514,6 +514,25 @@ export const fundCharges = pgTable(
   (t) => [check('fund_charges_charge', sql`${t.charge} >= 0`)],
 );
 
+/** The split the person wants, in whole percent. A single row; none without a target. */
+export const mixTarget = pgTable(
+  'mix_target',
+  {
+    id: smallint('id').primaryKey().default(1),
+    shares: smallint('shares').notNull(),
+    bonds: smallint('bonds').notNull(),
+    cash: smallint('cash').notNull(),
+    crypto: smallint('crypto').notNull(),
+  },
+  (t) => [
+    check('mix_target_single_row', sql`${t.id} = 1`),
+    check(
+      'mix_target_whole',
+      sql`${t.shares} >= 0 and ${t.bonds} >= 0 and ${t.cash} >= 0 and ${t.crypto} >= 0 and ${t.shares} + ${t.bonds} + ${t.cash} + ${t.crypto} = 100`,
+    ),
+  ],
+);
+
 /** A regular saver that is open, or that the person could open. In pounds. */
 export const regularSavers = pgTable(
   'regular_savers',

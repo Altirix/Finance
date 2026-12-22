@@ -5,9 +5,11 @@ import {
   sharesOf,
   sumKnown,
   type InstrumentKind,
+  type MixTarget,
   type Position,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { gainsQuery, positionsQuery } from '../api/queries';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
@@ -19,9 +21,11 @@ import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
 import { shareText } from '../components/ShareBar';
+import { useEditing } from '../components/useEditing';
 import { Change } from './GrowthParts';
 import { AllGains } from './Gains';
 import { HoldingRow } from './HoldingRow';
+import { MixCard, MixTargetSheet } from './Mix';
 
 const KIND_GROUPS: readonly { id: string; name: string; kinds: readonly InstrumentKind[] }[] = [
   { id: 'funds', name: 'Funds and ETFs', kinds: ['fund', 'etf'] },
@@ -50,9 +54,16 @@ function byInstrument(positions: readonly Position[]) {
 
 export function Holdings() {
   const positions = useQuery(positionsQuery);
+  const { editing, edit, toast, sheet } = useEditing<{ target: MixTarget | null }>();
+  const mix = (
+    <Beside>
+      <MixCard onEdit={(target) => edit({ target })} />
+    </Beside>
+  );
   return (
-    <Screen title="Holdings">
-      <Loaded query={positions}>{(data) => <HoldingList positions={data} />}</Loaded>
+    <Screen title="Holdings" toast={toast}>
+      <Loaded query={positions}>{(data) => <HoldingList positions={data} mix={mix} />}</Loaded>
+      {editing === null ? null : <MixTargetSheet target={editing.target} {...sheet} />}
     </Screen>
   );
 }
@@ -97,15 +108,24 @@ const OverlapLink = () => (
   />
 );
 
-function HoldingList({ positions }: { positions: readonly Position[] }) {
+interface HoldingListProps {
+  positions: readonly Position[];
+  /** Pensions and savings are in the mix too, so it is there without any holding. */
+  mix: ReactNode;
+}
+
+function HoldingList({ positions, mix }: HoldingListProps) {
   const held = byInstrument(positions.filter((p) => p.currency === HOME_CURRENCY));
   if (held.length === 0) {
     return (
-      <EmptyState
-        icon={<HoldingsIcon />}
-        title="No holdings yet"
-        text="The funds, shares and coins of an account show here once they come in from its provider or a file."
-      />
+      <div className="stack">
+        <EmptyState
+          icon={<HoldingsIcon />}
+          title="No holdings yet"
+          text="The funds, shares and coins of an account show here once they come in from its provider or a file."
+        />
+        {mix}
+      </div>
     );
   }
   const shares = sharesOf(held.map((h) => h.value ?? 0));
@@ -156,6 +176,7 @@ function HoldingList({ positions }: { positions: readonly Position[] }) {
           </List>
         );
       })}
+      {mix}
       {foreign ? (
         <p className="empty-line">
           Accounts in another currency show their holdings on their own page.

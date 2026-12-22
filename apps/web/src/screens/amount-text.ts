@@ -46,9 +46,20 @@ export function readRate(
 }
 
 /** A yearly rate of at most `max` percent. */
-export function readPercent(text: string, max: number) {
+export function readRateUpTo(text: string, max: number) {
   const read = readRate(text);
   return read.rate !== null && Number(read.rate) > max
     ? { rate: null, error: `Enter ${max}% or less` }
     : read;
+}
+
+/** A typed whole percentage from 0 to 100. An empty field is zero. */
+export function readPercent(
+  text: string,
+): { percent: number; error: null } | { percent: null; error: string } {
+  if (text.trim() === '') return { percent: 0, error: null };
+  const read = readDecimal(text, 0, { loose: true, extraZeros: true });
+  return read.ok && read.value >= 0 && read.value <= 100
+    ? { percent: read.value, error: null }
+    : { percent: null, error: 'Enter a whole number from 0 to 100' };
 }

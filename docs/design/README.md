@@ -312,6 +312,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/holdings.desktop.dark.board.webp" width="420" alt="Holdings, desktop, dark: board"></td><td><img src="pictures/holdings.desktop.dark.app.webp" width="420" alt="Holdings, desktop, dark: app"></td></tr>
 </table>
 
+## Target mix
+
+`/holdings`, after pressing "Target 70% shares, 15% bonds and 15% cash Change"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/mix-target.phone.light.board.webp" width="240" alt="Target mix, phone, light: board"></td><td><img src="pictures/mix-target.phone.light.app.webp" width="240" alt="Target mix, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/mix-target.phone.dark.board.webp" width="240" alt="Target mix, phone, dark: board"></td><td><img src="pictures/mix-target.phone.dark.app.webp" width="240" alt="Target mix, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/mix-target.desktop.light.board.webp" width="420" alt="Target mix, desktop, light: board"></td><td><img src="pictures/mix-target.desktop.light.app.webp" width="420" alt="Target mix, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/mix-target.desktop.dark.board.webp" width="420" alt="Target mix, desktop, dark: board"></td><td><img src="pictures/mix-target.desktop.dark.app.webp" width="420" alt="Target mix, desktop, dark: app"></td></tr>
+</table>
+
 ## Holding
 
 `/holdings/{Example World ETF}`

@@ -8,20 +8,17 @@ import {
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api, problemText } from '../api/client';
+import { api } from '../api/client';
 import { goalsChanged, goalsQuery } from '../api/queries';
 import { Card, NavRow, Row, RowGroup, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
-import { AmountRow, DateRow, FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { FieldSheet, type SheetField, type SheetProps } from '../components/FieldSheet';
 import { TargetIcon } from '../components/icons';
 import { Meter } from '../components/Meter';
 import { amountToInputText, formatAmount } from '../components/money';
 import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
-import { RemoveButton, SaveRow } from '../components/SaveRow';
-import { Sheet } from '../components/Sheet';
-import { useSubmit } from '../components/useSubmit';
-import { readAmount, readPercent } from './amount-text';
+import { readAmount, readRateUpTo } from './amount-text';
 
 type Goal = GoalList['goals'][number];
 
@@ -128,15 +125,13 @@ export function GoalCard({ goal, type }: { goal: Goal; type: Account['type'] }) 
   );
 }
 
-interface GoalSheetProps {
+interface GoalSheetProps extends SheetProps {
   account: Account;
   /** Undefined: a new one. */
   goal: Goal | undefined;
-  onClose: () => void;
-  onDone: (message: string) => void;
 }
 
-export function GoalSheet({ account, goal, onClose, onDone }: GoalSheetProps) {
+export function GoalSheet({ account, goal, ...sheet }: GoalSheetProps) {
   const { id, currency } = account;
   const [name, setName] = useState(goal?.name ?? '');
   const [targetText, setTarget] = useState(
@@ -145,89 +140,68 @@ export function GoalSheet({ account, goal, onClose, onDone }: GoalSheetProps) {
   const [date, setDate] = useState(goal?.date ?? '');
   const [growthText, setGrowth] = useState(goal?.growth ?? '');
   const target = readAmount(targetText, currency);
-  const growth = readPercent(growthText.trim() === '' ? '0' : growthText, MAX_GOAL_GROWTH);
-  const errors = {
-    name: name.trim() === '' ? 'Enter a name' : null,
-    target: target.amount !== null && target.amount <= 0 ? 'Enter more than zero' : target.error,
-    date: date === '' ? 'Enter a date' : date <= today() ? 'Pick a day after today' : null,
-    growth: growth.error,
-  };
-  const finish = async (change: Promise<unknown>, message: string) => {
-    await change;
-    await goalsChanged();
-    onDone(message);
-  };
-  const form = useSubmit(problemText, () => {
-    if (errors.name !== null) return 'goal-name';
-    if (target.amount === null || errors.target !== null) return 'goal-target';
-    if (errors.date !== null) return 'goal-date';
-    if (growth.rate === null) return 'goal-growth';
-    const input = { name: name.trim(), target: target.amount, date, growth: growth.rate };
-    return () => finish(api.setGoal(id, input), 'Goal saved.');
-  });
-  const shown = (error: string | null) => (form.attempted ? error : null);
+  const growth = readRateUpTo(growthText.trim() === '' ? '0' : growthText, MAX_GOAL_GROWTH);
+  const fields: SheetField[] = [
+    {
+      id: 'goal-name',
+      kind: 'text',
+      label: 'For',
+      placeholder: 'House deposit',
+      maxLength: MAX_ACCOUNT_NAME,
+      value: name,
+      error: name.trim() === '' ? 'Enter a name' : null,
+      onChange: setName,
+    },
+    {
+      id: 'goal-target',
+      label: 'Target',
+      unit: currency,
+      value: targetText,
+      error: target.amount !== null && target.amount <= 0 ? 'Enter more than zero' : target.error,
+      onChange: setTarget,
+    },
+    {
+      id: 'goal-date',
+      kind: 'day',
+      label: 'By',
+      value: date,
+      error: date === '' ? 'Enter a date' : date <= today() ? 'Pick a day after today' : null,
+      onChange: setDate,
+    },
+    {
+      id: 'goal-growth',
+      label: 'Growth',
+      sub: 'A year, or the interest rate',
+      unit: '%',
+      placeholder: '0',
+      value: growthText,
+      error: growth.error,
+      onChange: setGrowth,
+    },
+  ];
   return (
-    <Sheet title={goal === undefined ? 'New goal' : 'Goal'} busy={form.busy} onClose={onClose}>
-      <form noValidate className="stack" onSubmit={form.onSubmit}>
-        <Card id="goal-fields" title={account.name}>
-          <Rows>
-            <FieldRow
-              id="goal-name"
-              name="goal-name"
-              label="For"
-              placeholder="House deposit"
-              maxLength={MAX_ACCOUNT_NAME}
-              autoComplete="off"
-              value={name}
-              error={shown(errors.name)}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <AmountRow
-              id="goal-target"
-              label="Target"
-              unit={currency}
-              value={targetText}
-              error={shown(errors.target)}
-              onChange={setTarget}
-            />
-            <DateRow
-              id="goal-date"
-              label="By"
-              ahead
-              value={date}
-              error={shown(errors.date)}
-              onChange={setDate}
-            />
-            <AmountRow
-              id="goal-growth"
-              label="Growth"
-              sub="A year, or the interest rate"
-              unit="%"
-              placeholder="0"
-              value={growthText}
-              error={shown(errors.growth)}
-              onChange={setGrowth}
-            />
-          </Rows>
-        </Card>
-        <FieldProblems
-          problems={problemsOf([
-            { id: 'goal-target', label: 'Target', value: targetText, error: shown(errors.target) },
-            { id: 'goal-date', label: 'By', value: date, error: shown(errors.date) },
-            { id: 'goal-growth', label: 'Growth', value: growthText, error: shown(errors.growth) },
-          ])}
-        />
-        <p className="text-meta">
-          Growth is a guess: investments can also fall. Leave it empty to count only on what you pay
-          in.
-        </p>
-        <SaveRow form={form} />
-        {goal === undefined ? null : (
-          <RemoveButton form={form} run={() => finish(api.setGoal(id, null), 'Goal removed.')}>
-            Remove this goal
-          </RemoveButton>
-        )}
-      </form>
-    </Sheet>
+    <FieldSheet
+      {...sheet}
+      title={goal === undefined ? 'New goal' : 'Goal'}
+      heading={account.name}
+      fields={fields}
+      save={() =>
+        api.setGoal(id, {
+          name: name.trim(),
+          target: target.amount ?? 0,
+          date,
+          growth: growth.rate ?? '0',
+        })
+      }
+      clear={
+        goal === undefined
+          ? null
+          : { words: 'Remove this goal', run: () => api.setGoal(id, null), done: 'Goal removed.' }
+      }
+      changed={goalsChanged}
+      saved="Goal saved."
+    >
+      Growth is a guess: investments can also fall. Leave it empty to count only on what you pay in.
+    </FieldSheet>
   );
 }
