@@ -21,6 +21,7 @@ export * from './ledger';
 export * from './lookup';
 export * from './matching';
 export * from './money/index';
+export * from './overlap';
 export * from './net-worth';
 export * from './paid';
 export * from './reminders';

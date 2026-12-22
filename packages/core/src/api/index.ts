@@ -10,6 +10,7 @@ import { TAX_BANDS } from '../interest';
 import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
 import { MAX_MINOR_AMOUNT } from '../money/limits';
+import { SECTOR_IDS, STAND_IN_IDS } from '../overlap';
 import { SORTED_BY, SPENDING_CATEGORIES } from '../spending';
 
 /*
@@ -308,6 +309,49 @@ export const Position = Holding.extend({
 });
 export type Position = z.infer<typeof Position>;
 export const PositionList = z.object({ positions: z.array(Position) });
+
+/** What is inside the funds, over all accounts in pounds (overlap.ts). */
+export const OverlapAnswer = z.object({
+  /** Everything that could be looked through, and how much of it was. */
+  total: MinorAmount,
+  known: MinorAmount,
+  /** The largest first, as in every list here. */
+  companies: z.array(
+    z.object({
+      name: z.string(),
+      country: z.string().nullable(),
+      amount: MinorAmount,
+      /** How many funds, shares and accounts it is in. */
+      parts: z.int(),
+    }),
+  ),
+  countries: z.array(z.object({ country: z.string().nullable(), amount: MinorAmount })),
+  sectors: z.array(z.object({ sector: z.enum(SECTOR_IDS), amount: MinorAmount })),
+  /** Two funds, and the part of them that is in the same companies. */
+  pairs: z.array(z.object({ a: z.string(), b: z.string(), percent: z.int() })),
+  /** The funds, and the accounts with a value only. Shares need no list. */
+  parts: z.array(
+    z.object({
+      id: z.uuid(),
+      of: z.enum(['holding', 'account']),
+      name: z.string(),
+      value: MinorAmount,
+      standIn: z.enum(STAND_IN_IDS).nullable(),
+      /** The day of the list that was used; null when there is none. */
+      asOf: IsoDay.nullable(),
+      /** The list is still to be read. */
+      waiting: z.boolean(),
+    }),
+  ),
+});
+export type OverlapAnswer = z.infer<typeof OverlapAnswer>;
+
+export const StandInChange = z.strictObject({
+  of: z.enum(['holding', 'account']),
+  id: z.uuid(),
+  standIn: z.enum(STAND_IN_IDS).nullable(),
+});
+export type StandInChange = z.infer<typeof StandInChange>;
 
 export const Order = z.object({
   id: z.uuid(),

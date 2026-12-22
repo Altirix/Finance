@@ -34,6 +34,7 @@ import {
   ForecastInput,
   GoalChange,
   goalProgress,
+  StandInChange,
   FundChargeChange,
   SaverInput,
   SaverMoneyInput,
@@ -43,6 +44,7 @@ import {
   ValueChange,
   type AllowanceAnswer,
   type AccountDetail,
+  type OverlapAnswer,
   type BankPayment,
   type BenchmarkAnswer,
   type Bill,
@@ -192,6 +194,9 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     bankPayments: [] as BankPayment[],
     rules: [] as CategoryRuleList['rules'],
     bills: [] as Bill[],
+    overlap: null as OverlapAnswer | null,
+    /** The lists that were picked. */
+    standIns: [] as StandInChange[],
     reminders: [] as Reminder[],
     forecast: null as ForecastInput | null,
     accountFees: new Map<string, AccountFeeChange['fee']>(),
@@ -613,6 +618,14 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     if (route === 'GET /benchmark') return Response.json(benchmark(from));
     if (route === 'PUT /benchmark') {
       state.benchmark = BenchmarkChange.parse(body).benchmark;
+      return done();
+    }
+    if (route === 'GET /overlap') {
+      const none = { total: 0, known: 0, companies: [], countries: [], sectors: [] };
+      return Response.json(state.overlap ?? { ...none, pairs: [], parts: [] });
+    }
+    if (route === 'PUT /overlap/stand-in') {
+      state.standIns.push(StandInChange.parse(body));
       return done();
     }
     if (route === 'GET /gains') return Response.json(state.gains);

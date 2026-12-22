@@ -10,6 +10,7 @@ import { startDailyUpdate } from '../src/connections/daily';
 import { createConnections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
+import { fundJob } from '../src/funds/update';
 import { makeLog } from '../src/log';
 import { eodhd } from '../src/prices/eodhd';
 import { priceJob } from '../src/prices/timer';
@@ -50,7 +51,7 @@ const key = process.env.EODHD_API_KEY;
 const prices = key ? eodhd(key) : null;
 const daily = startDailyUpdate({
   log,
-  jobs: [connections.readDue, priceJob({ db, log, now, prices })],
+  jobs: [connections.readDue, priceJob({ db, log, now, prices }), fundJob({ db, log, now, fetch })],
 });
 const sso = await startSampleSso();
 const close = async () => {

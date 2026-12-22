@@ -2,18 +2,22 @@ import {
   DEFAULT_BENCHMARK,
   monthsBefore,
   FULL_STATE_PENSION,
+  STAND_INS,
   taxYearOf,
   type AccountType,
+  type CompanySector,
   type EntryKind,
+  type FundLine,
   type InstitutionId,
   type SpendingCategory,
 } from '@finance/core';
+import { benchmarkPrices, fundLists, instruments } from '../src/db/schema/index';
 import { eq } from 'drizzle-orm';
-import { benchmarkPrices, instruments } from '../src/db/schema/index';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import { setTaxBand } from '../src/db/allowances';
 import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
+import { setStandIn } from '../src/db/overlap';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
 import { setAccountFee, setFundCharge } from '../src/db/fees';
@@ -32,16 +36,16 @@ import type {
 const dayBefore = (today: string, days: number) =>
   new Date(Date.parse(`${today}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
 
-const etf = (name: string, symbol: string): ProviderInstrument => ({
+const etf = (name: string, symbol: string, isin: string | null = null): ProviderInstrument => ({
   kind: 'etf',
   name,
   symbol,
-  isin: null,
+  isin,
   localId: symbol,
 });
 
-const WORLD = etf('Example World ETF', 'EXWD');
-const UK = etf('Example UK Shares ETF', 'EXUK');
+const WORLD = etf('Example World ETF', 'EXWD', 'IE00EXAMPL16');
+const UK = etf('Example UK Shares ETF', 'EXUK', 'IE00EXAMPL24');
 /** Held in the past only, for the capital gains report. */
 const TECH = etf('Example Tech ETF', 'EXTC');
 const ENERGY = etf('Example Energy ETF', 'EXEN');
@@ -242,6 +246,65 @@ async function addSampleSpending(
   }
 }
 
+/** What the sample funds hold. The rest of each is many small companies that nobody named. */
+async function addSampleLists(db: Database, pension: string, today: string): Promise<void> {
+  type Company = [name: string, country: string, sector: CompanySector];
+  const companies: Company[] = [
+    ['Alpine Software', 'US', 'technology'],
+    ['Bright Chips', 'US', 'technology'],
+    ['Cedar Online', 'US', 'communication'],
+    ['Delta Stores', 'US', 'discretionary'],
+    ['Eastern Foundry', 'TW', 'technology'],
+    ['Fjord Medicines', 'DK', 'health'],
+    ['Garnet Bank', 'GB', 'financials'],
+    ['Harbour Energy Example', 'GB', 'energy'],
+    ['Ivory Consumer Goods', 'GB', 'staples'],
+    ['Juniper Mining', 'GB', 'materials'],
+    ['Kite Motors', 'JP', 'discretionary'],
+    ['Linden Machines', 'DE', 'industrials'],
+  ];
+  const shares = (weights: readonly number[]): FundLine[] =>
+    companies.flatMap(([name, country, sector], i) => {
+      const weight = weights[i] ?? 0;
+      const line = { kind: 'share' as const, name, isin: null, country, sector };
+      return weight === 0 ? [] : { ...line, weight: String(weight) };
+    });
+  const rest = { name: '', isin: null, sector: null };
+  const cash: FundLine = { ...rest, kind: 'cash', country: null, weight: '1' };
+  const bond = (country: string, weight: string): FundLine => ({
+    ...rest,
+    kind: 'bond',
+    country,
+    weight,
+  });
+  const asOf = dayBefore(today, 15);
+  const kept = { asOf, checkedOn: today, failed: false };
+  await db.insert(fundLists).values([
+    {
+      ...kept,
+      isin: WORLD.isin ?? '',
+      lines: [...shares([18, 16, 12, 10, 9, 7, 5, 4, 3, 2, 7, 6]), cash],
+    },
+    {
+      ...kept,
+      isin: UK.isin ?? '',
+      lines: [...shares([0, 0, 0, 0, 0, 0, 34, 27, 22, 16]), cash],
+    },
+    {
+      ...kept,
+      isin: STAND_INS.mix_60.isin,
+      lines: [
+        ...shares([10, 9, 7, 6, 5, 4, 6, 4, 3, 2, 2, 1]),
+        bond('US', '18'),
+        bond('GB', '14'),
+        bond('DE', '8'),
+        cash,
+      ],
+    },
+  ]);
+  await setStandIn(db, { of: 'account', id: pension, standIn: 'mix_60' });
+}
+
 export async function addSampleData(db: Database, today: string): Promise<void> {
   const add = (
     name: string,
@@ -387,6 +450,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   );
   await setTaxBand(db, taxYearOf(today), 'higher');
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
+  await addSampleLists(db, pension, today);
   await addSampleSavers(db, today);
   await addSampleSpending(db, everyday, savings, today);
   // The fee of the AJ Bell account is the published one, and the charge of the UK fund is not known.

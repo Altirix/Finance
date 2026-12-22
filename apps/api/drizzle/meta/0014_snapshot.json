@@ -1,5 +1,5 @@
 {
-  "id": "0c1d6986-b76a-4a0d-a492-e8b09313d7e7",
+  "id": "2775c49d-1341-4a35-8aa7-75b5c29f1965",
   "prevId": "ffb1f87c-f1d3-4fe3-9bf8-9fc1f2c50a4b",
   "version": "7",
   "dialect": "postgresql",
@@ -1067,6 +1067,54 @@
       },
       "isRLSEnabled": false
     },
+    "public.fund_lists": {
+      "name": "fund_lists",
+      "schema": "",
+      "columns": {
+        "isin": {
+          "name": "isin",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "as_of": {
+          "name": "as_of",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lines": {
+          "name": "lines",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checked_on": {
+          "name": "checked_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "failed": {
+          "name": "failed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "fund_lists_whole": {
+          "name": "fund_lists_whole",
+          "value": "(\"fund_lists\".\"as_of\" is null) = (\"fund_lists\".\"lines\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.fx_rates": {
       "name": "fx_rates",
       "schema": "",
@@ -1111,68 +1159,6 @@
         "fx_rates_positive": {
           "name": "fx_rates_positive",
           "value": "\"fx_rates\".\"per_pound\" > 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.goals": {
-      "name": "goals",
-      "schema": "",
-      "columns": {
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "target_minor": {
-          "name": "target_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "date": {
-          "name": "date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "growth": {
-          "name": "growth",
-          "type": "numeric(38, 18)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "goals_account_id_accounts_id_fk": {
-          "name": "goals_account_id_accounts_id_fk",
-          "tableFrom": "goals",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "goals_amounts": {
-          "name": "goals_amounts",
-          "value": "\"goals\".\"target_minor\" > 0 and \"goals\".\"growth\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -1984,6 +1970,95 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.stand_ins": {
+      "name": "stand_ins",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stand_in": {
+          "name": "stand_in",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "stand_ins_instrument_id_instruments_id_fk": {
+          "name": "stand_ins_instrument_id_instruments_id_fk",
+          "tableFrom": "stand_ins",
+          "tableTo": "instruments",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "stand_ins_account_id_accounts_id_fk": {
+          "name": "stand_ins_account_id_accounts_id_fk",
+          "tableFrom": "stand_ins",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stand_ins_instrument_id_unique": {
+          "name": "stand_ins_instrument_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "instrument_id"
+          ]
+        },
+        "stand_ins_account_id_unique": {
+          "name": "stand_ins_account_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "account_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "stand_ins_one_owner": {
+          "name": "stand_ins_one_owner",
+          "value": "(\"stand_ins\".\"instrument_id\" is null) <> (\"stand_ins\".\"account_id\" is null)"
+        },
+        "stand_ins_stand_in": {
+          "name": "stand_ins_stand_in",
+          "value": "\"stand_ins\".\"stand_in\" in ('all_world', 'global_all_cap', 'developed_world', 'sp500', 'uk', 'ftse100', 'europe', 'emerging', 'mix_80', 'mix_60', 'mix_40', 'global_bonds', 'gilts')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.tax_years": {

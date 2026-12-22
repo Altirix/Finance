@@ -31,6 +31,8 @@ const LEFT_OUT = [
   'instrument_aliases',
   'benchmark_choice',
   'benchmark_prices',
+  'fund_lists',
+  'stand_ins',
 ];
 const EXPORTED = [
   'connections',
