@@ -6,6 +6,7 @@ import { setPassword } from '../src/auth/owner';
 import { createConnections } from '../src/connections/service';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
+import { recordAccountData } from '../src/db/record';
 import { accounts, cashFlows, connections } from '../src/db/schema/index';
 import { silentLog } from '../src/log';
 import { ConnectorError, type Connector, type HistoryPart } from '../src/providers/types';
@@ -53,6 +54,34 @@ const connector: Connector = {
   readHistory: async ({ cursor }) => provider.history(cursor),
 };
 
+/** One key, several accounts: what each read finds, and which of them fail. */
+let brokers: { externalId: string; failed?: boolean }[];
+const manyConnector: Connector = {
+  id: 'snaptrade',
+  name: 'Brokers',
+  usualType: 'general',
+  manyAccounts: true,
+  credentials: connector.credentials,
+  steps: [],
+  readNow: ({ now }) =>
+    Promise.resolve(
+      brokers.map(({ externalId, failed }) => ({
+        externalId,
+        name: `AJ Bell ${externalId}`,
+        institution: 'ajbell',
+        type: externalId === 'lisa' ? ('isa_lifetime' as const) : undefined,
+        ...(failed === true
+          ? { data: { currency: 'GBP' }, problem: 'sign_in_again' as const }
+          : {
+              data: {
+                currency: 'GBP',
+                values: [{ date: now.toISOString().slice(0, 10), total: 100, cash: 0 }],
+              },
+            }),
+      })),
+    ),
+};
+
 const flow = (ref: string) => ({
   ref,
   kind: 'contribution' as const,
@@ -73,7 +102,7 @@ function makeService(sealKey: Buffer | null = randomBytes(32)) {
     log: silentLog,
     now: () => clock,
     sealKey,
-    connectors: [connector],
+    connectors: [connector, manyConnector],
     wait: () => Promise.resolve(),
   });
 }
@@ -108,6 +137,7 @@ beforeEach(async () => {
     history: () => part([], 'end', false),
     reads: 0,
   };
+  brokers = [{ externalId: 'isa' }, { externalId: 'lisa' }];
 });
 
 describe('connecting', () => {
@@ -294,5 +324,95 @@ describe('changing a connection', () => {
     const [account] = await db.select().from(accounts).where(eq(accounts.connectionId, id));
     expect((await send('DELETE', `/accounts/${account?.id}`)).status).toBe(204);
     expect(await db.select().from(connections)).toEqual([]);
+  });
+});
+
+describe('a key that reads several accounts', () => {
+  async function connected() {
+    const browser = await signedIn();
+    const made = await browser.connect({ connector: 'snaptrade', name: 'My brokers' });
+    expect(made.status).toBe(201);
+    const { id } = made.json as { id: string };
+    await browser.service.idle();
+    const readNextDay = async () => {
+      clock = new Date(clock.getTime() + 86_400_000);
+      await browser.service.readDue();
+      await browser.service.idle();
+      return (await browser.list()).connections[0]?.problem;
+    };
+    const look = () => browser.send('POST', `/connections/${id}/accounts`);
+    return { ...browser, id, look, readNextDay };
+  }
+  const stored = async () =>
+    (await db.select().from(accounts)).map((a) => `${a.externalId}: ${a.name}, ${a.type}`).sort();
+
+  it('names each account as the provider does, also a single one', async () => {
+    await connected();
+    expect(await stored()).toEqual([
+      'isa: AJ Bell isa, isa_stocks',
+      'lisa: AJ Bell lisa, isa_lifetime',
+    ]);
+  });
+
+  it('adds accounts that come later, once', async () => {
+    brokers = [{ externalId: 'isa' }];
+    const { look, readNextDay, service } = await connected();
+    expect(await stored()).toEqual(['isa: AJ Bell isa, isa_stocks']);
+    brokers = [{ externalId: 'isa' }, { externalId: 'lisa' }];
+    // The daily read does not: the person may have deleted it.
+    expect(await readNextDay()).toBeNull();
+    expect(await stored()).toHaveLength(1);
+    expect((await look()).json).toEqual({ added: 1 });
+    expect((await look()).json).toEqual({ added: 0 });
+    await service.idle();
+    expect(await stored()).toHaveLength(2);
+  });
+
+  it('reads the other accounts when one needs a new sign-in, once a day', async () => {
+    const { readNextDay, service, list } = await connected();
+    brokers = [{ externalId: 'isa' }, { externalId: 'lisa', failed: true }];
+    expect(await readNextDay()).toBe('sign_in_again');
+    const readAt = (await list()).connections[0]?.lastReadAt;
+    expect(readAt).toBe(clock.toISOString());
+    clock = new Date(clock.getTime() + 3_600_000);
+    await service.readDue();
+    await service.idle();
+    expect((await list()).connections[0]?.lastReadAt).toBe(readAt);
+    // Signed in again.
+    brokers = [{ externalId: 'isa' }, { externalId: 'lisa' }];
+    expect(await readNextDay()).toBeNull();
+    // Removed at the provider.
+    brokers = [{ externalId: 'isa' }];
+    expect(await readNextDay()).toBe('sign_in_again');
+  });
+
+  it('refuses to connect with nothing to read, or a broker that is signed out', async () => {
+    const { connect } = await signedIn();
+    brokers = [];
+    expect(errorCode(await connect({ connector: 'snaptrade' }))).toBe('no_accounts');
+    brokers = [{ externalId: 'isa', failed: true }];
+    expect(errorCode(await connect({ connector: 'snaptrade' }))).toBe('sign_in_again');
+    expect(await db.select().from(accounts)).toEqual([]);
+  });
+
+  it('starts a new account when files filled the old one since', async () => {
+    const { id, send, connect } = await connected();
+    await send('DELETE', `/connections/${id}`);
+    const [old] = await db.select().from(accounts).where(eq(accounts.externalId, 'isa'));
+    await recordAccountData(
+      db,
+      { accountId: old?.id ?? '', provider: 'ajbell', source: 'file' },
+      { currency: 'GBP', cashFlows: [flow('from-a-file')] },
+    );
+    expect((await connect({ connector: 'snaptrade' })).status).toBe(201);
+    expect((await stored()).map((line) => line.split(':')[0])).toEqual(['isa', 'isa', 'lisa']);
+  });
+
+  it('looks for more only where a key can have more, and with a key that opens', async () => {
+    const { send, connect, id } = await connected();
+    const one = (await connect()).json as { id: string };
+    expect((await send('POST', `/connections/${one.id}/accounts`)).status).toBe(404);
+    await db.update(connections).set({ sealedCredentials: 'x' }).where(eq(connections.id, id));
+    expect(errorCode(await send('POST', `/connections/${id}/accounts`))).toBe('key_unreadable');
   });
 });

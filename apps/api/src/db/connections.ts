@@ -8,8 +8,8 @@ import {
 } from '@finance/core';
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { ProviderAccount } from '../providers/types';
-import type { Database } from './client';
-import { recordAccountData } from './record';
+import type { Database, Transaction } from './client';
+import { hasDataFrom, recordAccountData } from './record';
 import { accounts, connections } from './schema/index';
 
 export type StoredConnection = typeof connections.$inferSelect;
@@ -99,7 +99,7 @@ export async function isConnected(
   return rows.some((row) => read.some((a) => a.externalId === row.externalId));
 }
 
-/** True when the account can go on with this connection: same provider and currency, and free. */
+/** True when the account can go on with this connection: same provider and currency, free, and not from files. */
 export async function canLink(
   db: Database,
   accountId: string,
@@ -110,7 +110,8 @@ export async function canLink(
     account !== undefined &&
     account.connectionId === null &&
     account.institution === read.institution &&
-    account.currency === read.data.currency
+    account.currency === read.data.currency &&
+    !(await hasDataFrom(db, accountId, 'file'))
   );
 }
 
@@ -125,57 +126,84 @@ export async function createConnection(
     sealedCredentials: string;
     /** The account that the only one read goes on in. */
     accountId: string | null;
+    /** The accounts keep the provider's names, even when there is one. */
+    manyAccounts: boolean;
     readAt: Date;
     read: readonly ProviderAccount[];
   },
 ): Promise<void> {
   const { id, connector, name, type, sealedCredentials, readAt, read } = input;
+  const [only] = read.length === 1 && !input.manyAccounts ? read : [];
   await db.transaction(async (tx) => {
     await tx
       .insert(connections)
       .values({ id, connector, label: name, sealedCredentials, lastSyncedAt: readAt });
-    for (const account of read) {
-      const link = { connectionId: id, externalId: account.externalId };
-      let accountId = input.accountId;
-      if (accountId === null) {
-        // One that was disconnected before goes on where it stopped.
-        const [before] = await tx
-          .select({ id: accounts.id })
-          .from(accounts)
-          .where(
-            and(
-              isNull(accounts.connectionId),
-              eq(accounts.externalId, account.externalId),
-              eq(accounts.institution, account.institution),
-              eq(accounts.currency, account.data.currency),
-            ),
-          )
-          .limit(1);
-        accountId = before?.id ?? null;
-      }
-      if (accountId !== null) {
-        await tx.update(accounts).set(link).where(eq(accounts.id, accountId));
-      } else {
-        const only = read.length === 1;
-        const usual = ownEntry<{ usualType: AccountType }>(INSTITUTIONS, account.institution);
-        const [row] = await tx
-          .insert(accounts)
-          .values({
-            ...link,
-            name: only ? name : account.name,
-            institution: account.institution,
-            type: only ? type : (usual?.usualType ?? type),
-            currency: account.data.currency,
-          })
-          .returning({ id: accounts.id });
-        if (row === undefined) throw new Error('The insert returned no row');
-        accountId = row.id;
-      }
-      await recordAccountData(
-        tx,
-        { accountId, provider: connector, source: 'connection' },
-        account.data,
-      );
+    if (only !== undefined) {
+      await connectAccount(tx, id, connector, { ...only, name, type }, input.accountId);
+      return;
     }
+    for (const account of read) await connectAccount(tx, id, connector, account);
   });
+}
+
+/** Adds the accounts that no connection of this provider has yet. Returns how many. */
+export async function addAccounts(
+  db: Database,
+  connectionId: string,
+  connector: string,
+  read: readonly ProviderAccount[],
+): Promise<number> {
+  return db.transaction(async (tx) => {
+    let added = 0;
+    for (const account of read) {
+      if (await isConnected(tx, connector, [account])) continue;
+      await connectAccount(tx, connectionId, connector, account);
+      added += 1;
+    }
+    return added;
+  });
+}
+
+/** Links an account to its connection and stores what it holds. `known` is one that is here. */
+async function connectAccount(
+  tx: Transaction,
+  connectionId: string,
+  connector: string,
+  read: ProviderAccount,
+  known: string | null = null,
+): Promise<void> {
+  const { externalId, institution, name, data } = read;
+  const link = { connectionId, externalId };
+  let accountId = known;
+  if (accountId === null) {
+    // One that was disconnected before goes on where it stopped.
+    const [before] = await tx
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(
+        and(
+          isNull(accounts.connectionId),
+          eq(accounts.externalId, externalId),
+          eq(accounts.institution, institution),
+          eq(accounts.currency, data.currency),
+        ),
+      )
+      .limit(1);
+    // Unless files filled it since: they give the same orders other refs.
+    const free = before !== undefined && !(await hasDataFrom(tx, before.id, 'file'));
+    accountId = free ? before.id : null;
+  }
+  if (accountId !== null) {
+    await tx.update(accounts).set(link).where(eq(accounts.id, accountId));
+  } else {
+    const usual = ownEntry<{ usualType: AccountType }>(INSTITUTIONS, institution)?.usualType;
+    const type = read.type ?? usual ?? 'general';
+    const [row] = await tx
+      .insert(accounts)
+      .values({ ...link, name, institution, type, currency: data.currency })
+      .returning({ id: accounts.id });
+    if (row === undefined) throw new Error('The insert returned no row');
+    accountId = row.id;
+  }
+  await recordAccountData(tx, { accountId, provider: connector, source: 'connection' }, data);
 }

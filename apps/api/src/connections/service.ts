@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Database } from '../db/client';
 import {
+  addAccounts,
   canLink,
   connectedAccounts,
   createConnection,
@@ -58,6 +59,7 @@ const LATER: ReadonlySet<ConnectionProblem> = new Set([
   'key_too_powerful',
   'key_lacks_access',
   'key_unreadable',
+  'no_accounts',
   'region_blocked',
 ]);
 
@@ -69,6 +71,8 @@ const PROBLEM_TEXTS: Record<ConnectionProblem, string> = {
   key_too_powerful: 'The key can do more than read.',
   key_lacks_access: 'The key may not read everything that is needed.',
   key_unreadable: 'The stored key cannot be read.',
+  sign_in_again: 'The provider is no longer signed in to a broker.',
+  no_accounts: 'The key reads no accounts.',
   busy: 'The provider asks to wait.',
   unreachable: 'The provider did not answer.',
   region_blocked: 'The provider does not serve this region.',
@@ -132,7 +136,11 @@ export function createConnections(options: ConnectionsOptions) {
     try {
       const context = contextOf(credentials, AbortSignal.timeout(NOW_LIMIT_MS));
       const accounts = await connector.readNow(context);
-      if (accounts.length === 0) throw new ConnectorError('unexpected', 'No accounts');
+      if (accounts.length === 0) throw new ConnectorError('no_accounts', 'No accounts');
+      const failed = accounts.find((a) => a.problem !== undefined);
+      if (failed?.problem !== undefined) {
+        throw new ConnectorError(failed.problem, 'an account cannot be read');
+      }
       return { accounts, readAt: context.now };
     } catch (err) {
       if (!(err instanceof ConnectorError)) throw err;
@@ -169,6 +177,18 @@ export function createConnections(options: ConnectionsOptions) {
     }
   }
 
+  /** What is wrong with a part of the accounts, after the others were read. */
+  async function problemOf(
+    id: string,
+    read: readonly ProviderAccount[],
+  ): Promise<ConnectionProblem | null> {
+    const known = await connectedAccounts(db, id);
+    const mine = known.map((a) => read.find((r) => r.externalId === a.externalId));
+    // One that the provider no longer lists was removed there, and needs the same step.
+    if (mine.includes(undefined)) return 'sign_in_again';
+    return mine.find((a) => a?.problem !== undefined)?.problem ?? null;
+  }
+
   /** Never throws: a problem is stored with the connection. */
   async function readAll(id: string, part: 'all' | 'history', stop: AbortSignal): Promise<void> {
     let name = 'a connection';
@@ -182,15 +202,18 @@ export function createConnections(options: ConnectionsOptions) {
         throw new ConnectorError('key_unreadable', 'the stored key does not open');
       }
       const credentials = JSON.parse(opened) as Credentials;
+      let lastProblem: ConnectionProblem | null = null;
       if (part === 'all') {
         const limit = AbortSignal.any([stop, AbortSignal.timeout(NOW_LIMIT_MS)]);
         const context = contextOf(credentials, limit);
-        await store(id, connector.id, await connector.readNow(context));
+        const read = await connector.readNow(context);
+        await store(id, connector.id, read);
+        lastProblem = await problemOf(id, read);
         await updateConnection(db, id, { lastSyncedAt: context.now });
       }
       const limit = AbortSignal.any([stop, AbortSignal.timeout(HISTORY_LIMIT_MS)]);
       await readHistory(id, connector, credentials, row.cursor, limit);
-      await updateConnection(db, id, { lastProblem: null });
+      await updateConnection(db, id, { lastProblem });
       notBefore.delete(id);
     } catch (err) {
       // Stopped on purpose: the server closes, or the connection was changed or removed.
@@ -238,10 +261,11 @@ export function createConnections(options: ConnectionsOptions) {
   return {
     list: async (): Promise<ConnectionList> => ({
       ready: sealKey !== null,
-      connectors: connectors.map(({ id, name, usualType, credentials, steps }) => ({
+      connectors: connectors.map(({ id, name, usualType, credentials, steps, manyAccounts }) => ({
         id,
         name,
         usualType,
+        manyAccounts: manyAccounts === true,
         credentials: credentials.map((field) => ({ ...field })),
         steps: [...steps],
       })),
@@ -272,6 +296,7 @@ export function createConnections(options: ConnectionsOptions) {
         name: input.name,
         type: input.type,
         accountId: input.accountId,
+        manyAccounts: connector.manyAccounts === true,
         sealedCredentials: seal(key, id, JSON.stringify(credentials)),
         readAt,
         read,
@@ -303,6 +328,23 @@ export function createConnections(options: ConnectionsOptions) {
       start(id, 'history');
     },
 
+    /** Adds the accounts that the key reads and no connection has yet. Returns how many. */
+    addNewAccounts: async (id: string): Promise<number> => {
+      const key = requireKey();
+      const row = await readConnection(db, id);
+      const connector = row === null ? undefined : connectorOf(row.connector);
+      if (row === null || connector?.manyAccounts !== true) throw notFound();
+      const opened = unseal(key, id, row.sealedCredentials ?? '');
+      if (opened === null) {
+        throw new Refusal(422, 'key_unreadable', PROBLEM_TEXTS.key_unreadable);
+      }
+      const { accounts: read } = await tryKey(connector, JSON.parse(opened) as Credentials);
+      await stopRead(id);
+      const added = await addAccounts(db, id, connector.id, read);
+      start(id, 'history');
+      return added;
+    },
+
     /** Reads a connection now, in the background. */
     readSoon: async (id: string): Promise<void> => {
       requireKey();
@@ -323,7 +365,10 @@ export function createConnections(options: ConnectionsOptions) {
       const at = now();
       for (const { id, lastSyncedAt, lastProblem } of await readConnections(db)) {
         const due =
-          lastProblem !== null || lastSyncedAt === null || periodOf(lastSyncedAt) !== periodOf(at);
+          // With this problem the other accounts were read, so the next day is soon enough.
+          (lastProblem !== null && lastProblem !== 'sign_in_again') ||
+          lastSyncedAt === null ||
+          periodOf(lastSyncedAt) !== periodOf(at);
         if (due && (notBefore.get(id) ?? 0) <= at.getTime()) start(id, 'all');
       }
     },

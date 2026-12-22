@@ -1,0 +1,404 @@
+import { describe, expect, it } from 'vitest';
+import { snaptrade, snapTradeSignature } from '../src/providers/snaptrade';
+import { contextWith, fakeInternet, readAllHistory, type Asked } from './provider-support';
+
+const HOST = 'api.snaptrade.com';
+const AS_OF = '2026-12-21T11:59:00Z';
+const credentials = { clientId: 'MADE-UP', consumerKey: 'made up key' };
+
+const login = (id: string, slug: string, more: object = {}) => ({
+  id,
+  brokerage: { slug, name: slug },
+  type: 'read',
+  disabled: false,
+  ...more,
+});
+const account = (id: string, login: string, more: object = {}) => ({
+  kind: 'investment',
+  id,
+  connection_id: login,
+  display_name: null,
+  masked_account_number: '****0001',
+  institution_account_id: `${id}-at-broker`,
+  raw_type: null,
+  is_paper: false,
+  sync_status: { transactions: { initial_sync_completed: true } },
+  ...more,
+});
+const stock = (id: string, more: object = {}) => ({
+  kind: 'stock',
+  id,
+  symbol: 'MADE.L',
+  raw_symbol: 'MADE',
+  description: 'Made-up plc',
+  currency: 'GBP',
+  ...more,
+});
+const money = (amount: string, currency = 'GBP') => ({ amount, currency });
+
+const market = {
+  'api.kraken.com/0/public/AssetPairs': () => ({
+    error: [],
+    result: { ZGBPZUSD: { altname: 'GBPUSD', base: 'ZGBP', quote: 'ZUSD' } },
+  }),
+  'api.kraken.com/0/public/Ticker': () => ({
+    error: [],
+    result: { ZGBPZUSD: { c: ['1.25', '1'] } },
+  }),
+  'api.kraken.com/0/public/Trades': ({ query }: Asked) => ({
+    error: [],
+    result: {
+      ZGBPZUSD: [['1.6', '1', Number(query.get('since')) + 5, 'b', 'm', '', 1]],
+      last: '1',
+    },
+  }),
+};
+
+function routes(options: {
+  logins?: object[];
+  accounts?: object[];
+  net?: object | null;
+  cash?: object[];
+  positions?: object[];
+}) {
+  const { net = money('1500.00'), cash = [money('500.00')], positions = [] } = options;
+  const accounts = options.accounts ?? [account('a1', 'l1')];
+  const details = Object.fromEntries(
+    (accounts as { id: string }[]).flatMap(({ id }) => [
+      [
+        `${HOST}/accounts/${id}/balances/v2`,
+        () => ({ net_value: net, cash, data_freshness: { as_of: AS_OF } }),
+      ],
+      [
+        `${HOST}/accounts/${id}/positions/all`,
+        () => ({ results: positions, data_freshness: { as_of: AS_OF } }),
+      ],
+    ]),
+  );
+  return {
+    ...market,
+    [`${HOST}/authorizations`]: () => options.logins ?? [login('l1', 'AJ-BELL')],
+    [`${HOST}/accounts/all`]: () => ({ results: accounts }),
+    ...details,
+  };
+}
+const readNow = (options: Parameters<typeof routes>[0]) =>
+  snaptrade.readNow(contextWith(fakeInternet(routes(options)).fetch, { credentials }));
+
+it('signs the path and the query, as SnapTrade documents', async () => {
+  const { fetch, asked } = fakeInternet(routes({}));
+  await snaptrade.readNow(contextWith(fetch, { credentials }));
+  const [first] = asked;
+  expect(first?.query.toString()).toBe('clientId=MADE-UP&timestamp=1797854400');
+  // Made with: printf '%s' "$message" | openssl dgst -sha256 -hmac 'made%20up%20key' -binary | base64
+  expect(first?.headers.get('signature')).toBe('mAdEdC5zUiFu0d4ZetSTMFIk8sWWprK69kjBLkLZW2c=');
+  expect(snapTradeSignature('a', '/x', '')).not.toBe(snapTradeSignature('b', '/x', ''));
+});
+
+describe('SnapTrade now', () => {
+  it('reads values, cash and holdings', async () => {
+    const [read, ...others] = await readNow({
+      positions: [
+        {
+          instrument: stock('i1'),
+          units: '10',
+          price: '60.5',
+          cost_basis: '50',
+          currency: 'GBP',
+        },
+        { instrument: stock('i1'), units: '2', price: '60.5', cost_basis: '55', currency: 'GBP' },
+        // In pence, with the ISIN as its symbol.
+        {
+          instrument: {
+            kind: 'mutualfund',
+            id: 'i2',
+            raw_symbol: 'GB00B0000001',
+            description: 'Made-up fund',
+          },
+          units: '100',
+          price: '250',
+          cost_basis: null,
+          currency: 'GBX',
+        },
+        { instrument: { kind: 'cash', code: 'GBP' }, units: '500', price: '1', currency: 'GBP' },
+        { instrument: stock('i3'), units: '1', price: '1', currency: 'GBP', cash_equivalent: true },
+        { instrument: stock('i4'), units: '0', price: '1', currency: 'GBP' },
+        { instrument: { kind: 'option', id: 'i5' }, units: '1', price: '1', currency: 'USD' },
+      ],
+    });
+    expect(others).toEqual([]);
+    expect(read).toMatchObject({
+      externalId: 'ajbell:a1-at-broker',
+      name: 'AJ Bell ****0001',
+      institution: 'ajbell',
+    });
+    expect(read?.data).toMatchObject({
+      currency: 'GBP',
+      values: [{ date: '2026-12-21', total: 150_000, cash: 50_000 }],
+      holdings: {
+        date: '2026-12-21',
+        items: [
+          { instrument: { kind: 'share', symbol: 'MADE' }, cost: 61_000, value: 72_600 },
+          { instrument: { kind: 'fund', isin: 'GB00B0000001' }, cost: null, value: 25_000 },
+        ],
+      },
+    });
+    expect(read?.data.holdings?.items[0]?.quantity).toBe('12');
+  });
+
+  it('turns dollars into pounds, but not what was paid for a holding', async () => {
+    const [read] = await readNow({
+      logins: [login('l1', 'ROBINHOOD')],
+      net: money('250.00', 'USD'),
+      cash: [money('50.00', 'USD'), money('1.00')],
+      positions: [
+        {
+          instrument: stock('i1', { currency: 'USD' }),
+          units: '2',
+          price: '100',
+          cost_basis: '80',
+          currency: 'USD',
+        },
+      ],
+    });
+    expect(read).toMatchObject({
+      institution: 'robinhood',
+      data: {
+        currency: 'GBP',
+        values: [{ total: 20_000, cash: 4100 }],
+        holdings: { items: [{ cost: null, value: 16_000 }] },
+      },
+    });
+  });
+
+  it('gives no value when the broker gives none, or in a currency without a price', async () => {
+    const [none] = await readNow({ net: null });
+    expect(none?.data.values).toBeUndefined();
+    const [odd] = await readNow({
+      cash: [money('5', 'XTS')],
+      positions: [{ instrument: stock('i1'), units: '1', price: '1', currency: 'XTS' }],
+    });
+    expect(odd?.data.values).toEqual([{ date: '2026-12-21', total: 150_000, cash: null }]);
+    expect(odd?.data.holdings?.items[0]).toMatchObject({ cost: null, value: null });
+  });
+
+  it.each([
+    ['Lifetime ISA', 'isa_lifetime'],
+    ['STOCKS_AND_SHARES_ISA', 'isa_stocks'],
+    ['Cash ISA', 'isa_cash'],
+    ['SIPP', 'pension_personal'],
+    ['Dealing account', 'general'],
+    ['Something', undefined],
+  ])('knows the type of %s', async (raw_type, type) => {
+    const [read] = await readNow({ accounts: [account('a1', 'l1', { raw_type })] });
+    expect(read?.type).toBe(type);
+  });
+
+  it('leaves out other brokers, practice accounts and bank accounts', async () => {
+    const read = await readNow({
+      logins: [login('l1', 'AJ-BELL'), login('l2', 'QUESTRADE', { type: 'trade' })],
+      accounts: [
+        account('a1', 'l1', { display_name: 'My AJ Bell ISA', institution_account_id: null }),
+        account('a2', 'l2'),
+        account('a3', 'l1', { is_paper: true }),
+        account('a4', 'l1', { kind: 'deposit' }),
+      ],
+    });
+    expect(read.map((a) => [a.externalId, a.name])).toEqual([['ajbell:a1', 'My AJ Bell ISA']]);
+  });
+
+  it('goes on without a broker that is signed out', async () => {
+    const read = await readNow({
+      logins: [login('l1', 'AJ-BELL', { disabled: true }), login('l2', 'ROBINHOOD')],
+      accounts: [account('a1', 'l1'), account('a2', 'l2')],
+    });
+    expect(read[0]).toMatchObject({ problem: 'sign_in_again', data: { currency: 'GBP' } });
+    expect(read[1]?.problem).toBeUndefined();
+    expect(read[1]?.data.values).toHaveLength(1);
+  });
+
+  it('refuses a connection that can trade', async () => {
+    await expect(
+      readNow({ logins: [login('l1', 'ROBINHOOD', { type: 'trade' })] }),
+    ).rejects.toMatchObject({ problem: 'key_too_powerful' });
+  });
+
+  it.each([
+    [401, 'key_refused'],
+    [402, 'sign_in_again'],
+    [403, 'key_lacks_access'],
+    [429, 'busy'],
+    [503, 'unreachable'],
+    [404, 'unexpected'],
+  ])('names what status %i means', async (status, problem) => {
+    const { fetch } = fakeInternet({
+      [`${HOST}/authorizations`]: () => Response.json({}, { status }),
+    });
+    await expect(snaptrade.readNow(contextWith(fetch, { credentials }))).rejects.toMatchObject({
+      problem,
+    });
+  });
+});
+
+describe('SnapTrade history', () => {
+  const item = (type: string, amount: string, more: object = {}) => ({
+    transaction_id: null,
+    type,
+    date: '2026-07-01T00:00:00Z',
+    description: '',
+    instrument: null,
+    priced_in: { kind: 'cash', code: 'GBP' },
+    amount,
+    price: null,
+    units: '0',
+    fee: '0',
+    fx_rate: null,
+    ...more,
+  });
+  const A1 = 'ajbell:a1-at-broker';
+
+  function open(items: object[], options: Parameters<typeof routes>[0] = {}, pageSize = 1000) {
+    const internet = fakeInternet({
+      ...routes(options),
+      [`${HOST}/accounts/a1/transactions`]: ({ query }: Asked) => {
+        const offset = Number(query.get('offset'));
+        const data = items.slice((offset / 1000) * pageSize, (offset / 1000 + 1) * pageSize);
+        // The fake pages are short, so the total is counted in full ones.
+        const total = Math.ceil(items.length / pageSize) * 1000;
+        return { data, pagination: { offset, limit: 1000, total } };
+      },
+      [`${HOST}/accounts/a2/transactions`]: () => ({ data: [], pagination: { total: 0 } }),
+    });
+    const read = (cursor: unknown = null, ids = [A1]) =>
+      readAllHistory(
+        snaptrade,
+        contextWith(internet.fetch, {
+          credentials,
+          cursor,
+          accounts: ids.map((externalId) => ({ externalId, currency: 'GBP' })),
+        }),
+      );
+    return { ...internet, read };
+  }
+
+  it('reads purchases and sales', async () => {
+    const { orders, cashFlows } = await open([
+      item('BUY', '-651.30', {
+        transaction_id: 'T1',
+        instrument: stock('i1'),
+        units: '2',
+        price: '325',
+        fee: '1.30',
+      }),
+      // In pence, without a price.
+      item('SELL', '30000', {
+        instrument: stock('i1'),
+        units: '-4',
+        priced_in: { kind: 'cash', code: 'GBX' },
+      }),
+      item('REI', '-16', {
+        instrument: stock('i2'),
+        units: '1',
+        price: '16',
+        priced_in: { kind: 'cash', code: 'USD' },
+      }),
+    ]).read();
+    expect(cashFlows).toEqual([]);
+    expect(orders).toMatchObject([
+      { ref: 'transaction:T1', side: 'buy', quantity: '2', unitPrice: '325', total: 65_130 },
+      { side: 'sell', quantity: '4', unitPrice: '75', priceCurrency: 'GBP', total: 30_000 },
+      // The dollar rate of that day, not of now.
+      { side: 'buy', unitPrice: '16', priceCurrency: 'USD', total: 1000 },
+    ]);
+    expect(orders.map((o) => o.fees)).toEqual([130, null, null]);
+  });
+
+  it('reads money in and out, and tells what was added for you', async () => {
+    const { cashFlows } = await open([
+      item('CONTRIBUTION', '100', { description: 'Subscription' }),
+      item('CONTRIBUTION', '25', { description: 'Lifetime ISA bonus' }),
+      item('CONTRIBUTION', '20', { description: 'Tax relief' }),
+      item('CONTRIBUTION', '30', { description: 'Employer payment' }),
+      item('CONTRIBUTION', '40', { description: 'Cash transfer' }),
+      item('WITHDRAWAL', '10'),
+      item('DIVIDEND', '3', { instrument: stock('i1'), units: '0' }),
+      item('INTEREST', '-1'),
+      item('FEE', '2'),
+      item('TAX', '-2'),
+      item('TRANSFER', '-7'),
+      item('EXTERNAL_ASSET_TRANSFER_IN', '8'),
+      item('SPLIT', '9'),
+      item('CONTRIBUTION', '0'),
+    ]).read();
+    expect(cashFlows.map((f) => [f.kind, f.amount])).toEqual([
+      ['contribution', 10_000],
+      ['government_bonus', 2500],
+      ['tax_relief', 2000],
+      ['employer_contribution', 3000],
+      ['transfer_in', 4000],
+      ['withdrawal', -1000],
+      ['dividend', 300],
+      ['interest', -100],
+      ['fee', -200],
+      ['tax', -200],
+      ['transfer_out', -700],
+      ['transfer_in', 800],
+    ]);
+    expect(cashFlows[0]?.date).toBe('2026-07-01');
+    expect(cashFlows[6]?.instrument?.localId).toBe('i1');
+  });
+
+  it('leaves out what it cannot value or name', async () => {
+    const { orders, cashFlows } = await open([
+      item('BUY', '-5', { units: '1' }),
+      item('BUY', '-5', { instrument: { kind: 'option', id: 'o' }, units: '1' }),
+      item('BUY', '-5', { instrument: stock('i1') }),
+      item('CONTRIBUTION', '5', { priced_in: { kind: 'cash', code: 'XTS' } }),
+    ]).read();
+    expect(orders).toEqual([]);
+    expect(cashFlows).toEqual([]);
+  });
+
+  it('counts equal transactions without an id, on every page', async () => {
+    const equal = [item('INTEREST', '1'), item('INTEREST', '1'), item('INTEREST', '1')];
+    const first = await open(equal, {}, 2).read();
+    const again = await open(equal, {}, 2).read();
+    const refs = first.cashFlows.map((f) => f.ref);
+    expect(new Set(refs).size).toBe(3);
+    expect(again.cashFlows.map((f) => f.ref)).toEqual(refs);
+  });
+
+  it('reads every account, and later only what is new', async () => {
+    const both = {
+      logins: [login('l1', 'AJ-BELL'), login('l2', 'ROBINHOOD')],
+      accounts: [account('a1', 'l1'), account('a2', 'l2')],
+    };
+    const { read, asked } = open([item('INTEREST', '1')], both);
+    const asks = () => asked.filter((a) => a.path.endsWith('/transactions'));
+    const { cursor } = await read(null, [A1, 'robinhood:a2-at-broker']);
+    expect(asks().map((a) => a.path)).toEqual([
+      `${HOST}/accounts/a1/transactions`,
+      `${HOST}/accounts/a2/transactions`,
+    ]);
+    expect(asks()[0]?.query.get('startDate')).toBeNull();
+    await read(cursor);
+    expect(asks()[2]?.query.get('startDate')).toBe('2026-11-21');
+  });
+
+  it('starts from the beginning again while SnapTrade still collects', async () => {
+    const collecting = { sync_status: { transactions: { initial_sync_completed: false } } };
+    const { read } = open([item('INTEREST', '1')], {
+      accounts: [account('a1', 'l1', collecting)],
+    });
+    const { cursor, cashFlows } = await read();
+    expect(cashFlows).toHaveLength(1);
+    expect(cursor).toEqual({ readTo: {}, left: null });
+  });
+
+  it('skips a broker that is signed out, or an account that is gone', async () => {
+    const { read, asked } = open([], { logins: [login('l1', 'AJ-BELL', { disabled: true })] });
+    await read(null, [A1, 'robinhood:gone']);
+    await read(null, []);
+    expect(asked.some((a) => a.path.endsWith('/transactions'))).toBe(false);
+  });
+});
