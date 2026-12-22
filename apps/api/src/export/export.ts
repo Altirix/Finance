@@ -21,6 +21,8 @@ import {
   instruments,
   orders,
   prices,
+  regularSavers,
+  saverMoney,
   taxYears,
 } from '../db/schema/index';
 import { amount, csvFile, quantity } from './csv';
@@ -278,6 +280,54 @@ async function taxYearsFile(tx: Transaction): Promise<string> {
   );
 }
 
+async function saversFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select()
+    .from(regularSavers)
+    .orderBy(asc(regularSavers.createdAt), asc(regularSavers.id));
+  return csvFile(
+    [
+      'Regular saver',
+      'Rate %',
+      'Most a month',
+      'Least a month',
+      'Withdrawals',
+      'Months',
+      'Ends',
+      'Balance',
+      'Last month paid',
+      'Currency',
+    ],
+    rows.map((r) => [
+      r.name,
+      quantity(r.rate),
+      amount(r.monthlyMaxMinor, HOME_CURRENCY),
+      amount(r.monthlyMinMinor, HOME_CURRENCY),
+      r.withdrawals ? 'yes' : 'no',
+      String(r.termMonths),
+      r.endsOn,
+      amount(r.balanceMinor, HOME_CURRENCY),
+      r.paidMonth,
+      HOME_CURRENCY,
+    ]),
+  );
+}
+
+async function saverMoneyFile(tx: Transaction): Promise<string> {
+  const rows = await tx.select().from(saverMoney);
+  return csvFile(
+    ['To pay in now', 'Added each month', 'Easy-access rate %', 'Cash ISA', 'Tax band', 'Currency'],
+    rows.map((r) => [
+      amount(r.availableMinor, HOME_CURRENCY),
+      amount(r.monthlyMinor, HOME_CURRENCY),
+      quantity(r.easyRate),
+      r.easyTaxFree ? 'yes' : 'no',
+      r.taxBand,
+      HOME_CURRENCY,
+    ]),
+  );
+}
+
 const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'accounts.csv': accountsFile,
   'values.csv': valuesFile,
@@ -289,6 +339,8 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'prices.csv': pricesFile,
   'exchange-rates.csv': ratesFile,
   'tax-years.csv': taxYearsFile,
+  'regular-savers.csv': saversFile,
+  'regular-saver-money.csv': saverMoneyFile,
 };
 
 /** A zip of CSV files, all read at one moment, so an update halfway through cannot split them. */

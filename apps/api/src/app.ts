@@ -21,6 +21,7 @@ import { connectionRoutes } from './routes/connections';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
 import { paidRoutes, paymentRoutes, transferRoutes } from './routes/payments';
+import { saverRoutes } from './routes/savers';
 import { sessionRoutes } from './routes/session';
 import { sameOriginOnly } from './security/cors';
 import { safeErrorLabel } from './security/safe-error';
@@ -83,6 +84,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.route('/v1/transfers', transferRoutes(deps));
   app.route('/v1/paid', paidRoutes(deps));
   app.route('/v1/allowances', allowanceRoutes(deps));
+  app.route('/v1/savers', saverRoutes(deps));
   app.get('/v1/export', async (c) =>
     c.body(await exportZip(deps.db), 200, {
       'Content-Type': 'application/zip',

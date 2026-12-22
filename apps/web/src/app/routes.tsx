@@ -16,6 +16,7 @@ import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
 import { Overview } from '../screens/Overview';
 import { Prices } from '../screens/Prices';
+import { RegularSavers } from '../screens/RegularSavers';
 import { TransferForm } from '../screens/TransferForm';
 import { ValuesForm } from '../screens/ValuesForm';
 import { SignedInOnly } from './App';
@@ -54,6 +55,7 @@ export const routes: RouteObject[] = [
           { path: '/more/connections/new', element: <ConnectionForm /> },
           { path: '/more/connections/:connectionId', element: <ConnectionPage /> },
           { path: '/more/connections/:connectionId/edit', element: <ReplaceKey /> },
+          { path: '/more/savers', element: <RegularSavers /> },
           { path: '*', element: <NotFound /> },
         ],
       },

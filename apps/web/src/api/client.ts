@@ -16,6 +16,7 @@ import {
   PaidHistoryAnswer,
   PaymentList,
   PositionList,
+  SaversAnswer,
   SessionState,
   SignInStarted,
   TotalGrowth,
@@ -31,6 +32,8 @@ import {
   type NewValues,
   type PaymentChange,
   type PriceListing,
+  type SaverInput,
+  type SaverMoneyInput,
   type TaxBandChange,
   type TaxYearChange,
 } from '@finance/core';
@@ -144,6 +147,11 @@ export const api = {
     send('PUT', `/allowances/${year}/tax-band`, change),
   setEarlierLosses: (year: number, change: EarlierLossesChange) =>
     send('PUT', `/allowances/${year}/earlier-losses`, change),
+  savers: () => read('/savers', SaversAnswer),
+  setSaverMoney: (money: SaverMoneyInput) => send('PUT', '/savers/money', money),
+  addSaver: (saver: SaverInput) => send('POST', '/savers', saver),
+  changeSaver: (id: string, saver: SaverInput) => send('PUT', `/savers/${id}`, saver),
+  deleteSaver: (id: string) => send('DELETE', `/savers/${id}`),
 };
 
 /** Why a provider could not be read, and what to do about it. */
@@ -186,6 +194,8 @@ export function problemText(error: unknown): string {
       return 'Money cannot transfer between these two accounts.';
     case 'tapered_limit_range':
       return 'That is not a possible lower limit for this tax year.';
+    case 'too_many_savers':
+      return 'The plan cannot take more savers. Remove one first.';
     case 'file_problem':
     case 'account_connected':
     case 'prices_unavailable':

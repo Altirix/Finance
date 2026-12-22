@@ -13,6 +13,10 @@ export const connectionsQuery = queryOptions({
   refetchInterval: (query) =>
     query.state.data?.connections.some((c) => c.reading) === true ? READING_MS : false,
 });
+/** Kept apart from `accounts`: nothing here is worked out from them. */
+export const saversQuery = queryOptions({ queryKey: ['savers'], queryFn: api.savers });
+export const saversChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: saversQuery.queryKey });
 export const paymentsQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
 /** Under `accounts` for the same reason as the allowances below. */

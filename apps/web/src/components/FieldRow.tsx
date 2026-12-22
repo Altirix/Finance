@@ -72,15 +72,21 @@ interface TypedRowProps {
   onChange: (text: string) => void;
 }
 
-/** A row that takes a day, today at the latest. */
-export function DateRow({ id, onChange, ...row }: TypedRowProps) {
+/** A row that takes a day: today at the latest, or `ahead` for one still to come. */
+export function DateRow({
+  id,
+  ahead = false,
+  onChange,
+  ...row
+}: TypedRowProps & { ahead?: boolean }) {
   return (
     <FieldRow
       {...row}
       id={id}
       name={id}
       type="date"
-      max={today()}
+      min={ahead ? today() : undefined}
+      max={ahead ? undefined : today()}
       onChange={(event) => onChange(event.target.value)}
     />
   );

@@ -72,6 +72,12 @@ export const HoldingsIcon = lineIcon(
 /** Lucide "gauge" and "arrow-left-right" (ISC). */
 export const GaugeIcon = lineIcon('m12 14 4-4', 'M3.34 19a10 10 0 1 1 17.32 0');
 
+/** Months to pay in: regular savers. */
+export const CalendarIcon = lineIcon(
+  'M8 2v4M16 2v4M3 10h18',
+  'M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+);
+
 export const TransferIcon = lineIcon('M8 3 4 7l4 4M4 7h16', 'm16 21 4-4-4-4M20 17H4');
 
 /** Lucide "history" (ISC). */

@@ -1,7 +1,14 @@
 import { api, problemText } from '../api/client';
-import { queryClient, sessionQuery } from '../api/queries';
+import { queryClient, saversQuery, sessionQuery } from '../api/queries';
 import { ActionRow, NavRow, RowGroup } from '../components/Card';
-import { DownloadIcon, LinkIcon, MoonIcon, SignOutIcon, SunIcon } from '../components/icons';
+import {
+  CalendarIcon,
+  DownloadIcon,
+  LinkIcon,
+  MoonIcon,
+  SignOutIcon,
+  SunIcon,
+} from '../components/icons';
 import { today } from '../components/dates';
 import { downloadFile } from '../components/download';
 import { Notice } from '../components/Notice';
@@ -16,6 +23,16 @@ export function More() {
   return (
     <Screen title="More">
       <div className="stack">
+        <RowGroup id="tools" heading="Tools">
+          <li>
+            <NavRow
+              to="/more/savers"
+              Icon={CalendarIcon}
+              label="Regular savers"
+              sub="What to pay in each month for the most interest"
+            />
+          </li>
+        </RowGroup>
         <RowGroup id="data" heading="Data">
           <li>
             <NavRow
@@ -63,6 +80,7 @@ export function More() {
                   // Nothing of the accounts stays in this tab's memory.
                   queryClient.removeQueries({ queryKey: ['accounts'] });
                   queryClient.removeQueries({ queryKey: ['connections'] });
+                  queryClient.removeQueries({ queryKey: saversQuery.queryKey });
                   queryClient.setQueryData(
                     sessionQuery.queryKey,
                     (session) => session && { ...session, signedIn: false },

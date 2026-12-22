@@ -40,6 +40,7 @@ const PATHS = [
   '/benchmark',
   '/allowances',
   '/connections',
+  '/savers',
   '/accounts/:account',
   '/accounts/:account/growth',
   '/accounts/:account/payments',

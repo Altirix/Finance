@@ -19,6 +19,8 @@ import {
   summarizeDividends,
   summarizeInterest,
   EarlierLossesChange,
+  SaverInput,
+  SaverMoneyInput,
   TaxBandChange,
   TaxYearChange,
   taxYearOf,
@@ -42,6 +44,7 @@ import {
   type Payment,
   type IncomeFlow,
   type SalesOfHolding,
+  type SaversAnswer,
   type TaxBand,
 } from '@finance/core';
 import { vi } from 'vitest';
@@ -128,6 +131,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     dividends: [] as IncomeFlow[],
     sales: [] as SalesOfHolding[],
     earlierLosses: new Map<number, number>(),
+    savers: { money: null, savers: [] } as SaversAnswer,
     /** Accounts in another currency that sold something. */
     otherSellers: 0,
   };
@@ -333,6 +337,25 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     return done();
   }
 
+  function answerSavers(route: string, body: unknown): Response {
+    const { savers } = state;
+    if (route === 'GET /savers') return Response.json(savers);
+    if (route === 'PUT /savers/money') {
+      savers.money = SaverMoneyInput.parse(body);
+      return done();
+    }
+    const id = /savers\/(.+)$/.exec(route)?.[1] ?? crypto.randomUUID();
+    if (route.startsWith('DELETE ')) savers.savers = savers.savers.filter((s) => s.id !== id);
+    else {
+      const saver = { id, ...SaverInput.parse(body) };
+      const known = savers.savers.some((s) => s.id === id);
+      savers.savers = known
+        ? savers.savers.map((s) => (s.id === id ? saver : s))
+        : [...savers.savers, saver];
+    }
+    return route.startsWith('POST ') ? Response.json({ id }, { status: 201 }) : done();
+  }
+
   function answer(method: string, path: string, body: unknown): Response {
     const url = new URL(path, 'https://finance.example.org');
     const route = `${method} ${url.pathname.replace(/^\/v1/, '')}`;
@@ -381,6 +404,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       return account === undefined ? problem(404, 'not_found') : Response.json(account.prices);
     }
     if (route.includes(' /connections')) return answerConnections(route, body);
+    if (route.includes(' /savers')) return answerSavers(route, body);
     if (route === 'GET /growth') {
       return Response.json({
         growth: growth(all, from),
