@@ -26,6 +26,7 @@ import {
   holdings,
   holdingValues,
   instruments,
+  mixTarget,
   orders,
   prices,
   regularSavers,
@@ -361,6 +362,14 @@ async function forecastFile(tx: Transaction): Promise<string> {
   );
 }
 
+async function mixFile(tx: Transaction): Promise<string> {
+  const rows = await tx.select().from(mixTarget);
+  return csvFile(
+    ['Shares %', 'Bonds %', 'Cash %', 'Crypto %'],
+    rows.map((r) => [r.shares, r.bonds, r.cash, r.crypto].map(String)),
+  );
+}
+
 async function feesFile(tx: Transaction): Promise<string> {
   const rows = await tx
     .select({ ...ACCOUNT, fee: accountFees })
@@ -470,6 +479,7 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'spending-rules.csv': rulesFile,
   'bills.csv': billsFile,
   'forecast.csv': forecastFile,
+  'target-mix.csv': mixFile,
   'fees.csv': feesFile,
   'fund-charges.csv': fundChargesFile,
 };

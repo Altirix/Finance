@@ -9,6 +9,7 @@ import { TAX_BANDS } from '../interest';
 import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
 import { MAX_MINOR_AMOUNT } from '../money/limits';
+import { MIX_PARTS } from '../mix';
 import { SECTOR_IDS, STAND_IN_IDS } from '../overlap';
 import { SORTED_BY, SPENDING_CATEGORIES } from '../spending';
 
@@ -351,6 +352,36 @@ export const StandInChange = z.strictObject({
   standIn: z.enum(STAND_IN_IDS).nullable(),
 });
 export type StandInChange = z.infer<typeof StandInChange>;
+
+const WholePercent = z.int().min(0).max(100);
+/** The split the person wants, in percent (mix.ts). */
+export const MixTarget = z
+  .strictObject({
+    shares: WholePercent,
+    bonds: WholePercent,
+    cash: WholePercent,
+    crypto: WholePercent,
+  })
+  .refine((target) => MIX_PARTS.reduce((sum, part) => sum + target[part], 0) === 100);
+export type MixTarget = z.infer<typeof MixTarget>;
+
+/** Null: no target. */
+export const MixTargetChange = z.strictObject({ target: MixTarget.nullable() });
+export type MixTargetChange = z.infer<typeof MixTargetChange>;
+
+/** What everything in pounds that is invested or saved is in. */
+export const MixAnswer = z.object({
+  amounts: z.object({
+    shares: MinorAmount,
+    bonds: MinorAmount,
+    cash: MinorAmount,
+    crypto: MinorAmount,
+  }),
+  /** Funds and pensions that no list is known for. In none of the amounts. */
+  unsorted: MinorAmount,
+  target: MixTarget.nullable(),
+});
+export type MixAnswer = z.infer<typeof MixAnswer>;
 
 export const Order = z.object({
   id: z.uuid(),

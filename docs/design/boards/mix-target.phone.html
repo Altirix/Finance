@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Target mix, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <h1 id="screen-title" class="page-header__title">Holdings</h1>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <div class="stack">
+              <div class="amount-hero-text">
+                <p class="amount-hero__label">Value of holdings</p>
+                <p class="amount-hero__amount">
+                  <span class="amount-hero__sign">£ </span>20,917.82
+                </p>
+                <p class="amount-hero__sub">
+                  <span class="change" data-change="gain">+£ 2,248.44 +12.0%</span> on what you paid
+                </p>
+              </div>
+              <div class="plain-list">
+                <ul class="split-card__rows">
+                  <li>
+                    <a href="/holdings/gains" class="split-line link-row"
+                      ><span class="split-line__who"
+                        ><span class="split-line__name">Gains</span
+                        ><span class="split-line__sub"
+                          >Realised, unrealised and dividends, by tax year</span
+                        ></span
+                      ><svg
+                        class="icon link-row__chevron"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="m9 6 6 6-6 6"></path></svg
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="/holdings/overlap" class="split-line link-row"
+                      ><span class="split-line__who"
+                        ><span class="split-line__name">Overlap</span
+                        ><span class="split-line__sub"
+                          >The companies, countries and sectors inside your funds</span
+                        ></span
+                      ><svg
+                        class="icon link-row__chevron"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="m9 6 6 6-6 6"></path></svg
+                    ></a>
+                  </li>
+                </ul>
+              </div>
+              <section class="card-section" aria-labelledby="kind-funds">
+                <h2 id="kind-funds" class="text-meta text-caps section-label">Funds and ETFs</h2>
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <a
+                        href="/holdings/00000000-0000-4000-8000-000000000012"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Example World ETF</span
+                          ><span class="split-line__sub">149 EXWD</span></span
+                        ><span class="link-row__value"
+                          ><span class="row-figures"
+                            ><span class="text-amount row-figures__value">£ 15,772.44</span
+                            ><span class="text-meta row-figures__change"
+                              ><span class="change" data-change="gain"
+                                >+£ 1,987.29 +14.4%</span
+                              ></span
+                            ><span class="text-meta row-figures__note">75%</span></span
+                          ></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/holdings/00000000-0000-4000-8000-000000000013"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Example UK Shares ETF</span
+                          ><span class="split-line__sub">386 EXUK</span></span
+                        ><span class="link-row__value"
+                          ><span class="row-figures"
+                            ><span class="text-amount row-figures__value">£ 5,145.38</span
+                            ><span class="text-meta row-figures__change"
+                              ><span class="change" data-change="gain">+£ 261.15 +5.3%</span></span
+                            ><span class="text-meta row-figures__note">25%</span></span
+                          ></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="mix">
+                <h2 id="mix" class="text-meta text-caps section-label">Mix</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Add to next</span
+                        ><span class="split-line__sub">£ 10,168.77 below your target</span></span
+                      ><span class="text-amount split-line__amount">Shares</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Shares</span
+                        ><span class="split-line__sub">55%, target 70%</span></span
+                      ><span class="text-amount split-line__amount">£ 36,520.64</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Bonds</span
+                        ><span class="split-line__sub">16%, target 15%</span></span
+                      ><span class="text-amount split-line__amount">£ 10,720.00</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Cash</span
+                        ><span class="split-line__sub">26%, target 15%</span></span
+                      ><span class="text-amount split-line__amount">£ 17,564.52</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Crypto</span
+                        ><span class="split-line__sub">3%, target 0%</span></span
+                      ><span class="text-amount split-line__amount">£ 1,894.00</span>
+                    </li>
+                    <li>
+                      <a href="/holdings/overlap" class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Not sorted yet</span
+                          ><span class="split-line__sub">Choose a fund like it</span></span
+                        ><span class="link-row__value"
+                          ><span class="text-amount split-line__amount">£ 5,120.00</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Target</span
+                          ><span class="split-line__sub"
+                            >70% shares, 15% bonds and 15% cash</span
+                          ></span
+                        ><span class="text-amount">Change</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+            <div class="toast-region" role="status"></div>
+          </section>
+        </main>
+        <nav class="bottom-nav" aria-label="Main">
+          <ul class="bottom-nav__list">
+            <li class="bottom-nav__item">
+              <a href="/overview" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"
+                  ></path>
+                  <path
+                    d="M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"
+                  ></path></svg
+                ><span class="bottom-nav__label">Overview</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/accounts" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                  ></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg
+                ><span class="bottom-nav__label">Accounts</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/holdings" class="bottom-nav__link active" aria-current="page"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z"
+                  ></path>
+                  <path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path></svg
+                ><span class="bottom-nav__label">Holdings</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/allowances" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m12 14 4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                ><span class="bottom-nav__label">Allowances</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/more" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg
+                ><span class="bottom-nav__label">More</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop">
+      <div role="dialog" aria-modal="true" aria-labelledby="_r_0_" class="sheet">
+        <span class="sheet__grab" aria-hidden="true"></span>
+        <div class="sheet__head">
+          <h2 id="_r_0_" class="sheet__title">Target mix</h2>
+          <button type="button" class="sheet__close" aria-label="Close">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </div>
+        <form novalidate="" class="stack">
+          <section class="card-section" aria-labelledby="sheet-fields">
+            <h2 id="sheet-fields" class="text-meta text-caps section-label">The split you want</h2>
+            <div class="split-card">
+              <ul class="split-card__rows">
+                <li class="split-line details-card__row">
+                  <label class="split-line__name" for="mix-shares">Shares</label
+                  ><span class="details-card__field"
+                    ><input
+                      id="mix-shares"
+                      class="details-card__input"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0"
+                      value="70"
+                      name="mix-shares"
+                    /><span class="details-card__unit">%</span></span
+                  >
+                </li>
+                <li class="split-line details-card__row">
+                  <label class="split-line__name" for="mix-bonds">Bonds</label
+                  ><span class="details-card__field"
+                    ><input
+                      id="mix-bonds"
+                      class="details-card__input"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0"
+                      value="15"
+                      name="mix-bonds"
+                    /><span class="details-card__unit">%</span></span
+                  >
+                </li>
+                <li class="split-line details-card__row">
+                  <span class="split-line__who"
+                    ><label class="split-line__name" for="mix-cash">Cash</label
+                    ><span class="split-line__sub">Savings, not current accounts</span></span
+                  ><span class="details-card__field"
+                    ><input
+                      id="mix-cash"
+                      class="details-card__input"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0"
+                      value="15"
+                      name="mix-cash"
+                    /><span class="details-card__unit">%</span></span
+                  >
+                </li>
+                <li class="split-line details-card__row">
+                  <label class="split-line__name" for="mix-crypto">Crypto</label
+                  ><span class="details-card__field"
+                    ><input
+                      id="mix-crypto"
+                      class="details-card__input"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0"
+                      value=""
+                      name="mix-crypto"
+                    /><span class="details-card__unit">%</span></span
+                  >
+                </li>
+              </ul>
+            </div>
+          </section>
+          <p class="text-meta">
+            Funds count as what is inside them. Finance only compares: it never buys or sells.
+          </p>
+          <button type="submit" class="button button--block">Save</button
+          ><button type="button" class="button button--block button--secondary">
+            Remove the target
+          </button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

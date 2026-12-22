@@ -15,6 +15,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                           |
 | Something to know, or that went wrong                         | `Notice`                                                                                      |
 | A short form or detail over the page                          | `Sheet`                                                                                       |
+| A few figures to type in a sheet, and take back               | `FieldSheet`                                                                                  |
 | Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                                  |
 | "Are you sure?"                                               | `ConfirmSheet`                                                                                |
 | The tax year to show                                          | `TaxYearCard`, with more rows about the year inside; `taxYearDays` for its first and last day |
