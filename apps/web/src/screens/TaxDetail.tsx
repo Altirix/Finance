@@ -5,27 +5,23 @@ import {
   taxYearOf,
   type AllowanceAnswer,
   type PensionLimitKind,
-  type TaxYearChange,
 } from '@finance/core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { api, problemText } from '../api/client';
+import { api } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
 import { useShownYear } from '../app/shown-year';
-import { Card, Row, Rows, SelectRow } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
-import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
-import type { SheetProps } from '../components/FieldSheet';
+import { choice, FieldSheet, type SheetField, type SheetProps } from '../components/FieldSheet';
 import { Loaded } from '../components/Loaded';
 import { Meter } from '../components/Meter';
 import { amountToInputText } from '../components/money';
 import { Notice } from '../components/Notice';
-import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { OtherCurrency, pounds, TaxText } from '../components/TaxParts';
 import { useEditing } from '../components/useEditing';
-import { useSubmit } from '../components/useSubmit';
 import { readAmount } from './amount-text';
 
 type Summary = AllowanceAnswer['summary'];
@@ -307,28 +303,30 @@ interface YearSheetProps extends SheetProps {
 }
 
 /** What only the person knows about a year: its pension limit and, once it is over, its total. */
-function YearSheet({ year, onClose, onDone }: YearSheetProps) {
+function YearSheet({ year, ...sheet }: YearSheetProps) {
   const answer = useQuery(allowancesQuery(year));
-  const [busy, setBusy] = useState(false);
+  const title = `Pensions ${taxYearName(year)}`;
+  if (answer.data !== undefined) return <YearForm answer={answer.data} title={title} {...sheet} />;
   return (
-    <Sheet title={`Pensions ${taxYearName(year)}`} busy={busy} onClose={onClose}>
-      <Loaded query={answer}>
-        {(data) => <YearForm answer={data} onBusy={setBusy} onDone={onDone} />}
-      </Loaded>
+    <Sheet title={title} onClose={sheet.onClose}>
+      <Loaded query={answer}>{() => null}</Loaded>
     </Sheet>
   );
 }
 
+const LIMIT_HELP: Record<PensionLimitKind, string | null> = {
+  standard: null,
+  tapered:
+    'For a year with a high income: since 2023-24, above £200,000, and above £260,000 with pension payments added.',
+  drawn:
+    'For a year in which you had already taken taxable money from a pension. Earlier years cannot be added.',
+};
+
 function YearForm({
-  answer,
-  onBusy,
-  onDone,
-}: {
-  answer: AllowanceAnswer;
-  onBusy: (busy: boolean) => void;
-  onDone: (message: string) => void;
-}) {
-  const { facts, summary } = answer;
+  answer: { facts, summary },
+  title,
+  ...sheet
+}: SheetProps & { answer: AllowanceAnswer; title: string }) {
   const { year, pension } = summary;
   const over = year < taxYearOf(today());
   const recorded = pension.own + pension.employer + pension.relief;
@@ -361,81 +359,63 @@ function YearForm({
       ? null
       : (total.error ?? (total.amount < 0 ? 'Enter an amount, or 0 for none' : null));
 
-  const form = useSubmit(problemText, () => {
-    if (limitError !== null) return 'tapered-limit';
-    if (totalError !== null) return 'pension-total';
-    const change: TaxYearChange = {
-      pensionLimit: kind,
-      taperedLimit: kind === 'tapered' ? limit.amount : null,
-      pensionTotal: over ? (total?.amount ?? null) : null,
-    };
-    return async () => {
-      onBusy(true);
-      try {
-        await api.setTaxYear(year, change);
-        await accountsChanged();
-      } finally {
-        onBusy(false);
-      }
-      onDone('Saved.');
-    };
-  });
-  const shown = (error: string | null) => (form.attempted ? error : null);
+  const help = [
+    over
+      ? 'Add up all your pensions for the year: you, your employer and tax relief. Enter 0 if you had a pension but nothing was paid in. Leave it empty if you had no pension that year.'
+      : null,
+    LIMIT_HELP[kind],
+    kind === 'drawn' ? `The limit is ${pounds(limits.pensionDrawn)}.` : null,
+  ].filter((text) => text !== null);
+  const totalField: SheetField = {
+    id: 'pension-total',
+    label: 'Total paid in',
+    unit: ALLOWANCE_CURRENCY,
+    placeholder: 'Not given',
+    value: totalText,
+    error: totalError,
+    onChange: setTotalText,
+  };
+  const limitField: SheetField = {
+    id: 'tapered-limit',
+    label: 'Your lower limit',
+    unit: ALLOWANCE_CURRENCY,
+    value: limitText,
+    error: limitError,
+    onChange: setLimitText,
+  };
   return (
-    <form noValidate className="stack" onSubmit={form.onSubmit}>
-      <Card id="year-facts" title="Your figures">
-        <Rows>
-          {over ? (
-            <AmountRow
-              id="pension-total"
-              label="Total paid in"
-              unit={ALLOWANCE_CURRENCY}
-              placeholder="Not given"
-              value={totalText}
-              error={shown(totalError)}
-              onChange={setTotalText}
-            />
-          ) : null}
-          <SelectRow
-            id="limit-kind"
-            label="Limit"
-            value={kind}
-            options={['standard', 'tapered', 'drawn']}
-            name={(k) => LIMIT_NAMES[k]}
-            onChange={setKind}
-          />
-          {kind === 'tapered' ? (
-            <AmountRow
-              id="tapered-limit"
-              label="Your lower limit"
-              unit={ALLOWANCE_CURRENCY}
-              value={limitText}
-              error={shown(limitError)}
-              onChange={setLimitText}
-            />
-          ) : null}
-        </Rows>
-      </Card>
-      <FieldProblems
-        problems={problemsOf([
-          { id: 'pension-total', value: totalText, error: shown(totalError) },
-          { id: 'tapered-limit', value: limitText, error: shown(limitError) },
-        ])}
-      />
-      {over ? (
-        <p className="text-meta">
-          Add up all your pensions for the year: you, your employer and tax relief. Enter 0 if you
-          had a pension but nothing was paid in. Leave it empty if you had no pension that year.
-        </p>
-      ) : null}
-      {kind === 'standard' ? null : (
-        <p className="text-meta">
-          {kind === 'tapered'
-            ? 'For a year with a high income: since 2023-24, above £200,000, and above £260,000 with pension payments added.'
-            : `For a year in which you had already taken taxable money from a pension. The limit is ${pounds(limits.pensionDrawn)} and earlier years cannot be added.`}
-        </p>
-      )}
-      <SaveRow form={form} />
-    </form>
+    <FieldSheet
+      {...sheet}
+      title={title}
+      cards={[
+        {
+          title: 'Your figures',
+          fields: [
+            ...(over ? [totalField] : []),
+            choice<PensionLimitKind>({
+              id: 'limit-kind',
+              label: 'Limit',
+              value: kind,
+              options: ['standard', 'tapered', 'drawn'],
+              name: (k) => LIMIT_NAMES[k],
+              onChange: setKind,
+            }),
+            ...(kind === 'tapered' ? [limitField] : []),
+          ],
+        },
+      ]}
+      save={() =>
+        api.setTaxYear(year, {
+          pensionLimit: kind,
+          taperedLimit: kind === 'tapered' ? limit.amount : null,
+          pensionTotal: over ? (total?.amount ?? null) : null,
+        })
+      }
+      clear={null}
+      changed={accountsChanged}
+      saved="Saved."
+    >
+      {help.length === 0 ? undefined : help.join(' ')}
+    </FieldSheet>
   );
 }

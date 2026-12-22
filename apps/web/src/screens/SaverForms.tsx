@@ -10,21 +10,12 @@ import {
   type TaxBand,
 } from '@finance/core';
 import { useState } from 'react';
-import { api, problemText } from '../api/client';
+import { api } from '../api/client';
 import { saversChanged } from '../api/queries';
-import { Card, Rows, SelectRow } from '../components/Card';
 import { monthText, today } from '../components/dates';
-import { AmountRow, DateRow, FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { choice, FieldSheet, type SheetField, type SheetProps } from '../components/FieldSheet';
 import { amountToInputText } from '../components/money';
-import { RemoveButton, SaveRow } from '../components/SaveRow';
-import { Sheet } from '../components/Sheet';
-import { useSubmit } from '../components/useSubmit';
 import { readPounds, readRate } from './amount-text';
-
-interface SheetProps {
-  onClose: () => void;
-  onDone: (message: string) => void;
-}
 
 const toText = (amount: number) => amountToInputText(amount, HOME_CURRENCY);
 
@@ -38,8 +29,7 @@ const BAND_WORDS: Record<TaxBand, string> = {
 /** What there is to save, and what it earns while it waits. */
 export function SaverMoneySheet({
   money,
-  onClose,
-  onDone,
+  ...sheet
 }: SheetProps & { money: SaversAnswer['money'] }) {
   const [availableText, setAvailable] = useState(money === null ? '' : toText(money.available));
   const [monthlyText, setMonthly] = useState(money === null ? '' : toText(money.monthly));
@@ -49,95 +39,83 @@ export function SaverMoneySheet({
   const available = readPounds(availableText);
   const monthly = readPounds(monthlyText, true);
   const rate = readRate(rateText);
-  const form = useSubmit(problemText, () => {
-    if (available.amount === null) return 'saver-available';
-    if (monthly.amount === null) return 'saver-monthly';
-    if (rate.rate === null) return 'easy-rate';
-    const input = {
-      available: available.amount,
-      monthly: monthly.amount,
-      easyRate: rate.rate,
-      easyTaxFree: taxFree,
-      taxBand: tax === 'none' ? null : tax,
-    };
-    return async () => {
-      await api.setSaverMoney(input);
-      await saversChanged();
-      onDone('Savings saved.');
-    };
-  });
-  const shown = (error: string | null) => (form.attempted ? error : null);
   const planEnd = `${addMonths(today().slice(0, 7), PLAN_MONTHS)}-01`;
   return (
-    <Sheet title="Your savings" busy={form.busy} onClose={onClose}>
-      <form noValidate className="stack" onSubmit={form.onSubmit}>
-        <Card id="saver-money-fields" title="Money">
-          <Rows>
-            <AmountRow
-              id="saver-available"
-              label="Ready to pay in"
-              unit={HOME_CURRENCY}
-              value={availableText}
-              error={shown(available.error)}
-              onChange={setAvailable}
-            />
-            <AmountRow
-              id="saver-monthly"
-              label="Added each month"
-              sub="From next month on"
-              unit={HOME_CURRENCY}
-              value={monthlyText}
-              error={shown(monthly.error)}
-              onChange={setMonthly}
-            />
-          </Rows>
-        </Card>
-        <Card id="easy-access" title="Easy access">
-          <Rows>
-            <AmountRow
-              id="easy-rate"
-              label="Rate (AER)"
-              unit="%"
-              value={rateText}
-              error={shown(rate.error)}
-              onChange={setRate}
-            />
-            <SelectRow
-              id="easy-kind"
-              label="Account"
-              value={taxFree ? 'isa' : 'savings'}
-              options={['savings', 'isa']}
-              name={(kind) => (kind === 'isa' ? 'Cash ISA' : 'Savings account')}
-              onChange={(kind) => setTaxFree(kind === 'isa')}
-            />
-            <SelectRow
-              id="saver-tax"
-              label="Tax on interest"
-              value={tax}
-              options={['none', ...TAX_BANDS]}
-              name={(band) =>
+    <FieldSheet
+      {...sheet}
+      title="Your savings"
+      cards={[
+        {
+          title: 'Money',
+          fields: [
+            {
+              id: 'saver-available',
+              label: 'Ready to pay in',
+              unit: HOME_CURRENCY,
+              value: availableText,
+              error: available.error,
+              onChange: setAvailable,
+            },
+            {
+              id: 'saver-monthly',
+              label: 'Added each month',
+              sub: 'From next month on',
+              unit: HOME_CURRENCY,
+              value: monthlyText,
+              error: monthly.error,
+              onChange: setMonthly,
+            },
+          ],
+        },
+        {
+          title: 'Easy access',
+          fields: [
+            {
+              id: 'easy-rate',
+              label: 'Rate (AER)',
+              unit: '%',
+              value: rateText,
+              error: rate.error,
+              onChange: setRate,
+            },
+            choice({
+              id: 'easy-kind',
+              label: 'Account',
+              value: taxFree ? 'isa' : 'savings',
+              options: ['savings', 'isa'],
+              name: (kind) => (kind === 'isa' ? 'Cash ISA' : 'Savings account'),
+              onChange: (kind) => setTaxFree(kind === 'isa'),
+            }),
+            choice<TaxChoice>({
+              id: 'saver-tax',
+              label: 'Tax on interest',
+              value: tax,
+              options: ['none', ...TAX_BANDS],
+              name: (band) =>
                 band === 'none'
                   ? 'None'
-                  : `${savingsTaxRate(band, planEnd) / 100}%, ${BAND_WORDS[band]} rate`
-              }
-              onChange={setTax}
-            />
-          </Rows>
-        </Card>
-        <FieldProblems
-          problems={problemsOf([
-            { id: 'saver-available', value: availableText, error: shown(available.error) },
-            { id: 'saver-monthly', value: monthlyText, error: shown(monthly.error) },
-            { id: 'easy-rate', value: rateText, error: shown(rate.error) },
-          ])}
-        />
-        <p className="text-meta">
-          Choose no tax while all your interest stays within your savings allowance. The Tax tab
-          shows how much is left.
-        </p>
-        <SaveRow form={form} />
-      </form>
-    </Sheet>
+                  : `${savingsTaxRate(band, planEnd) / 100}%, ${BAND_WORDS[band]} rate`,
+              onChange: setTax,
+            }),
+          ],
+        },
+      ]}
+      save={() =>
+        api.setSaverMoney({
+          available: available.amount ?? 0,
+          monthly: monthly.amount ?? 0,
+          easyRate: rate.rate ?? '0',
+          easyTaxFree: taxFree,
+          taxBand: tax === 'none' ? null : tax,
+        })
+      }
+      clear={null}
+      changed={saversChanged}
+      saved="Savings saved."
+    >
+      Choose no tax while all your interest stays within your savings allowance. The Tax tab shows
+      how much is left.
+    </FieldSheet>
   );
 }
 
@@ -146,8 +124,7 @@ const DEFAULT_TERM = '12';
 /** Adds a regular saver, or changes or removes one. */
 export function SaverSheet({
   saver,
-  onClose,
-  onDone,
+  ...sheet
 }: SheetProps & { saver: SaversAnswer['savers'][number] | null }) {
   const opened = saver?.opened ?? null;
   const thisMonth = today().slice(0, 7);
@@ -172,45 +149,11 @@ export function SaverSheet({
   const least = readPounds(texts.least, true);
   const balance = readPounds(texts.balance, true);
   const term = /^\d+$/.test(texts.term) ? Number(texts.term) : 0;
-  const fields = [
-    { id: 'saver-name', value: texts.name, error: name === '' ? 'Enter a name' : null },
-    { id: 'saver-rate', value: texts.rate, error: rate.error },
-    {
-      id: 'saver-most',
-      value: texts.most,
-      error: most.error ?? (most.amount === 0 ? 'Enter an amount above zero' : null),
-    },
-    {
-      id: 'saver-least',
-      value: texts.least,
-      error:
-        least.error ??
-        ((least.amount ?? 0) > (most.amount ?? Infinity)
-          ? 'The least cannot be more than the most'
-          : null),
-    },
-    ...(open
-      ? [
-          { id: 'saver-ends', value: texts.ends, error: texts.ends === '' ? 'Enter a date' : null },
-          { id: 'saver-balance', value: texts.balance, error: balance.error },
-        ]
-      : [
-          {
-            id: 'saver-term',
-            value: texts.term,
-            error:
-              term < 1 || term > MAX_TERM_MONTHS ? `Enter 1 to ${MAX_TERM_MONTHS} months` : null,
-          },
-        ]),
-  ];
-  const form = useSubmit(problemText, () => {
-    const wrong = fields.find((f) => f.error !== null);
-    if (wrong !== undefined) return wrong.id;
-    if (rate.rate === null || most.amount === null) return null;
+  const save = () => {
     const input = {
       name,
-      rate: rate.rate,
-      monthlyMax: most.amount,
+      rate: rate.rate ?? '0',
+      monthlyMax: most.amount ?? 0,
       monthlyMin: least.amount ?? 0,
       withdrawals,
       // Hidden while it is open, so what was typed before may be wrong.
@@ -223,130 +166,127 @@ export function SaverSheet({
           }
         : null,
     };
-    return async () => {
-      await (saver === null ? api.addSaver(input) : api.changeSaver(saver.id, input));
-      await saversChanged();
-      onDone('Saver saved.');
-    };
-  });
-  const problems = form.attempted ? fields : [];
-  const errorOf = (id: string) => problems.find((f) => f.id === id)?.error ?? null;
+    return saver === null ? api.addSaver(input) : api.changeSaver(saver.id, input);
+  };
+  const whileOpen: SheetField[] = [
+    {
+      id: 'saver-ends',
+      kind: 'day',
+      label: 'Ends on',
+      value: texts.ends,
+      error: texts.ends === '' ? 'Enter a date' : null,
+      onChange: type('ends'),
+    },
+    {
+      id: 'saver-balance',
+      label: 'In it now',
+      unit: HOME_CURRENCY,
+      value: texts.balance,
+      error: balance.error,
+      onChange: type('balance'),
+    },
+    choice({
+      id: 'saver-paid',
+      label: `Payment for ${monthText(thisMonth)}`,
+      value: paid ? 'yes' : 'no',
+      options: ['no', 'yes'],
+      name: (made) => (made === 'yes' ? 'Made' : 'Still to make'),
+      onChange: (made) => setPaid(made === 'yes'),
+    }),
+  ];
+  const beforeOpen: SheetField = {
+    id: 'saver-term',
+    label: 'Lasts',
+    unit: 'months',
+    value: texts.term,
+    error: term < 1 || term > MAX_TERM_MONTHS ? `Enter 1 to ${MAX_TERM_MONTHS} months` : null,
+    onChange: type('term'),
+  };
   return (
-    <Sheet title={saver === null ? 'Add saver' : 'Edit saver'} busy={form.busy} onClose={onClose}>
-      <form noValidate className="stack" onSubmit={form.onSubmit}>
-        <Card id="saver-fields" title="Saver">
-          <Rows>
-            <FieldRow
-              id="saver-name"
-              name="saver-name"
-              label="Name"
-              placeholder="Bank or society"
-              maxLength={MAX_ACCOUNT_NAME}
-              autoComplete="off"
-              value={texts.name}
-              error={errorOf('saver-name')}
-              onChange={(event) => type('name')(event.target.value)}
-            />
-            <AmountRow
-              id="saver-rate"
-              label="Rate (AER)"
-              unit="%"
-              value={texts.rate}
-              error={errorOf('saver-rate')}
-              onChange={type('rate')}
-            />
-            <AmountRow
-              id="saver-most"
-              label="Most a month"
-              unit={HOME_CURRENCY}
-              value={texts.most}
-              error={errorOf('saver-most')}
-              onChange={type('most')}
-            />
-            <AmountRow
-              id="saver-least"
-              label="Least a month"
-              sub="Empty when you can skip months"
-              unit={HOME_CURRENCY}
-              placeholder="None"
-              value={texts.least}
-              error={errorOf('saver-least')}
-              onChange={type('least')}
-            />
-            <SelectRow
-              id="saver-withdrawals"
-              label="Take money out early"
-              value={withdrawals ? 'yes' : 'no'}
-              options={['yes', 'no']}
-              name={(choice) => (choice === 'yes' ? 'Allowed' : 'Not allowed')}
-              onChange={(choice) => setWithdrawals(choice === 'yes')}
-            />
-          </Rows>
-        </Card>
-        <Card id="saver-state" title="Yours">
-          <Rows>
-            <SelectRow
-              id="saver-open"
-              label="Open"
-              value={open ? 'yes' : 'no'}
-              options={['no', 'yes']}
-              name={(choice) => (choice === 'yes' ? 'I have it' : 'I could open it')}
-              onChange={(choice) => setOpen(choice === 'yes')}
-            />
-            {open ? (
-              <>
-                <DateRow
-                  id="saver-ends"
-                  label="Ends on"
-                  ahead
-                  value={texts.ends}
-                  error={errorOf('saver-ends')}
-                  onChange={type('ends')}
-                />
-                <AmountRow
-                  id="saver-balance"
-                  label="In it now"
-                  unit={HOME_CURRENCY}
-                  value={texts.balance}
-                  error={errorOf('saver-balance')}
-                  onChange={type('balance')}
-                />
-                <SelectRow
-                  id="saver-paid"
-                  label={`Payment for ${monthText(thisMonth)}`}
-                  value={paid ? 'yes' : 'no'}
-                  options={['no', 'yes']}
-                  name={(choice) => (choice === 'yes' ? 'Made' : 'Still to make')}
-                  onChange={(choice) => setPaid(choice === 'yes')}
-                />
-              </>
-            ) : (
-              <AmountRow
-                id="saver-term"
-                label="Lasts"
-                unit="months"
-                value={texts.term}
-                error={errorOf('saver-term')}
-                onChange={type('term')}
-              />
-            )}
-          </Rows>
-        </Card>
-        <FieldProblems problems={problemsOf(problems)} />
-        <SaveRow form={form} />
-        {saver === null ? null : (
-          <RemoveButton
-            form={form}
-            run={async () => {
-              await api.deleteSaver(saver.id);
-              await saversChanged();
-              onDone('Saver removed.');
-            }}
-          >
-            Remove this saver
-          </RemoveButton>
-        )}
-      </form>
-    </Sheet>
+    <FieldSheet
+      {...sheet}
+      title={saver === null ? 'Add saver' : 'Edit saver'}
+      cards={[
+        {
+          title: 'Saver',
+          fields: [
+            {
+              id: 'saver-name',
+              kind: 'text',
+              label: 'Name',
+              placeholder: 'Bank or society',
+              maxLength: MAX_ACCOUNT_NAME,
+              value: texts.name,
+              error: name === '' ? 'Enter a name' : null,
+              onChange: type('name'),
+            },
+            {
+              id: 'saver-rate',
+              label: 'Rate (AER)',
+              unit: '%',
+              value: texts.rate,
+              error: rate.error,
+              onChange: type('rate'),
+            },
+            {
+              id: 'saver-most',
+              label: 'Most a month',
+              unit: HOME_CURRENCY,
+              value: texts.most,
+              error: most.error ?? (most.amount === 0 ? 'Enter an amount above zero' : null),
+              onChange: type('most'),
+            },
+            {
+              id: 'saver-least',
+              label: 'Least a month',
+              sub: 'Empty when you can skip months',
+              unit: HOME_CURRENCY,
+              placeholder: 'None',
+              value: texts.least,
+              error:
+                least.error ??
+                ((least.amount ?? 0) > (most.amount ?? Infinity)
+                  ? 'The least cannot be more than the most'
+                  : null),
+              onChange: type('least'),
+            },
+            choice({
+              id: 'saver-withdrawals',
+              label: 'Take money out early',
+              value: withdrawals ? 'yes' : 'no',
+              options: ['yes', 'no'],
+              name: (allowed) => (allowed === 'yes' ? 'Allowed' : 'Not allowed'),
+              onChange: (allowed) => setWithdrawals(allowed === 'yes'),
+            }),
+          ],
+        },
+        {
+          title: 'Yours',
+          fields: [
+            choice({
+              id: 'saver-open',
+              label: 'Open',
+              value: open ? 'yes' : 'no',
+              options: ['no', 'yes'],
+              name: (have) => (have === 'yes' ? 'I have it' : 'I could open it'),
+              onChange: (have) => setOpen(have === 'yes'),
+            }),
+            ...(open ? whileOpen : [beforeOpen]),
+          ],
+        },
+      ]}
+      save={save}
+      clear={
+        saver === null
+          ? null
+          : {
+              words: 'Remove this saver',
+              run: () => api.deleteSaver(saver.id),
+              done: 'Saver removed.',
+            }
+      }
+      changed={saversChanged}
+      saved="Saver saved."
+    />
   );
 }

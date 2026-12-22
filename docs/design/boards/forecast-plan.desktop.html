@@ -629,8 +629,8 @@
           </button>
         </div>
         <form novalidate="" class="stack">
-          <section class="card-section" aria-labelledby="forecast-you">
-            <h2 id="forecast-you" class="text-meta text-caps section-label">You</h2>
+          <section class="card-section" aria-labelledby="fields-forecast-bornOn">
+            <h2 id="fields-forecast-bornOn" class="text-meta text-caps section-label">You</h2>
             <div class="split-card">
               <ul class="split-card__rows">
                 <li class="split-line details-card__row">
@@ -674,8 +674,8 @@
               </ul>
             </div>
           </section>
-          <section class="card-section" aria-labelledby="forecast-money">
-            <h2 id="forecast-money" class="text-meta text-caps section-label">
+          <section class="card-section" aria-labelledby="fields-forecast-spending">
+            <h2 id="fields-forecast-spending" class="text-meta text-caps section-label">
               Money, as prices are today
             </h2>
             <div class="split-card">
@@ -695,23 +695,6 @@
                       name="forecast-spending"
                     /><span class="details-card__unit">GBP</span></span
                   >
-                </li>
-                <li class="split-line pick-row">
-                  <span class="split-line__who"
-                    ><span class="split-line__name"
-                      ><label for="forecast-tax">Income Tax</label></span
-                    ></span
-                  ><span class="pick-row__value" aria-hidden="true">Outside Scotland ▾</span
-                  ><button
-                    id="forecast-tax"
-                    type="button"
-                    role="combobox"
-                    class="pick-row__input"
-                    aria-haspopup="listbox"
-                    aria-expanded="false"
-                  >
-                    Outside Scotland
-                  </button>
                 </li>
                 <li class="split-line details-card__row">
                   <span class="split-line__who"
@@ -750,142 +733,34 @@
               </ul>
             </div>
           </section>
-          <section class="card-section" aria-labelledby="forecast-pensions">
-            <h2 id="forecast-pensions" class="text-meta text-caps section-label">Pensions</h2>
-            <div class="split-card">
-              <ul class="split-card__rows">
-                <li class="split-line details-card__row">
+          <div class="plain-list">
+            <ul class="split-card__rows">
+              <li>
+                <button type="button" class="split-line link-row">
                   <span class="split-line__who"
-                    ><label class="split-line__name" for="forecast-statePension"
-                      >State Pension</label
-                    ><span class="split-line__sub">A year, in full unless you change it</span></span
-                  ><span class="details-card__field"
-                    ><input
-                      id="forecast-statePension"
-                      class="details-card__input"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      placeholder="0.00"
-                      value="12547.60"
-                      name="forecast-statePension"
-                    /><span class="details-card__unit">GBP</span></span
-                  >
-                </li>
-                <li class="split-line details-card__row">
-                  <label class="split-line__name" for="forecast-statePensionAge"
-                    >State Pension from age</label
-                  ><span class="details-card__field"
-                    ><input
-                      id="forecast-statePensionAge"
-                      class="details-card__input"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      placeholder="68"
-                      value=""
-                      name="forecast-statePensionAge"
-                  /></span>
-                </li>
-                <li class="split-line details-card__row">
-                  <label class="split-line__name" for="forecast-pensionAge"
-                    >Your pensions open at age</label
-                  ><span class="details-card__field"
-                    ><input
-                      id="forecast-pensionAge"
-                      class="details-card__input"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      placeholder="0"
-                      value="57"
-                      name="forecast-pensionAge"
-                  /></span>
-                </li>
-              </ul>
-            </div>
-          </section>
-          <section class="card-section" aria-labelledby="forecast-returns">
-            <h2 id="forecast-returns" class="text-meta text-caps section-label">
-              Growth of investments
-            </h2>
-            <div class="split-card">
-              <ul class="split-card__rows">
-                <li class="split-line details-card__row">
-                  <span class="split-line__who"
-                    ><label class="split-line__name" for="forecast-growth">Above inflation</label
-                    ><span class="split-line__sub">A year, before fees</span></span
-                  ><span class="details-card__field"
-                    ><input
-                      id="forecast-growth"
-                      class="details-card__input"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      placeholder="0.00"
-                      value="4"
-                      name="forecast-growth"
-                    /><span class="details-card__unit">%</span></span
-                  >
-                </li>
-                <li class="split-line details-card__row">
-                  <span class="split-line__who"
-                    ><label class="split-line__name" for="forecast-swing">Swing in a year</label
-                    ><span class="split-line__sub">How far a usual year is from that</span></span
-                  ><span class="details-card__field"
-                    ><input
-                      id="forecast-swing"
-                      class="details-card__input"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      placeholder="0.00"
-                      value="15"
-                      name="forecast-swing"
-                    /><span class="details-card__unit">%</span></span
-                  >
-                </li>
-              </ul>
-            </div>
-          </section>
-          <section class="card-section" aria-labelledby="forecast-counted">
-            <h2 id="forecast-counted" class="text-meta text-caps section-label">Also counted</h2>
-            <div class="split-card">
-              <ul class="split-card__rows">
-                <li class="split-line pick-row">
-                  <span class="split-line__who"
-                    ><span class="split-line__name"
-                      ><label for="forecast-savings">Savings accounts</label></span
-                    ></span
-                  ><span class="pick-row__value" aria-hidden="true">Counted ▾</span
-                  ><button
-                    id="forecast-savings"
-                    type="button"
-                    role="combobox"
-                    class="pick-row__input"
-                    aria-haspopup="listbox"
-                    aria-expanded="false"
-                  >
-                    Counted
-                  </button>
-                </li>
-                <li class="split-line pick-row">
-                  <span class="split-line__who"
-                    ><span class="split-line__name"
-                      ><label for="forecast-crypto">Crypto</label></span
+                    ><span class="split-line__name">Assumptions</span
                     ><span class="split-line__sub"
-                      >It would grow and swing like the rest</span
+                      >State Pension, growth, tax and what counts</span
                     ></span
-                  ><span class="pick-row__value" aria-hidden="true">Left out ▾</span
-                  ><button
-                    id="forecast-crypto"
-                    type="button"
-                    role="combobox"
-                    class="pick-row__input"
-                    aria-haspopup="listbox"
-                    aria-expanded="false"
+                  ><svg
+                    class="icon split-line__arrow"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
                   >
-                    Left out
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </section>
+                    <path d="m9 6 6 6-6 6"></path>
+                  </svg>
+                </button>
+              </li>
+            </ul>
+          </div>
           <button type="submit" class="button button--block">Save</button>
         </form>
       </div>

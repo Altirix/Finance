@@ -1,22 +1,13 @@
-import {
-  ALLOWANCE_CURRENCY,
-  taxYearName,
-  type AllowanceAnswer,
-  type EarlierLossesChange,
-} from '@finance/core';
+import { ALLOWANCE_CURRENCY, taxYearName, type AllowanceAnswer } from '@finance/core';
 import { useState } from 'react';
-import { api, problemText } from '../api/client';
+import { api } from '../api/client';
 import { accountsChanged } from '../api/queries';
 import { Card, List, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
-import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
-import type { SheetProps } from '../components/FieldSheet';
+import { FieldSheet, type SheetProps } from '../components/FieldSheet';
 import { Meter } from '../components/Meter';
 import { amountToInputText } from '../components/money';
-import { SaveRow } from '../components/SaveRow';
-import { Sheet } from '../components/Sheet';
 import { OtherCurrency, pounds, taxPartsText } from '../components/TaxParts';
-import { useSubmit } from '../components/useSubmit';
 import { readAmount } from './amount-text';
 import { GainValue, MustReport, unknownText } from './GainParts';
 
@@ -129,7 +120,7 @@ export interface LossesSheetProps extends SheetProps {
 }
 
 /** What the person can bring into a year from before: only they know what they reported. */
-export function LossesSheet({ year, earlier, onClose, onDone }: LossesSheetProps) {
+export function LossesSheet({ year, earlier, ...sheet }: LossesSheetProps) {
   const [text, setText] = useState(
     earlier.given ? amountToInputText(earlier.losses, ALLOWANCE_CURRENCY) : '',
   );
@@ -138,41 +129,33 @@ export function LossesSheet({ year, earlier, onClose, onDone }: LossesSheetProps
     read === null
       ? null
       : (read.error ?? (read.amount < 0 ? 'Enter the loss without a minus' : null));
-  const form = useSubmit(problemText, () => {
-    if (error !== null) return 'earlier-losses';
-    const change: EarlierLossesChange = { amount: read?.amount ?? null };
-    return async () => {
-      await api.setEarlierLosses(year, change);
-      await accountsChanged();
-      onDone('Saved.');
-    };
-  });
-  const shown = form.attempted ? error : null;
   return (
-    <Sheet title={`Losses before ${taxYearName(year)}`} busy={form.busy} onClose={onClose}>
-      <form noValidate className="stack" onSubmit={form.onSubmit}>
-        <Card id="losses-given" title="Your figure">
-          <Rows>
-            <AmountRow
-              id="earlier-losses"
-              label="Unused losses"
-              unit={ALLOWANCE_CURRENCY}
-              placeholder="From the sales here"
-              value={text}
-              error={shown}
-              onChange={setText}
-            />
-          </Rows>
-        </Card>
-        <FieldProblems
-          problems={problemsOf([{ id: 'earlier-losses', value: text, error: shown }])}
-        />
-        <p className="text-meta">
-          What you reported to HMRC in earlier years and have not used yet. Leave it empty to work
-          it out from the sales here.
-        </p>
-        <SaveRow form={form} />
-      </form>
-    </Sheet>
+    <FieldSheet
+      {...sheet}
+      title={`Losses before ${taxYearName(year)}`}
+      cards={[
+        {
+          title: 'Your figure',
+          fields: [
+            {
+              id: 'earlier-losses',
+              label: 'Unused losses',
+              unit: ALLOWANCE_CURRENCY,
+              placeholder: 'From the sales here',
+              value: text,
+              error,
+              onChange: setText,
+            },
+          ],
+        },
+      ]}
+      save={() => api.setEarlierLosses(year, { amount: read?.amount ?? null })}
+      clear={null}
+      changed={accountsChanged}
+      saved="Saved."
+    >
+      What you reported to HMRC in earlier years and have not used yet. Leave it empty to work it
+      out from the sales here.
+    </FieldSheet>
   );
 }

@@ -13,16 +13,18 @@ import {
   type PaidHistory,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
-import { api, problemText } from '../api/client';
+import { useState } from 'react';
+import { api } from '../api/client';
 import { forecastChanged, paidQuery } from '../api/queries';
-import { Card, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
-import { AmountRow, DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
+import {
+  choice,
+  FieldSheet,
+  type SheetField,
+  type SheetProps,
+  type TypedField,
+} from '../components/FieldSheet';
 import { amountToInputText, formatAmount } from '../components/money';
-import { SaveRow } from '../components/SaveRow';
-import { Sheet } from '../components/Sheet';
-import { useSubmit } from '../components/useSubmit';
 import { dayError, readPounds, readRateUpTo } from './amount-text';
 
 const toText = (amount: number) => amountToInputText(amount, HOME_CURRENCY);
@@ -80,14 +82,12 @@ function monthlyPaid(history: PaidHistory) {
   return paid;
 }
 
-interface ForecastSheetProps {
+interface ForecastSheetProps extends SheetProps {
   plan: ForecastInput | null;
-  onClose: () => void;
-  onDone: (message: string) => void;
 }
 
 /** When to stop, what to spend, and what the futures are made of. */
-export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
+export function ForecastSheet({ plan, ...sheet }: ForecastSheetProps) {
   const [texts, setTexts] = useState(plan === null ? START : textsOf(plan));
   const [countSavings, setSavings] = useState(plan?.countSavings ?? true);
   const [countCrypto, setCrypto] = useState(plan?.countCrypto ?? false);
@@ -105,7 +105,7 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
   // Known from the birth date, so it only has to be typed to change it.
   const usualStateAge = born === null ? statePensionAgeOf(texts.bornOn) : null;
   const stateAge =
-    texts.statePensionAge === '' && usualStateAge !== null
+    texts.statePensionAge === ''
       ? { age: usualStateAge, error: null }
       : readAge(texts.statePensionAge);
   const pensionAge = readAge(texts.pensionAge);
@@ -126,140 +126,130 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
     growth: growth.error,
     swing: swing.error,
   };
-  const form = useSubmit(problemText, () => {
-    const wrong = FIELDS.find((field) => errors[field] !== null);
-    if (wrong !== undefined) return fieldId(wrong);
-    const input = ForecastInput.parse({
-      bornOn: texts.bornOn,
-      stopAge: stop.age,
-      untilAge: until.age,
-      spending: spending.amount,
-      pensionMonthly: pension.amount,
-      otherMonthly: other.amount,
-      statePension: state.amount,
-      statePensionAge: stateAge.age,
-      pensionAge: pensionAge.age,
-      growth: growth.rate,
-      swing: swing.rate,
-      countSavings,
-      countCrypto,
-      scottishTax,
-    });
-    return async () => {
-      await api.setForecast(input);
-      await forecastChanged();
-      onDone('Plan saved.');
-    };
-  });
-  const row = (field: Field) => ({
-    id: fieldId(field),
+  const save = () =>
+    api.setForecast(
+      ForecastInput.parse({
+        bornOn: texts.bornOn,
+        stopAge: stop.age,
+        untilAge: until.age,
+        spending: spending.amount,
+        pensionMonthly: pension.amount,
+        otherMonthly: other.amount,
+        statePension: state.amount,
+        statePensionAge: stateAge.age,
+        pensionAge: pensionAge.age,
+        growth: growth.rate,
+        swing: swing.rate,
+        countSavings,
+        countCrypto,
+        scottishTax,
+      }),
+    );
+  const typed = (field: Field, label: string, more: Partial<TypedField> = {}): SheetField => ({
+    label,
+    ...more,
+    id: `forecast-${field}`,
     value: texts[field],
-    error: form.attempted ? errors[field] : null,
-    onChange: (text: string) => setTexts((now) => ({ ...now, [field]: text })),
+    error: errors[field],
+    onChange: (text) => setTexts((now) => ({ ...now, [field]: text })),
   });
-  const pounds = (field: Field, label: string, sub?: ReactNode) => (
-    <AmountRow {...row(field)} label={label} sub={sub} unit={HOME_CURRENCY} />
-  );
-  const age = (field: Field, label: string, placeholder = '0', sub?: ReactNode) => (
-    <AmountRow {...row(field)} label={label} sub={sub} placeholder={placeholder} />
-  );
+  const pounds = (field: Field, label: string, sub?: string) =>
+    typed(field, label, { sub, unit: HOME_CURRENCY });
+  const age = (field: Field, label: string, placeholder = '0') =>
+    typed(field, label, { placeholder });
+  const counted = (
+    id: string,
+    label: string,
+    value: boolean,
+    onChange: (counts: boolean) => void,
+    sub?: string,
+  ) =>
+    choice({
+      id,
+      label,
+      sub,
+      value: value ? 'yes' : 'no',
+      options: ['yes', 'no'],
+      name: (yes) => (yes === 'yes' ? 'Counted' : 'Left out'),
+      onChange: (yes) => onChange(yes === 'yes'),
+    });
   const lastYear = (amount: number | undefined, otherwise: string) =>
     `A month, ${amount === undefined || amount === 0 ? otherwise : `${formatAmount(amount, HOME_CURRENCY)} last tax year`}`;
   return (
-    <Sheet title="Your plan" busy={form.busy} onClose={onClose}>
-      <form noValidate className="stack" onSubmit={form.onSubmit}>
-        <Card id="forecast-you" title="You">
-          <Rows>
-            <DateRow {...row('bornOn')} label="Born on" />
-            {age('stopAge', 'Stop work at age', '60')}
-            {age('untilAge', 'Money lasts to age')}
-          </Rows>
-        </Card>
-        <Card id="forecast-money" title="Money, as prices are today">
-          <Rows>
-            {pounds('spending', 'Spending a year', 'After you stop work, after tax')}
-            <SelectRow
-              id="forecast-tax"
-              label="Income Tax"
-              value={scottishTax ? 'scotland' : 'uk'}
-              options={['uk', 'scotland']}
-              name={(place) => TAX_PLACES[place]}
-              onChange={(place) => setScottish(place === 'scotland')}
-            />
-            {pounds(
+    <FieldSheet
+      {...sheet}
+      title="Your plan"
+      cards={[
+        {
+          title: 'You',
+          fields: [
+            typed('bornOn', 'Born on', { kind: 'past' }),
+            age('stopAge', 'Stop work at age', '60'),
+            age('untilAge', 'Money lasts to age'),
+          ],
+        },
+        {
+          title: 'Money, as prices are today',
+          fields: [
+            pounds('spending', 'Spending a year', 'After you stop work, after tax'),
+            pounds(
               'pensionMonthly',
               'Into pensions',
               lastYear(paid?.pension, 'with employer and tax relief'),
-            )}
-            {pounds('otherMonthly', 'Into the rest', lastYear(paid?.other, 'ISAs and others'))}
-          </Rows>
-        </Card>
-        <Card id="forecast-pensions" title="Pensions">
-          <Rows>
-            {pounds('statePension', 'State Pension', 'A year, in full unless you change it')}
-            {age('statePensionAge', 'State Pension from age', String(usualStateAge ?? 68))}
-            {age('pensionAge', 'Your pensions open at age')}
-          </Rows>
-        </Card>
-        <Card id="forecast-returns" title="Growth of investments">
-          <Rows>
-            <AmountRow
-              {...row('growth')}
-              label="Above inflation"
-              sub="A year, before fees"
-              unit="%"
-            />
-            <AmountRow
-              {...row('swing')}
-              label="Swing in a year"
-              sub="How far a usual year is from that"
-              unit="%"
-            />
-          </Rows>
-        </Card>
-        <Card id="forecast-counted" title="Also counted">
-          <Rows>
-            <CountRow
-              id="forecast-savings"
-              label="Savings accounts"
-              counted={countSavings}
-              onChange={setSavings}
-            />
-            <CountRow
-              id="forecast-crypto"
-              label="Crypto"
-              sub="It would grow and swing like the rest"
-              counted={countCrypto}
-              onChange={setCrypto}
-            />
-          </Rows>
-        </Card>
-        <FieldProblems problems={problemsOf(FIELDS.map(row))} />
-        <SaveRow form={form} />
-      </form>
-    </Sheet>
-  );
-}
-
-const FIELDS = Object.keys(START) as Field[];
-const fieldId = (field: Field) => `forecast-${field}`;
-
-interface CountRowProps {
-  id: string;
-  label: string;
-  sub?: string;
-  counted: boolean;
-  onChange: (counted: boolean) => void;
-}
-
-function CountRow({ counted, onChange, ...row }: CountRowProps) {
-  return (
-    <SelectRow
-      {...row}
-      value={counted ? 'yes' : 'no'}
-      options={['yes', 'no']}
-      name={(choice) => (choice === 'yes' ? 'Counted' : 'Left out')}
-      onChange={(choice) => onChange(choice === 'yes')}
+            ),
+            pounds('otherMonthly', 'Into the rest', lastYear(paid?.other, 'ISAs and others')),
+          ],
+        },
+      ]}
+      folded={{
+        label: 'Assumptions',
+        sub: 'State Pension, growth, tax and what counts',
+        cards: [
+          {
+            title: 'Pensions',
+            fields: [
+              pounds('statePension', 'State Pension', 'A year, in full unless you change it'),
+              age('statePensionAge', 'State Pension from age', String(usualStateAge ?? 68)),
+              age('pensionAge', 'Your pensions open at age'),
+            ],
+          },
+          {
+            title: 'Growth of investments',
+            fields: [
+              typed('growth', 'Above inflation', { sub: 'A year, before fees', unit: '%' }),
+              typed('swing', 'Swing in a year', {
+                sub: 'How far a usual year is from that',
+                unit: '%',
+              }),
+            ],
+          },
+          {
+            title: 'Tax, and what counts',
+            fields: [
+              choice({
+                id: 'forecast-tax',
+                label: 'Income Tax',
+                value: scottishTax ? 'scotland' : 'uk',
+                options: ['uk', 'scotland'],
+                name: (place) => TAX_PLACES[place],
+                onChange: (place) => setScottish(place === 'scotland'),
+              }),
+              counted('forecast-savings', 'Savings accounts', countSavings, setSavings),
+              counted(
+                'forecast-crypto',
+                'Crypto',
+                countCrypto,
+                setCrypto,
+                'It would grow and swing like the rest',
+              ),
+            ],
+          },
+        ],
+      }}
+      save={save}
+      clear={null}
+      changed={forecastChanged}
+      saved="Plan saved."
     />
   );
 }

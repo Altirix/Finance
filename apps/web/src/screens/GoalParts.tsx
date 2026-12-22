@@ -185,8 +185,7 @@ export function GoalSheet({ account, goal, ...sheet }: GoalSheetProps) {
     <FieldSheet
       {...sheet}
       title={goal === undefined ? 'New goal' : 'Goal'}
-      heading={account.name}
-      fields={fields}
+      cards={[{ title: account.name, fields }]}
       save={() =>
         api.setGoal(id, {
           name: name.trim(),

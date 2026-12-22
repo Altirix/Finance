@@ -45,7 +45,7 @@ it('goes from nothing to a plan', async () => {
   await user.type(screen.getByLabelText('Ready to pay in'), '2400');
   await user.type(screen.getByLabelText('Rate (AER)'), '400');
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  expect(screen.getByText('Enter a rate such as 6.25')).toBeVisible();
+  expect(screen.getByText(/Enter a rate such as 6.25/)).toBeVisible();
   await user.clear(screen.getByLabelText('Rate (AER)'));
   await user.type(screen.getByLabelText('Rate (AER)'), '4');
   await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -56,7 +56,7 @@ it('goes from nothing to a plan', async () => {
   await user.type(screen.getByLabelText('Most a month'), '200');
   await user.type(screen.getByLabelText('Least a month'), '300');
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  expect(screen.getByText('The least cannot be more than the most')).toBeVisible();
+  expect(screen.getByText(/The least cannot be more than the most/)).toBeVisible();
   await user.clear(screen.getByLabelText('Least a month'));
   await user.click(screen.getByRole('button', { name: 'Save' }));
 
