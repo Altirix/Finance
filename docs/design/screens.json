@@ -59,6 +59,16 @@
       "path": "/accounts/new"
     },
     {
+      "id": "values-new",
+      "name": "Update values",
+      "path": "/accounts/values/new"
+    },
+    {
+      "id": "paid",
+      "name": "Money in and out",
+      "path": "/accounts/paid"
+    },
+    {
       "id": "account",
       "name": "Account",
       "path": "/accounts/{Stocks ISA}",
@@ -77,6 +87,21 @@
       "id": "account-edit",
       "name": "Edit account",
       "path": "/accounts/{Stocks ISA}/edit"
+    },
+    {
+      "id": "transfer-new",
+      "name": "Record a transfer",
+      "path": "/accounts/{Stocks ISA}/transfer/new"
+    },
+    {
+      "id": "import",
+      "name": "Import files",
+      "path": "/accounts/{Fund account}/import"
+    },
+    {
+      "id": "prices",
+      "name": "Prices",
+      "path": "/accounts/{Fund account}/prices"
     },
     {
       "id": "holdings",
@@ -110,23 +135,45 @@
       }
     },
     {
+      "id": "allowances",
+      "name": "Allowances",
+      "path": "/allowances",
+      "heights": {
+        "phone": 2100,
+        "desktop": 1360
+      }
+    },
+    {
       "id": "more",
       "name": "More",
       "path": "/more"
+    },
+    {
+      "id": "connections",
+      "name": "Connections",
+      "path": "/more/connections"
+    },
+    {
+      "id": "connection-new",
+      "name": "New connection",
+      "path": "/more/connections/new",
+      "heights": {
+        "phone": 1200
+      }
+    },
+    {
+      "id": "connection",
+      "name": "Connection",
+      "path": "/more/connections/{Trading 212}"
+    },
+    {
+      "id": "connection-key",
+      "name": "Replace the key",
+      "path": "/more/connections/{Trading 212}/edit"
     }
   ],
   "withoutBoard": {
     "/": "Sends you to Accounts.",
-    "*": "Page not found, from Balance.",
-    "/accounts/values/new": "Its board comes with its desktop layout.",
-    "/accounts/paid": "Its board comes with its desktop layout.",
-    "/accounts/:accountId/import": "Its board comes with its desktop layout.",
-    "/accounts/:accountId/prices": "Its board comes with its desktop layout.",
-    "/accounts/:accountId/transfer/new": "Its board comes with its desktop layout.",
-    "/allowances": "Its board comes with its desktop layout.",
-    "/more/connections": "Its board comes with its desktop layout.",
-    "/more/connections/new": "Its board comes with its desktop layout.",
-    "/more/connections/:connectionId": "Its board comes with its desktop layout.",
-    "/more/connections/:connectionId/edit": "Its board comes with its desktop layout."
+    "*": "Page not found, from Balance."
   }
 }

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Replace the key, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--sheet">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <a
+                href="/more/connections/00000000-0000-4000-8000-000000000100"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Replace the key</h1>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <form novalidate="" class="stack">
+              <section class="card-section" aria-labelledby="steps">
+                <h2 id="steps" class="text-meta text-caps section-label">Make a view-only key</h2>
+                <div class="split-card">
+                  <ol class="key-steps">
+                    <li>
+                      In the Trading 212 app, switch to the account you want to add. The ISA and the
+                      Invest account each need their own key.
+                    </li>
+                    <li>Open the menu, then Settings, then API, and generate a key.</li>
+                    <li>
+                      Turn on account data, portfolio and every history permission. Leave everything
+                      that places orders off: Trading 212 does not tell Finance what a key can do,
+                      so Finance cannot check this for you.
+                    </li>
+                    <li>Copy both keys. The secret key is shown once.</li>
+                  </ol>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="key">
+                <h2 id="key" class="text-meta text-caps section-label">Key</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line details-card__row">
+                      <label class="split-line__name" for="credential-key">API key</label
+                      ><span class="details-card__field"
+                        ><input
+                          id="credential-key"
+                          class="details-card__input"
+                          autocomplete="off"
+                          autocapitalize="off"
+                          spellcheck="false"
+                          maxlength="500"
+                          placeholder="Paste it here"
+                          type="text"
+                          value=""
+                          name="credential-key"
+                      /></span>
+                    </li>
+                    <li class="split-line details-card__row">
+                      <label class="split-line__name" for="credential-secret">Secret key</label
+                      ><span class="details-card__field"
+                        ><input
+                          id="credential-secret"
+                          class="details-card__input"
+                          autocomplete="new-password"
+                          autocapitalize="off"
+                          spellcheck="false"
+                          maxlength="500"
+                          placeholder="Paste it here"
+                          type="password"
+                          value=""
+                          name="credential-secret"
+                      /></span>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <div class="form-actions">
+                <button type="submit" class="button button--block">Save the new key</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

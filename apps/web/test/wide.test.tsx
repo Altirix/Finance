@@ -100,6 +100,27 @@ describe('on a wide window', () => {
   });
 });
 
+describe('the tax screens on a wide window', () => {
+  it('puts the tax year and the interest beside the allowances', async () => {
+    installFakeApi();
+    widen();
+    open('/allowances');
+    const side = await screen.findByRole('complementary');
+    await within(side).findByRole('heading', { name: 'Tax year' });
+    expect(names(side)).toEqual(['Tax year', 'Taxable interest']);
+    expect(screen.getByRole('heading', { name: 'All ISAs' })).toBeInTheDocument();
+    expect(within(side).queryByRole('heading', { name: 'All ISAs' })).toBeNull();
+  });
+
+  it('puts the choice of account beside the money in and out', async () => {
+    addAccounts(installFakeApi());
+    widen();
+    open('/accounts/paid');
+    const side = await screen.findByRole('complementary');
+    expect(await within(side).findByRole('combobox', { name: /Account/ })).toBeInTheDocument();
+  });
+});
+
 describe('a panel on a wide window', () => {
   it('opens a form beside its page, and Close and Escape leave the page', async () => {
     addAccounts(installFakeApi());
@@ -120,11 +141,14 @@ describe('a panel on a wide window', () => {
     }
   });
 
-  it('is used for forms and the pages under More only', () => {
+  it('is used for forms, what an account manages and the pages under More only', () => {
     expect(pageBehind('/accounts/new')).toBe('/accounts');
     expect(pageBehind('/accounts/a1/edit')).toBe('/accounts/a1');
-    expect(pageBehind('/more/about')).toBe('/more');
-    for (const page of ['/accounts', '/accounts/a1', '/holdings/gains', '/more'])
+    expect(pageBehind('/accounts/values/new')).toBe('/accounts');
+    for (const part of ['transfer/new', 'import', 'prices'])
+      expect(pageBehind(`/accounts/a1/${part}`)).toBe('/accounts/a1');
+    expect(pageBehind('/more/connections/c1')).toBe('/more');
+    for (const page of ['/accounts', '/accounts/a1', '/accounts/paid', '/holdings/gains', '/more'])
       expect(pageBehind(page)).toBeNull();
   });
 });

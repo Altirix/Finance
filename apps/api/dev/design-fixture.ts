@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import type { BenchmarkAnswer } from '@finance/core';
+import type { Account, AccountPrices, BenchmarkAnswer, ConnectionList } from '@finance/core';
 import { drizzle } from 'drizzle-orm/pglite';
 import { createApp } from '../src/app';
 import { setPassword } from '../src/auth/owner';
@@ -34,6 +34,7 @@ const PATHS = [
   '/accounts/:account',
   '/accounts/:account/growth',
   '/accounts/:account/payments',
+  '/accounts/:account/prices',
   '/holdings/:holding',
 ];
 
@@ -96,6 +97,39 @@ for (const pattern of PATHS) {
 }
 // The sample has a year of index prices, as a server with a key has.
 (answers['/benchmark'] as BenchmarkAnswer).ready = true;
+// No provider is asked here: what one would have answered is made up.
+const accountNamed = (name: string) => {
+  const list = answers['/accounts'] as { accounts: Account[] };
+  const found = list.accounts.find((a) => a.name === name);
+  if (found === undefined) throw new Error(`The sample data has no "${name}"`);
+  return { id: found.id, name };
+};
+(answers['/connections'] as ConnectionList).connections = [
+  {
+    id: steady('c0000000-0000-4000-8000-000000000001'),
+    connector: 'trading212',
+    name: 'Trading 212',
+    accounts: [accountNamed('Stocks ISA')],
+    lastReadAt: `${DAY}T06:30:00Z`,
+    problem: null,
+    reading: false,
+  },
+  {
+    id: steady('c0000000-0000-4000-8000-000000000002'),
+    connector: 'kraken',
+    name: 'Kraken',
+    accounts: [accountNamed('Coins')],
+    lastReadAt: `${DAY}T06:30:00Z`,
+    problem: null,
+    reading: false,
+  },
+];
+const files = answers[`/accounts/${accountNamed('Fund account').id}/prices`] as AccountPrices;
+files.ready = true;
+for (const item of files.items) {
+  item.listing = 'EXWD.LSE';
+  item.latest = { date: DAY, price: '105.85', currency: 'GBP' };
+}
 await connections.stop();
 await client.close();
 

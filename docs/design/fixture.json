@@ -1472,7 +1472,36 @@
      ]
     }
    ],
-   "connections": []
+   "connections": [
+    {
+     "id": "00000000-0000-4000-8000-000000000100",
+     "connector": "trading212",
+     "name": "Trading 212",
+     "accounts": [
+      {
+       "id": "00000000-0000-4000-8000-000000000001",
+       "name": "Stocks ISA"
+      }
+     ],
+     "lastReadAt": "2026-12-15T06:30:00Z",
+     "problem": null,
+     "reading": false
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000101",
+     "connector": "kraken",
+     "name": "Kraken",
+     "accounts": [
+      {
+       "id": "00000000-0000-4000-8000-000000000006",
+       "name": "Coins"
+      }
+     ],
+     "lastReadAt": "2026-12-15T06:30:00Z",
+     "problem": null,
+     "reading": false
+    }
+   ]
   },
   "/accounts/00000000-0000-4000-8000-000000000001": {
    "account": {
@@ -2700,9 +2729,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000028",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2710,9 +2739,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000029",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2743,9 +2772,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000032",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2753,9 +2782,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000033",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2913,6 +2942,16 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000049",
+     "kind": "employer_contribution",
+     "date": "2024-11-10",
+     "amount": 288000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000050",
      "kind": "tax_relief",
      "date": "2024-11-10",
      "amount": 48000,
@@ -2922,20 +2961,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000050",
+     "id": "00000000-0000-4000-8000-000000000051",
      "kind": "contribution",
      "date": "2024-11-10",
      "amount": 192000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000051",
-     "kind": "employer_contribution",
-     "date": "2024-11-10",
-     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3087,6 +3116,62 @@
   },
   "/accounts/00000000-0000-4000-8000-000000000008/payments": {
    "payments": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000001/prices": {
+   "ready": false,
+   "items": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000010",
+     "name": "Example UK Shares ETF",
+     "listing": null,
+     "latest": null
+    },
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000009",
+     "name": "Example World ETF",
+     "listing": null,
+     "latest": null
+    }
+   ]
+  },
+  "/accounts/00000000-0000-4000-8000-000000000002/prices": {
+   "ready": false,
+   "items": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000003/prices": {
+   "ready": false,
+   "items": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000004/prices": {
+   "ready": false,
+   "items": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000005/prices": {
+   "ready": true,
+   "items": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000009",
+     "name": "Example World ETF",
+     "listing": "EXWD.LSE",
+     "latest": {
+      "date": "2026-12-15",
+      "price": "105.85",
+      "currency": "GBP"
+     }
+    }
+   ]
+  },
+  "/accounts/00000000-0000-4000-8000-000000000006/prices": {
+   "ready": false,
+   "items": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000007/prices": {
+   "ready": false,
+   "items": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000008/prices": {
+   "ready": false,
+   "items": []
   },
   "/holdings/00000000-0000-4000-8000-000000000009": {
    "name": "Example World ETF",
