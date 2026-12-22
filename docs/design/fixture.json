@@ -1532,10 +1532,10 @@
     },
     {
      "id": "snaptrade",
-     "name": "AJ Bell, Robinhood",
+     "name": "AJ Bell and others",
      "usualType": "general",
      "manyAccounts": true,
-     "untested": false,
+     "untested": true,
      "credentials": [
       {
        "key": "clientId",
@@ -1550,9 +1550,111 @@
      ],
      "steps": [
       "Make a free SnapTrade Personal account at dashboard.snaptrade.com, and turn on two-factor sign-in.",
-      "Connect AJ Bell and Robinhood there, for reading only. You sign in to them at SnapTrade, which then sees your holdings and transactions. Finance never gets those sign-ins.",
+      "Connect your brokers there, for reading only. It has AJ Bell, Hargreaves Lansdown, Vanguard UK, Interactive Brokers, eToro, DEGIRO, XTB, Robinhood and more; the list is at snaptrade.com/brokerage-integrations.",
+      "You sign in to the brokers at SnapTrade, which then sees your holdings and transactions. Finance never gets those sign-ins.",
       "Open dashboard.snaptrade.com/api-key and make a Personal API key.",
-      "Copy the client ID and the consumer key. Finance reads AJ Bell and Robinhood with them, and leaves out every other broker."
+      "Copy the client ID and the consumer key. Finance reads every broker you connected there, so leave out one that you connect here with its own key."
+     ]
+    },
+    {
+     "id": "interactivebrokers",
+     "name": "Interactive Brokers",
+     "usualType": "general",
+     "manyAccounts": true,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "queryId",
+       "label": "Query ID",
+       "secret": false
+      },
+      {
+       "key": "token",
+       "label": "Flex token",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "In the Interactive Brokers Client Portal, open Performance & Reports, Flex Queries, and make a new Activity Flex Query.",
+      "Add these sections with all their fields: Account Information, Net Asset Value (NAV) in Base, Open Positions (Summary), Trades (Executions) and Cash Transactions (Detail).",
+      "Choose the format XML, the period Last 365 Calendar Days, and No for \"Breakout by day\". Keep the date format yyyyMMdd and the time format HHmmss. Save it, and copy the Query ID.",
+      "On the same page, open Flex Web Service, turn it on and make a token. It can only fetch reports. It runs out after the time you choose, a year at most: make a new one then.",
+      "The reports go up to the last working day, and leave out investments that you moved in from another broker."
+     ]
+    },
+    {
+     "id": "etoro",
+     "name": "eToro",
+     "usualType": "general",
+     "manyAccounts": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "apiKey",
+       "label": "Public API key",
+       "secret": true
+      },
+      {
+       "key": "userKey",
+       "label": "User key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in to eToro and open Settings, Trading, API Key Management.",
+      "Press Create New Key. Choose the environment Real and the permission Read, and no other.",
+      "Enter the code that eToro sends to your phone, and copy both keys.",
+      "eToro does not list your deposits. Add what you paid in and took out by hand, or it counts as growth. Leveraged trades count in the value, but are not listed as holdings."
+     ]
+    },
+    {
+     "id": "alpaca",
+     "name": "Alpaca",
+     "usualType": "general",
+     "manyAccounts": false,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "key",
+       "label": "API key ID",
+       "secret": false
+      },
+      {
+       "key": "secret",
+       "label": "Secret key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in at app.alpaca.markets and choose your live account, not the paper one.",
+      "Make a new API key and choose Read only as its access.",
+      "Copy the key ID and the secret key now: Alpaca shows the secret once.",
+      "Alpaca does not tell Finance what a key can do, so check that it says Read only."
+     ]
+    },
+    {
+     "id": "tastytrade",
+     "name": "tastytrade",
+     "usualType": "general",
+     "manyAccounts": true,
+     "untested": true,
+     "credentials": [
+      {
+       "key": "secret",
+       "label": "Client secret",
+       "secret": true
+      },
+      {
+       "key": "refreshToken",
+       "label": "Refresh token",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in at my.tastytrade.com and open Manage, My Profile, API, OAuth Applications.",
+      "Make a new OAuth client with the scope read, and nothing else. Any address of your own does as the redirect. Copy the client secret: it is shown once.",
+      "Press Manage beside the new client, then Create Grant, and copy the refresh token.",
+      "Finance only ever asks for reading, whatever the grant allows. Options and futures count in the value, but are not listed as holdings."
      ]
     },
     {
@@ -2980,9 +3082,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000034",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2990,9 +3092,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000035",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3023,9 +3125,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000038",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3033,9 +3135,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000039",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3053,16 +3155,6 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000041",
-     "kind": "employer_contribution",
-     "date": "2026-10-01",
-     "amount": 24000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000042",
      "kind": "contribution",
      "date": "2026-10-01",
      "amount": 16000,
@@ -3072,10 +3164,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000043",
+     "id": "00000000-0000-4000-8000-000000000042",
      "kind": "tax_relief",
      "date": "2026-10-01",
      "amount": 4000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000043",
+     "kind": "employer_contribution",
+     "date": "2026-10-01",
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3173,9 +3275,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000053",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2025-10-11",
-     "amount": 192000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3183,9 +3285,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000054",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2025-10-11",
-     "amount": 48000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,

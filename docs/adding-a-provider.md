@@ -32,13 +32,26 @@ There are two kinds:
 
 ## SnapTrade
 
-[`snaptrade.ts`](../apps/api/src/providers/snaptrade.ts) reads AJ Bell and Robinhood, which have no API for their customers, through [SnapTrade](https://docs.snaptrade.com). The person signs in to the brokers there, and gives Finance a Personal API key.
+[`snaptrade.ts`](../apps/api/src/providers/snaptrade.ts) reads every broker that the person connects at [SnapTrade](https://docs.snaptrade.com). Most have no API for their customers. The person signs in to the brokers there, and gives Finance a Personal API key.
 
 - **Several accounts, one key** (`manyAccounts`). Each keeps the broker's name and is added on the first read. The daily read adds none, so a deleted account stays away; "Add new accounts" does.
-- **A signed-out broker** gives an account with `problem: 'sign_in_again'` and no data. The other accounts are read as usual.
+- **A signed-out broker** gives an account with `problem: 'sign_in_again'` and no data, and one where SnapTrade could trade gives `key_too_powerful`. The other accounts are read as usual.
 - **In pounds.** Dollars are turned into pounds with Kraken's public price, of now for a value and of the moment for an order. What a holding in dollars cost is left unknown, and is worked out from the orders.
 - **No ISIN.** A fund that you also hold at another provider shows as two instruments, and HMRC's matching treats them apart.
-- **Another broker** of SnapTrade is a line in `BROKERS` and one in `INSTITUTIONS`.
+- **Any broker** is read. One that is not in `BROKERS` is at "Bank or other", with the broker's name in the account's name. To give it its own name, add a line in `BROKERS` and one in `INSTITUTIONS`.
+
+## Interactive Brokers
+
+[`interactivebrokers.ts`](../apps/api/src/providers/interactivebrokers.ts) reads a report (Flex Query) that the person sets up. `readNow` reads the report's own period with its orders and payments, a year at most; `readHistory` goes back a year at a time, once. The account stays in its base currency, because every row gives its rate. Investments moved in from another broker are not read.
+
+## Looked at and left out
+
+- **Capital.com, Tradier:** a key of your own can always trade. Neither has one that only reads.
+- **IG:** you sign in with the user name and password you trade with, and its guide names no key that only reads.
+- **Saxo:** a sign-in ends after about 40 minutes unless it is renewed, so a daily read would need a new one each day.
+- **Questrade, Zerodha, Upstox, TradeStation:** through SnapTrade.
+- **InvestEngine, Lightyear, Freetrade:** no public API. Freetrade and InvestEngine have files.
+- **Hargreaves Lansdown, Vanguard UK:** through SnapTrade. Their files do not name an investment by an id, so they are not read.
 
 ## Banks
 

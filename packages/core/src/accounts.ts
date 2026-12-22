@@ -47,13 +47,22 @@ export const hasTaxableInterest = (type: AccountType): boolean => TAXED.has(type
 
 /**
  * Who holds the money. This is not the connector that reads it: SnapTrade, for example, is a
- * connector that reads accounts held at AJ Bell and Robinhood.
+ * connector that reads accounts held at AJ Bell, Robinhood and many others.
  */
 export const INSTITUTIONS = {
   trading212: { name: 'Trading 212', usualType: 'isa_stocks' },
   ajbell: { name: 'AJ Bell', usualType: 'isa_stocks' },
   investengine: { name: 'InvestEngine', usualType: 'isa_stocks' },
   robinhood: { name: 'Robinhood', usualType: 'general' },
+  freetrade: { name: 'Freetrade', usualType: 'isa_stocks' },
+  hargreaveslansdown: { name: 'Hargreaves Lansdown', usualType: 'isa_stocks' },
+  vanguarduk: { name: 'Vanguard UK', usualType: 'isa_stocks' },
+  interactivebrokers: { name: 'Interactive Brokers', usualType: 'general' },
+  etoro: { name: 'eToro', usualType: 'general' },
+  degiro: { name: 'DEGIRO', usualType: 'general' },
+  xtb: { name: 'XTB', usualType: 'general' },
+  alpaca: { name: 'Alpaca', usualType: 'general' },
+  tastytrade: { name: 'tastytrade', usualType: 'general' },
   legalandgeneral: { name: 'Legal & General', usualType: 'pension_workplace' },
   mercer: { name: 'Mercer (Aviva)', usualType: 'pension_workplace' },
   kraken: { name: 'Kraken', usualType: 'crypto' },
