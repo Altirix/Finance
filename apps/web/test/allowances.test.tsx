@@ -244,6 +244,7 @@ describe('dividends and capital gains', () => {
   const holding = (sales: ReturnType<typeof sale>[], unknown: SalesOfHolding['unknown'] = []) => ({
     instrumentId: FUND,
     name: 'Example World ETF',
+    instrumentKind: 'etf' as const,
     sales,
     unknown,
   });
@@ -256,8 +257,8 @@ describe('dividends and capital gains', () => {
     const { state, add } = installFakeApi();
     const paid = { kind: 'dividend' as const, date: day };
     state.dividends = [
-      { ...paid, accountId: add(GENERAL), amount: 70_000 },
-      { ...paid, accountId: add(LIFETIME), amount: 9_900 },
+      { ...paid, accountId: add(GENERAL), amount: 70_000, payer: null },
+      { ...paid, accountId: add(LIFETIME), amount: 9_900, payer: null },
     ];
     const user = open('/allowances');
     const region = await screen.findByRole('region', { name: 'Taxable dividends' });
@@ -320,6 +321,60 @@ describe('dividends and capital gains', () => {
     await user.clear(screen.getByLabelText('Unused losses'));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await vi.waitFor(() => expect(state.earlierLosses.has(thisYear)).toBe(false));
+  });
+
+  it('puts a finished year in the words of a tax return', async () => {
+    const { state, add, pay } = installFakeApi();
+    const last = taxYearStart(thisYear - 1);
+    pay(add({ ...GENERAL, name: 'Rainy day', type: 'savings' }), {
+      kind: 'interest',
+      amount: 62_000,
+      date: last,
+    });
+    const paid = { kind: 'dividend' as const, date: last, accountId: add(GENERAL) };
+    const example = { kind: 'share' as const, isin: 'GB0000000001' };
+    state.dividends = [
+      { ...paid, amount: 70_000, payer: { name: 'Example Bank', ...example } },
+      { ...paid, amount: 5_000, payer: { name: 'Example Foods', ...example } },
+      { ...paid, amount: 1_100, payer: null },
+    ];
+    const coin = { ...holding([sale(50_000, 60_000, last)]), instrumentKind: 'crypto' as const };
+    state.sales = [
+      holding([sale(900_000, 400_000, last)]),
+      coin,
+      holding([], [{ side: 'sell', date: last, quantity: '3', total: 5_000 }]),
+    ];
+    state.otherSellers = 1;
+    const user = open(`/allowances?year=${thisYear - 1}`);
+    await user.click(await screen.findByRole('link', { name: /Tax return figures/ }));
+
+    expect(await screen.findByRole('region', { name: 'Interest' })).toHaveTextContent(
+      /Untaxed UK interestRainy day£.620\.00/,
+    );
+    const dividends = screen.getByRole('region', { name: 'Dividends' });
+    expect(dividends).toHaveTextContent(/UK companiesExample Bank and Example Foods£.750\.00/);
+    expect(dividends).toHaveTextContent(/Dividends to place yourself£.11\.00/);
+    expect(screen.getByRole('region', { name: 'Listed shares and securities' })).toHaveTextContent(
+      /disposals1Disposal proceeds£.9,000\.00Allowable costs£.4,000\.00.*losses£.5,000\.00/,
+    );
+    expect(screen.getByRole('region', { name: 'Cryptoassets' })).toHaveTextContent(
+      /Losses in the year£.100\.00/,
+    );
+    expect(screen.getByText(/Without 1 sale of unknown cost/)).toBeVisible();
+    expect(screen.getByText(/Accounts in another currency are not counted/)).toBeVisible();
+    expect(screen.queryByText(/can still change/)).toBeNull();
+
+    await user.click(screen.getByRole('link', { name: /Capital gains report/ }));
+    expect(await screen.findByRole('region', { name: /Sales/ })).toBeVisible();
+    expect(screen.getByLabelText('Year')).toHaveTextContent(taxYearName(thisYear - 1));
+  });
+
+  it('gives noughts for a year with nothing in it, and says when it is not over', async () => {
+    installFakeApi();
+    open('/allowances/return');
+    expect(await screen.findByText(/can still change/)).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Dividends' })).toHaveTextContent(/£.0\.00/);
+    expect(screen.getByRole('region', { name: 'Capital gains' })).toHaveTextContent(/Gains£.0\.00/);
   });
 
   it('says so when nothing was sold', async () => {

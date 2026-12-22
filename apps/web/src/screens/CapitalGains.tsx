@@ -17,7 +17,6 @@ import { Loaded } from '../components/Loaded';
 import { Meter } from '../components/Meter';
 import { amountToInputText } from '../components/money';
 import { Figure } from '../components/MoneyRow';
-import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
@@ -26,7 +25,7 @@ import { TaxYearCard } from '../components/TaxYearCard';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { readAmount } from './amount-text';
-import { GainValue, unknownText } from './GainParts';
+import { GainValue, MustReport, unknownText } from './GainParts';
 
 type Report = AllowanceAnswer['capitalGains'];
 
@@ -64,7 +63,7 @@ function ReportView({ answer, onYear, onSaved }: ReportViewProps) {
         </TaxYearCard>
         <TaxCard report={report} onEdit={() => setEditing(true)} />
       </Beside>
-      <MustReport report={report} />
+      <MustReport reason={report.mustReport} />
       <OtherCurrency count={report.notCounted}>but what they sold can be taxed too</OtherCurrency>
       <Card id="year-gains" title="Gains and losses">
         <Rows>
@@ -142,18 +141,6 @@ function TaxCard({ report, onEdit }: { report: Report; onEdit: () => void }) {
         <PoundsRow label="Losses left for later years" amount={carriedForward} />
       </Rows>
     </Card>
-  );
-}
-
-function MustReport({ report }: { report: Report }) {
-  if (report.mustReport === null) return null;
-  return (
-    <Notice tone="warning">
-      You may have to report this year to HMRC, even if no tax is due:{' '}
-      {report.mustReport === 'gains'
-        ? 'your gains before losses are above the tax-free amount.'
-        : 'you sold for more than the reporting limit.'}
-    </Notice>
   );
 }
 

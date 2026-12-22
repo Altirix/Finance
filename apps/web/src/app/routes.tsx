@@ -24,6 +24,7 @@ import { Prices } from '../screens/Prices';
 import { RegularSavers } from '../screens/RegularSavers';
 import { Spending } from '../screens/Spending';
 import { SpendingRules } from '../screens/SpendingRules';
+import { TaxReturn } from '../screens/TaxReturn';
 import { TransferForm } from '../screens/TransferForm';
 import { ValuesForm } from '../screens/ValuesForm';
 import { SignedInOnly } from './App';
@@ -60,6 +61,7 @@ export const routes: RouteObject[] = [
           { path: '/overview/benchmark', element: <Benchmark /> },
           { path: '/allowances', element: <Allowances /> },
           { path: '/allowances/gains', element: <CapitalGains /> },
+          { path: '/allowances/return', element: <TaxReturn /> },
           { path: '/more', element: <More /> },
           { path: '/more/connections', element: <Connections /> },
           { path: '/more/connections/new', element: <ConnectionForm /> },

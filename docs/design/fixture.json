@@ -2079,7 +2079,8 @@
       "proceeds": 126000,
       "cost": 180000,
       "instrumentId": "00000000-0000-4000-8000-000000000014",
-      "name": "Example Energy ETF"
+      "name": "Example Energy ETF",
+      "instrumentKind": "etf"
      },
      {
       "date": "2026-10-16",
@@ -2087,7 +2088,8 @@
       "proceeds": 684000,
       "cost": 300000,
       "instrumentId": "00000000-0000-4000-8000-000000000015",
-      "name": "Example Tech ETF"
+      "name": "Example Tech ETF",
+      "instrumentKind": "etf"
      },
      {
       "date": "2026-09-06",
@@ -2095,7 +2097,8 @@
       "proceeds": 247500,
       "cost": 239500,
       "instrumentId": "00000000-0000-4000-8000-000000000012",
-      "name": "Example World ETF"
+      "name": "Example World ETF",
+      "instrumentKind": "etf"
      }
     ],
     "unknownSales": [],
@@ -2126,6 +2129,27 @@
     },
     "mustReport": "gains",
     "notCounted": 0
+   },
+   "taxReturn": {
+    "dividends": [
+     {
+      "place": "foreign",
+      "amount": 62000,
+      "payers": [
+       "Example World ETF"
+      ]
+     }
+    ],
+    "gains": [
+     {
+      "place": "listed",
+      "disposals": 3,
+      "proceeds": 1057500,
+      "costs": 719500,
+      "gains": 392000,
+      "losses": 54000
+     }
+    ]
    }
   },
   "/connections": {
@@ -3136,23 +3160,23 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000026",
-     "accountId": "00000000-0000-4000-8000-000000000007",
-     "accountName": "Rainy day savings",
-     "date": "2026-12-08",
-     "amount": 20000,
-     "payee": "Transfer",
-     "detail": "Everyday",
-     "category": "transfer",
-     "sortedBy": "pair"
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000027",
      "accountId": "00000000-0000-4000-8000-000000000008",
      "accountName": "Everyday",
      "date": "2026-12-08",
      "amount": -20000,
      "payee": "Transfer",
      "detail": "Rainy day savings",
+     "category": "transfer",
+     "sortedBy": "pair"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "accountId": "00000000-0000-4000-8000-000000000007",
+     "accountName": "Rainy day savings",
+     "date": "2026-12-08",
+     "amount": 20000,
+     "payee": "Transfer",
+     "detail": "Everyday",
      "category": "transfer",
      "sortedBy": "pair"
     },
@@ -3333,17 +3357,17 @@
    ],
    "found": [
     {
-     "accountId": "00000000-0000-4000-8000-000000000007",
+     "accountId": "00000000-0000-4000-8000-000000000008",
      "name": "Transfer",
-     "amount": 20000,
+     "amount": -20000,
      "every": "month",
      "startsOn": "2027-01-08",
      "text": "Transfer"
     },
     {
-     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountId": "00000000-0000-4000-8000-000000000007",
      "name": "Transfer",
-     "amount": -20000,
+     "amount": 20000,
      "every": "month",
      "startsOn": "2027-01-08",
      "text": "Transfer"
@@ -4979,9 +5003,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4999,9 +5023,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000059",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5022,9 +5046,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000061",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5042,9 +5066,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000063",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5052,9 +5076,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000064",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-01",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5062,9 +5086,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000065",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-01",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5162,9 +5186,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000075",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2025-10-11",
-     "amount": 288000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5172,9 +5196,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000076",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2025-10-11",
-     "amount": 48000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5182,18 +5206,8 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000077",
-     "kind": "contribution",
-     "date": "2025-10-11",
-     "amount": 192000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000078",
      "kind": "tax_relief",
-     "date": "2024-11-10",
+     "date": "2025-10-11",
      "amount": 48000,
      "note": null,
      "source": "manual",
@@ -5201,7 +5215,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000079",
+     "id": "00000000-0000-4000-8000-000000000078",
      "kind": "employer_contribution",
      "date": "2024-11-10",
      "amount": 288000,
@@ -5211,10 +5225,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000080",
+     "id": "00000000-0000-4000-8000-000000000079",
      "kind": "contribution",
      "date": "2024-11-10",
      "amount": 192000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000080",
+     "kind": "tax_relief",
+     "date": "2024-11-10",
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,

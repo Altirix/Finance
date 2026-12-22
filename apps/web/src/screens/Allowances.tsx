@@ -75,6 +75,13 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
       <Beside>
         <TaxYearCard year={year} years={years} onChange={onYear}>
           <TaxBandRow key={year} year={year} band={answer.interest.band} />
+          <li>
+            <NavRow
+              to={shownYearPath('/allowances/return', year)}
+              Icon={null}
+              label="Tax return figures"
+            />
+          </li>
         </TaxYearCard>
       </Beside>
       {summary.limitsKnown ? null : (

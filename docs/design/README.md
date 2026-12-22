@@ -504,6 +504,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/capital-gains.desktop.dark.board.webp" width="420" alt="Capital gains report, desktop, dark: board"></td><td><img src="pictures/capital-gains.desktop.dark.app.webp" width="420" alt="Capital gains report, desktop, dark: app"></td></tr>
 </table>
 
+## Tax return figures
+
+`/allowances/return`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-return.phone.light.board.webp" width="240" alt="Tax return figures, phone, light: board"></td><td><img src="pictures/tax-return.phone.light.app.webp" width="240" alt="Tax return figures, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-return.phone.dark.board.webp" width="240" alt="Tax return figures, phone, dark: board"></td><td><img src="pictures/tax-return.phone.dark.app.webp" width="240" alt="Tax return figures, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-return.desktop.light.board.webp" width="420" alt="Tax return figures, desktop, light: board"></td><td><img src="pictures/tax-return.desktop.light.app.webp" width="420" alt="Tax return figures, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-return.desktop.dark.board.webp" width="420" alt="Tax return figures, desktop, dark: board"></td><td><img src="pictures/tax-return.desktop.dark.app.webp" width="420" alt="Tax return figures, desktop, dark: app"></td></tr>
+</table>
+
 ## More
 
 `/more`

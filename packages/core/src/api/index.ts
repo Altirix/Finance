@@ -13,6 +13,7 @@ import { MAX_MINOR_AMOUNT } from '../money/limits';
 import { MIX_PARTS } from '../mix';
 import { SECTOR_IDS, STAND_IN_IDS } from '../overlap';
 import { SORTED_BY, SPENDING_CATEGORIES } from '../spending';
+import { DIVIDEND_PLACES, GAIN_PLACES } from '../tax-return';
 
 /*
  * The JSON of the HTTP API, read by both sides: the API checks requests with these schemas and
@@ -641,6 +642,26 @@ export const AllowanceAnswer = z.object({
   }),
   dividends: Income.extend({ allowance: AllowanceAmounts, tax: TaxEstimated }),
   capitalGains: CapitalGains,
+  /** The same dividends and sales, split as a tax return asks for them (tax-return.ts). */
+  taxReturn: z.object({
+    dividends: z.array(
+      z.object({
+        place: z.enum(DIVIDEND_PLACES),
+        amount: MinorAmount,
+        payers: z.array(z.string()),
+      }),
+    ),
+    gains: z.array(
+      z.object({
+        place: z.enum(GAIN_PLACES),
+        disposals: z.int(),
+        proceeds: MinorAmount,
+        costs: MinorAmount,
+        gains: MinorAmount,
+        losses: MinorAmount,
+      }),
+    ),
+  }),
 });
 export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;
 /** What a file import did, or would do when it is only a preview. */

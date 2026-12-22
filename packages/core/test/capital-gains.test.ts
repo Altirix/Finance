@@ -14,6 +14,7 @@ const holding = (
 ): SalesOfHolding => ({
   instrumentId: name,
   name,
+  instrumentKind: 'etf',
   sales: sales.map(([date, gain, proceeds = 2_000_000]) => ({
     date,
     quantity: '1',

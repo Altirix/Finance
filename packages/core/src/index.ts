@@ -30,3 +30,4 @@ export * from './savers';
 export * from './shares';
 export * from './spending';
 export * from './tax-estimate';
+export * from './tax-return';

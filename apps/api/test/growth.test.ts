@@ -292,6 +292,31 @@ describe('dividends and capital gains against their allowances', () => {
       notCounted: 0,
     });
     expect((await allowances(2025)).capitalGains.sales).toEqual([]);
+    expect((await allowances(2025)).taxReturn).toEqual({ dividends: [], gains: [] });
+  });
+
+  it('splits them as a tax return asks', async () => {
+    const accountId = await add({ type: 'general' });
+    const coin = { ...OTHER, kind: 'crypto' as const, name: 'Examplecoin', symbol: 'EXA' };
+    await record(accountId, {
+      orders: [
+        buy,
+        sell({ total: 450_000 }),
+        { ...buy, ref: 'coin', instrument: coin },
+        sell({ ref: 'coin sale', instrument: coin, total: 40_000 }),
+      ],
+      cashFlows: [dividend, { ...dividend, ref: 'none', amount: 700, instrument: null }],
+    });
+    expect((await allowances(2026)).taxReturn).toMatchObject({
+      dividends: [
+        { place: 'fund', amount: 60_000, payers: [FUND.name] },
+        { place: 'unknown', amount: 700, payers: [] },
+      ],
+      gains: [
+        { place: 'listed', disposals: 1, proceeds: 450_000, costs: 50_000, gains: 400_000 },
+        { place: 'crypto', disposals: 1, losses: 10_000 },
+      ],
+    });
   });
 
   it('opens the year of an old sale and carries its loss on until the person corrects it', async () => {

@@ -1,7 +1,8 @@
-import type { YearGains } from '@finance/core';
+import type { AllowanceAnswer, YearGains } from '@finance/core';
 import type { ReactNode } from 'react';
 import { Card, Row, Rows } from '../components/Card';
 import { Figure, MoneyRow } from '../components/MoneyRow';
+import { Notice } from '../components/Notice';
 import { plural } from '../components/words';
 import { Change } from './GrowthParts';
 
@@ -21,6 +22,19 @@ export const unknownText = (sums: Pick<Sums, 'unknownSales'>): string | undefine
   sums.unknownSales === 0
     ? undefined
     : `Without ${plural(sums.unknownSales, 'sale')} of unknown cost`;
+
+/** Says that HMRC may want to hear about the year's sales, and why. */
+export function MustReport({ reason }: { reason: AllowanceAnswer['capitalGains']['mustReport'] }) {
+  if (reason === null) return null;
+  return (
+    <Notice tone="warning">
+      You may have to report this year to HMRC, even if no tax is due:{' '}
+      {reason === 'gains'
+        ? 'your gains before losses are above the tax-free amount.'
+        : 'you sold for more than the reporting limit.'}
+    </Notice>
+  );
+}
 
 interface GainSplitProps {
   id: string;

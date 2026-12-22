@@ -64,4 +64,15 @@ The sums are in [`packages/core/src/capital-gains.ts`](../packages/core/src/capi
 - Fees are in the cost of a purchase and taken off what a sale brought in. A tax return wants them as costs, which gives the same gain.
 - UK government bonds and most sterling company bonds are free of this tax. The app cannot tell them apart, so it counts them.
 
+## Tax return figures
+
+The screen shows one tax year in the words of the Self Assessment return, to copy from. The split is in [`packages/core/src/tax-return.ts`](../packages/core/src/tax-return.ts); the sums are the ones above.
+
+- **Interest** is all "untaxed UK interest". Each account is taken to be in the UK.
+- **Dividends** are placed by the first two letters of the ISIN, the country of registration, and the kind of holding. `GB` shares are dividends from UK companies, `GB` funds are [other dividends](https://assets.publishing.service.gov.uk/media/6a9ea8a5df4246cf45e469e0/SA150_Notes_2026.pdf), and every other country is foreign. Many ETFs are Irish, so theirs are foreign. With no ISIN the person places it.
+- The app cannot tell an investment trust (other dividends) from a company, or a bond fund's interest from a dividend. The screen says so.
+- **Sales** are [listed shares and securities](https://assets.publishing.service.gov.uk/media/6a02e5df4fb0713aa63ea77c/SA108-Notes-2026.pdf), which includes funds. Crypto has [its own part since 2024-25](https://www.icaew.com/insights/tax-news/2025/oct-2025/cgt-tips-for-202425-tax-returns); before, it was other property. The app does not know which shares are unlisted, such as those on AIM.
+- **A disposal** is all sales of one holding on a day.
+- Box numbers are not shown, because they change between years.
+
 Checked on 22 December 2026: [dividend rates](https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past), [capital gains rates and tax-free amounts](https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances). The Autumn Budget 2026 changed neither for these accounts.

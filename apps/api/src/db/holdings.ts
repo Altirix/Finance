@@ -145,7 +145,7 @@ async function collectHoldings(db: Database, currency: string, instrumentId?: st
     found.size === 0
       ? []
       : await db
-          .select({ id: instruments.id, name: instruments.name })
+          .select({ id: instruments.id, name: instruments.name, kind: instruments.kind })
           .from(instruments)
           .where(inArray(instruments.id, [...found.keys()]))
           .orderBy(asc(instruments.name), asc(instruments.id));
@@ -183,10 +183,11 @@ export async function readGains(
 /** The sales of every holding in one currency that capital gains tax looks at. */
 export async function readTaxableSales(db: Database, currency: string): Promise<SalesOfHolding[]> {
   const { holdings: found } = await collectHoldings(db, currency);
-  return found.map(({ id, name, parts }) => ({
+  return found.map(({ id, name, kind, parts }) => ({
     ...taxableSales(parts),
     instrumentId: id,
     name,
+    instrumentKind: kind,
   }));
 }
 
