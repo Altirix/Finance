@@ -15,6 +15,7 @@ import { Card, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
 import { cleanAmountText } from '../components/money';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
@@ -27,12 +28,13 @@ const ELSEWHERE = 'elsewhere';
 
 /** Records a move of money between providers, which is neither growth nor a new payment. */
 export function TransferForm() {
+  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const accounts = useQuery(accountsQuery);
   const account = accounts.data?.find((a) => a.id === accountId);
   if (accounts.data !== undefined && account === undefined) return <NotFound />;
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Transfer" backTo={`/accounts/${accountId}`} />
       {accounts.data !== undefined && account !== undefined ? (
         <Form account={account} accounts={accounts.data} />
