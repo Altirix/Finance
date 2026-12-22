@@ -3,7 +3,7 @@
  "answers": {
   "/session": {
    "signedIn": true,
-   "ready": true
+   "provider": "Kanidm"
   },
   "/accounts": {
    "accounts": [

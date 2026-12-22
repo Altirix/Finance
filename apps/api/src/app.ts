@@ -3,6 +3,8 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { hasSession } from './auth/sessions';
+import type { SsoClient } from './auth/sso-client';
+import type { SsoConfig } from './auth/sso-config';
 import type { Connections } from './connections/service';
 import type { Database } from './db/client';
 import { readTotalGrowth } from './db/growth';
@@ -32,6 +34,8 @@ export interface AppDeps {
   publicOrigin: string;
   /** The app is on https, so its cookie is sent on https only. */
   secure: boolean;
+  /** The only way in. */
+  sso: Pick<SsoConfig, 'name' | 'sessionDays'> & { client: SsoClient };
   trustedProxyHops: number;
 }
 

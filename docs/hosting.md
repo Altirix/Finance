@@ -1,6 +1,6 @@
 # Hosting
 
-[README.md](../README.md#run-it-on-a-server) says what the API needs. This page adds the web server, backups and updates.
+[README.md](../README.md#run-it-on-a-server) says what the API needs, and [how people sign in](../README.md#sign-in). This page adds the web server, backups and updates.
 
 On NixOS, [Altirix/nix-packages](https://github.com/Altirix/nix-packages/tree/main/finance) does all of this: `services.finance` runs the API, Postgres and Caddy, and backs up the database every night.
 
@@ -14,7 +14,7 @@ finance.example.org {
 }
 ```
 
-With another proxy in front of Caddy, name that proxy, or everyone shares one limit on failed sign-ins. Also set `TRUSTED_PROXY_HOPS=2` for the API:
+With another proxy in front of Caddy, name that proxy, or everyone shares one limit on sign-ins. Also set `TRUSTED_PROXY_HOPS=2` for the API:
 
 ```
 http://finance.example.org {
@@ -34,7 +34,7 @@ The proxy in front must serve https and put the address of the browser in `X-For
 | ------------ | --------------------------------------- | --------------------------------------------- |
 | For          | A spreadsheet, or moving to another app | Getting this app back after a problem         |
 | Holds        | Your data as CSV files                  | The whole database                            |
-| Leaves out   | The password and the provider keys      | `CREDENTIALS_KEY`, which is not in a database |
+| Leaves out   | The provider keys                       | `CREDENTIALS_KEY`, which is not in a database |
 | Can go back? | No                                      | Yes                                           |
 
 In the export, money is in the currency of the account and an empty cell means unknown. Text that a spreadsheet would run as a formula starts with an apostrophe.

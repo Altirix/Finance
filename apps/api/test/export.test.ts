@@ -2,7 +2,6 @@ import { getTableName, is } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, it } from 'vitest';
-import { setPassword } from '../src/auth/owner';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { recordAccountData } from '../src/db/record';
@@ -20,7 +19,7 @@ const FUND: ProviderInstrument = {
 };
 
 /** Tables that hold nothing of the person's own that another program could use. */
-const LEFT_OUT = ['owner', 'sessions', 'price_listings', 'instrument_aliases'];
+const LEFT_OUT = ['sessions', 'price_listings', 'instrument_aliases'];
 const EXPORTED = [
   'connections',
   'accounts',
@@ -39,7 +38,6 @@ const EXPORTED = [
 async function fill(db: Database): Promise<{ isa: string; saver: string }> {
   const isa = await createAccount(db, SAMPLE_ACCOUNT);
   const saver = await createAccount(db, { ...SAMPLE_ACCOUNT, name: 'Saver', type: 'isa_cash' });
-  await setPassword(db, 'a password for tests');
   await recordAccountData(
     db,
     { accountId: isa, provider: 'sample', source: 'file' },
@@ -147,8 +145,6 @@ it('gives everything in CSV files, and no secret', async () => {
 
   const everything = JSON.stringify(files);
   expect(everything).not.toContain('sealed-key');
-  const [owner] = await db.select().from(schema.owner);
-  expect(everything).not.toContain(owner!.passwordHash);
 });
 
 it('says in this test what happens to every table', () => {

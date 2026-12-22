@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { readPasswordHash } from './auth/owner';
+import { createSsoClient } from './auth/sso-client';
 import { loadConfig } from './config';
 import { startDailyUpdate } from './connections/daily';
 import { createConnections } from './connections/service';
@@ -17,9 +17,6 @@ async function main(): Promise<void> {
   // Without a listener, a connection the database drops while idle would end the process.
   pool.on('error', () => log('warn', 'a database connection was lost'));
   await runMigrations(pool, log);
-  if ((await readPasswordHash(db)) === null) {
-    log('warn', 'no password is set, so nobody can sign in: run the set-password command');
-  }
   if (config.credentialsKey === null) {
     log('warn', 'CREDENTIALS_KEY is not set, so no provider can be connected');
   }
@@ -37,6 +34,7 @@ async function main(): Promise<void> {
     now,
     prices,
     publicOrigin: config.publicOrigin,
+    sso: { ...config.sso, client: createSsoClient(config.sso, config.publicOrigin) },
     trustedProxyHops: config.trustedProxyHops,
   });
   const closeAll = async () => {

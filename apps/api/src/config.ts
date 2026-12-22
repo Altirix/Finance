@@ -1,3 +1,4 @@
+import { readSsoConfig, type SsoConfig } from './auth/sso-config';
 import {
   checkPlaceholders,
   envReader,
@@ -72,6 +73,8 @@ export interface ApiConfig {
   trustedProxyHops: number;
   /** Encrypts the keys of connections before they are stored. */
   credentialsKey: Buffer | null;
+  /** Who signs the person in. */
+  sso: SsoConfig;
 }
 
 /** Reads and checks the settings. Throws ConfigError that lists every problem. */
@@ -87,6 +90,7 @@ export function loadConfig(env: Env): ApiConfig {
     eodhdKey: get('EODHD_API_KEY') ?? null,
     trustedProxyHops: readInt(get, issues, 'TRUSTED_PROXY_HOPS', 1, 0, 5) ?? 0,
     credentialsKey: readCredentialsKey(get, issues),
+    sso: readSsoConfig(get, issues),
   };
   if (issues.length > 0) throw new ConfigError(issues);
   return config;

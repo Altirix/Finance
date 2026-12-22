@@ -84,7 +84,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('a sheet keeps the focus, and Escape gives it back', async ({ signedIn: page }) => {
   await page.getByRole('link', { name: /Stocks ISA/ }).click();
-  const opener = page.getByRole('button', { name: 'Update value' });
+  const opener = page.getByRole('button', { name: 'Update value', exact: true });
   await opener.focus();
   await page.keyboard.press('Enter');
   const sheet = page.getByRole('dialog');

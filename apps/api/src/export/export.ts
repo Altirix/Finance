@@ -27,7 +27,7 @@ import { amount, csvFile, quantity } from './csv';
 
 /*
  * Everything the person put in or that was read for them, as CSV files in one zip. What it leaves
- * out is only of use to this app: the password, sessions, provider keys, and where prices are found
+ * out is only of use to this app: sessions, provider keys, and where prices are found
  * (test/export.test.ts lists the tables). docs/hosting.md says how it differs from a backup.
  */
 

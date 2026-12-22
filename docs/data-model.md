@@ -14,8 +14,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 
 | Table                | One row is                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------- |
-| `owner`              | The one person who signs in. There is only ever one row.                                      |
-| `sessions`           | A signed-in browser. Only a hash of its cookie is kept.                                       |
+| `sessions`           | A signed-in browser. Only a hash of its cookie is kept, and nothing about the person.         |
 | `connections`        | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).                |
 | `accounts`           | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...).      |
 | `instruments`        | A fund, share or coin, shared by all accounts that hold it.                                   |
