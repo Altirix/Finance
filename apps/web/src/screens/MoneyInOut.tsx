@@ -14,6 +14,7 @@ import { paidQuery } from '../api/queries';
 import { inBackground } from '../app/background';
 import { useLocation, useNavigate, useSearchParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
+import { Beside } from '../components/Beside';
 import { BottomSheet } from '../components/BottomSheet';
 import { Card, Row, Rows, SelectRow } from '../components/Card';
 import { dayText, today } from '../components/dates';
@@ -77,18 +78,20 @@ function History({ history }: { history: PaidHistory }) {
           <Money text={formatAmount(own - out, currency)} />
         </AmountHero>
       )}
-      <Card id="paid-shown" title="Show">
-        <Rows>
-          <SelectRow
-            id="paid-account"
-            label="Account"
-            value={account?.id ?? ALL}
-            options={[ALL, ...history.accounts.map((a) => a.id)]}
-            name={nameOf}
-            onChange={show}
-          />
-        </Rows>
-      </Card>
+      <Beside>
+        <Card id="paid-shown" title="Show">
+          <Rows>
+            <SelectRow
+              id="paid-account"
+              label="Account"
+              value={account?.id ?? ALL}
+              options={[ALL, ...history.accounts.map((a) => a.id)]}
+              name={nameOf}
+              onChange={show}
+            />
+          </Rows>
+        </Card>
+      </Beside>
       {years.length === 0 ? (
         <EmptyState
           icon={<HistoryIcon />}
@@ -100,7 +103,7 @@ function History({ history }: { history: PaidHistory }) {
           <Years years={years} currency={currency} onOpen={setOpenYear} />
         </Card>
       )}
-      {account === undefined ? <LeftOut accounts={history.accounts} /> : null}
+      <Beside>{account === undefined ? <LeftOut accounts={history.accounts} /> : null}</Beside>
       {open === undefined ? null : (
         <YearSheet
           year={open}
