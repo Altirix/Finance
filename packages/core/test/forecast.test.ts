@@ -111,6 +111,7 @@ describe('a forecast without ups and downs', () => {
       low: 108_000_00,
       middle: 108_000_00,
       high: 108_000_00,
+      usual: [108_000_00, 108_000_00],
     });
     expect(enough.years[10]).toMatchObject({ age: 60, middle: 0 });
 
@@ -125,7 +126,7 @@ describe('a forecast without ups and downs', () => {
   it('pays in until work stops, then takes out', () => {
     const plan = { stopAge: 55, pensionMonthly: 100_00, otherMonthly: 200_00, pensionAge: 55 };
     const found = run(plan, { cash: 5_000_00, open: 10_000_00 });
-    expect(found.atStop).toEqual({ low: 33_000_00, middle: 33_000_00, high: 33_000_00 });
+    expect(found.atStop).toMatchObject({ low: 33_000_00, middle: 33_000_00, high: 33_000_00 });
     expect(found.potsAtStop).toEqual({
       cash: 5_000_00,
       open: 22_000_00,
@@ -192,13 +193,17 @@ describe('a forecast with ups and downs', () => {
   const found = run(plan, { open: 100_000_00 }, 1000);
 
   it('spreads around the usual growth as much as the swing says', () => {
-    const { low, middle, high } = found.years[9]!;
+    const { low, middle, high, usual: band } = found.years[9]!;
     const usual = 100_000_00 * 1.04 ** 9;
     // One in ten of a normal distribution is 1.2816 deviations out.
     const out = Math.exp(1.2816 * 0.15 * 3);
     expect(middle / usual).toBeCloseTo(1, 1);
     expect(high / (usual * out)).toBeCloseTo(1, 1);
     expect(low / (usual / out)).toBeCloseTo(1, 1);
+    // Three in ten is 0.5244 deviations out.
+    const near = Math.exp(0.5244 * 0.15 * 3);
+    expect(band[1] / (usual * near)).toBeCloseTo(1, 1);
+    expect(band[0] / (usual / near)).toBeCloseTo(1, 1);
   });
 
   it('gives the same answer each time', () => {

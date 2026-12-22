@@ -105,7 +105,7 @@ it('shows the chance, the balances and what would last', async () => {
   const chart = screen.getByRole('slider');
   fireEvent.keyDown(chart, { key: 'Home' });
   expect(chart.getAttribute('aria-valuetext')).toMatch(
-    /^Age 50, \d{4}, value £.36,000, poor £.36,000, good £.36,000$/,
+    /^Age 50, \d{4}, good £.36,000, usual £.36,000, poor £.36,000$/,
   );
   expect(screen.getByRole('columnheader', { name: 'Age and year', hidden: true })).toBeDefined();
 });

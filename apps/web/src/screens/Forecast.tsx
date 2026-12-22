@@ -125,7 +125,9 @@ function ForecastView({ accounts, plan, onEdit }: ForecastViewProps) {
         An estimate, not advice. All amounts are in today&apos;s money. Investments grow{' '}
         {Number(plan.growth)}% a year above inflation in a usual future, with a swing of{' '}
         {Number(plan.swing)}% in a year; cash only keeps up with prices. Spending includes the tax
-        on it.
+        on it. In the chart, the usual band holds the middle 4 in 10 futures, the poor band the 2 in
+        10 below them and the good band the 2 in 10 above; the best and the worst 1 in 10 are not
+        drawn.
         {leftOut.length > 0 && ` Left out: ${listNames(leftOut)}.`}
       </p>
     </div>
@@ -162,8 +164,12 @@ function Lead({ futures, plan }: { futures: Futures; plan: ForecastInput }) {
         <HistoryChart
           label="What you could have"
           currency={HOME_CURRENCY}
-          points={futures.years.map((y) => ({ date: y.date, value: y.middle, range: y }))}
-          rangeNames={{ low: 'Poor', high: 'Good' }}
+          points={futures.years.map((y) => ({
+            date: y.date,
+            value: y.middle,
+            bands: [y.low, ...y.usual, y.high],
+          }))}
+          bandNames={{ high: 'Good', middle: 'Usual', low: 'Poor' }}
           naming={{ ...byAge, text: pointName }}
           amountText={rough}
         />

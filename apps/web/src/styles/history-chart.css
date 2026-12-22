@@ -48,11 +48,31 @@
   border-top: 2px dashed var(--color-text-muted);
 }
 
-.history-chart__key--range {
+.history-chart__at {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.history-chart__key:is(
+  .history-chart__key--high,
+  .history-chart__key--middle,
+  .history-chart__key--low
+) {
   height: 10px;
   border-top: 0;
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.history-chart__key--high {
+  background: var(--color-band-high);
+}
+
+.history-chart__key--middle {
+  background: var(--color-band-middle);
+}
+
+.history-chart__key--low {
+  background: var(--color-band-low);
 }
 
 .history-chart__frame {
@@ -98,6 +118,22 @@
 .history-chart__plot .history-chart__gap {
   fill: var(--color-primary);
   fill-opacity: 0.1;
+}
+
+.history-chart__plot .history-chart__band {
+  fill-opacity: 0.4;
+}
+
+.history-chart__plot .history-chart__band--high {
+  fill: var(--color-band-high);
+}
+
+.history-chart__plot .history-chart__band--middle {
+  fill: var(--color-band-middle);
+}
+
+.history-chart__plot .history-chart__band--low {
+  fill: var(--color-band-low);
 }
 
 .history-chart__plot .history-chart__line {
