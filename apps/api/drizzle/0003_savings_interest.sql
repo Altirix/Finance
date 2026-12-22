@@ -1,0 +1,2 @@
+ALTER TABLE "tax_years" ADD COLUMN "tax_band" text;--> statement-breakpoint
+ALTER TABLE "tax_years" ADD CONSTRAINT "tax_years_tax_band" CHECK ("tax_years"."tax_band" in ('basic', 'higher', 'additional'));

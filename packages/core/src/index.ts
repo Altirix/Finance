@@ -7,6 +7,7 @@ export * from './decimal';
 export * from './gains';
 export * from './growth';
 export * from './holdings';
+export * from './interest';
 export * from './ledger';
 export * from './lookup';
 export * from './matching';

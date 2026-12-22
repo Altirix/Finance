@@ -3,6 +3,7 @@ import {
   institutionName,
   type Account,
   type DailyValue,
+  type EntryKind,
   type Holding,
   type Payment,
 } from '@finance/core';
@@ -37,7 +38,7 @@ import { dayError, readAmount } from './amount-text';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
 import { LoadProblem, Skeleton } from './parts';
-import { PaymentsCard, PaymentSheet } from './Payments';
+import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
 import '../styles/details-card.css';
 
 /** The providers whose exported files the app can read. */
@@ -81,7 +82,7 @@ export function AccountPage() {
 
 type Sheet =
   | { kind: 'value'; value: DailyValue | null }
-  | { kind: 'payment'; payment: Payment | null }
+  | { kind: 'payment'; payment: Payment | null; newKind?: EntryKind }
   | { kind: 'delete' };
 
 interface AccountViewProps {
@@ -137,6 +138,11 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       <PaymentsCard
         account={account}
         onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+      />
+      <InterestCard
+        account={account}
+        onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+        onAdd={() => setSheet({ kind: 'payment', payment: null, newKind: 'interest' })}
       />
       {values.length === 0 ? null : (
         <Card id="values" title="Values">
@@ -211,6 +217,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <PaymentSheet
           account={account}
           payment={sheet.payment}
+          newKind={sheet.newKind ?? 'contribution'}
           onClose={close}
           onDone={(message) => {
             close();

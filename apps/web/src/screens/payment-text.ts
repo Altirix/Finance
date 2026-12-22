@@ -1,6 +1,6 @@
-import type { Account, Payment, PaymentKind } from '@finance/core';
+import type { Account, Payment, EntryKind } from '@finance/core';
 
-const NAMES: Record<PaymentKind, string> = {
+const NAMES: Record<EntryKind, string> = {
   contribution: 'Paid in',
   withdrawal: 'Taken out',
   employer_contribution: 'Employer payment',
@@ -8,9 +8,10 @@ const NAMES: Record<PaymentKind, string> = {
   government_bonus: 'Government bonus',
   transfer_in: 'Transfer in',
   transfer_out: 'Transfer out',
+  interest: 'Interest',
 };
 
-export const paymentKindName = (kind: PaymentKind): string => NAMES[kind];
+export const paymentKindName = (kind: EntryKind): string => NAMES[kind];
 
 /** The other side of a transfer: an account here, or the name that was typed. */
 export function otherSide({ kind, counterpart, note }: Payment): string | undefined {

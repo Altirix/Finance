@@ -3,7 +3,8 @@ import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
 import { CONNECTION_PROBLEMS } from '../connections';
 import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
-import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, PAYMENT_KINDS } from '../ledger';
+import { TAX_BANDS } from '../interest';
+import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
 import { MAX_MINOR_AMOUNT } from '../money/limits';
 
@@ -287,10 +288,10 @@ export const NewValues = z.strictObject({
 });
 export type NewValues = z.infer<typeof NewValues>;
 
-const signFits = (p: { kind: (typeof PAYMENT_KINDS)[number]; amount: number }) =>
+const signFits = (p: { kind: (typeof ENTRY_KINDS)[number]; amount: number }) =>
   p.amount !== 0 && p.amount < 0 === isMoneyOut(p.kind);
 const PaymentFacts = z.strictObject({
-  kind: z.enum(PAYMENT_KINDS),
+  kind: z.enum(ENTRY_KINDS),
   /** Above zero into the account, below zero out of it. */
   amount: MinorAmount,
 });
@@ -301,7 +302,7 @@ export const NewPayments = z.strictObject({
   payments: z
     .array(PaymentFacts.refine(signFits, 'The sign does not fit the kind'))
     .min(1)
-    .max(PAYMENT_KINDS.length),
+    .max(ENTRY_KINDS.length),
 });
 export type NewPayments = z.infer<typeof NewPayments>;
 
@@ -313,7 +314,7 @@ export type PaymentChange = z.infer<typeof PaymentChange>;
 
 export const Payment = z.object({
   id: z.uuid(),
-  kind: z.enum(PAYMENT_KINDS),
+  kind: z.enum(ENTRY_KINDS),
   date: IsoDay,
   amount: MinorAmount,
   note: z.string().nullable(),
@@ -364,6 +365,10 @@ export const TaxYearChange = z
   });
 export type TaxYearChange = z.infer<typeof TaxYearChange>;
 
+/** Null takes back what was said. */
+export const TaxBandChange = z.strictObject({ band: z.enum(TAX_BANDS).nullable() });
+export type TaxBandChange = z.infer<typeof TaxBandChange>;
+
 const AllowanceAmounts = z.object({ limit: MinorAmount, used: MinorAmount, left: MinorAmount });
 export const AllowanceAnswer = z.object({
   /** The years that can be opened, newest first. */
@@ -407,6 +412,21 @@ export const AllowanceAnswer = z.object({
       ),
       leftWithCarried: MinorAmount,
     }),
+  }),
+  interest: z.object({
+    band: z.enum(TAX_BANDS).nullable(),
+    total: MinorAmount,
+    /** Null until the band is given. */
+    allowance: AllowanceAmounts.nullable(),
+    accounts: z.array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        type: z.enum(ACCOUNT_TYPES),
+        amount: MinorAmount,
+      }),
+    ),
+    notCounted: z.int(),
   }),
 });
 export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;

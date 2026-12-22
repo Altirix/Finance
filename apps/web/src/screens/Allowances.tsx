@@ -1,19 +1,22 @@
 import {
   ALLOWANCE_CURRENCY,
   limitsOf,
+  SAVINGS_ALLOWANCE,
+  TAX_BANDS,
   taxYearEnd,
   taxYearName,
   taxYearOf,
   taxYearStart,
   type AllowanceAnswer,
   type PensionLimitKind,
+  type TaxBand,
   type TaxYearChange,
 } from '@finance/core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState, type ReactNode } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
-import { ActionRow, Card, Row, Rows, SelectRow } from '../components/Card';
+import { ActionRow, Card, LinkRow, Row, Rows, SelectRow } from '../components/Card';
 import { BottomSheet } from '../components/BottomSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
@@ -23,6 +26,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Toast, useToast } from '../components/Toast';
 import { useModal } from '../components/useModal';
 import { useSubmit } from '../components/useSubmit';
+import { useTask } from '../components/useTask';
 import { readAmount } from './amount-text';
 import { LoadProblem, Skeleton } from './parts';
 import '../styles/allowance-bar.css';
@@ -32,7 +36,7 @@ type Summary = AllowanceAnswer['summary'];
 
 const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
 
-/** What can still be paid into ISAs and pensions in a tax year. */
+/** What can still be paid into ISAs and pensions in a tax year, and earned as interest. */
 export function Allowances() {
   const [year, setYear] = useState<number | null>(null);
   const answer = useQuery({ ...allowancesQuery(year), placeholderData: keepPreviousData });
@@ -142,6 +146,7 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
         </Card>
       )}
       <PensionCards summary={summary} leftLabel={leftLabel} onEdit={onEdit} />
+      <InterestCard key={year} year={year} interest={answer.interest} />
     </div>
   );
 }
@@ -225,6 +230,75 @@ function PensionCards({
       <p className="text-meta">
         You also only get tax relief on your own payments up to what you earn in the year. This is
         not tax advice.
+      </p>
+    </>
+  );
+}
+
+const BAND_NAMES: Record<TaxBand | 'unknown', string> = {
+  unknown: 'Choose',
+  basic: 'Basic rate',
+  higher: 'Higher rate',
+  additional: 'Additional rate',
+};
+
+/** Interest that can be taxed, against the allowance of the person's tax band. */
+function InterestCard({ year, interest }: { year: number; interest: AllowanceAnswer['interest'] }) {
+  const { band, total, allowance, accounts, notCounted } = interest;
+  const task = useTask(problemText);
+  return (
+    <>
+      <Card id="interest-allowance" title="Taxable interest">
+        {allowance === null ? null : <Meter {...allowance} color="var(--color-group-cash)" />}
+        <Rows>
+          {allowance === null ? null : (
+            <AmountRow label="Tax-free interest left" amount={allowance.left} />
+          )}
+          <AmountRow
+            label="Interest earned"
+            sub={allowance === null ? undefined : `of ${pounds(allowance.limit)} tax-free`}
+            amount={total}
+          />
+          {accounts.map((a) => (
+            <LinkRow key={a.id} to={`/accounts/${a.id}`} label={a.name} value={pounds(a.amount)} />
+          ))}
+          <SelectRow
+            id="tax-band"
+            label="Your income tax band"
+            sub={
+              band === null
+                ? `Sets your allowance: ${pounds(SAVINGS_ALLOWANCE.basic)}, ${pounds(SAVINGS_ALLOWANCE.higher)} or none`
+                : undefined
+            }
+            value={band ?? 'unknown'}
+            options={['unknown', ...TAX_BANDS]}
+            name={(b) => BAND_NAMES[b]}
+            disabled={task.busy}
+            onChange={(b) =>
+              task.run(async () => {
+                await api.setTaxBand(year, { band: b === 'unknown' ? null : b });
+                await accountsChanged();
+              })
+            }
+          />
+        </Rows>
+        <FieldError>{task.problem}</FieldError>
+        {allowance === null || total <= allowance.limit ? null : (
+          <Notice tone="warning">
+            {pounds(total - allowance.limit)} is above your allowance and may be taxed.
+          </Notice>
+        )}
+        {notCounted === 0 ? null : (
+          <Notice>
+            Interest from {notCounted === 1 ? '1 account' : `${notCounted} accounts`} in another
+            currency is not counted, but it can be taxed too.
+          </Notice>
+        )}
+      </Card>
+      <p className="text-meta">
+        Interest in savings, current and general investment accounts. ISAs, pensions and crypto are
+        left out. Your band depends on all your income, interest included. With a low income, more
+        of your interest can be tax-free.
       </p>
     </>
   );
