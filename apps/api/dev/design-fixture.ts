@@ -36,6 +36,7 @@ const PATHS = [
   '/growth',
   '/holdings',
   '/gains',
+  '/overlap',
   '/paid',
   '/benchmark',
   '/allowances',

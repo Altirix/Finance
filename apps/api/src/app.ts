@@ -23,6 +23,7 @@ import { feeRoutes } from './routes/fees';
 import { forecastRoutes } from './routes/forecast';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
+import { overlapRoutes } from './routes/overlap';
 import { readReminders } from './db/reminders';
 import { paidRoutes, paymentRoutes, transferRoutes } from './routes/payments';
 import { saverRoutes } from './routes/savers';
@@ -85,6 +86,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     c.json(await readTotalGrowth(deps.db, readQuery(c, 'from', IsoDay))),
   );
   app.route('/v1/benchmark', benchmarkRoutes(deps));
+  app.route('/v1/overlap', overlapRoutes(deps));
   app.route('/v1/accounts/:id/payments', paymentRoutes(deps));
   app.route('/v1/transfers', transferRoutes(deps));
   app.route('/v1/paid', paidRoutes(deps));
