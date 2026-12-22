@@ -16,13 +16,14 @@ import { AmountHero, Money } from '../components/AmountHero';
 import { LinkRow, List, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { PlusIcon, WalletIcon } from '../components/icons';
+import { PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
 import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { Toast, useToast } from '../components/Toast';
 import { LoadProblem, Skeleton } from './parts';
+import { keptByHand } from './payment-text';
 
 const GROUP_NAMES: Record<AccountGroup, string> = {
   isas: 'ISAs',
@@ -119,6 +120,17 @@ function AccountSections({ accounts }: { accounts: readonly Account[] }) {
     <div className="stack">
       <AmountHero
         label="Total value"
+        action={
+          accounts.some(keptByHand) ? (
+            <Link
+              to="/accounts/values/new"
+              className="icon-button icon-button--framed"
+              aria-label="Update values"
+            >
+              <RefreshIcon className="icon icon-button__icon" />
+            </Link>
+          ) : undefined
+        }
         sub={
           foreign === 0
             ? undefined

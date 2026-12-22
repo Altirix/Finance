@@ -57,6 +57,18 @@ export const WalletIcon = lineIcon(
   'M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
 );
 
+/** Lucide "gauge" and "arrow-left-right" (ISC). */
+export const GaugeIcon = lineIcon('m12 14 4-4', 'M3.34 19a10 10 0 1 1 17.32 0');
+
+export const TransferIcon = lineIcon('M8 3 4 7l4 4M4 7h16', 'm16 21 4-4-4-4M20 17H4');
+
+export const RefreshIcon = lineIcon(
+  'M20 11a8 8 0 0 0-14.3-4L4 9',
+  'M4 4v5h5',
+  'M4 13a8 8 0 0 0 14.3 4L20 15',
+  'M20 20v-5h-5',
+);
+
 export const ChevronRightIcon = lineIcon('m9 6 6 6-6 6');
 
 export const CloseIcon = lineIcon('M6 6l12 12M18 6 6 18');

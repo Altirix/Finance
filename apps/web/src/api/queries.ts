@@ -6,6 +6,14 @@ export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.s
 export const accountsQuery = queryOptions({ queryKey: ['accounts'], queryFn: api.accounts });
 export const accountQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) });
+export const paymentsQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
+/** Under `accounts`, as every payment and account change can move an allowance. */
+export const allowancesQuery = (year: number | null) =>
+  queryOptions({
+    queryKey: ['accounts', 'allowances', year],
+    queryFn: () => api.allowances(year),
+  });
 
 const RETRIES = 2;
 

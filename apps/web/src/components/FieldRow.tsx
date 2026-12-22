@@ -3,6 +3,8 @@ import type { InputHTMLAttributes, ReactNode } from 'react';
 interface FieldRowProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: ReactNode;
+  /** A muted second line under the label. */
+  sub?: ReactNode;
   /** A unit after the value, such as a currency code or "%". */
   unit?: string;
   /**
@@ -19,14 +21,23 @@ interface FieldRowProps extends InputHTMLAttributes<HTMLInputElement> {
  * A card row typed in place (Details card): the label on the left, the input on the right and an
  * optional unit after it.
  */
-export function FieldRow({ id, label, unit, error, ask, ...input }: FieldRowProps) {
+export function FieldRow({ id, label, sub, unit, error, ask, ...input }: FieldRowProps) {
   const empty = !input.value;
   const asking = Boolean(error) && empty;
   return (
     <li className={`split-line details-card__row${error ? ' details-card__row--error' : ''}`}>
-      <label className="split-line__name" htmlFor={id}>
-        {label}
-      </label>
+      {sub === undefined ? (
+        <label className="split-line__name" htmlFor={id}>
+          {label}
+        </label>
+      ) : (
+        <span className="split-line__who">
+          <label className="split-line__name" htmlFor={id}>
+            {label}
+          </label>
+          <span className="split-line__sub">{sub}</span>
+        </span>
+      )}
       <span className="details-card__field">
         <input
           id={id}

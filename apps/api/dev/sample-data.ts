@@ -1,6 +1,7 @@
 import type { AccountType, InstitutionId } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
+import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
 import type { ProviderInstrument } from '../src/providers/types';
 
@@ -29,10 +30,41 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
 
   const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 1_120_000);
   const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 2_300_000);
+  const oldPension = await add('Old pension', 'other', 'pension_workplace', 410_000);
+  const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 512_000);
   await add('Fund account', 'investengine', 'general', 640_000);
   await add('Coins', 'kraken', 'crypto', 215_000);
   await add('Everyday', 'other', 'current', 125_000);
-  await setManualValue(db, pension, dayBefore(today, 30), 2_345_000);
+  await setManualValue(db, pension, dayBefore(today, 30), 2_755_000);
+  for (const days of [75, 45, 15]) {
+    await addPayments(db, pension, {
+      date: dayBefore(today, days),
+      payments: [
+        { kind: 'contribution', amount: 16_000 },
+        { kind: 'employer_contribution', amount: 24_000 },
+        { kind: 'tax_relief', amount: 4_000 },
+      ],
+    });
+  }
+  await addPayments(db, isa, {
+    date: dayBefore(today, 40),
+    payments: [{ kind: 'contribution', amount: 250_000 }],
+  });
+  await addPayments(db, lifetime, {
+    date: dayBefore(today, 50),
+    payments: [{ kind: 'contribution', amount: 100_000 }],
+  });
+  await addPayments(db, lifetime, {
+    date: dayBefore(today, 10),
+    payments: [{ kind: 'government_bonus', amount: 25_000 }],
+  });
+  await addTransfer(db, {
+    from: { accountId: oldPension, date: dayBefore(today, 35) },
+    to: { accountId: pension, date: dayBefore(today, 33) },
+    amount: 410_000,
+    note: null,
+    emptied: true,
+  });
   await recordAccountData(
     db,
     { accountId: isa, provider: 'sample', source: 'file' },
