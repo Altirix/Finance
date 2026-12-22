@@ -54,7 +54,7 @@ https://finance.example.org/v1/session/callback
 | -------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `SSO_ISSUER`         | yes    | The provider's issuer address. For Kanidm: `https://sso.example.org/oauth2/openid/<client>`                                          |
 | `SSO_CLIENT_ID`      | yes    | The client you made for Finance there.                                                                                               |
-| `SSO_CLIENT_SECRET`  | yes    | Its secret, sent with HTTP basic authentication.                                                                                     |
+| `SSO_CLIENT_SECRET`  | yes    | Its secret, sent in the body of the token request.                                                                                   |
 | `SSO_ALLOWED_GROUPS` | yes    | Who may sign in: groups at the provider, with commas between them, written as it sends them. For Kanidm: `finance_users@example.org` |
 | `SSO_NAME`           | no     | The name on the button. `SSO` by default.                                                                                            |
 | `SSO_SESSION_DAYS`   | no     | Days until a browser has to sign in again. `30` by default.                                                                          |

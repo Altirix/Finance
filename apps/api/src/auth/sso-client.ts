@@ -55,7 +55,8 @@ export function createSsoClient(config: SsoConfig, publicOrigin: string): SsoCli
       new URL(config.issuer),
       config.clientId,
       undefined,
-      oidc.ClientSecretBasic(config.clientSecret),
+      // Not HTTP basic: it percent-encodes the secret, which Kanidm does not decode.
+      oidc.ClientSecretPost(config.clientSecret),
       {
         timeout: PROVIDER_TIMEOUT_SECONDS,
         execute: [

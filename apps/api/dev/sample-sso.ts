@@ -22,7 +22,8 @@ export async function startSampleSso(): Promise<SampleSso> {
   const config: SsoConfig = {
     issuer: server.issuer.url,
     clientId: 'finance',
-    clientSecret: 'sample-secret',
+    // Characters that a secret from `openssl rand -base64 32` can have.
+    clientSecret: 'sample-secret_+/=',
     name: 'sample sign-in',
     allowedGroups: ['finance_users@example.org'],
     sessionDays: 30,
@@ -32,10 +33,8 @@ export async function startSampleSso(): Promise<SampleSso> {
     token.payload['groups'] = sample.groups;
   });
   server.service.on(Events.BeforeResponse, (response, request) => {
-    const [, basic = ''] = (request.headers.authorization ?? '').split(' ');
-    // Form-encoded before base64 (RFC 6749, 2.3.1).
-    const sent = decodeURIComponent(Buffer.from(basic, 'base64').toString());
-    if (sent === `${config.clientId}:${config.clientSecret}`) return;
+    const { client_id: id, client_secret: secret } = request.body as Record<string, unknown>;
+    if (id === config.clientId && secret === config.clientSecret) return;
     response.statusCode = 401;
     response.body = { error: 'invalid_client' };
   });
