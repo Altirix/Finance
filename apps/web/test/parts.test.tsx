@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorBoundary } from '../src/app/ErrorBoundary';
 import { recordEntry, resetTrail, upTarget } from '../src/app/up';
 import { Dropdown } from '../src/components/Dropdown';
+import { Loaded } from '../src/components/Loaded';
+import { LongRows } from '../src/components/LongRows';
+import { listNames, plural } from '../src/components/words';
 import { startTheme, toggleTheme } from '../src/features/theme/theme';
 import { dayError, readAmount } from '../src/screens/amount-text';
 
@@ -128,4 +131,63 @@ it('shows a way out when a screen cannot be drawn', () => {
   );
   expect(screen.getByRole('button', { name: 'Reload' })).toBeVisible();
   quiet.mockRestore();
+});
+
+describe('LongRows', () => {
+  const list = (count: number) => (
+    <LongRows items={Array.from({ length: count }, (_, i) => i)} limit={3}>
+      {(item) => <li key={item}>Item {item}</li>}
+    </LongRows>
+  );
+
+  it('shows the first rows until all are asked for', async () => {
+    render(list(5));
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    await userEvent.click(screen.getByRole('button', { name: 'Show all 5' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('has no button when every row fits, and draws nothing without rows', () => {
+    const { rerender, container } = render(list(3));
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(list(0));
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('Loaded', () => {
+  const refetch = vi.fn();
+  const none = { data: undefined, isError: false, error: null, refetch };
+  const show = (query: Parameters<typeof Loaded<string>>[0]['query']) => (
+    <Loaded query={query}>{(text) => <p>{text}</p>}</Loaded>
+  );
+
+  it('goes from loading to the data, and keeps the data when a later read fails', () => {
+    const { rerender } = render(show(none));
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
+    rerender(show({ ...none, data: 'Here' }));
+    expect(screen.getByText('Here')).toBeInTheDocument();
+    rerender(show({ ...none, data: 'Here', isError: true, error: new Error('no') }));
+    expect(screen.getByText('Here')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('says what went wrong, and tries again', async () => {
+    render(show({ ...none, isError: true, error: new Error('no') }));
+    expect(screen.getByRole('alert')).not.toBeEmptyDOMElement();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe('words', () => {
+  it('counts and lists', () => {
+    expect([plural(1, 'account'), plural(1200, 'account')]).toEqual([
+      '1 account',
+      '1,200 accounts',
+    ]);
+    expect(plural(2, 'entry', 'entries')).toBe('2 entries');
+    expect(listNames(['A', 'B', 'C'])).toBe('A, B and C');
+  });
 });

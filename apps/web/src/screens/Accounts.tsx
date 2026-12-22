@@ -24,14 +24,15 @@ import { Card, LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
+import { Loaded, LoadProblem } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
 import { RowFigures } from '../components/RowFigures';
+import { Screen } from '../components/Screen';
 import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
-import { Toast, useToast } from '../components/Toast';
+import { useToast } from '../components/Toast';
+import { listNames, plural } from '../components/words';
 import { Change, GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
-import { LoadProblem, Skeleton } from './parts';
 import { keptByHand } from './payment-text';
 
 const GROUP_NAMES: Record<AccountGroup, string> = {
@@ -89,35 +90,31 @@ export function Accounts() {
   const growth = useQuery(growthQuery(from));
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Accounts" />
-      {accounts.data !== undefined ? (
-        <AccountSections
-          accounts={accounts.data}
-          growth={growth.data}
-          chart={
-            growth.data?.growth == null ? (
-              growth.isError ? (
-                <LoadProblem error={growth.error} onRetry={() => void growth.refetch()} />
-              ) : null
-            ) : (
-              <GrowthChart
-                growth={growth.data.growth}
-                currency={HOME_CURRENCY}
-                period={period}
-                onPeriod={setPeriod}
-                stale={growth.isPlaceholderData}
-              />
-            )
-          }
-        />
-      ) : accounts.isError ? (
-        <LoadProblem error={accounts.error} onRetry={() => void accounts.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen title="Accounts" toast={toast}>
+      <Loaded query={accounts}>
+        {(data) => (
+          <AccountSections
+            accounts={data}
+            growth={growth.data}
+            chart={
+              growth.data?.growth == null ? (
+                growth.isError ? (
+                  <LoadProblem query={growth} />
+                ) : null
+              ) : (
+                <GrowthChart
+                  growth={growth.data.growth}
+                  currency={HOME_CURRENCY}
+                  period={period}
+                  onPeriod={setPeriod}
+                  stale={growth.isPlaceholderData}
+                />
+              )
+            }
+          />
+        )}
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -180,9 +177,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
           ) : undefined
         }
         sub={
-          foreign === 0
-            ? undefined
-            : `Without ${foreign === 1 ? '1 account' : `${foreign} accounts`} in another currency`
+          foreign === 0 ? undefined : `Without ${plural(foreign, 'account')} in another currency`
         }
       >
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
@@ -236,8 +231,7 @@ function UnpaidNote({ names }: { names: readonly string[] }) {
   if (names.length === 0) return null;
   return (
     <p className="empty-line">
-      No payments are recorded for {new Intl.ListFormat('en-GB').format(names)}, so every change in
-      value counts as growth.
+      No payments are recorded for {listNames(names)}, so every change in value counts as growth.
     </p>
   );
 }

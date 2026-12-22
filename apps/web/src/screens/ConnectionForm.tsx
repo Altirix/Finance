@@ -8,73 +8,64 @@ import {
   type ConnectorInfo,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsQuery, connectionsChanged, connectionsQuery } from '../api/queries';
-import { useNavigate, useParams } from '../app/router';
+import { useNavigate } from '../app/router';
 import { navigateUp } from '../app/up';
 import { Card, Rows, SelectRow } from '../components/Card';
 import { FieldRow } from '../components/FieldRow';
+import { Loaded } from '../components/Loaded';
 import { Notice } from '../components/Notice';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
-import { useSubmit, type Submit } from '../components/useSubmit';
+import { SaveBar } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
+import { useSubmit } from '../components/useSubmit';
 import { NotReady } from './Connections';
-import { LoadProblem, Skeleton } from './parts';
-import '../styles/details-card.css';
-import '../styles/form-actions.css';
+import { useConnection } from './useConnection';
 import '../styles/key-steps.css';
 
 const LIST = '/more/connections';
 
 /** Connects a provider with a key. */
 export function ConnectionForm() {
-  const titleId = useTitleId();
   const list = useQuery(connectionsQuery);
   const accounts = useQuery(accountsQuery);
-  const failed = list.isError ? list : accounts.isError ? accounts : null;
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="New connection" backTo={LIST} />
-      {list.data !== undefined && accounts.data !== undefined ? (
-        list.data.ready ? (
-          <NewConnectionFields list={list.data} accounts={accounts.data} />
-        ) : (
-          <NotReady />
-        )
-      ) : failed !== null ? (
-        <LoadProblem error={failed.error} onRetry={() => void failed.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="New connection" backTo={LIST}>
+      <Loaded query={list}>
+        {(connections) => (
+          <Loaded query={accounts}>
+            {(kept) =>
+              connections.ready ? (
+                <NewConnectionFields list={connections} accounts={kept} />
+              ) : (
+                <NotReady />
+              )
+            }
+          </Loaded>
+        )}
+      </Loaded>
+    </Screen>
   );
 }
 
 /** Puts a new key in place of the one a connection has. */
 export function ReplaceKey() {
-  const titleId = useTitleId();
-  const { connectionId = '' } = useParams<'connectionId'>();
-  const list = useQuery(connectionsQuery);
-  const connection = list.data?.connections.find((c) => c.id === connectionId);
-  const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
+  const { connectionId, list, connector } = useConnection();
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Replace the key" backTo={`${LIST}/${connectionId}`} />
-      {connector !== undefined ? (
-        list.data?.ready === true ? (
-          <NewKeyFields connectionId={connectionId} connector={connector} />
-        ) : (
-          <NotReady />
-        )
-      ) : list.isError ? (
-        <LoadProblem error={list.error} onRetry={() => void list.refetch()} />
-      ) : list.data !== undefined ? (
-        <Notice>This connection no longer exists.</Notice>
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Replace the key" backTo={`${LIST}/${connectionId}`}>
+      <Loaded query={list}>
+        {({ ready }) =>
+          connector === undefined ? (
+            <Notice>This connection no longer exists.</Notice>
+          ) : ready ? (
+            <NewKeyFields connectionId={connectionId} connector={connector} />
+          ) : (
+            <NotReady />
+          )
+        }
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -136,21 +127,6 @@ function KeyCard(props: {
         </Rows>
       </Card>
     </>
-  );
-}
-
-function FormEnd({ form, children }: { form: Submit<string>; children: ReactNode }) {
-  return (
-    <div className="form-actions">
-      {form.problem === null ? null : (
-        <p role="alert" className="form-actions__problem">
-          {form.problem}
-        </p>
-      )}
-      <button type="submit" className="button button--block" disabled={form.busy}>
-        {form.busy ? 'Checking the key' : children}
-      </button>
-    </div>
   );
 }
 
@@ -251,7 +227,9 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
         </Notice>
       )}
       <KeyCard connector={connector} keys={keys} attempted={form.attempted} />
-      <FormEnd form={form}>Connect</FormEnd>
+      <SaveBar form={form} busyText="Checking the key">
+        Connect
+      </SaveBar>
     </form>
   );
 }
@@ -271,7 +249,9 @@ function NewKeyFields(props: { connectionId: string; connector: ConnectorInfo })
   return (
     <form noValidate className="stack" onSubmit={form.onSubmit}>
       <KeyCard connector={connector} keys={keys} attempted={form.attempted} />
-      <FormEnd form={form}>Save the new key</FormEnd>
+      <SaveBar form={form} busyText="Checking the key">
+        Save the new key
+      </SaveBar>
     </form>
   );
 }

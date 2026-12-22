@@ -8,7 +8,7 @@ import {
   type Payment,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountGrowthQuery, accountQuery, accountsChanged, queryClient } from '../api/queries';
 import { Link, useNavigate, useParams } from '../app/router';
@@ -16,11 +16,10 @@ import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { Beside } from '../components/Beside';
-import { BottomSheet } from '../components/BottomSheet';
-import { ActionRow, Card, NavRow, RowGroup, Rows } from '../components/Card';
+import { ActionRow, ButtonRow, Card, NavRow, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
-import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import {
   ChartIcon,
   EditIcon,
@@ -30,19 +29,19 @@ import {
   TrashIcon,
   UploadIcon,
 } from '../components/icons';
+import { Loaded, LoadProblem } from '../components/Loaded';
+import { LongRows } from '../components/LongRows';
 import { MainActions } from '../components/MainActions';
-import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
-import { FieldError } from '../components/Notice';
-import { PageHeader } from '../components/PageHeader';
-import { Toast, useToast } from '../components/Toast';
-import { useModal } from '../components/useModal';
+import { amountToInputText, formatAmount } from '../components/money';
+import { SaveRow } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
+import { Sheet } from '../components/Sheet';
+import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
-import { LoadProblem, Skeleton } from './parts';
 import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
-import '../styles/details-card.css';
 
 /** The providers whose exported files the app can read. */
 const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine']);
@@ -55,35 +54,30 @@ export function AccountPage() {
   const detail = useQuery(accountQuery(accountId));
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader
-        title={detail.data?.account.name ?? 'Account'}
-        backTo="/accounts"
-        action={
-          detail.data === undefined ? undefined : (
-            <Link
-              to={`/accounts/${accountId}/edit`}
-              className="icon-button icon-button--framed"
-              aria-label="Edit account"
-            >
-              <EditIcon className="icon icon-button__icon" />
-            </Link>
-          )
-        }
-      />
-      {detail.data !== undefined ? (
-        <AccountView key={accountId} {...detail.data} notify={toast.show} />
-      ) : detail.isError ? (
-        <LoadProblem error={detail.error} onRetry={() => void detail.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen
+      title={detail.data?.account.name ?? 'Account'}
+      backTo="/accounts"
+      action={
+        detail.data === undefined ? undefined : (
+          <Link
+            to={`/accounts/${accountId}/edit`}
+            className="icon-button icon-button--framed"
+            aria-label="Edit account"
+          >
+            <EditIcon className="icon icon-button__icon" />
+          </Link>
+        )
+      }
+      toast={toast}
+    >
+      <Loaded query={detail}>
+        {(data) => <AccountView key={accountId} {...data} notify={toast.show} />}
+      </Loaded>
+    </Screen>
   );
 }
 
-type Sheet =
+type OpenSheet =
   | { kind: 'value'; value: DailyValue | null }
   | { kind: 'payment'; payment: Payment | null; newKind?: EntryKind }
   | { kind: 'delete' };
@@ -98,10 +92,8 @@ interface AccountViewProps {
 function AccountView({ account, values, holdings, notify }: AccountViewProps) {
   const navigate = useNavigate();
   const wide = useWide();
-  const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [all, setAll] = useState(false);
+  const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const close = () => setSheet(null);
-  const shown = all ? values : values.slice(0, VALUES_SHOWN);
   const actions = (
     <MainActions grow={!wide}>
       <button
@@ -155,27 +147,16 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       <Beside>
         {values.length === 0 ? null : (
           <Card id="values" title="Values">
-            <Rows>
-              {shown.map((value) => (
-                <li key={value.date}>
-                  <button
-                    type="button"
-                    className="split-line link-row value-row"
-                    onClick={() => setSheet({ kind: 'value', value })}
-                  >
-                    <span className="split-line__who">{dayText(value.date)}</span>
-                    <span className="text-amount">
-                      {formatAmount(value.amount, account.currency)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </Rows>
-            {shown.length === values.length ? null : (
-              <button type="button" className="button button--ghost" onClick={() => setAll(true)}>
-                Show all {values.length}
-              </button>
-            )}
+            <LongRows items={values} limit={VALUES_SHOWN}>
+              {(value) => (
+                <ButtonRow
+                  key={value.date}
+                  label={dayText(value.date)}
+                  value={formatAmount(value.amount, account.currency)}
+                  onClick={() => setSheet({ kind: 'value', value })}
+                />
+              )}
+            </LongRows>
           </Card>
         )}
         <RowGroup id="manage" heading="Manage">
@@ -276,7 +257,7 @@ function AccountGrowth({ account }: { account: Account }) {
   const query = useQuery(accountGrowthQuery(account.id, from));
   const growth = query.data;
   if (query.isError) {
-    return <LoadProblem error={query.error} onRetry={() => void query.refetch()} />;
+    return <LoadProblem query={query} />;
   }
   return (
     <>
@@ -313,7 +294,6 @@ interface ValueSheetProps {
 
 /** Types in what the account was worth on a day, or changes or removes a stored value. */
 function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
-  const titleId = useId();
   const { currency } = account;
   const [text, setText] = useState(value === null ? '' : amountToInputText(value.amount, currency));
   const [date, setDate] = useState(value?.date ?? today());
@@ -329,14 +309,10 @@ function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
       onDone('Value saved.');
     };
   });
-  const modal = useModal(onClose, form.busy);
   const dayProblem = form.attempted ? badDay : null;
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
+    <Sheet
       title={value === null ? 'Update value' : dayText(value.date)}
-      closeLabel="Close"
       busy={form.busy}
       onClose={onClose}
     >
@@ -348,21 +324,18 @@ function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
           value={text}
           error={form.attempted ? amount.error : null}
           autoFocus
-          onChange={(next) => setText(cleanAmountText(next))}
+          onChange={setText}
         />
         {value === null ? (
           <>
             <Card id="value-day" title="Day">
               <Rows>
-                <FieldRow
+                <DateRow
                   id="value-date"
-                  name="value-date"
-                  type="date"
                   label="Value on"
-                  max={today()}
                   value={date}
                   error={dayProblem}
-                  onChange={(event) => setDate(event.target.value)}
+                  onChange={setDate}
                 />
               </Rows>
             </Card>
@@ -371,10 +344,7 @@ function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
             />
           </>
         ) : null}
-        <FieldError>{form.problem}</FieldError>
-        <button type="submit" className="button button--block" disabled={form.busy}>
-          {form.busy ? 'Saving' : 'Save'}
-        </button>
+        <SaveRow form={form} />
         {value === null ? null : (
           <button
             type="button"
@@ -392,6 +362,6 @@ function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
           </button>
         )}
       </form>
-    </BottomSheet>
+    </Sheet>
   );
 }
