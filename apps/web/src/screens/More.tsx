@@ -1,7 +1,9 @@
 import { api, problemText } from '../api/client';
 import { queryClient, sessionQuery } from '../api/queries';
 import { ActionRow, NavRow, RowGroup } from '../components/Card';
-import { LinkIcon, MoonIcon, SignOutIcon, SunIcon } from '../components/icons';
+import { DownloadIcon, LinkIcon, MoonIcon, SignOutIcon, SunIcon } from '../components/icons';
+import { today } from '../components/dates';
+import { downloadFile } from '../components/download';
 import { Notice } from '../components/Notice';
 import { PageHeader } from '../components/PageHeader';
 import { useTask } from '../components/useTask';
@@ -10,6 +12,7 @@ import { toggleTheme, useTheme } from '../features/theme/theme';
 export function More() {
   const dark = useTheme() === 'dark';
   const signOut = useTask(problemText);
+  const exporting = useTask(problemText);
   return (
     <section aria-labelledby="screen-title" className="stack">
       <PageHeader title="More" />
@@ -20,6 +23,20 @@ export function More() {
             Icon={LinkIcon}
             label="Connections"
             sub="Trading 212, Kraken and Binance, read every day"
+          />
+        </li>
+        <li>
+          <ActionRow
+            Icon={DownloadIcon}
+            End={null}
+            label="Export all data"
+            sub={exporting.busy ? 'Preparing the file' : 'CSV files for a spreadsheet, in one zip'}
+            disabled={exporting.busy}
+            onClick={() =>
+              exporting.run(async () =>
+                downloadFile(await api.exportAll(), `finance-${today()}.zip`),
+              )
+            }
           />
         </li>
       </RowGroup>
@@ -51,7 +68,7 @@ export function More() {
         </li>
       </RowGroup>
       <Notice tone="error" role="alert">
-        {signOut.problem}
+        {exporting.problem ?? signOut.problem}
       </Notice>
     </section>
   );

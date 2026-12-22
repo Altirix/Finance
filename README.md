@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell and InvestEngine fill in orders, payments and holdings, and a price service values those each day.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell and InvestEngine fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
 
 AJ Bell and Robinhood can be read every day too, through [SnapTrade](https://snaptrade.com).
 
@@ -42,7 +42,7 @@ pnpm --filter @finance/api start
 
 - `set-password` asks for the one password of the app. There is no sign-up page. Run it again to change the password; that signs out every browser.
 - `start` applies new database migrations, then serves the API under `/v1`.
-- A web server has to serve `apps/web/dist` at the same address, send `/v1` to the API, and answer every other path with `index.html`.
+- A web server has to serve `apps/web/dist` at the same address, send `/v1` to the API, and answer every other path with `index.html`. [docs/hosting.md](docs/hosting.md) has the rules for Caddy, and how to back up, restore and update.
 
 ### Connect a provider
 
@@ -121,6 +121,7 @@ The first command is needed once.
 - [docs/gains.md](docs/gains.md): how gains and returns are worked out, with an example.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
+- [docs/hosting.md](docs/hosting.md): the web server, backups and restoring one.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 
 ## License
