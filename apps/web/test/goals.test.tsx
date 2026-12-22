@@ -115,6 +115,6 @@ it('has no goal for a debt', async () => {
   const { add } = installFakeApi();
   const id = add(account({ type: 'mortgage' }));
   open(`/accounts/${id}`);
-  expect(await screen.findByRole('button', { name: 'Delete account' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Update value' })).toBeVisible();
   expect(screen.queryByRole('button', { name: /goal/ })).toBeNull();
 });

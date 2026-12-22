@@ -79,6 +79,11 @@
   text-align: start;
 }
 
+/* Rows of the same card under it. */
+.share-bar + .split-card__rows {
+  margin-top: var(--space-3);
+}
+
 /* Forced colours drop backgrounds: keep the parts apart. */
 @media (forced-colors: active) {
   .share-bar__part::before,

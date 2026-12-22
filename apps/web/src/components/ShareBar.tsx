@@ -3,7 +3,7 @@ import '../styles/share-bar.css';
 export interface SharePart {
   id: string;
   name: string;
-  /** Above zero: it sets the width of the part. */
+  /** The width of the part. One of zero is only named in the list. */
   amount: number;
   /** Whole percent (sharesOf in @finance/core). */
   share: number;
@@ -25,10 +25,11 @@ interface ShareBarProps {
 
 /** One whole split into its parts: a thin bar, then each part's name and percentage. */
 export function ShareBar({ label, parts, amounts = false }: ShareBarProps) {
+  const drawn = parts.filter((part) => part.amount > 0);
   return (
     <div className="share-bar">
       <div className="share-bar__track" aria-hidden="true">
-        {parts.map((part) => (
+        {drawn.map((part) => (
           <span
             key={part.id}
             className="share-bar__part"
@@ -48,7 +49,9 @@ export function ShareBar({ label, parts, amounts = false }: ShareBarProps) {
               {part.name}
             </span>{' '}
             {amounts ? <span className="share-bar__amount">{part.amountText} </span> : null}
-            <span className="share-bar__share">{shareText(part.share)}</span>
+            <span className="share-bar__share">
+              {part.amount === 0 ? '0%' : shareText(part.share)}
+            </span>
           </li>
         ))}
       </ul>

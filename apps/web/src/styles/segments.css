@@ -39,3 +39,8 @@
   opacity: 0;
   cursor: pointer;
 }
+
+/* Over the rows it picks between. */
+.segments + .split-card__rows {
+  margin-top: var(--space-2);
+}

@@ -80,13 +80,14 @@ describe('on a wide window', () => {
     expect(screen.getAllByRole('link', { name: 'Add account' })).toHaveLength(1);
   });
 
-  it('shows the stored values beside an account, and its holdings in the main column', async () => {
+  it('shows what to do beside an account, and its holdings and history in the main column', async () => {
     const id = addAccounts(installFakeApi());
     widen();
     open(`/accounts/${id}`);
     const side = await screen.findByRole('complementary');
     expect(await within(side).findByRole('link', { name: /How it grew/ })).toBeInTheDocument();
-    expect(names(side)).toEqual(['Values', 'Manage']);
+    expect(names(side)).toEqual(['Manage']);
+    expect(screen.getByRole('heading', { name: 'Values' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Holdings' })).toBeInTheDocument();
     expect(within(side).queryByRole('heading', { name: 'Holdings' })).toBeNull();
   });
