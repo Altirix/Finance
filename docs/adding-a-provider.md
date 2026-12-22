@@ -40,6 +40,17 @@ There are two kinds:
 - **No ISIN.** A fund that you also hold at another provider shows as two instruments, and HMRC's matching treats them apart.
 - **Another broker** of SnapTrade is a line in `BROKERS` and one in `INSTITUTIONS`.
 
+## Crypto exchanges through ccxt
+
+[`exchanges.ts`](../apps/api/src/providers/exchanges.ts) reads 13 exchanges with one connector and [ccxt](https://docs.ccxt.com), which signs the requests and turns each exchange's words into common ones. Only `ccxt-client.ts` touches the library. It is loaded with the first read, because it takes half a second and 140 MB.
+
+- **Another exchange** is a line in `EXCHANGES`, one in `ExchangeId` and one in `INSTITUTIONS`, and a story in `exchanges.test.ts`. The line says how long a period and how many rows one answer can have: look those up in the exchange's own documentation, not in ccxt.
+- **Full answers.** Exchanges do not agree on which rows they leave out, so a period with a full answer is asked for again in halves.
+- **By pair.** Some list trades only for one pair of coins. The first read asks for every pair with a common quote, and later ones for those that are held or were traded.
+- **Keys.** Where the exchange tells what a key can do, `checkKey` refuses one that can do more than read. For the others the steps ask the person to look.
+- **Left out:** Gemini closed its UK accounts. KuCoin, HTX, WhiteBIT and Luno have no list of trades or deposits that can be read back to the start.
+- Kraken and Binance have connectors of their own, which read more than ccxt does.
+
 ## When it fails
 
 - A connector throws `ConnectorError` with one of the problems in `packages/core/src/connections.ts`. After `busy` in the history, the app waits and asks again. The message is logged, so it must hold no key and nothing from the answer.

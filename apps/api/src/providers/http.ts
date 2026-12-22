@@ -9,16 +9,22 @@ export interface Answer {
   body: unknown;
 }
 
+interface Request {
+  method?: 'GET' | 'POST';
+  headers?: Record<string, string>;
+  body?: string;
+}
+
 /**
  * Sends one request. Throws `ConnectorError` for what means the same at every provider: no answer,
  * a failing server, too many requests, a blocked region. The caller reads the other statuses.
  */
-export async function send(
+export async function sendForText(
   context: Pick<ReadContext, 'fetch' | 'signal'>,
   provider: string,
   url: string,
-  init: { method?: 'GET' | 'POST'; headers?: Record<string, string>; body?: string } = {},
-): Promise<Answer> {
+  init: Request = {},
+): Promise<{ status: number; text: string; headers: Headers }> {
   let response: Response;
   let text: string;
   try {
@@ -47,6 +53,12 @@ export async function send(
   if (status >= 500 || status === 408) {
     throw new ConnectorError('unreachable', `${provider} answered ${status}`);
   }
+  return { status, text, headers: response.headers };
+}
+
+/** The same, for an answer in JSON. */
+export async function send(...request: Parameters<typeof sendForText>): Promise<Answer> {
+  const { status, text } = await sendForText(...request);
   try {
     return { status, body: JSON.parse(text) as unknown };
   } catch {

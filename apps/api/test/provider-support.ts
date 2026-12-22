@@ -5,6 +5,8 @@ export interface Asked {
   path: string;
   query: URLSearchParams;
   body: URLSearchParams;
+  /** The fields of a body in JSON. */
+  json: Record<string, unknown>;
   headers: Headers;
 }
 type Reply = unknown;
@@ -14,11 +16,13 @@ export function fakeInternet(routes: Record<string, (asked: Asked) => Reply>) {
   const asked: Asked[] = [];
   const fetch = ((input: string, init: RequestInit = {}) => {
     const url = new URL(input);
+    const text = typeof init.body === 'string' ? init.body : '';
     const request: Asked = {
       method: init.method ?? 'GET',
       path: `${url.hostname}${url.pathname}`,
       query: url.searchParams,
-      body: new URLSearchParams(typeof init.body === 'string' ? init.body : ''),
+      body: new URLSearchParams(text),
+      json: text.startsWith('{') ? (JSON.parse(text) as Record<string, unknown>) : {},
       headers: new Headers(init.headers),
     };
     asked.push(request);
