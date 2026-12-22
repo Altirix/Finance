@@ -25,6 +25,7 @@ import {
   type NewValues,
   type PaymentChange,
   type PriceListing,
+  type TaxBandChange,
   type TaxYearChange,
 } from '@finance/core';
 import { z } from 'zod';
@@ -125,6 +126,8 @@ export const api = {
   allowances: (year: number | null) =>
     read(year === null ? '/allowances' : `/allowances/${year}`, AllowanceAnswer),
   setTaxYear: (year: number, change: TaxYearChange) => send('PUT', `/allowances/${year}`, change),
+  setTaxBand: (year: number, change: TaxBandChange) =>
+    send('PUT', `/allowances/${year}/tax-band`, change),
 };
 
 /** Why a provider could not be read, and what to do about it. */

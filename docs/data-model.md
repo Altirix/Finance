@@ -12,24 +12,24 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 
 ## Tables
 
-| Table                | One row is                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `owner`              | The one person who signs in. There is only ever one row.                                 |
-| `sessions`           | A signed-in browser. Only a hash of its cookie is kept.                                  |
-| `connections`        | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).           |
-| `accounts`           | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...). |
-| `instruments`        | A fund, share or coin, shared by all accounts that hold it.                              |
-| `holdings`           | What an account holds now.                                                               |
-| `holding_values`     | What an account held on a day.                                                           |
-| `daily_values`       | What a whole account was worth on a day, cash included.                                  |
-| `orders`             | A buy or a sell.                                                                         |
-| `cash_flows`         | Money in or out that is not an order.                                                    |
-| `prices`             | A closing price, for holdings whose provider gives no value.                             |
-| `price_listings`     | Where the price service finds an instrument, and the day it was last asked.              |
-| `cash_balances`      | The cash in an account at the end of a day, as a file says.                              |
-| `instrument_aliases` | Another key of an instrument, after two names turned out to be one fund.                 |
-| `fx_rates`           | How much of a currency one pound bought on a day.                                        |
-| `tax_years`          | What only the person knows about a tax year: their pension limit and pension total.      |
+| Table                | One row is                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `owner`              | The one person who signs in. There is only ever one row.                                      |
+| `sessions`           | A signed-in browser. Only a hash of its cookie is kept.                                       |
+| `connections`        | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).                |
+| `accounts`           | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...).      |
+| `instruments`        | A fund, share or coin, shared by all accounts that hold it.                                   |
+| `holdings`           | What an account holds now.                                                                    |
+| `holding_values`     | What an account held on a day.                                                                |
+| `daily_values`       | What a whole account was worth on a day, cash included.                                       |
+| `orders`             | A buy or a sell.                                                                              |
+| `cash_flows`         | Money in or out that is not an order.                                                         |
+| `prices`             | A closing price, for holdings whose provider gives no value.                                  |
+| `price_listings`     | Where the price service finds an instrument, and the day it was last asked.                   |
+| `cash_balances`      | The cash in an account at the end of a day, as a file says.                                   |
+| `instrument_aliases` | Another key of an instrument, after two names turned out to be one fund.                      |
+| `fx_rates`           | How much of a currency one pound bought on a day.                                             |
+| `tax_years`          | What only the person knows about a tax year: their pension limit, pension total and tax band. |
 
 ## What counts as growth
 

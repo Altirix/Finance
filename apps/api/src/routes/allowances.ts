@@ -1,7 +1,14 @@
-import { limitsOf, londonDay, TaxYear, TaxYearChange, taxYearOf } from '@finance/core';
+import {
+  limitsOf,
+  londonDay,
+  TaxBandChange,
+  TaxYear,
+  TaxYearChange,
+  taxYearOf,
+} from '@finance/core';
 import { Hono, type Context } from 'hono';
 import type { AppDeps } from '../app';
-import { readAllowances, setTaxYear } from '../db/allowances';
+import { readAllowances, setTaxBand, setTaxYear } from '../db/allowances';
 import { notFound, Refusal } from '../http/errors';
 import { readBody, readParam } from '../http/request';
 
@@ -31,6 +38,11 @@ export function allowanceRoutes({ db, now }: AppDeps) {
         throw new Refusal(422, 'tapered_limit_range', 'That is not a possible tapered allowance.');
       }
       await setTaxYear(db, year, change);
+      return c.body(null, 204);
+    })
+    .put('/:year/tax-band', async (c) => {
+      const year = readYear(c);
+      await setTaxBand(db, year, (await readBody(c, TaxBandChange)).band);
       return c.body(null, 204);
     });
 }

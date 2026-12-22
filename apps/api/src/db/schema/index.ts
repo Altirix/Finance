@@ -5,6 +5,7 @@ import type {
   InstrumentKind,
   OrderSide,
   PensionLimitKind,
+  TaxBand,
 } from '@finance/core';
 import {
   ACCOUNT_TYPES,
@@ -13,6 +14,7 @@ import {
   INSTRUMENT_KINDS,
   ORDER_SIDES,
   PENSION_LIMIT_KINDS,
+  TAX_BANDS,
 } from '@finance/core';
 import { sql } from 'drizzle-orm';
 import {
@@ -329,9 +331,12 @@ export const taxYears = pgTable(
     taperedLimitMinor: minor('tapered_limit_minor'),
     /** Everything paid into pensions, from statements. In place of the payments recorded. */
     pensionTotalMinor: minor('pension_total_minor'),
+    /** Sets the savings allowance. Null: not given. */
+    taxBand: text('tax_band').$type<TaxBand>(),
   },
   (t) => [
     check('tax_years_pension_limit', oneOf(t.pensionLimit, PENSION_LIMIT_KINDS)),
+    check('tax_years_tax_band', oneOf(t.taxBand, TAX_BANDS)),
     check(
       'tax_years_tapered',
       sql`(${t.pensionLimit} = 'tapered') = (${t.taperedLimitMinor} is not null)`,

@@ -1,5 +1,5 @@
-import { accountGroupOf, type AccountType } from './accounts';
-import { PAYMENT_KINDS, type CashFlowKind, type PaymentKind } from './ledger';
+import { accountGroupOf, hasTaxableInterest, type AccountType } from './accounts';
+import type { CashFlowKind, EntryKind } from './ledger';
 
 /*
  * ISA and pension allowances. A tax year runs from 6 April to 5 April and is named by the calendar
@@ -341,17 +341,16 @@ function takeFrom(unused: Map<number, number>, year: number, excess: number): vo
   }
 }
 
-/** The kinds of payment that make sense for an account, the usual one first. */
-export function paymentKindsOf(type: AccountType): readonly PaymentKind[] {
+/** The kinds of entry that make sense for an account, the usual one first. */
+export function paymentKindsOf(type: AccountType): readonly EntryKind[] {
   if (type === 'isa_lifetime') return ['contribution', 'government_bonus', 'withdrawal'];
   if (accountGroupOf(type) === 'pensions') {
     return ['contribution', 'employer_contribution', 'tax_relief', 'withdrawal'];
   }
-  return ['contribution', 'withdrawal'];
+  return hasTaxableInterest(type)
+    ? ['contribution', 'withdrawal', 'interest']
+    : ['contribution', 'withdrawal'];
 }
-
-export const isPaymentKind = (kind: CashFlowKind): kind is PaymentKind =>
-  (PAYMENT_KINDS as readonly CashFlowKind[]).includes(kind);
 
 /**
  * True when money can move between the two without leaving its tax wrapper. An ISA only transfers

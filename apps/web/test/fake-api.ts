@@ -11,6 +11,8 @@ import {
   NewValues,
   PaymentChange,
   summarizeAllowances,
+  summarizeInterest,
+  TaxBandChange,
   TaxYearChange,
   taxYearOf,
   ValueChange,
@@ -28,6 +30,7 @@ import {
   type PriceListing,
   type InstrumentDetail,
   type Payment,
+  type TaxBand,
 } from '@finance/core';
 import { vi } from 'vitest';
 import { today } from '../src/components/dates';
@@ -86,6 +89,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     instruments: new Map<string, InstrumentDetail>(),
     gains: { holdings: [], otherDividends: [] } as GainsAnswer,
     taxYears: new Map<number, TaxYearChange>(),
+    taxBands: new Map<number, TaxBand | null>(),
   };
 
   const detail = ({ account, values, holdings }: Stored): AccountDetail => {
@@ -203,6 +207,12 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
           })),
         ),
         state.taxYears,
+      ),
+      interest: summarizeInterest(
+        year,
+        accounts.map((a) => a.account),
+        accounts.flatMap((a) => a.payments.map((p) => ({ ...p, accountId: a.account.id }))),
+        state.taxBands.get(year) ?? null,
       ),
     };
   }
@@ -327,6 +337,11 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       return done();
     }
     if (route === 'POST /transfers') return transfer(NewTransfer.parse(body));
+    const taxBand = /^PUT \/allowances\/(\d+)\/tax-band$/.exec(route);
+    if (taxBand !== null) {
+      state.taxBands.set(Number(taxBand[1]), TaxBandChange.parse(body).band);
+      return done();
+    }
     const taxYear = /^(\w+) \/allowances(?:\/(\d+))?$/.exec(route);
     if (taxYear !== null) {
       const year = Number(taxYear[2] ?? taxYearOf(today()));
