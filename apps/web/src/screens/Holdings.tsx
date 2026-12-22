@@ -15,13 +15,13 @@ import { Beside } from '../components/Beside';
 import { LinkRow, List, PlainRows, Rows } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
+import { Screen } from '../components/Screen';
 import { shareText } from '../components/ShareBar';
 import { Change } from './GrowthParts';
 import { AllGains } from './Gains';
 import { HoldingRow } from './HoldingRow';
-import { LoadProblem, Skeleton } from './parts';
 
 const KIND_GROUPS: readonly { id: string; name: string; kinds: readonly InstrumentKind[] }[] = [
   { id: 'funds', name: 'Funds and ETFs', kinds: ['fund', 'etf'] },
@@ -51,16 +51,9 @@ function byInstrument(positions: readonly Position[]) {
 export function Holdings() {
   const positions = useQuery(positionsQuery);
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Holdings" />
-      {positions.data !== undefined ? (
-        <HoldingList positions={positions.data} />
-      ) : positions.isError ? (
-        <LoadProblem error={positions.error} onRetry={() => void positions.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Holdings">
+      <Loaded query={positions}>{(data) => <HoldingList positions={data} />}</Loaded>
+    </Screen>
   );
 }
 

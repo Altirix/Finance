@@ -6,11 +6,12 @@ import { accountQuery, accountsChanged } from '../api/queries';
 import { useNavigate, useParams } from '../app/router';
 import { Card, FileRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
+import { Loaded } from '../components/Loaded';
+import { LongRows } from '../components/LongRows';
 import { Notice } from '../components/Notice';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
+import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
-import { LoadProblem, Skeleton } from './parts';
+import { plural } from '../components/words';
 
 /** Where the person finds the files, by provider. */
 const WHERE: Readonly<Record<string, string>> = {
@@ -22,29 +23,22 @@ const WHERE: Readonly<Record<string, string>> = {
 
 const ROWS_SHOWN = 8;
 
-const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count.toLocaleString('en-GB')} ${count === 1 ? one : many}`;
-
 export function ImportFiles() {
-  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const detail = useQuery(accountQuery(accountId));
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Import files" backTo={`/accounts/${accountId}`} />
-      {detail.data !== undefined ? (
-        <ImportView
-          accountId={accountId}
-          where={
-            WHERE[detail.data.account.institution] ?? 'Files can come from AJ Bell or InvestEngine.'
-          }
-        />
-      ) : detail.isError ? (
-        <LoadProblem error={detail.error} onRetry={() => void detail.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Import files" backTo={`/accounts/${accountId}`}>
+      <Loaded query={detail}>
+        {(data) => (
+          <ImportView
+            accountId={accountId}
+            where={
+              WHERE[data.account.institution] ?? 'Files can come from AJ Bell or InvestEngine.'
+            }
+          />
+        )}
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -120,12 +114,10 @@ function ImportView({ accountId, where }: { accountId: string; where: string }) 
 }
 
 function Report({ report }: { report: ImportReport }) {
-  const [all, setAll] = useState(false);
   const { orders, cashFlows, holdings, incomplete } = report;
   const skipped = report.files.flatMap((file) =>
     file.skipped.map((row) => ({ ...row, file: file.name })),
   );
-  const shown = all ? holdings : holdings.slice(0, ROWS_SHOWN);
   return (
     <>
       <Card id="found" title="Found">
@@ -178,18 +170,13 @@ function Report({ report }: { report: ImportReport }) {
       )}
       {holdings.length === 0 ? null : (
         <Card id="held" title="Held after this import">
-          <Rows>
-            {shown.map((holding) => (
+          <LongRows items={holdings} limit={ROWS_SHOWN}>
+            {(holding) => (
               <Row key={holding.name} label={holding.name}>
                 <span className="text-amount">{holding.quantity}</span>
               </Row>
-            ))}
-          </Rows>
-          {shown.length === holdings.length ? null : (
-            <button type="button" className="button button--ghost" onClick={() => setAll(true)}>
-              Show all {holdings.length}
-            </button>
-          )}
+            )}
+          </LongRows>
         </Card>
       )}
     </>

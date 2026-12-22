@@ -7,29 +7,21 @@ import { LinkRow, List, Rows } from '../components/Card';
 import { timeText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { LinkIcon, PlusIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { Notice } from '../components/Notice';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
-import { Toast, useToast } from '../components/Toast';
-import { LoadProblem, Skeleton } from './parts';
+import { Screen } from '../components/Screen';
+import { useToast } from '../components/Toast';
 
 export function Connections() {
-  const titleId = useTitleId();
   const list = useQuery(connectionsQuery);
   const toast = useToast();
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Connections" backTo="/more" />
-      {list.data !== undefined ? (
-        <ConnectionRows ready={list.data.ready} connections={list.data.connections} />
-      ) : list.isError ? (
-        <LoadProblem error={list.error} onRetry={() => void list.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen title="Connections" backTo="/more" toast={toast}>
+      <Loaded query={list}>
+        {(data) => <ConnectionRows ready={data.ready} connections={data.connections} />}
+      </Loaded>
+    </Screen>
   );
 }
 

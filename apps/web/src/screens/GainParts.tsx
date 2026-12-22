@@ -1,25 +1,26 @@
 import type { YearGains } from '@finance/core';
 import type { ReactNode } from 'react';
 import { Card, Row, Rows } from '../components/Card';
-import { formatAmount } from '../components/money';
+import { Figure, MoneyRow } from '../components/MoneyRow';
+import { plural } from '../components/words';
 import { Change } from './GrowthParts';
 
 type Sums = Omit<YearGains, 'year' | 'sheltered'>;
 
-const salesText = (count: number) => (count === 1 ? '1 sale' : `${count} sales`);
-
 /** A gain at the end of a row, or that it is not known. */
 export function GainValue({ amount, currency }: { amount: number | null; currency: string }) {
   return (
-    <span className="text-amount split-line__amount">
+    <Figure>
       {amount === null ? 'Not known' : <Change amount={amount} currency={currency} />}
-    </span>
+    </Figure>
   );
 }
 
 /** What sales left out of a realised gain, or nothing. */
 export const unknownText = (sums: Sums): string | undefined =>
-  sums.unknownSales === 0 ? undefined : `Without ${salesText(sums.unknownSales)} of unknown cost`;
+  sums.unknownSales === 0
+    ? undefined
+    : `Without ${plural(sums.unknownSales, 'sale')} of unknown cost`;
 
 interface GainSplitProps {
   id: string;
@@ -48,11 +49,7 @@ export function GainSplit(props: GainSplitProps) {
             <GainValue amount={unrealised.amount} currency={currency} />
           </Row>
         )}
-        <Row label="Dividends">
-          <span className="text-amount split-line__amount">
-            {formatAmount(sums.dividends, currency)}
-          </span>
-        </Row>
+        <MoneyRow label="Dividends" amount={sums.dividends} currency={currency} />
         <Row label="Total">
           <GainValue
             amount={known ? parts.reduce<number>((sum, part) => sum + (part ?? 0), 0) : null}
