@@ -3,6 +3,9 @@ import {
   type ConnectionList,
   type ConnectionProblem,
   type NewConnection,
+  type NewSignIn,
+  type SignInReturn,
+  type SignInStep,
 } from '@finance/core';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -59,6 +62,8 @@ const LATER: ReadonlySet<ConnectionProblem> = new Set([
   'key_too_powerful',
   'key_lacks_access',
   'key_unreadable',
+  'consent_ended',
+  'not_approved',
   'no_accounts',
   'region_blocked',
 ]);
@@ -72,6 +77,8 @@ const PROBLEM_TEXTS: Record<ConnectionProblem, string> = {
   key_lacks_access: 'The key may not read everything that is needed.',
   key_unreadable: 'The stored key cannot be read.',
   sign_in_again: 'The provider is no longer signed in to a bank or broker.',
+  consent_ended: 'The sign-in at the bank has ended.',
+  not_approved: 'The person has not allowed the reading yet.',
   no_accounts: 'The key reads no accounts.',
   busy: 'The provider asks to wait.',
   unreachable: 'The provider did not answer.',
@@ -80,6 +87,27 @@ const PROBLEM_TEXTS: Record<ConnectionProblem, string> = {
 };
 
 type Credentials = Readonly<Record<string, string>>;
+/** Credentials that a read can renew: each request uses the newest. */
+interface Keyring {
+  credentials: Credentials;
+  keep: (credentials: Credentials) => Promise<void>;
+}
+
+/** A sign-in at a provider that the person has started and not finished. */
+interface PendingSignIn {
+  connector: Connector;
+  /** Null: a new connection. Otherwise the one that is signed in again. */
+  connectionId: string | null;
+  name: string;
+  type: NewSignIn['type'];
+  keyring: Keyring;
+  returnUrl: string;
+  /** The one use of the code. A second try goes on from what it gave. */
+  exchange: Promise<void> | null;
+  endsAt: number;
+}
+const SIGN_IN_MS = 30 * MINUTE;
+const MAX_PENDING = 20;
 
 export interface ConnectionsOptions {
   db: Database;
@@ -103,14 +131,41 @@ export function createConnections(options: ConnectionsOptions) {
 
   /** The reads under way, by connection. */
   const running = new Map<string, { stop: AbortController; done: Promise<void> }>();
+  /** By the `state` that comes back with the person. In memory: a restart means starting again. */
+  const pending = new Map<string, PendingSignIn>();
   /** Not before this time again, after a problem. */
   const notBefore = new Map<string, number>();
   let stopped = false;
 
   const connectorOf = (id: string) => connectors.find((c) => c.id === id);
 
-  const contextOf = (credentials: Credentials, signal: AbortSignal): ReadContext => ({
+  /** Holds credentials, and passes each renewal on to `store`. */
+  function keyringOf(
+    credentials: Credentials,
+    store: (renewed: Credentials) => Promise<void> = () => Promise.resolve(),
+  ): Keyring {
+    const ring: Keyring = {
+      credentials,
+      keep: async (renewed) => {
+        ring.credentials = renewed;
+        await store(renewed);
+      },
+    };
+    return ring;
+  }
+
+  /** The keyring of a stored connection, which stores what is renewed. Null: it does not open. */
+  function storedKeyring(key: Buffer, id: string, sealed: string | null): Keyring | null {
+    const opened = unseal(key, id, sealed ?? '');
+    if (opened === null) return null;
+    return keyringOf(JSON.parse(opened) as Credentials, (renewed) =>
+      updateConnection(db, id, { sealedCredentials: seal(key, id, JSON.stringify(renewed)) }),
+    );
+  }
+
+  const contextOf = ({ credentials, keep }: Keyring, signal: AbortSignal): ReadContext => ({
     credentials,
+    keep,
     now: now(),
     fetch: options.fetch ?? fetch,
     signal,
@@ -132,9 +187,8 @@ export function createConnections(options: ConnectionsOptions) {
   }
 
   /** Reads with a key that was just typed in. A problem goes straight to the person. */
-  async function tryKey(connector: Connector, credentials: Credentials) {
-    try {
-      const context = contextOf(credentials, AbortSignal.timeout(NOW_LIMIT_MS));
+  const tryKey = (connector: Connector, keyring: Keyring) =>
+    asking(connector, keyring, async (context) => {
       const accounts = await connector.readNow(context);
       if (accounts.length === 0) throw new ConnectorError('no_accounts', 'No accounts');
       const failed = accounts.find((a) => a.problem !== undefined);
@@ -142,6 +196,16 @@ export function createConnections(options: ConnectionsOptions) {
         throw new ConnectorError(failed.problem, 'an account cannot be read');
       }
       return { accounts, readAt: context.now };
+    });
+
+  /** Asks a provider while the person waits. */
+  async function asking<T>(
+    connector: Connector,
+    keyring: Keyring,
+    work: (context: ReadContext) => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await work(contextOf(keyring, AbortSignal.timeout(NOW_LIMIT_MS)));
     } catch (err) {
       if (!(err instanceof ConnectorError)) throw err;
       log('warn', `connecting ${connector.id}: ${err.message}`);
@@ -197,22 +261,21 @@ export function createConnections(options: ConnectionsOptions) {
       const connector = row === null ? undefined : connectorOf(row.connector);
       if (row === null || connector === undefined || sealKey === null) return;
       name = connector.id;
-      const opened = unseal(sealKey, id, row.sealedCredentials ?? '');
-      if (opened === null) {
+      const keyring = storedKeyring(sealKey, id, row.sealedCredentials);
+      if (keyring === null) {
         throw new ConnectorError('key_unreadable', 'the stored key does not open');
       }
-      const credentials = JSON.parse(opened) as Credentials;
       let lastProblem: ConnectionProblem | null = null;
       if (part === 'all') {
         const limit = AbortSignal.any([stop, AbortSignal.timeout(NOW_LIMIT_MS)]);
-        const context = contextOf(credentials, limit);
+        const context = contextOf(keyring, limit);
         const read = await connector.readNow(context);
         await store(id, connector.id, read);
         lastProblem = await problemOf(id, read);
         await updateConnection(db, id, { lastSyncedAt: context.now });
       }
       const limit = AbortSignal.any([stop, AbortSignal.timeout(HISTORY_LIMIT_MS)]);
-      await readHistory(id, connector, credentials, row.cursor, limit);
+      await readHistory(id, connector, keyring, row.cursor, limit);
       await updateConnection(db, id, { lastProblem });
       notBefore.delete(id);
     } catch (err) {
@@ -231,7 +294,7 @@ export function createConnections(options: ConnectionsOptions) {
   async function readHistory(
     id: string,
     connector: Connector,
-    credentials: Credentials,
+    keyring: Keyring,
     from: unknown,
     signal: AbortSignal,
   ): Promise<void> {
@@ -242,7 +305,7 @@ export function createConnections(options: ConnectionsOptions) {
       signal.throwIfAborted();
       const accounts = await connectedAccounts(db, id);
       try {
-        const context = { ...contextOf(credentials, signal), cursor, accounts };
+        const context = { ...contextOf(keyring, signal), cursor, accounts };
         const part = await connector.readHistory(context);
         signal.throwIfAborted();
         await store(id, connector.id, part.accounts);
@@ -258,6 +321,104 @@ export function createConnections(options: ConnectionsOptions) {
     }
   }
 
+  /** Stores a key that was tried, with the accounts it reads, then reads their history. */
+  async function create(
+    connector: Connector,
+    keyring: Keyring,
+    input: Pick<NewConnection, 'name' | 'type' | 'accountId'>,
+  ): Promise<string> {
+    const key = requireKey();
+    const { accounts: read, readAt } = await tryKey(connector, keyring);
+    if (await isConnected(db, connector.id, read)) {
+      throw new Refusal(409, 'already_connected', 'This account is connected already.');
+    }
+    if (input.accountId !== null) {
+      const [only, ...others] = read;
+      const fits = only !== undefined && others.length === 0;
+      if (!fits || !(await canLink(db, input.accountId, only))) {
+        throw new Refusal(409, 'cannot_link', 'That account cannot go on with this connection.');
+      }
+    }
+    const id = randomUUID();
+    await createConnection(db, {
+      id,
+      connector: connector.id,
+      name: input.name,
+      type: input.type,
+      accountId: input.accountId,
+      manyAccounts: connector.manyAccounts === true,
+      sealedCredentials: seal(key, id, JSON.stringify(keyring.credentials)),
+      readAt,
+      read,
+    });
+    start(id, 'history');
+    return id;
+  }
+
+  /** Puts other credentials in place of the stored ones. They must open the same accounts. */
+  async function replace(id: string, connector: Connector, keyring: Keyring): Promise<void> {
+    const key = requireKey();
+    const { accounts: read, readAt } = await tryKey(connector, keyring);
+    const known = await connectedAccounts(db, id);
+    if (known.some((a) => !read.some((r) => r.externalId === a.externalId))) {
+      throw new Refusal(409, 'other_account', 'This key belongs to another account.');
+    }
+    await stopRead(id);
+    await store(id, connector.id, read);
+    await updateConnection(db, id, {
+      sealedCredentials: seal(key, id, JSON.stringify(keyring.credentials)),
+      lastSyncedAt: readAt,
+      lastProblem: null,
+    });
+    notBefore.delete(id);
+    start(id, 'history');
+  }
+
+  /** Asks the provider for its sign-in page, and remembers what to do when the person is back. */
+  async function startSignIn(
+    connector: Connector,
+    wanted: Pick<PendingSignIn, 'connectionId' | 'name' | 'type'>,
+    credentials: Credentials,
+    options: { returnUrl: string; choice: string | null },
+  ): Promise<SignInStep> {
+    const { signIn } = connector;
+    if (signIn === undefined) throw new Refusal(400, 'invalid_request', 'Check: connector');
+    const keyring = keyringOf(credentials);
+    const state = randomUUID();
+    const step = await asking(connector, keyring, (context) =>
+      signIn.start(context, { ...options, state }),
+    );
+    if ('choices' in step) return step;
+    const at = now().getTime();
+    for (const [old, { endsAt }] of pending) if (endsAt <= at) pending.delete(old);
+    const [oldest] = pending.keys();
+    if (pending.size >= MAX_PENDING && oldest !== undefined) pending.delete(oldest);
+    const endsAt = at + SIGN_IN_MS;
+    pending.set(state, {
+      ...wanted,
+      connector,
+      keyring,
+      returnUrl: options.returnUrl,
+      exchange: null,
+      endsAt,
+    });
+    return step;
+  }
+
+  /** The stored connection and its provider. */
+  async function requireConnection(id: string) {
+    const row = await readConnection(db, id);
+    const connector = row === null ? undefined : connectorOf(row.connector);
+    if (row === null || connector === undefined) throw notFound();
+    return { row, connector };
+  }
+
+  function requireKeyring(id: string, sealed: string | null): Keyring {
+    const keyring = storedKeyring(requireKey(), id, sealed);
+    if (keyring === null) throw new Refusal(422, 'key_unreadable', PROBLEM_TEXTS.key_unreadable);
+    return keyring;
+  }
+
   return {
     list: async (): Promise<ConnectionList> => ({
       ready: sealKey !== null,
@@ -268,83 +429,93 @@ export function createConnections(options: ConnectionsOptions) {
         manyAccounts: c.manyAccounts === true,
         keyless: c.keyless === true,
         untested: c.untested === true,
+        signIn: c.signIn !== undefined,
         credentials: c.credentials.map((field) => ({ ...field })),
         steps: [...c.steps],
       })),
       connections: (await listConnections(db)).map((c) => ({ ...c, reading: running.has(c.id) })),
     }),
 
-    /** Tries the key, stores it with the accounts it reads, then reads their history. */
+    /** Tries the key and stores it. For a provider that has a key to type in. */
     connect: async (input: NewConnection): Promise<string> => {
-      const key = requireKey();
+      requireKey();
       const connector = connectorOf(input.connector);
-      if (connector === undefined) throw new Refusal(400, 'invalid_request', 'Check: connector');
-      const credentials = checkFields(connector, input.credentials);
-      const { accounts: read, readAt } = await tryKey(connector, credentials);
-      if (await isConnected(db, connector.id, read)) {
-        throw new Refusal(409, 'already_connected', 'This account is connected already.');
+      if (connector === undefined || connector.signIn !== undefined) {
+        throw new Refusal(400, 'invalid_request', 'Check: connector');
       }
-      if (input.accountId !== null) {
-        const [only, ...others] = read;
-        const fits = only !== undefined && others.length === 0;
-        if (!fits || !(await canLink(db, input.accountId, only))) {
-          throw new Refusal(409, 'cannot_link', 'That account cannot go on with this connection.');
-        }
-      }
-      const id = randomUUID();
-      await createConnection(db, {
-        id,
-        connector: connector.id,
-        name: input.name,
-        type: input.type,
-        accountId: input.accountId,
-        manyAccounts: connector.manyAccounts === true,
-        sealedCredentials: seal(key, id, JSON.stringify(credentials)),
-        readAt,
-        read,
-      });
-      start(id, 'history');
-      return id;
+      return create(connector, keyringOf(checkFields(connector, input.credentials)), input);
     },
 
-    /** Puts a new key in place of the old one. It must open the same accounts. */
+    /** Puts a new key in place of the old one. */
     replaceKey: async (id: string, given: Credentials): Promise<void> => {
-      const key = requireKey();
-      const row = await readConnection(db, id);
-      const connector = row === null ? undefined : connectorOf(row.connector);
-      if (connector === undefined) throw notFound();
-      const credentials = checkFields(connector, given);
-      const { accounts: read, readAt } = await tryKey(connector, credentials);
-      const known = await connectedAccounts(db, id);
-      if (known.some((a) => !read.some((r) => r.externalId === a.externalId))) {
-        throw new Refusal(409, 'other_account', 'This key belongs to another account.');
+      requireKey();
+      const { connector } = await requireConnection(id);
+      if (connector.signIn !== undefined) throw notFound();
+      await replace(id, connector, keyringOf(checkFields(connector, given)));
+    },
+
+    /** Starts a new connection with a sign-in at the provider. */
+    signIn: async (input: NewSignIn, returnUrl: string): Promise<SignInStep> => {
+      requireKey();
+      const connector = connectorOf(input.connector);
+      if (connector === undefined) throw new Refusal(400, 'invalid_request', 'Check: connector');
+      const { name, type, choice } = input;
+      const credentials = checkFields(connector, input.credentials);
+      const wanted = { connectionId: null, name, type };
+      return startSignIn(connector, wanted, credentials, { returnUrl, choice });
+    },
+
+    /** Signs a stored connection in again, with what it was signed in with before. */
+    signInAgain: async (id: string, returnUrl: string): Promise<SignInStep> => {
+      requireKey();
+      const { row, connector } = await requireConnection(id);
+      const { credentials } = requireKeyring(id, row.sealedCredentials);
+      const wanted = { connectionId: id, name: row.label, type: connector.usualType };
+      return startSignIn(connector, wanted, credentials, { returnUrl, choice: null });
+    },
+
+    /**
+     * The person is back from the provider. Returns the connection's id. When the bank still waits
+     * for a yes in its app, the same call can be made again.
+     */
+    finishSignIn: async ({ state, code }: SignInReturn): Promise<string> => {
+      requireKey();
+      const trip = pending.get(state);
+      const { signIn } = trip?.connector ?? {};
+      if (trip === undefined || signIn === undefined || trip.endsAt <= now().getTime()) {
+        throw new Refusal(409, 'sign_in_expired', 'The sign-in took too long. Start again.');
       }
-      await stopRead(id);
-      await store(id, connector.id, read);
-      await updateConnection(db, id, {
-        sealedCredentials: seal(key, id, JSON.stringify(credentials)),
-        lastSyncedAt: readAt,
-        lastProblem: null,
-      });
-      notBefore.delete(id);
-      start(id, 'history');
+      const { connector, keyring, returnUrl, connectionId } = trip;
+      trip.exchange ??= asking(connector, keyring, async (context) =>
+        keyring.keep(await signIn.finish(context, { code, returnUrl })),
+      );
+      try {
+        await trip.exchange;
+      } catch (err) {
+        // The code has been used.
+        pending.delete(state);
+        throw err;
+      }
+      const id = connectionId ?? (await create(connector, keyring, { ...trip, accountId: null }));
+      if (connectionId !== null) await replace(connectionId, connector, keyring);
+      pending.delete(state);
+      return id;
     },
 
     /** Adds the accounts that the key reads and no connection has yet. Returns how many. */
     addNewAccounts: async (id: string): Promise<number> => {
-      const key = requireKey();
-      const row = await readConnection(db, id);
-      const connector = row === null ? undefined : connectorOf(row.connector);
-      if (row === null || connector?.manyAccounts !== true) throw notFound();
-      const opened = unseal(key, id, row.sealedCredentials ?? '');
-      if (opened === null) {
-        throw new Refusal(422, 'key_unreadable', PROBLEM_TEXTS.key_unreadable);
-      }
-      const { accounts: read } = await tryKey(connector, JSON.parse(opened) as Credentials);
+      requireKey();
+      const { row, connector } = await requireConnection(id);
+      if (connector.manyAccounts !== true) throw notFound();
+      // Two reads at once could both renew the credentials, and the second would fail.
       await stopRead(id);
-      const added = await addAccounts(db, id, connector.id, read);
-      start(id, 'history');
-      return added;
+      try {
+        const keyring = requireKeyring(id, row.sealedCredentials);
+        const { accounts: read } = await tryKey(connector, keyring);
+        return await addAccounts(db, id, connector.id, read);
+      } finally {
+        start(id, 'history');
+      }
     },
 
     /** Reads a connection now, in the background. */

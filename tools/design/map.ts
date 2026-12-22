@@ -76,7 +76,8 @@ export function driftProblem(key: string, score: number, { drift }: DesignMap): 
 
 /** What the map and the files disagree on, one line each. `routes` are the web app's paths. */
 export function mapProblems(map: DesignMap, routes: readonly string[]): string[] {
-  const shape = (path: string) => path.replace(/:\w+|\{.+?\}/g, '*');
+  /** An address can end in what a provider puts there; a route does not. */
+  const shape = (path: string) => path.replace(/\?.*$/, '').replace(/:\w+|\{.+?\}/g, '*');
   const drawn = new Set(map.screens.map((s) => shape(s.path)));
   const keys = new Set(
     map.screens.flatMap((s) => SIZES.flatMap((z) => THEMES.map((t) => `${s.id}.${z}.${t}`))),

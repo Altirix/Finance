@@ -259,6 +259,11 @@
       "id": "connection-key",
       "name": "Replace the key",
       "path": "/more/connections/{Trading 212}/edit"
+    },
+    {
+      "id": "connection-return",
+      "name": "Finish connecting",
+      "path": "/more/connections/signed-in?state=made-up&code=made-up"
     }
   ],
   "withoutBoard": {

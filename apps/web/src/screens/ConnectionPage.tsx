@@ -1,6 +1,7 @@
 import type { Connection, ConnectorInfo } from '@finance/core';
 import { useState } from 'react';
 import { api, connectionProblemText, problemText } from '../api/client';
+import { goTo } from '../api/leave';
 import { accountsChanged, connectionsChanged } from '../api/queries';
 import { useNavigate } from '../app/router';
 import { ActionRow, LinkRow, List, NavRow, RowGroup, Rows } from '../components/Card';
@@ -51,6 +52,7 @@ function ConnectionView(props: {
   const navigate = useNavigate();
   const update = useTask(problemText);
   const look = useTask(problemText);
+  const leave = useTask(problemText);
   const [removing, setRemoving] = useState(false);
 
   return (
@@ -80,7 +82,7 @@ function ConnectionView(props: {
         </button>
       </MainActions>
       <Notice tone="error" role="alert">
-        {update.problem ?? look.problem}
+        {update.problem ?? look.problem ?? leave.problem}
       </Notice>
       <List
         id="accounts"
@@ -113,11 +115,26 @@ function ConnectionView(props: {
           </li>
         ) : null}
         <li>
-          <NavRow
-            to={`/more/connections/${id}/edit`}
-            Icon={EditIcon}
-            label={replaceText(connector)}
-          />
+          {connector?.signIn === true ? (
+            <ActionRow
+              Icon={EditIcon}
+              label="Sign in again"
+              disabled={leave.busy}
+              onClick={() =>
+                leave.run(async () => {
+                  const step = await api.signInAgain(id);
+                  if ('url' in step) goTo(step.url);
+                  else return 'The provider no longer lists this bank.';
+                })
+              }
+            />
+          ) : (
+            <NavRow
+              to={`/more/connections/${id}/edit`}
+              Icon={EditIcon}
+              label={replaceText(connector)}
+            />
+          )}
         </li>
         <li>
           <ActionRow

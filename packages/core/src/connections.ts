@@ -10,6 +10,10 @@ export const CONNECTION_PROBLEMS = [
   'key_unreadable',
   /** The provider is no longer signed in to a broker that it reads for you. */
   'sign_in_again',
+  /** The sign-in at the bank has run out or was taken back: sign in there again. */
+  'consent_ended',
+  /** The person still has to allow Finance in the bank's own app. */
+  'not_approved',
   /** The key works, but there is nothing for it to read. */
   'no_accounts',
   /** Too many requests. */
@@ -20,3 +24,6 @@ export const CONNECTION_PROBLEMS = [
   'unexpected',
 ] as const;
 export type ConnectionProblem = (typeof CONNECTION_PROBLEMS)[number];
+
+/** The page of the app that a provider sends the browser back to after a sign-in there. */
+export const SIGNED_IN_PATH = '/more/connections/signed-in';

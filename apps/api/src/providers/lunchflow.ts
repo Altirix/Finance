@@ -6,6 +6,7 @@ import {
   getWithToken,
   interest,
   interestHistory,
+  isInterest,
 } from './bank';
 import { readAnswer } from './http';
 import { Decimal, minorOf } from './numbers';
@@ -85,10 +86,6 @@ const Transactions = z.object({
   ),
 });
 
-/** How banks write it: "INTEREST PAID", "GROSS INTEREST TO 31 MAR", "Credit interest". */
-const INTEREST =
-  /^((gross|net|credit|savings|monthly|annual|account) )?interest\b(?! (charge|free|rate))/i;
-
 async function readHistory(context: HistoryContext): Promise<HistoryPart> {
   const listed = await listAccounts(context);
   return interestHistory(context, async ({ externalId, currency }, since) => {
@@ -97,7 +94,7 @@ async function readHistory(context: HistoryContext): Promise<HistoryPart> {
     const from = since === null ? '' : `?from=${since.toISOString().slice(0, 10)}`;
     const answer = await get(context, `${pathOf(externalId)}/transactions${from}`);
     return readAnswer(Transactions, answer, 'transactions').transactions.flatMap((t) => {
-      const named = [t.description, t.merchant].some((text) => INTEREST.test(text?.trim() ?? ''));
+      const named = isInterest([t.description, t.merchant]);
       const amount = minorOf(t.amount, t.currency);
       if (!named || !t.id || t.isPending === true || t.currency !== currency) return [];
       // Below zero it is interest you were charged.

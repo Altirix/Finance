@@ -53,6 +53,16 @@ There are two kinds:
 - **InvestEngine, Lightyear, Freetrade:** no public API. Freetrade and InvestEngine have files.
 - **Hargreaves Lansdown, Vanguard UK:** through SnapTrade. Their files do not name an investment by an id, so they are not read.
 
+## A provider with its own sign-in
+
+Give the connector `signIn` when the provider gives no key to paste. The person types in the `credentials` of an app that they registered there, then goes to the provider and comes back to `/more/connections/signed-in`, which is the redirect URL that the form shows.
+
+- `start` returns the provider's page, or `choices` when the person has to choose first, such as a bank. It is then called again with the `choice`.
+- `finish` turns the code into everything that `readNow` needs, and that is stored instead of what was typed.
+- When a renewed token ends the old one, call `context.keep` before you use the new one.
+- `not_approved` keeps the sign-in open, so the person can allow it in the bank's app and press Finish again. `consent_ended` asks for a new sign-in.
+- A sign-in that is under way is kept in memory for 30 minutes.
+
 ## Crypto exchanges through ccxt
 
 [`exchanges.ts`](../apps/api/src/providers/exchanges.ts) reads 13 exchanges with one connector and [ccxt](https://docs.ccxt.com), which signs the requests and turns each exchange's words into common ones. Only `ccxt-client.ts` touches the library. It is loaded with the first read, because it takes half a second and 140 MB.
@@ -78,6 +88,8 @@ There are two kinds:
 - **Starling** has a token of its own for each customer. It says what a token may do, so one that can pay is refused. Spaces are in the balance.
 - **Lunch Flow** reads most other UK banks, and costs money. It does not say which accounts are credit cards, or what a payment is: interest is a payment into the account that starts with a bank's words for it. A broker that it reads through SnapTrade is left out.
 - **Wise** gives personal tokens no statements in the UK, so there are only balances. Each currency and jar is an account.
+- **Monzo** has no permission that only reads, so the code sends nothing but GET besides the sign-in. Pots are in the balance. Its payments are not read: their documentation does not say which are interest.
+- **Enable Banking** reads some UK banks. The person registers an app there and links their own accounts to it, which needs no contract. `/aspsps` lists the banks, so the form asks which one. One connection is one bank, and its consent ends after 180 days at most.
 - **No API for one person:** Plaid's free plan has only US and Canadian banks, GoCardless takes no new customers, and TrueLayer gives individuals no live access.
 
 ## When it fails
