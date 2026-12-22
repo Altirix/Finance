@@ -12,7 +12,7 @@
         <a class="skip-link" href="#main">Skip to content</a>
         <header class="app-header">
           <div class="app-header__inner app-column">
-            <a href="/accounts" class="app-brand"
+            <a href="/overview" class="app-brand"
               ><svg
                 class="app-brand__mark"
                 viewBox="0 0 24 24"
@@ -30,15 +30,16 @@
               ><span class="app-brand__name">Finance</span></a
             >
             <div class="screen-bar">
-              <h1 id="screen-title" class="page-header__title">Accounts</h1>
+              <h1 id="screen-title" class="page-header__title">Overview</h1>
             </div>
             <nav class="header-tabs" aria-label="Main">
               <ul class="header-tabs__list">
                 <li>
-                  <a href="/accounts" class="header-tabs__link active" aria-current="page"
-                    >Accounts</a
+                  <a href="/overview" class="header-tabs__link active" aria-current="page"
+                    >Overview</a
                   >
                 </li>
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
                 <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
                 <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
                 <li><a href="/more" class="header-tabs__link">More</a></li>
@@ -58,7 +59,7 @@
                         <span class="amount-hero__sign">£ </span>73,069.16
                       </p>
                       <a
-                        href="/accounts/values/new"
+                        href="/overview/values/new"
                         class="icon-button icon-button--framed"
                         aria-label="Update values"
                         ><svg
@@ -80,25 +81,6 @@
                           <path d="M20 20v-5h-5"></path></svg
                       ></a>
                     </div>
-                  </div>
-                  <div class="main-actions">
-                    <a href="/accounts/new" class="button"
-                      ><svg
-                        class="icon"
-                        viewBox="0 0 24 24"
-                        width="24"
-                        height="24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M12 5v14M5 12h14"></path></svg
-                      >Add account</a
-                    >
                   </div>
                   <section class="growth" aria-labelledby="growth-title">
                     <div class="growth__head">
@@ -295,32 +277,38 @@
                       </figure>
                     </div>
                   </section>
-                  <section class="card-section" aria-labelledby="group-isas">
-                    <h2 id="group-isas" class="text-meta text-caps section-label">
-                      ISAs · £ 22,001.16
+                  <section class="card-section" aria-labelledby="left-to-pay-in">
+                    <h2 id="left-to-pay-in" class="text-meta text-caps section-label">
+                      Left to pay in this tax year
                     </h2>
                     <div class="plain-list">
                       <ul class="split-card__rows">
                         <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000001"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Stocks ISA</span
-                              ><span class="split-line__sub"
-                                >Trading 212 · Stocks and shares ISA</span
-                              ></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 16,881.16</span
-                                ><span class="text-meta row-figures__change"
-                                  ><span class="change" data-change="gain"
-                                    >+£ 1,781.16 +14.8%</span
-                                  ></span
-                                ><span class="text-meta row-figures__note">23% · Today</span></span
-                              ></span
+                          <a href="/allowances" class="more__row"
                             ><svg
-                              class="icon link-row__chevron"
+                              class="icon more__row-icon"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m12 14 4-4"></path>
+                              <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                            ><span class="more__row-text"
+                              ><span class="more__row-label">ISAs</span
+                              ><span class="more__row-sub"
+                                >£ 5,000.00 of £ 20,000.00 paid in</span
+                              ></span
+                            ><span class="more__row-value"
+                              ><span class="text-amount">£ 15,000.00</span></span
+                            ><svg
+                              class="icon more__row-chevron"
                               viewBox="0 0 24 24"
                               width="24"
                               height="24"
@@ -336,25 +324,9 @@
                           ></a>
                         </li>
                         <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000004"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Lifetime ISA</span
-                              ><span class="split-line__sub">AJ Bell · Lifetime ISA</span></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 5,120.00</span
-                                ><span class="text-meta row-figures__change"
-                                  ><span class="change" data-change="gain"
-                                    >+£ 70.00 +1.7%</span
-                                  ></span
-                                ><span class="text-meta row-figures__note"
-                                  >7% · 10 Dec 2026</span
-                                ></span
-                              ></span
+                          <a href="/allowances" class="more__row"
                             ><svg
-                              class="icon link-row__chevron"
+                              class="icon more__row-icon"
                               viewBox="0 0 24 24"
                               width="24"
                               height="24"
@@ -366,233 +338,17 @@
                               aria-hidden="true"
                               focusable="false"
                             >
-                              <path d="m9 6 6 6-6 6"></path></svg
-                          ></a>
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
-                  <section class="card-section" aria-labelledby="group-pensions">
-                    <h2 id="group-pensions" class="text-meta text-caps section-label">
-                      Pensions · £ 26,800.00
-                    </h2>
-                    <div class="plain-list">
-                      <ul class="split-card__rows">
-                        <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000002"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Work pension</span
-                              ><span class="split-line__sub"
-                                >Legal &amp; General · Workplace pension</span
+                              <path d="m12 14 4-4"></path>
+                              <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                            ><span class="more__row-text"
+                              ><span class="more__row-label">Pensions</span
+                              ><span class="more__row-sub"
+                                >£ 2,920.00 of £ 60,000.00 paid in</span
                               ></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 26,800.00</span
-                                ><span class="text-meta row-figures__change"
-                                  ><span class="change" data-change="gain"
-                                    >+£ 760.00 +3.6%</span
-                                  ></span
-                                ><span class="text-meta row-figures__note"
-                                  >37% · 15 Nov 2026</span
-                                ></span
-                              ></span
+                            ><span class="more__row-value"
+                              ><span class="text-amount">£ 57,080.00</span></span
                             ><svg
-                              class="icon link-row__chevron"
-                              viewBox="0 0 24 24"
-                              width="24"
-                              height="24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              aria-hidden="true"
-                              focusable="false"
-                            >
-                              <path d="m9 6 6 6-6 6"></path></svg
-                          ></a>
-                        </li>
-                        <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000003"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Old pension</span
-                              ><span class="split-line__sub"
-                                >Bank or other · Workplace pension</span
-                              ></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 0.00</span
-                                ><span class="text-meta row-figures__change"
-                                  ><span class="change" data-change="gain"
-                                    >+£ 180.00 +4.6%</span
-                                  ></span
-                                ><span class="text-meta row-figures__note">10 Nov 2026</span></span
-                              ></span
-                            ><svg
-                              class="icon link-row__chevron"
-                              viewBox="0 0 24 24"
-                              width="24"
-                              height="24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              aria-hidden="true"
-                              focusable="false"
-                            >
-                              <path d="m9 6 6 6-6 6"></path></svg
-                          ></a>
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
-                  <section class="card-section" aria-labelledby="group-investments">
-                    <h2 id="group-investments" class="text-meta text-caps section-label">
-                      Investments
-                    </h2>
-                    <div class="plain-list">
-                      <ul class="split-card__rows">
-                        <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000005"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Fund account</span
-                              ><span class="split-line__sub"
-                                >InvestEngine · General investment account</span
-                              ></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 6,624.00</span
-                                ><span class="text-meta row-figures__change"
-                                  ><span class="change" data-change="gain"
-                                    >+£ 224.00 +3.5%</span
-                                  ></span
-                                ><span class="text-meta row-figures__note"
-                                  >9% · 16 Oct 2026</span
-                                ></span
-                              ></span
-                            ><svg
-                              class="icon link-row__chevron"
-                              viewBox="0 0 24 24"
-                              width="24"
-                              height="24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              aria-hidden="true"
-                              focusable="false"
-                            >
-                              <path d="m9 6 6 6-6 6"></path></svg
-                          ></a>
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
-                  <section class="card-section" aria-labelledby="group-crypto">
-                    <h2 id="group-crypto" class="text-meta text-caps section-label">Crypto</h2>
-                    <div class="plain-list">
-                      <ul class="split-card__rows">
-                        <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000006"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Coins</span
-                              ><span class="split-line__sub">Kraken · Crypto</span></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 1,894.00</span
-                                ><span class="text-meta row-figures__change"
-                                  ><span class="change" data-change="loss"
-                                    >−£ 256.00 −11.9%</span
-                                  ></span
-                                ><span class="text-meta row-figures__note"
-                                  >2% · 10 Dec 2026</span
-                                ></span
-                              ></span
-                            ><svg
-                              class="icon link-row__chevron"
-                              viewBox="0 0 24 24"
-                              width="24"
-                              height="24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              aria-hidden="true"
-                              focusable="false"
-                            >
-                              <path d="m9 6 6 6-6 6"></path></svg
-                          ></a>
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
-                  <section class="card-section" aria-labelledby="group-cash">
-                    <h2 id="group-cash" class="text-meta text-caps section-label">
-                      Cash · £ 15,750.00
-                    </h2>
-                    <div class="plain-list">
-                      <ul class="split-card__rows">
-                        <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000007"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Rainy day savings</span
-                              ><span class="split-line__sub"
-                                >Bank or other · Savings account</span
-                              ></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 14,500.00</span
-                                ><span class="text-meta row-figures__note"
-                                  >20% · 29 May 2026</span
-                                ></span
-                              ></span
-                            ><svg
-                              class="icon link-row__chevron"
-                              viewBox="0 0 24 24"
-                              width="24"
-                              height="24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              aria-hidden="true"
-                              focusable="false"
-                            >
-                              <path d="m9 6 6 6-6 6"></path></svg
-                          ></a>
-                        </li>
-                        <li>
-                          <a
-                            href="/accounts/00000000-0000-4000-8000-000000000008"
-                            class="split-line link-row"
-                            ><span class="split-line__who"
-                              ><span class="split-line__name">Everyday</span
-                              ><span class="split-line__sub"
-                                >Bank or other · Current account</span
-                              ></span
-                            ><span class="link-row__value"
-                              ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 1,250.00</span
-                                ><span class="text-meta row-figures__note"
-                                  >2% · 3 Dec 2026</span
-                                ></span
-                              ></span
-                            ><svg
-                              class="icon link-row__chevron"
+                              class="icon more__row-chevron"
                               viewBox="0 0 24 24"
                               width="24"
                               height="24"
@@ -621,7 +377,7 @@
             <section class="desk-panel desk-panel--form">
               <div class="desk-panel__bar screen-bar">
                 <a
-                  href="/accounts"
+                  href="/overview"
                   class="icon-button icon-button--framed screen-bar__back"
                   aria-label="Close"
                   ><svg

@@ -30,7 +30,7 @@ export function ValuesForm() {
   const accounts = useQuery(accountsQuery);
   return (
     <section aria-labelledby={titleId}>
-      <PageHeader title="Update values" backTo="/accounts" />
+      <PageHeader title="Update values" backTo="/overview" />
       {accounts.data !== undefined ? (
         <Form accounts={accounts.data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />
       ) : accounts.isError ? (
@@ -67,7 +67,7 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
         ),
       });
       await accountsChanged();
-      await navigate('/accounts', { replace: true, state: { notice: 'Values saved.' } });
+      await navigate('/overview', { replace: true, state: { notice: 'Values saved.' } });
     };
   });
   const shown = (error: string | null) => (form.attempted ? error : null);

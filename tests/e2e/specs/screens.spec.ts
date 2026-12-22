@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('every screen is accessible and fits', async ({ signedIn: page }) => {
       const seen = new Set<string>();
-      const queue = ['/accounts', '/no-such-screen'];
+      const queue = ['/overview', '/no-such-screen'];
       const faults: string[] = [];
       for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
         if (seen.has(kindOf(path))) continue;
@@ -68,7 +68,13 @@ for (const theme of ['light', 'dark'] as const) {
         queue.push(...links);
       }
       expect(faults).toEqual([]);
-      for (const known of ['/accounts/:id', '/accounts/:id/edit', '/accounts/new', '/more']) {
+      for (const known of [
+        '/accounts',
+        '/accounts/:id',
+        '/accounts/:id/edit',
+        '/accounts/new',
+        '/more',
+      ]) {
         expect([...seen]).toContain(known);
       }
     });

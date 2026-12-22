@@ -61,17 +61,25 @@ beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('on a wide window', () => {
-  it('shows the split, its amounts and the growth beside the accounts', async () => {
+  it('shows the split, its amounts and the growth beside the overview', async () => {
     addAccounts(installFakeApi());
     widen();
-    open('/accounts');
+    open('/overview');
     const side = await screen.findByRole('complementary');
     await within(side).findByRole('heading', { name: 'How it grew' });
     // The growth loads last and still comes after what was there.
     expect(names(side)).toEqual(['Share of the total', 'How it grew']);
     expect(within(side).getByText(/£.?500\.00/)).toBeInTheDocument();
+  });
+
+  it('keeps the accounts and their main action in the main column', async () => {
+    addAccounts(installFakeApi());
+    widen();
+    open('/accounts');
+    const side = await screen.findByRole('complementary');
+    expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
+    expect(within(side).getByRole('link', { name: /Money in and out/ })).toBeInTheDocument();
     expect(within(side).queryByRole('link', { name: /Sample ISA/ })).toBeNull();
-    // The main action stands under the total, not in the side column.
     expect(within(side).queryByRole('link', { name: 'Add account' })).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Add account' })).toHaveLength(1);
   });
@@ -144,7 +152,7 @@ describe('a panel on a wide window', () => {
   it('is used for forms, what an account manages and the pages under More only', () => {
     expect(pageBehind('/accounts/new')).toBe('/accounts');
     expect(pageBehind('/accounts/a1/edit')).toBe('/accounts/a1');
-    expect(pageBehind('/accounts/values/new')).toBe('/accounts');
+    expect(pageBehind('/overview/values/new')).toBe('/overview');
     for (const part of ['transfer/new', 'import', 'prices'])
       expect(pageBehind(`/accounts/a1/${part}`)).toBe('/accounts/a1');
     expect(pageBehind('/more/connections/c1')).toBe('/more');
@@ -163,7 +171,7 @@ describe('on a phone', () => {
 
   it('has no side column and keeps the split without amounts', async () => {
     addAccounts(installFakeApi());
-    open('/accounts');
+    open('/overview');
     const split = await screen.findByRole('list', { name: 'Share of the total' });
     expect(split).not.toHaveTextContent('£');
     expect(screen.queryByRole('complementary')).toBeNull();
