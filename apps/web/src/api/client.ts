@@ -19,6 +19,7 @@ import {
   TotalGrowth,
   type AccountChange,
   type ConnectionProblem,
+  type EarlierLossesChange,
   type ErrorCode,
   type NewAccount,
   type NewConnection,
@@ -133,6 +134,8 @@ export const api = {
   setTaxYear: (year: number, change: TaxYearChange) => send('PUT', `/allowances/${year}`, change),
   setTaxBand: (year: number, change: TaxBandChange) =>
     send('PUT', `/allowances/${year}/tax-band`, change),
+  setEarlierLosses: (year: number, change: EarlierLossesChange) =>
+    send('PUT', `/allowances/${year}/earlier-losses`, change),
 };
 
 /** Why a provider could not be read, and what to do about it. */

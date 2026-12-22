@@ -1,0 +1,2 @@
+ALTER TABLE "tax_years" ADD COLUMN "earlier_losses_minor" bigint;--> statement-breakpoint
+ALTER TABLE "tax_years" ADD CONSTRAINT "tax_years_earlier_losses" CHECK ("tax_years"."earlier_losses_minor" >= 0);

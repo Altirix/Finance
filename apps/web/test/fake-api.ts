@@ -12,7 +12,10 @@ import {
   paidHistory,
   PaymentChange,
   summarizeAllowances,
+  summarizeCapitalGains,
+  summarizeDividends,
   summarizeInterest,
+  EarlierLossesChange,
   TaxBandChange,
   TaxYearChange,
   taxYearOf,
@@ -32,6 +35,8 @@ import {
   type InstrumentDetail,
   type PaidHistory,
   type Payment,
+  type IncomeFlow,
+  type SalesOfHolding,
   type TaxBand,
 } from '@finance/core';
 import { vi } from 'vitest';
@@ -110,6 +115,11 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     gains: { holdings: [], otherDividends: [] } as GainsAnswer,
     taxYears: new Map<number, TaxYearChange>(),
     taxBands: new Map<number, TaxBand | null>(),
+    dividends: [] as IncomeFlow[],
+    sales: [] as SalesOfHolding[],
+    earlierLosses: new Map<number, number>(),
+    /** Accounts in another currency that sold something. */
+    otherSellers: 0,
   };
 
   const detail = ({ account, values, holdings }: Stored): AccountDetail => {
@@ -213,7 +223,16 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
 
   function allowances(year: number): AllowanceAnswer {
     const current = taxYearOf(today());
-    const accounts = [...state.accounts.values()];
+    const stored = [...state.accounts.values()];
+    const accounts = stored.map((a) => a.account);
+    const flows = stored.flatMap((a) =>
+      a.payments.map((p) => ({
+        ...p,
+        accountId: a.account.id,
+        counterpartAccountId: p.counterpart?.accountId ?? null,
+      })),
+    );
+    const band = state.taxBands.get(year) ?? null;
     return {
       years: [0, 1, 2, 3].map((back) => current - back),
       facts: state.taxYears.get(year) ?? {
@@ -221,24 +240,13 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
         taperedLimit: null,
         pensionTotal: null,
       },
-      summary: summarizeAllowances(
-        year,
-        accounts.map((a) => a.account),
-        accounts.flatMap((a) =>
-          a.payments.map((p) => ({
-            ...p,
-            accountId: a.account.id,
-            counterpartAccountId: p.counterpart?.accountId ?? null,
-          })),
-        ),
-        state.taxYears,
-      ),
-      interest: summarizeInterest(
-        year,
-        accounts.map((a) => a.account),
-        accounts.flatMap((a) => a.payments.map((p) => ({ ...p, accountId: a.account.id }))),
-        state.taxBands.get(year) ?? null,
-      ),
+      summary: summarizeAllowances(year, accounts, flows, state.taxYears),
+      interest: summarizeInterest(year, accounts, flows, band),
+      dividends: summarizeDividends(year, accounts, state.dividends, band),
+      capitalGains: {
+        ...summarizeCapitalGains(year, state.sales, state.earlierLosses, band),
+        notCounted: state.otherSellers,
+      },
     };
   }
 
@@ -387,6 +395,13 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     const taxBand = /^PUT \/allowances\/(\d+)\/tax-band$/.exec(route);
     if (taxBand !== null) {
       state.taxBands.set(Number(taxBand[1]), TaxBandChange.parse(body).band);
+      return done();
+    }
+    const losses = /^PUT \/allowances\/(\d+)\/earlier-losses$/.exec(route);
+    if (losses !== null) {
+      const { amount } = EarlierLossesChange.parse(body);
+      if (amount === null) state.earlierLosses.delete(Number(losses[1]));
+      else state.earlierLosses.set(Number(losses[1]), amount);
       return done();
     }
     const taxYear = /^(\w+) \/allowances(?:\/(\d+))?$/.exec(route);

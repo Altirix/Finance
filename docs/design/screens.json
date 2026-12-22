@@ -130,8 +130,16 @@
       "name": "Allowances",
       "path": "/allowances",
       "heights": {
-        "phone": 2100,
-        "desktop": 1360
+        "phone": 2960,
+        "desktop": 1800
+      }
+    },
+    {
+      "id": "capital-gains",
+      "name": "Capital gains report",
+      "path": "/allowances/gains",
+      "heights": {
+        "phone": 1700
       }
     },
     {

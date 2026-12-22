@@ -1,45 +1,48 @@
 import {
   ALLOWANCE_CURRENCY,
   limitsOf,
-  SAVINGS_ALLOWANCE,
-  TAX_BANDS,
   taxYearName,
   taxYearOf,
   type AllowanceAnswer,
   type PensionLimitKind,
-  type TaxBand,
   type TaxYearChange,
 } from '@finance/core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
-import { ActionRow, Card, LinkRow, Rows, SelectRow } from '../components/Card';
+import { ActionRow, Card, NavRow, Row, Rows, SelectRow } from '../components/Card';
 import { Beside } from '../components/Beside';
 import { today } from '../components/dates';
 import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import { Loaded } from '../components/Loaded';
 import { Meter } from '../components/Meter';
-import { amountToInputText, formatAmount } from '../components/money';
-import { MoneyRow } from '../components/MoneyRow';
-import { FieldError, Notice } from '../components/Notice';
+import { amountToInputText } from '../components/money';
+import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
-import { useTask } from '../components/useTask';
 import { plural } from '../components/words';
 import { readAmount } from './amount-text';
+import {
+  BandRow,
+  IncomeCard,
+  pounds,
+  PoundsRow,
+  shownYearPath,
+  TaxText,
+  useShownYear,
+} from './AllowanceParts';
+import { GainValue } from './GainParts';
 
 type Summary = AllowanceAnswer['summary'];
 
-const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
-
-/** What can still be paid into ISAs and pensions in a tax year, and earned as interest. */
+/** What a tax year still leaves free of tax: payments, interest, dividends and capital gains. */
 export function Allowances() {
-  const [year, setYear] = useState<number | null>(null);
+  const [year, setYear] = useShownYear();
   const answer = useQuery({ ...allowancesQuery(year), placeholderData: keepPreviousData });
   const [editing, setEditing] = useState<number | null>(null);
   const toast = useToast();
@@ -76,7 +79,9 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
   return (
     <div className="stack">
       <Beside>
-        <TaxYearCard year={year} years={years} onChange={onYear} />
+        <TaxYearCard year={year} years={years} onChange={onYear}>
+          <BandRow key={year} year={year} band={answer.interest.band} />
+        </TaxYearCard>
       </Beside>
       {summary.limitsKnown ? null : (
         <Notice tone="warning">
@@ -132,7 +137,9 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
       )}
       <PensionCards summary={summary} leftLabel={leftLabel} onEdit={onEdit} />
       <Beside>
-        <InterestCard key={year} year={year} interest={answer.interest} />
+        <InterestCard interest={answer.interest} />
+        <DividendCard dividends={answer.dividends} />
+        <CapitalGainsCard year={year} gains={answer.capitalGains} />
       </Beside>
     </div>
   );
@@ -222,79 +229,75 @@ function PensionCards({
   );
 }
 
-const BAND_NAMES: Record<TaxBand | 'unknown', string> = {
-  unknown: 'Choose',
-  basic: 'Basic rate',
-  higher: 'Higher rate',
-  additional: 'Additional rate',
-};
-
 /** Interest that can be taxed, against the allowance of the person's tax band. */
-function InterestCard({ year, interest }: { year: number; interest: AllowanceAnswer['interest'] }) {
-  const { band, total, allowance, accounts, notCounted } = interest;
-  const task = useTask(problemText);
+function InterestCard({ interest }: { interest: AllowanceAnswer['interest'] }) {
   return (
-    <>
-      <Card id="interest-allowance" title="Taxable interest">
-        {allowance === null ? null : <Meter {...allowance} color="var(--color-group-cash)" />}
-        <Rows>
-          {allowance === null ? null : (
-            <PoundsRow label="Tax-free interest left" amount={allowance.left} />
-          )}
-          <PoundsRow
-            label="Interest earned"
-            sub={allowance === null ? undefined : `of ${pounds(allowance.limit)} tax-free`}
-            amount={total}
-          />
-          {accounts.map((a) => (
-            <LinkRow key={a.id} to={`/accounts/${a.id}`} label={a.name} value={pounds(a.amount)} />
-          ))}
-          <SelectRow
-            id="tax-band"
-            label="Your income tax band"
-            sub={
-              band === null
-                ? `Sets your allowance: ${pounds(SAVINGS_ALLOWANCE.basic)}, ${pounds(SAVINGS_ALLOWANCE.higher)} or none`
-                : undefined
-            }
-            value={band ?? 'unknown'}
-            options={['unknown', ...TAX_BANDS]}
-            name={(b) => BAND_NAMES[b]}
-            disabled={task.busy}
-            onChange={(b) =>
-              task.run(async () => {
-                await api.setTaxBand(year, { band: b === 'unknown' ? null : b });
-                await accountsChanged();
-              })
-            }
-          />
-        </Rows>
-        <FieldError>{task.problem}</FieldError>
-        {allowance === null || total <= allowance.limit ? null : (
-          <Notice tone="warning">
-            {pounds(total - allowance.limit)} is above your allowance and may be taxed.
-          </Notice>
-        )}
-        {notCounted === 0 ? null : (
-          <Notice>
-            Interest from {plural(notCounted, 'account')} in another currency is not counted, but it
-            can be taxed too.
-          </Notice>
-        )}
-      </Card>
-      <p className="text-meta">
-        Interest in savings, current and general investment accounts. ISAs, pensions and crypto are
-        left out. Your band depends on all your income, interest included. With a low income, more
-        of your interest can be tax-free.
-      </p>
-    </>
+    <IncomeCard
+      id="interest-allowance"
+      title="Taxable interest"
+      kind="interest"
+      earned="Interest earned"
+      income={interest}
+      tax={null}
+    >
+      Interest in savings, current and general investment accounts. ISAs, pensions and crypto are
+      left out. Your band depends on all your income, interest included. With a low income, more of
+      your interest can be tax-free.
+    </IncomeCard>
   );
 }
 
-/** These rules are in pounds only. */
-const PoundsRow = (props: { label: string; sub?: string; amount: number }) => (
-  <MoneyRow {...props} currency={ALLOWANCE_CURRENCY} />
-);
+function DividendCard({ dividends }: { dividends: AllowanceAnswer['dividends'] }) {
+  return (
+    <IncomeCard
+      id="dividend-allowance"
+      title="Taxable dividends"
+      kind="dividends"
+      earned="Dividends received"
+      income={dividends}
+      tax={dividends.tax}
+    >
+      Dividends outside ISAs and pensions. An accumulation fund keeps its dividends, but they can be
+      taxed too. They are not counted here: see the yearly tax certificate of the platform.
+    </IncomeCard>
+  );
+}
+
+/** The year's gains in short. The report has each sale. */
+function CapitalGainsCard({
+  year,
+  gains,
+}: {
+  year: number;
+  gains: AllowanceAnswer['capitalGains'];
+}) {
+  const { exempt, taxable, sales, unknownSales } = gains;
+  const count = sales.length + unknownSales.length;
+  return (
+    <Card id="gains-allowance" title="Capital gains">
+      <Meter {...exempt} color="var(--color-group-investments)" />
+      <Rows>
+        <PoundsRow label="Tax-free gains left" amount={exempt.left} />
+        <Row label="Gains less losses" sub={`of ${pounds(exempt.limit)} tax-free`}>
+          <GainValue amount={gains.gains - gains.losses} currency={ALLOWANCE_CURRENCY} />
+        </Row>
+        <li>
+          <NavRow
+            to={shownYearPath('/allowances/gains', year)}
+            Icon={null}
+            label="Capital gains report"
+            value={plural(count, 'sale')}
+          />
+        </li>
+      </Rows>
+      {taxable === 0 ? null : (
+        <Notice tone="warning">
+          {pounds(taxable)} may be taxed. <TaxText tax={gains.tax} />
+        </Notice>
+      )}
+    </Card>
+  );
+}
 
 function OverLimit({ limit, used }: { limit: number; used: number }) {
   if (used <= limit) return null;

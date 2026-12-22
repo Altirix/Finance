@@ -1,17 +1,13 @@
-import { accountGroupOf, type AccountType } from './accounts';
+import { isSheltered, type AccountType } from './accounts';
 import { taxYearOf } from './allowances';
 import type { HoldingGains, YearGains } from './api/index';
 import { decimalToScaled } from './decimal';
-import { averageCost, hmrcMatching, type DatedOrder, type Matched } from './matching';
+import { averageCost, hmrcMatching, type DatedOrder, type Matched, type Sale } from './matching';
 
 /*
  * The gain on one fund, share or coin in three parts: made by selling (realised), on what is still
  * held (unrealised) and paid out (dividends). docs/gains.md has the rules and an example.
  */
-
-/** Gains in ISAs and pensions are not taxed. */
-export const isSheltered = (type: AccountType): boolean =>
-  ['isas', 'pensions'].includes(accountGroupOf(type));
 
 export interface AccountOfHolding {
   type: AccountType;
@@ -22,20 +18,53 @@ export interface AccountOfHolding {
   dividends: readonly { date: string; amount: number }[];
 }
 
-export function gainsOfHolding(accounts: readonly AccountOfHolding[]): HoldingGains {
-  // The tax rules see everything outside ISAs and pensions as one holding, whoever keeps it.
+interface Pool {
+  sheltered: boolean;
+  orders: readonly DatedOrder[];
+  held: readonly AccountOfHolding['held'][];
+}
+
+/** The tax rules see everything outside ISAs and pensions as one holding, whoever keeps it. */
+function taxablePool(accounts: readonly AccountOfHolding[]): Pool {
   const taxable = accounts.filter((a) => !isSheltered(a.type));
-  const pools = [
+  return {
+    sheltered: false,
+    orders: taxable
+      .flatMap((a) => a.orders)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+    held: taxable.map((a) => a.held),
+  };
+}
+
+/** Orders that do not lead to what is held now are not all of them, so no cost can be trusted. */
+function ifComplete(found: Matched | null, held: Pool['held']): Matched | null {
+  const quantity = held.reduce((sum, h) => sum + decimalToScaled(h?.quantity ?? '0'), 0n);
+  return found?.quantity === quantity ? found : null;
+}
+
+const salesIn = (orders: readonly DatedOrder[]) => orders.filter((o) => o.side === 'sell');
+
+export interface TaxableSales {
+  sales: Sale[];
+  /** Sales whose cost is not known, because orders are missing. Then `sales` is empty. */
+  unknown: DatedOrder[];
+}
+
+/** Each sale of one holding outside ISAs and pensions, as HMRC matches it. */
+export function taxableSales(accounts: readonly AccountOfHolding[]): TaxableSales {
+  const { orders, held } = taxablePool(accounts);
+  const found = ifComplete(hmrcMatching(orders), held);
+  return found === null
+    ? { sales: [], unknown: salesIn(orders) }
+    : { sales: found.sales, unknown: [] };
+}
+
+export function gainsOfHolding(accounts: readonly AccountOfHolding[]): HoldingGains {
+  const pools: Pool[] = [
     ...accounts
       .filter((a) => isSheltered(a.type))
       .map((a) => ({ sheltered: true, orders: a.orders, held: [a.held] })),
-    {
-      sheltered: false,
-      orders: taxable
-        .flatMap((a) => a.orders)
-        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
-      held: taxable.map((a) => a.held),
-    },
+    taxablePool(accounts),
   ];
 
   const years = new Map<string, YearGains>();
@@ -57,18 +86,15 @@ export function gainsOfHolding(accounts: readonly AccountOfHolding[]): HoldingGa
   let unrealised: number | null = 0;
   let matched = false;
   for (const { sheltered, orders, held } of pools) {
-    const quantity = held.reduce((sum, h) => sum + decimalToScaled(h?.quantity ?? '0'), 0n);
-    // Orders that do not lead to what is held now are not all of them, so no cost can be trusted.
-    const complete = (found: Matched | null) => (found?.quantity === quantity ? found : null);
-    const average = complete(averageCost(orders));
-    const used = sheltered ? average : complete(hmrcMatching(orders));
+    const average = ifComplete(averageCost(orders), held);
+    const used = sheltered ? average : ifComplete(hmrcMatching(orders), held);
     for (const sale of used?.sales ?? []) {
       const year = yearOf(sale.date, sheltered);
       year.realised += sale.proceeds - sale.cost;
       year.proceeds += sale.proceeds;
     }
     if (used === null) {
-      for (const order of orders.filter((o) => o.side === 'sell')) {
+      for (const order of salesIn(orders)) {
         const year = yearOf(order.date, sheltered);
         year.unknownSales += 1;
         year.proceeds += order.total;

@@ -1,6 +1,6 @@
-import { hasTaxableInterest, type AccountType } from './accounts';
-import { ALLOWANCE_CURRENCY, taxYearOf, type Allowance } from './allowances';
-import type { CashFlowKind } from './ledger';
+import { hasTaxableInterest } from './accounts';
+import { allowance, type Allowance } from './allowances';
+import { summarizeIncome, type IncomeAccount, type IncomeFlow, type IncomeSummary } from './income';
 
 /*
  * Interest that can be taxed, against the personal savings allowance. Amounts are pence.
@@ -18,56 +18,28 @@ export const SAVINGS_ALLOWANCE: Readonly<Record<TaxBand, number>> = {
   additional: 0,
 };
 
-export interface InterestSummary {
+export interface InterestSummary extends IncomeSummary {
   /** Null: the person has not said, so there is no allowance to measure against. */
   band: TaxBand | null;
-  total: number;
   allowance: Allowance | null;
-  /** The accounts that paid interest in the year, the most first. */
-  accounts: { id: string; name: string; type: AccountType; amount: number }[];
-  /** Accounts that paid interest in another currency, which is not in the total. */
-  notCounted: number;
-}
-
-interface InterestAccount {
-  id: string;
-  name: string;
-  type: AccountType;
-  currency: string;
-}
-
-interface InterestFlow {
-  accountId: string;
-  kind: CashFlowKind;
-  date: string;
-  amount: number;
 }
 
 /** Adds up the interest of one tax year outside ISAs, pensions and crypto. */
 export function summarizeInterest(
   year: number,
-  accounts: readonly InterestAccount[],
-  flows: readonly InterestFlow[],
+  accounts: readonly IncomeAccount[],
+  flows: readonly IncomeFlow[],
   band: TaxBand | null,
 ): InterestSummary {
-  const earned = new Map<string, number>();
-  for (const { accountId, kind, date, amount } of flows) {
+  const income = summarizeIncome(
+    year,
+    accounts.filter((a) => hasTaxableInterest(a.type)),
     // Interest charged, such as on an overdraft, cannot be taken off interest earned.
-    if (kind !== 'interest' || amount <= 0 || taxYearOf(date) !== year) continue;
-    earned.set(accountId, (earned.get(accountId) ?? 0) + amount);
-  }
-  const paying = accounts.filter((a) => hasTaxableInterest(a.type) && earned.has(a.id));
-  const counted = paying
-    .filter((a) => a.currency === ALLOWANCE_CURRENCY)
-    .map(({ id, name, type }) => ({ id, name, type, amount: earned.get(id) ?? 0 }))
-    .sort((a, b) => b.amount - a.amount);
-  const total = counted.reduce((sum, a) => sum + a.amount, 0);
-  const limit = band === null ? null : SAVINGS_ALLOWANCE[band];
+    flows.filter((f) => f.kind === 'interest' && f.amount > 0),
+  );
   return {
+    ...income,
     band,
-    total,
-    allowance: limit === null ? null : { limit, used: total, left: Math.max(0, limit - total) },
-    accounts: counted,
-    notCounted: paying.length - counted.length,
+    allowance: band === null ? null : allowance(SAVINGS_ALLOWANCE[band], income.total),
   };
 }

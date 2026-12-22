@@ -1,6 +1,7 @@
 import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
+import { CapitalGains } from '../screens/CapitalGains';
 import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
 import { ConnectionPage } from '../screens/ConnectionPage';
 import { Connections } from '../screens/Connections';
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
           { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
           { path: '/allowances', element: <Allowances /> },
+          { path: '/allowances/gains', element: <CapitalGains /> },
           { path: '/more', element: <More /> },
           { path: '/more/connections', element: <Connections /> },
           { path: '/more/connections/new', element: <ConnectionForm /> },

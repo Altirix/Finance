@@ -4,18 +4,18 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 
 ## A screen
 
-| Need                                      | Part                                                           |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| The frame: header, Back, action, toast    | `Screen`, with `useToast` for "saved" messages                 |
-| Data from the API: loading, failed, there | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone |
-| Facts and actions beside a wide page      | `Beside`                                                       |
-| The big amount at the top                 | `AmountHero` with `Money`                                      |
-| The main buttons                          | `MainActions`                                                  |
-| Nothing to show yet                       | `EmptyState`; inside a card, the class `empty-line`            |
-| Something to know, or that went wrong     | `Notice`                                                       |
-| A short form or detail over the page      | `Sheet`                                                        |
-| "Are you sure?"                           | `ConfirmSheet`                                                 |
-| The tax year to show                      | `TaxYearCard`; `taxYearDays` for its first and last day        |
+| Need                                      | Part                                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The frame: header, Back, action, toast    | `Screen`, with `useToast` for "saved" messages                                                |
+| Data from the API: loading, failed, there | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone                                |
+| Facts and actions beside a wide page      | `Beside`                                                                                      |
+| The big amount at the top                 | `AmountHero` with `Money`                                                                     |
+| The main buttons                          | `MainActions`                                                                                 |
+| Nothing to show yet                       | `EmptyState`; inside a card, the class `empty-line`                                           |
+| Something to know, or that went wrong     | `Notice`                                                                                      |
+| A short form or detail over the page      | `Sheet`                                                                                       |
+| "Are you sure?"                           | `ConfirmSheet`                                                                                |
+| The tax year to show                      | `TaxYearCard`, with more rows about the year inside; `taxYearDays` for its first and last day |
 
 ## Card or list
 

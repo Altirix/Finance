@@ -369,7 +369,55 @@ export type TaxYearChange = z.infer<typeof TaxYearChange>;
 export const TaxBandChange = z.strictObject({ band: z.enum(TAX_BANDS).nullable() });
 export type TaxBandChange = z.infer<typeof TaxBandChange>;
 
+/** Losses of earlier years to use in this one. Null: work it out from the sales here. */
+export const EarlierLossesChange = z.strictObject({ amount: MinorAmount.min(0).nullable() });
+export type EarlierLossesChange = z.infer<typeof EarlierLossesChange>;
+
 const AllowanceAmounts = z.object({ limit: MinorAmount, used: MinorAmount, left: MinorAmount });
+const TaxEstimated = z
+  .object({
+    amount: MinorAmount,
+    parts: z.array(z.object({ rate: z.int(), taxable: MinorAmount })),
+  })
+  /** Null until the band is given. */
+  .nullable();
+/** What accounts paid out in the year, the most first (income.ts). */
+const Income = z.object({
+  total: MinorAmount,
+  accounts: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      type: z.enum(ACCOUNT_TYPES),
+      amount: MinorAmount,
+    }),
+  ),
+  notCounted: z.int(),
+});
+const SaleFacts = z.object({
+  instrumentId: z.uuid(),
+  name: z.string(),
+  date: IsoDay,
+  quantity: z.string(),
+  proceeds: MinorAmount,
+});
+/** The sums of capital-gains.ts, which explains each. */
+const CapitalGains = z.object({
+  sales: z.array(SaleFacts.extend({ cost: MinorAmount })),
+  unknownSales: z.array(SaleFacts),
+  proceeds: MinorAmount,
+  costs: MinorAmount,
+  gains: MinorAmount,
+  losses: MinorAmount,
+  exempt: AllowanceAmounts,
+  earlier: z.object({ losses: MinorAmount, given: z.boolean(), used: MinorAmount }),
+  taxable: MinorAmount,
+  carriedForward: MinorAmount,
+  tax: TaxEstimated,
+  mustReport: z.enum(['gains', 'proceeds']).nullable(),
+  /** Accounts in another currency that sold something in the year, which is not counted. */
+  notCounted: z.int(),
+});
 export const AllowanceAnswer = z.object({
   /** The years that can be opened, newest first. */
   years: z.array(z.int()),
@@ -413,21 +461,13 @@ export const AllowanceAnswer = z.object({
       leftWithCarried: MinorAmount,
     }),
   }),
-  interest: z.object({
+  interest: Income.extend({
     band: z.enum(TAX_BANDS).nullable(),
-    total: MinorAmount,
     /** Null until the band is given. */
     allowance: AllowanceAmounts.nullable(),
-    accounts: z.array(
-      z.object({
-        id: z.uuid(),
-        name: z.string(),
-        type: z.enum(ACCOUNT_TYPES),
-        amount: MinorAmount,
-      }),
-    ),
-    notCounted: z.int(),
   }),
+  dividends: Income.extend({ allowance: AllowanceAmounts, tax: TaxEstimated }),
+  capitalGains: CapitalGains,
 });
 export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;
 /** What a file import did, or would do when it is only a preview. */

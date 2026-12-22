@@ -5,6 +5,7 @@ import {
   londonDay,
   normalizeDecimal,
   sumKnown,
+  taxableSales,
   type AccountOfHolding,
   type AccountType,
   type DatedOrder,
@@ -12,6 +13,7 @@ import {
   type HoldingGains,
   type InstrumentDetail,
   type Position,
+  type SalesOfHolding,
 } from '@finance/core';
 import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Database } from './client';
@@ -92,12 +94,8 @@ async function costsFromOrders(
 
 const NO_GAINS: HoldingGains = { unrealised: 0, matched: false, years: [] };
 
-/** The gains of every holding in one currency, or of one instrument only. */
-export async function readGains(
-  db: Database,
-  currency: string,
-  instrumentId?: string,
-): Promise<GainsAnswer> {
+/** What gains.ts needs of every holding in one currency, or of one instrument only. */
+async function collectHoldings(db: Database, currency: string, instrumentId?: string) {
   const mine = await db
     .select({ id: accounts.id, type: accounts.type })
     .from(accounts)
@@ -152,15 +150,25 @@ export async function readGains(
           .where(inArray(instruments.id, [...found.keys()]))
           .orderBy(asc(instruments.name), asc(instruments.id));
   return {
-    holdings: names.map(({ id, name }) => {
-      const parts = [...(found.get(id)?.values() ?? [])];
-      return {
-        ...gainsOfHolding(parts),
-        instrumentId: id,
-        name,
-        held: parts.some((p) => p.held !== null),
-      };
-    }),
+    holdings: names.map((n) => ({ ...n, parts: [...(found.get(n.id)?.values() ?? [])] })),
+    other,
+  };
+}
+
+/** The gains of every holding in one currency, or of one instrument only. */
+export async function readGains(
+  db: Database,
+  currency: string,
+  instrumentId?: string,
+): Promise<GainsAnswer> {
+  const { holdings: found, other } = await collectHoldings(db, currency, instrumentId);
+  return {
+    holdings: found.map(({ id, name, parts }) => ({
+      ...gainsOfHolding(parts),
+      instrumentId: id,
+      name,
+      held: parts.some((p) => p.held !== null),
+    })),
     otherDividends: gainsOfHolding(
       other.map(({ type, ...dividend }) => ({
         type,
@@ -170,6 +178,16 @@ export async function readGains(
       })),
     ).years,
   };
+}
+
+/** The sales of every holding in one currency that capital gains tax looks at. */
+export async function readTaxableSales(db: Database, currency: string): Promise<SalesOfHolding[]> {
+  const { holdings: found } = await collectHoldings(db, currency);
+  return found.map(({ id, name, parts }) => ({
+    ...taxableSales(parts),
+    instrumentId: id,
+    name,
+  }));
 }
 
 interface Paid {
