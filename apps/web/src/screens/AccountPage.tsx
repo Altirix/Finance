@@ -4,20 +4,21 @@ import {
   type Account,
   type DailyValue,
   type Holding,
+  type Payment,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountQuery, accountsChanged, queryClient } from '../api/queries';
+import { accountGrowthQuery, accountQuery, accountsChanged, queryClient } from '../api/queries';
 import { Link, useNavigate, useParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { BottomSheet } from '../components/BottomSheet';
-import { Card, Row, Rows, RowGroup, ActionRow } from '../components/Card';
+import { ActionRow, Card, NavRow, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { EditIcon, PlusIcon, TrashIcon } from '../components/icons';
+import { EditIcon, PlusIcon, TransferIcon, TrashIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
@@ -26,7 +27,10 @@ import { Toast, useToast } from '../components/Toast';
 import { useModal } from '../components/useModal';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
+import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
+import { HoldingRow } from './HoldingRow';
 import { LoadProblem, Skeleton } from './parts';
+import { PaymentsCard, PaymentSheet } from './Payments';
 import '../styles/details-card.css';
 
 /** Older values stay closed until asked for: an account read daily has hundreds. */
@@ -65,7 +69,10 @@ export function AccountPage() {
   );
 }
 
-type Sheet = { kind: 'value'; value: DailyValue | null } | { kind: 'delete' };
+type Sheet =
+  | { kind: 'value'; value: DailyValue | null }
+  | { kind: 'payment'; payment: Payment | null }
+  | { kind: 'delete' };
 
 interface AccountViewProps {
   account: Account;
@@ -90,6 +97,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           <Money text={formatAmount(account.latest.amount, account.currency)} />
         )}
       </AmountHero>
+      <AccountGrowth account={account} />
       <MainActions grow>
         <button
           type="button"
@@ -99,24 +107,27 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           <PlusIcon className="icon" />
           Update value
         </button>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => setSheet({ kind: 'payment', payment: null })}
+        >
+          Add payment
+        </button>
       </MainActions>
       {holdings.length === 0 ? null : (
         <Card id="holdings" title="Holdings">
           <Rows>
             {holdings.map((h) => (
-              <Row
-                key={h.instrumentId}
-                label={h.name}
-                sub={h.symbol === null ? h.quantity : `${h.quantity} ${h.symbol}`}
-              >
-                <span className="text-amount split-line__amount">
-                  {h.value === null ? 'No value' : formatAmount(h.value, account.currency)}
-                </span>
-              </Row>
+              <HoldingRow key={h.instrumentId} holding={h} currency={account.currency} />
             ))}
           </Rows>
         </Card>
       )}
+      <PaymentsCard
+        account={account}
+        onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+      />
       {values.length === 0 ? null : (
         <Card id="values" title="Values">
           <Rows>
@@ -144,6 +155,14 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       )}
       <RowGroup id="manage" heading="Manage">
         <li>
+          <NavRow
+            to={`/accounts/${account.id}/transfer/new`}
+            Icon={TransferIcon}
+            label="Record a transfer"
+            sub="A move from or to another provider"
+          />
+        </li>
+        <li>
           <ActionRow
             Icon={TrashIcon}
             End={null}
@@ -157,6 +176,17 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <ValueSheet
           account={account}
           value={sheet.value}
+          onClose={close}
+          onDone={(message) => {
+            close();
+            notify(message);
+          }}
+        />
+      ) : null}
+      {sheet?.kind === 'payment' ? (
+        <PaymentSheet
+          account={account}
+          payment={sheet.payment}
           onClose={close}
           onDone={(message) => {
             close();
@@ -184,10 +214,38 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
             await accountsChanged();
           }}
         >
-          <p>Its values, holdings and history go too. This cannot be undone.</p>
+          <p>Its values, holdings, payments and history go too. This cannot be undone.</p>
         </ConfirmSheet>
       ) : null}
     </div>
+  );
+}
+
+/** Nothing for a bank account, or before the first value. */
+function AccountGrowth({ account }: { account: Account }) {
+  const { period, setPeriod, from } = usePeriod();
+  const query = useQuery(accountGrowthQuery(account.id, from));
+  const growth = query.data;
+  if (query.isError) {
+    return <LoadProblem error={query.error} onRetry={() => void query.refetch()} />;
+  }
+  if (growth == null) return null;
+  return (
+    <>
+      <GrowthChart
+        growth={growth}
+        currency={account.currency}
+        period={period}
+        onPeriod={setPeriod}
+        stale={query.isPlaceholderData}
+      />
+      <GrowthDetails summary={growth.summary} currency={account.currency} />
+      {growth.summary.hasPayments || growth.summary.gain === 0 ? null : (
+        <p className="empty-line">
+          No payments are recorded here, so every change in value counts as growth.
+        </p>
+      )}
+    </>
   );
 }
 

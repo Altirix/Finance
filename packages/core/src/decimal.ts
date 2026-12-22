@@ -38,8 +38,9 @@ export function scaledToDecimal(scaled: bigint): string {
 /** One text for each value: "1.50" and "1.500000000000000000" both give "1.5". */
 export const normalizeDecimal = (text: string): string => scaledToDecimal(decimalToScaled(text));
 
-export const addDecimals = (a: string, b: string): string =>
-  scaledToDecimal(decimalToScaled(a) + decimalToScaled(b));
+/** The exact sum. Throws RangeError for text that `isDecimal` refuses. */
+export const addDecimals = (items: readonly string[]): string =>
+  scaledToDecimal(items.reduce((total, item) => total + decimalToScaled(item), 0n));
 
 /** a times b, rounded to 18 places. */
 export const multiplyDecimals = (a: string, b: string): string =>

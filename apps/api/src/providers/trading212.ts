@@ -95,7 +95,7 @@ const toInstrument = (i: z.infer<typeof Instrument>): ProviderInstrument => ({
  */
 function totals({ totalValue, cash, investments, currency }: z.infer<typeof Summary>) {
   const parts = [cash.availableToTrade, cash.inPies ?? '0', cash.reservedForOrders ?? '0'];
-  const listedCash = minorOf(parts.reduce(addDecimals), currency);
+  const listedCash = minorOf(addDecimals(parts), currency);
   const invested = minorOf(investments.currentValue, currency);
   const total = minorOf(totalValue, currency);
   return total === invested
@@ -199,7 +199,7 @@ function toOrder(item: z.infer<typeof OrderItem>, currency: string): ProviderOrd
     priceCurrency,
     total: minorOf(absolute(wallet.netValue), currency),
     fees: taxes.every((t) => t.currency == null || t.currency === currency)
-      ? minorOf(taxes.map((t) => absolute(t.quantity)).reduce(addDecimals, '0'), currency)
+      ? minorOf(addDecimals(taxes.map((t) => absolute(t.quantity))), currency)
       : null,
   };
 }

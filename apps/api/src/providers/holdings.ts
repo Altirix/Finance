@@ -19,7 +19,7 @@ export function mergeHoldings(
         ? item
         : {
             instrument: other.instrument,
-            quantity: addDecimals(other.quantity, item.quantity),
+            quantity: addDecimals([other.quantity, item.quantity]),
             cost: plus(other.cost, item.cost),
             value: plus(other.value, item.value),
           },

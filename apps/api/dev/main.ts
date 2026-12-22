@@ -17,11 +17,15 @@ import { addSampleData } from './sample-data';
 /*
  * The API for local development (`pnpm dev`): Postgres in this process (PGlite), kept in
  * apps/api/.data, with sample accounts. No database to install. Delete .data to start again.
+ * The browser tests (tests/e2e) set the FINANCE_DEV_ variables, to start one of their own.
  */
 
-const FOLDER = fileURLToPath(new URL('../.data/dev', import.meta.url));
+const FOLDER =
+  process.env.FINANCE_DEV_FOLDER ?? fileURLToPath(new URL('../.data/dev', import.meta.url));
 /** Made on the first start. The keys you connect with here are encrypted with it. */
-const SEAL_KEY_FILE = fileURLToPath(new URL('../.data/credentials-key', import.meta.url));
+const SEAL_KEY_FILE = `${FOLDER}/../credentials-key`;
+const PORT = Number(process.env.FINANCE_DEV_PORT ?? 8788);
+const ORIGIN = process.env.FINANCE_DEV_ORIGIN ?? 'http://localhost:5173';
 const SAMPLE_PASSWORD = 'sample-password';
 
 mkdirSync(FOLDER, { recursive: true });
@@ -55,9 +59,9 @@ serveUntilStopped(
     connections,
     log,
     now,
-    publicOrigin: 'http://localhost:5173',
+    publicOrigin: ORIGIN,
     trustedProxyHops: 0,
   }),
   // This computer only: the password above is public.
-  { host: '127.0.0.1', port: 8788, log, close },
+  { host: '127.0.0.1', port: PORT, log, close },
 );

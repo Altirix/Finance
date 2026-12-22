@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, and record what each one is worth on a day. Trading 212, Kraken and Binance are read for you every day with a view-only key. Reading files and working out gains come next.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Reading files comes next.
 
 ## Run it on your computer
 
@@ -64,7 +64,21 @@ pnpm check
 pnpm build
 ```
 
-`pnpm check` runs the format, lint and type checks and the tests. The API tests use an in-memory Postgres; set `FINANCE_TEST_POSTGRES_URL` to run them on a real server, where each test file makes and drops its own database.
+`pnpm check` runs the format, lint and type checks, looks for unused and copied code, and runs the tests. The API tests use an in-memory Postgres; set `FINANCE_TEST_POSTGRES_URL` to run them on a real server, where each test file makes and drops its own database.
+
+CI runs that and more on every pull request, and every night on `main`. `CI result` is red when any of it fails.
+
+| Check          | What it is                                                                                                                                                              | On your computer            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Coverage       | A floor for each part of the app (`vitest.config.ts`), and 80% of the lines a pull request changes                                                                      | `pnpm test:coverage`        |
+| Browser tests  | The built app with the real API, on a phone and a desktop window, light and dark. Every screen that a link leads to must be accessible (WCAG 2.2 AA) and fit the window | `pnpm e2e`                  |
+| Mutation tests | Small faults put into `packages/core`; the tests must catch 80% of them                                                                                                 | `pnpm mutation`             |
+| Postgres       | The API tests and the server commands on a real Postgres                                                                                                                | `FINANCE_TEST_POSTGRES_URL` |
+| Migrations     | The schema has its migration, no migration on `main` was edited, and a filled database of the first release upgrades                                                    | `pnpm test`                 |
+| Download size  | The scripts and styles, compressed, under a limit (`tools/ci/bundle-size.ts`)                                                                                           | after `pnpm build`          |
+| Audit          | Secrets in the commits, known vulnerabilities, licences, and the safety of the workflows                                                                                |                             |
+
+The browser tests need Chromium once: `pnpm --filter @finance/e2e exec playwright install chromium`.
 
 ## Where things are
 
@@ -72,6 +86,8 @@ pnpm build
 - `apps/api`: the API, the database and the providers.
 - `apps/web`: the screens.
 - [docs/data-model.md](docs/data-model.md): what is stored, and the rules for money and dates.
+- [docs/gains.md](docs/gains.md): how gains and returns are worked out, with an example.
+- [docs/allowances.md](docs/allowances.md): how ISA and pension allowances are worked out, and adding a tax year.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 
 ## License

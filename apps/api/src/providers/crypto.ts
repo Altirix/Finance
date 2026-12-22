@@ -120,8 +120,8 @@ export async function tradeOrders(
   poundsAt: PoundsAt,
 ): Promise<ProviderOrder[]> {
   const { ref, at, out, into, otherFee } = trade;
-  const paid = addDecimals(out.quantity, out.fee);
-  const received = addDecimals(into.quantity, negated(into.fee));
+  const paid = addDecimals([out.quantity, out.fee]);
+  const received = addDecimals([into.quantity, negated(into.fee)]);
   if (isZero(paid) || isZero(received) || isNegative(received)) return [];
   if (isCurrency(out.asset) && isCurrency(into.asset)) return [];
 
@@ -139,8 +139,8 @@ export async function tradeOrders(
     const other = buy ? into : out;
     const unitPrice = divideDecimals(moneySide.quantity, other.quantity);
     const inPounds = multiplyDecimals(buy ? paid : received, rate);
-    const total = addDecimals(inPounds, buy ? extra : negated(extra));
-    const fee = addDecimals(moneySide.fee, multiplyDecimals(other.fee, unitPrice));
+    const total = addDecimals([inPounds, buy ? extra : negated(extra)]);
+    const fee = addDecimals([moneySide.fee, multiplyDecimals(other.fee, unitPrice)]);
     return [
       {
         ref,
@@ -151,7 +151,7 @@ export async function tradeOrders(
         unitPrice,
         priceCurrency: moneySide.asset,
         total: Math.max(0, minorOf(total)),
-        fees: minorOf(addDecimals(multiplyDecimals(fee, rate), extra)),
+        fees: minorOf(addDecimals([multiplyDecimals(fee, rate), extra])),
       },
     ];
   }
