@@ -81,6 +81,7 @@
                   >
                 </li>
                 <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
                 <li><a href="/more" class="header-tabs__link">More</a></li>
               </ul>
             </nav>
@@ -114,8 +115,8 @@
                         focusable="false"
                       >
                         <path d="M12 5v14M5 12h14"></path></svg
-                      >Update value
-                    </button>
+                      >Update value</button
+                    ><button type="button" class="button button--secondary">Add payment</button>
                   </div>
                   <section class="growth" aria-labelledby="growth-title">
                     <div class="growth__head">
@@ -131,7 +132,7 @@
                           class="segments__input"
                           aria-label="1 month"
                           type="radio"
-                          name="_r_2_"
+                          name="_r_3_"
                           value="on"
                         /><span>1M</span></label
                       ><label class="segments__option"
@@ -139,7 +140,7 @@
                           class="segments__input"
                           aria-label="3 months"
                           type="radio"
-                          name="_r_2_"
+                          name="_r_3_"
                           value="on"
                         /><span>3M</span></label
                       ><label class="segments__option"
@@ -147,7 +148,7 @@
                           class="segments__input"
                           aria-label="1 year"
                           type="radio"
-                          name="_r_2_"
+                          name="_r_3_"
                           value="on"
                         /><span>1Y</span></label
                       ><label class="segments__option"
@@ -156,7 +157,7 @@
                           aria-label="All time"
                           type="radio"
                           checked=""
-                          name="_r_2_"
+                          name="_r_3_"
                           value="on"
                         /><span>All</span></label
                       >
@@ -183,14 +184,14 @@
                                 class="segments__input"
                                 type="radio"
                                 checked=""
-                                name="_r_4_"
+                                name="_r_5_"
                                 value="on"
                               /><span>Growth</span></label
                             ><label class="segments__option"
                               ><input
                                 class="segments__input"
                                 type="radio"
-                                name="_r_4_"
+                                name="_r_5_"
                                 value="on"
                               /><span>Value</span></label
                             >
@@ -235,8 +236,8 @@
                         </div>
                         <details class="history-chart__more">
                           <summary>Show as a table</summary>
-                          <table aria-labelledby="_r_3_">
-                            <caption id="_r_3_">
+                          <table aria-labelledby="_r_4_">
+                            <caption id="_r_4_">
                               Growth over time, the last value of each month
                             </caption>
                             <thead>
@@ -318,7 +319,7 @@
                       <ul class="split-card__rows">
                         <li>
                           <a
-                            href="/holdings/00000000-0000-4000-8000-000000000006"
+                            href="/holdings/00000000-0000-4000-8000-000000000009"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Example World ETF</span
@@ -350,7 +351,7 @@
                         </li>
                         <li>
                           <a
-                            href="/holdings/00000000-0000-4000-8000-000000000007"
+                            href="/holdings/00000000-0000-4000-8000-000000000010"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Example UK Shares ETF</span
@@ -383,6 +384,62 @@
                       </ul>
                     </div>
                   </section>
+                  <section class="card-section" aria-labelledby="payments">
+                    <h2 id="payments" class="text-meta text-caps section-label">Payments</h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">Today</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">17 Nov 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">20 Oct 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">22 Sept 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">25 Aug 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">28 Jul 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                      </ul>
+                      <button type="button" class="button button--ghost">Show all 17</button>
+                    </div>
+                  </section>
                 </div>
                 <div class="toast-region" role="status"></div>
               </section>
@@ -408,9 +465,9 @@
                   >
                     <path d="M6 6l12 12M18 6 6 18"></path></svg
                 ></a>
-                <h1 id="screen-title" class="page-header__title">Edit account</h1>
+                <h1 id="panel-title" class="page-header__title">Edit account</h1>
               </div>
-              <section aria-labelledby="screen-title">
+              <section aria-labelledby="panel-title">
                 <form novalidate="" class="stack">
                   <section class="card-section" aria-labelledby="details">
                     <h2 id="details" class="text-meta text-caps section-label">Details</h2>
@@ -449,6 +506,26 @@
                             aria-expanded="false"
                           >
                             Stocks and shares ISA
+                          </button>
+                        </li>
+                        <li class="split-line pick-row">
+                          <span class="split-line__who"
+                            ><span class="split-line__name"
+                              ><label for="flexible">Flexible ISA</label></span
+                            ><span class="split-line__sub"
+                              >Money you take out can go back in the same tax year. Your provider
+                              can tell you.</span
+                            ></span
+                          ><span class="pick-row__value" aria-hidden="true">No ▾</span
+                          ><button
+                            id="flexible"
+                            type="button"
+                            role="combobox"
+                            class="pick-row__input"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                          >
+                            No
                           </button>
                         </li>
                         <li class="split-line details-card__row">

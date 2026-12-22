@@ -1,6 +1,7 @@
 import {
   ACCOUNT_TYPES,
   accountTypeLabel,
+  canBeFlexible,
   INSTITUTION_IDS,
   INSTITUTIONS,
   institutionName,
@@ -20,6 +21,7 @@ import { Card, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
 import { amountToInputText, cleanAmountText } from '../components/money';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
@@ -33,11 +35,12 @@ type Currency = (typeof CURRENCIES)[number];
 const isInstitution = (id: string): id is InstitutionId => Object.hasOwn(INSTITUTIONS, id);
 
 export function EditAccount() {
+  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const detail = useQuery(accountQuery(accountId));
   if (detail.data !== undefined) return <AccountForm account={detail.data.account} />;
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Edit account" backTo={`/accounts/${accountId}`} />
       {detail.isError ? (
         <LoadProblem error={detail.error} onRetry={() => void detail.refetch()} />
@@ -50,6 +53,7 @@ export function EditAccount() {
 
 /** Adds an account by hand with the value it starts with, or changes the details of one. */
 export function AccountForm({ account }: { account?: Account }) {
+  const titleId = useTitleId();
   const navigate = useNavigate();
   const stored = account?.institution ?? 'trading212';
   const [institution, setInstitution] = useState<InstitutionId>(
@@ -60,6 +64,7 @@ export function AccountForm({ account }: { account?: Account }) {
   );
   const [typePicked, setTypePicked] = useState(account !== undefined);
   const [name, setName] = useState(account?.name ?? '');
+  const [flexible, setFlexible] = useState(account?.flexible ?? false);
   const [currency, setCurrency] = useState<Currency>('GBP');
   const [amountText, setAmountText] = useState('');
   const [date, setDate] = useState(today);
@@ -77,7 +82,12 @@ export function AccountForm({ account }: { account?: Account }) {
     if (errors.name !== null) return 'name';
     if (errors.date !== null) return 'date';
     return async () => {
-      const fields = { name: name.trim(), institution, type };
+      const fields = {
+        name: name.trim(),
+        institution,
+        type,
+        flexible: flexible && canBeFlexible(type),
+      };
       if (account !== undefined) {
         await api.changeAccount(account.id, fields);
         await accountsChanged();
@@ -98,7 +108,7 @@ export function AccountForm({ account }: { account?: Account }) {
   const shown = <T,>(error: T) => (form.attempted ? error : null);
 
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title={account === undefined ? 'New account' : 'Edit account'} backTo={back} />
       <form noValidate className="stack" onSubmit={form.onSubmit}>
         {account === undefined ? (
@@ -138,6 +148,17 @@ export function AccountForm({ account }: { account?: Account }) {
                 setTypePicked(true);
               }}
             />
+            {canBeFlexible(type) ? (
+              <SelectRow
+                id="flexible"
+                label="Flexible ISA"
+                sub="Money you take out can go back in the same tax year. Your provider can tell you."
+                value={flexible ? 'yes' : 'no'}
+                options={['no', 'yes']}
+                name={(option) => (option === 'yes' ? 'Yes' : 'No')}
+                onChange={(option) => setFlexible(option === 'yes')}
+              />
+            ) : null}
             <FieldRow
               id="name"
               name="name"

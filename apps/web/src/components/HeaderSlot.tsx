@@ -77,3 +77,9 @@ export const Side = side.Fill;
 
 /** True inside a desktop panel (components/DeskPanel.tsx): Back shows × there, as it closes it. */
 export const InPanel = createContext(false);
+
+/**
+ * The id of the screen's title, for the `aria-labelledby` of its section. A panel and the page
+ * beside it are on the page together, so the panel's title has an id of its own.
+ */
+export const useTitleId = () => (useContext(InPanel) ? 'panel-title' : 'screen-title');

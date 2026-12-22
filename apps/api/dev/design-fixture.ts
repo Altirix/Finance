@@ -1,9 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { createApp } from '../src/app';
 import { setPassword } from '../src/auth/owner';
+import { createConnections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { migrateConnection } from '../src/db/migrate';
 import { makeLog } from '../src/log';
@@ -24,8 +26,12 @@ const PATHS = [
   '/growth',
   '/holdings',
   '/gains',
+  '/paid',
+  '/allowances',
+  '/connections',
   '/accounts/:account',
   '/accounts/:account/growth',
+  '/accounts/:account/payments',
   '/holdings/:holding',
 ];
 
@@ -34,11 +40,16 @@ await migrateConnection(client);
 const db: Database = drizzle(client, { schema: dbSchema });
 await addSampleData(db, DAY);
 await setPassword(db, PASSWORD);
-const now = `${DAY}T12:00:00Z`;
+const day = `${DAY}T12:00:00Z`;
+const now = () => new Date(day);
+const log = makeLog('error');
+const connections = createConnections({ db, log, now, sealKey: randomBytes(32) });
 const app = createApp({
   db,
-  log: makeLog('error'),
-  now: () => new Date(now),
+  connections,
+  log,
+  now,
+  prices: null,
   publicOrigin: ORIGIN,
   trustedProxyHops: 0,
 });
@@ -81,7 +92,8 @@ for (const pattern of PATHS) {
   const paths = key === undefined ? [pattern] : each[key].map((id) => pattern.replace(key, id));
   for (const path of paths) answers[steady(path)] = JSON.parse(steady(await get(path)));
 }
+await connections.stop();
 await client.close();
 
 const out = fileURLToPath(new URL('../../../docs/design/fixture.json', import.meta.url));
-writeFileSync(out, `${JSON.stringify({ now, answers }, null, 1)}\n`);
+writeFileSync(out, `${JSON.stringify({ now: day, answers }, null, 1)}\n`);

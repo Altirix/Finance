@@ -1,0 +1,3 @@
+# The Python tools of the audit job. After a change: pip-compile --generate-hashes requirements.in
+shellcheck-py==0.11.0.1
+zizmor==1.33.1

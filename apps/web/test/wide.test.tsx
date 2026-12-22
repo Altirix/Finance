@@ -112,6 +112,7 @@ describe('a panel on a wide window', () => {
     ]) {
       await user.click(await screen.findByRole('link', { name: 'Add account' }));
       expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'New account' })).toBeInTheDocument();
       expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
       await close();
       await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());

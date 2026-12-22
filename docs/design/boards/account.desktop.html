@@ -81,6 +81,7 @@
                   >
                 </li>
                 <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
                 <li><a href="/more" class="header-tabs__link">More</a></li>
               </ul>
             </nav>
@@ -114,8 +115,8 @@
                         focusable="false"
                       >
                         <path d="M12 5v14M5 12h14"></path></svg
-                      >Update value
-                    </button>
+                      >Update value</button
+                    ><button type="button" class="button button--secondary">Add payment</button>
                   </div>
                   <section class="growth" aria-labelledby="growth-title">
                     <div class="growth__head">
@@ -318,7 +319,7 @@
                       <ul class="split-card__rows">
                         <li>
                           <a
-                            href="/holdings/00000000-0000-4000-8000-000000000006"
+                            href="/holdings/00000000-0000-4000-8000-000000000009"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Example World ETF</span
@@ -350,7 +351,7 @@
                         </li>
                         <li>
                           <a
-                            href="/holdings/00000000-0000-4000-8000-000000000007"
+                            href="/holdings/00000000-0000-4000-8000-000000000010"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Example UK Shares ETF</span
@@ -381,6 +382,62 @@
                           ></a>
                         </li>
                       </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="payments">
+                    <h2 id="payments" class="text-meta text-caps section-label">Payments</h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">Today</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">17 Nov 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">20 Oct 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">22 Sept 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">25 Aug 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="split-line link-row value-row">
+                            <span class="split-line__who"
+                              ><span class="split-line__name">Paid in</span
+                              ><span class="split-line__sub">28 Jul 2026</span></span
+                            ><span class="text-amount">£ 400.00</span>
+                          </button>
+                        </li>
+                      </ul>
+                      <button type="button" class="button button--ghost">Show all 17</button>
                     </div>
                   </section>
                 </div>
@@ -506,6 +563,86 @@
                   <h2 id="manage" class="text-meta text-caps section-label">Manage</h2>
                   <div class="plain-list">
                     <ul class="split-card__rows">
+                      <li>
+                        <a
+                          href="/accounts/paid?account=00000000-0000-4000-8000-000000000001"
+                          class="more__row"
+                          ><svg
+                            class="icon more__row-icon"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5M12 7v5l4 2"></path></svg
+                          ><span class="more__row-text"
+                            ><span class="more__row-label">Money in and out</span
+                            ><span class="more__row-sub"
+                              >Paid in and taken out each tax year</span
+                            ></span
+                          ><svg
+                            class="icon more__row-chevron"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path></svg
+                        ></a>
+                      </li>
+                      <li>
+                        <a
+                          href="/accounts/00000000-0000-4000-8000-000000000001/transfer/new"
+                          class="more__row"
+                          ><svg
+                            class="icon more__row-icon"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="M8 3 4 7l4 4M4 7h16"></path>
+                            <path d="m16 21 4-4-4-4M20 17H4"></path></svg
+                          ><span class="more__row-text"
+                            ><span class="more__row-label">Record a transfer</span
+                            ><span class="more__row-sub"
+                              >A move from or to another provider</span
+                            ></span
+                          ><svg
+                            class="icon more__row-chevron"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path></svg
+                        ></a>
+                      </li>
                       <li>
                         <button type="button" class="more__row more__row--button more__row--danger">
                           <svg

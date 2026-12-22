@@ -63,11 +63,33 @@ export const HoldingsIcon = lineIcon(
   'M21.2 15.9A10 10 0 1 1 8 2.8',
 );
 
+/** Lucide "gauge" and "arrow-left-right" (ISC). */
+export const GaugeIcon = lineIcon('m12 14 4-4', 'M3.34 19a10 10 0 1 1 17.32 0');
+
+export const TransferIcon = lineIcon('M8 3 4 7l4 4M4 7h16', 'm16 21 4-4-4-4M20 17H4');
+
+/** Lucide "history" (ISC). */
+export const HistoryIcon = lineIcon(
+  'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8',
+  'M3 3v5h5M12 7v5l4 2',
+);
+
+export const RefreshIcon = lineIcon(
+  'M20 11a8 8 0 0 0-14.3-4L4 9',
+  'M4 4v5h5',
+  'M4 13a8 8 0 0 0 14.3 4L20 15',
+  'M20 20v-5h-5',
+);
+
 export const ChevronRightIcon = lineIcon('m9 6 6 6-6 6');
 
 export const CloseIcon = lineIcon('M6 6l12 12M18 6 6 18');
 
 export const CheckIcon = lineIcon('M5 12l5 5L20 7');
+
+export const UploadIcon = lineIcon('M12 21V9M7 14l5-5 5 5M4 3h16');
+
+export const ChartIcon = lineIcon('M4 20h16M7 20v-7M12 20V5M17 20v-10');
 
 export const PlusIcon = lineIcon('M12 5v14M5 12h14');
 
@@ -88,4 +110,10 @@ export const TrashIcon = lineIcon(
 export const SignOutIcon = lineIcon(
   'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4',
   'm16 17 5-5-5-5M21 12H9',
+);
+
+/** A chain link: a provider that is read for you. */
+export const LinkIcon = lineIcon(
+  'M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4',
+  'M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4',
 );

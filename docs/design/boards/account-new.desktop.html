@@ -40,6 +40,7 @@
                   >
                 </li>
                 <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
                 <li><a href="/more" class="header-tabs__link">More</a></li>
               </ul>
             </nav>
@@ -52,9 +53,33 @@
                 <div class="stack">
                   <div class="amount-hero-text">
                     <p class="amount-hero__label">Total value</p>
-                    <p class="amount-hero__amount">
-                      <span class="amount-hero__sign">£ </span>50,099.16
-                    </p>
+                    <div class="amount-hero__line">
+                      <p class="amount-hero__amount">
+                        <span class="amount-hero__sign">£ </span>73,069.16
+                      </p>
+                      <a
+                        href="/accounts/values/new"
+                        class="icon-button icon-button--framed"
+                        aria-label="Update values"
+                        ><svg
+                          class="icon icon-button__icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M20 11a8 8 0 0 0-14.3-4L4 9"></path>
+                          <path d="M4 4v5h5"></path>
+                          <path d="M4 13a8 8 0 0 0 14.3 4L20 15"></path>
+                          <path d="M20 20v-5h-5"></path></svg
+                      ></a>
+                    </div>
                   </div>
                   <div class="main-actions">
                     <a href="/accounts/new" class="button"
@@ -79,7 +104,7 @@
                     <div class="growth__head">
                       <h2 id="growth-title" class="text-meta text-caps growth__title">Growth</h2>
                       <p class="growth__sum">
-                        <span class="change" data-change="gain">+£ 3,499.16 +10.6%</span>
+                        <span class="change" data-change="gain">+£ 2,759.16 +8.2%</span>
                       </p>
                     </div>
                     <fieldset class="segments">
@@ -89,7 +114,7 @@
                           class="segments__input"
                           aria-label="1 month"
                           type="radio"
-                          name="_r_3_"
+                          name="_r_4_"
                           value="on"
                         /><span>1M</span></label
                       ><label class="segments__option"
@@ -97,7 +122,7 @@
                           class="segments__input"
                           aria-label="3 months"
                           type="radio"
-                          name="_r_3_"
+                          name="_r_4_"
                           value="on"
                         /><span>3M</span></label
                       ><label class="segments__option"
@@ -105,7 +130,7 @@
                           class="segments__input"
                           aria-label="1 year"
                           type="radio"
-                          name="_r_3_"
+                          name="_r_4_"
                           value="on"
                         /><span>1Y</span></label
                       ><label class="segments__option"
@@ -114,7 +139,7 @@
                           aria-label="All time"
                           type="radio"
                           checked=""
-                          name="_r_3_"
+                          name="_r_4_"
                           value="on"
                         /><span>All</span></label
                       >
@@ -131,7 +156,7 @@
                                 ></span
                                 >Today
                               </dt>
-                              <dd class="text-amount">+£ 3,499.16</dd>
+                              <dd class="text-amount">+£ 2,759.16</dd>
                             </div>
                           </dl>
                           <fieldset class="segments">
@@ -141,14 +166,14 @@
                                 class="segments__input"
                                 type="radio"
                                 checked=""
-                                name="_r_5_"
+                                name="_r_6_"
                                 value="on"
                               /><span>Growth</span></label
                             ><label class="segments__option"
                               ><input
                                 class="segments__input"
                                 type="radio"
-                                name="_r_5_"
+                                name="_r_6_"
                                 value="on"
                               /><span>Value</span></label
                             >
@@ -161,9 +186,9 @@
                             tabindex="0"
                             aria-label="Growth over time: day"
                             aria-valuemin="0"
-                            aria-valuemax="66"
-                            aria-valuenow="66"
-                            aria-valuetext="Today, growth +£ 3,499.16"
+                            aria-valuemax="68"
+                            aria-valuenow="68"
+                            aria-valuetext="Today, growth +£ 2,759.16"
                           >
                             <svg
                               viewBox="0 0 100 100"
@@ -176,11 +201,11 @@
                               <path class="history-chart__base" d=""></path>
                               <path
                                 class="history-chart__line"
-                                d="M0.000 100.000L1.667 96.600L3.333 93.520L5.000 90.935L6.667 89.120L8.333 88.007L10.000 87.818L11.667 88.430L13.333 89.559L15.000 91.084L16.667 92.624L18.333 93.850L20.000 94.664L21.429 94.664L21.667 94.022L23.333 93.429L25.000 92.132L26.667 90.212L28.333 87.951L30.000 85.673L31.667 83.718L33.333 82.222L35.000 81.485L36.667 81.787L38.333 82.935L40.000 84.910L41.667 87.668L42.857 82.168L43.333 84.411L45.000 87.498L46.667 90.127L48.333 92.040L50.000 93.048L51.667 92.982L53.333 91.745L55.000 89.397L56.667 86.348L58.333 82.750L60.000 79.215L61.667 75.728L63.333 72.989L64.286 78.614L65.000 75.849L66.667 74.775L68.333 74.715L70.000 75.393L71.667 76.544L73.333 77.862L75.000 78.893L76.667 79.492L78.333 79.091L80.000 77.825L81.667 75.662L83.333 72.546L85.000 68.915L85.714 63.314L86.667 58.542L88.333 54.483L90.000 50.848L91.667 48.001L92.857 4.126L93.333 2.340L95.000 1.646L96.667 2.213L98.333 3.732L98.810 10.133L100.000 12.521"
+                                d="M0.000 100.000L1.667 96.600L3.333 93.520L5.000 90.935L6.667 89.120L8.333 88.007L10.000 87.818L11.667 88.430L13.333 89.559L15.000 91.084L16.667 92.624L18.333 93.850L20.000 94.664L21.429 94.664L21.667 94.022L23.333 93.429L25.000 92.132L26.667 90.212L28.333 87.951L30.000 85.673L31.667 83.718L33.333 82.222L35.000 81.485L36.667 81.787L38.333 82.935L40.000 84.910L41.667 87.668L42.857 82.168L43.333 84.411L45.000 87.498L46.667 90.127L48.333 92.040L50.000 93.048L51.667 92.982L52.381 92.982L53.333 91.745L55.000 89.397L56.667 86.348L58.333 82.750L60.000 79.215L61.667 75.728L63.333 72.989L64.286 78.614L65.000 75.849L66.667 74.775L68.333 74.715L70.000 75.393L71.429 75.393L71.667 76.544L73.333 77.862L75.000 78.893L76.667 79.492L78.333 79.091L80.000 77.825L81.667 75.662L83.333 72.546L85.000 68.915L85.714 63.314L86.667 58.542L88.333 54.483L90.000 50.848L91.667 43.501L92.857 24.376L93.333 22.590L95.000 21.896L96.667 22.463L98.333 23.983L98.810 28.633L100.000 31.021"
                               ></path></svg
                             ><span
                               class="history-chart__dot"
-                              style="left: 100%; top: 12.521%"
+                              style="left: 100%; top: 31.021%"
                             ></span>
                           </div>
                           <div class="history-chart__scale" aria-hidden="true">
@@ -193,8 +218,8 @@
                         </div>
                         <details class="history-chart__more">
                           <summary>Show as a table</summary>
-                          <table aria-labelledby="_r_4_">
-                            <caption id="_r_4_">
+                          <table aria-labelledby="_r_5_">
+                            <caption id="_r_5_">
                               Growth over time, the last value of each month
                             </caption>
                             <thead>
@@ -206,11 +231,11 @@
                             <tbody>
                               <tr>
                                 <th scope="row">Today</th>
-                                <td>+£ 3,499.16</td>
+                                <td>+£ 2,759.16</td>
                               </tr>
                               <tr>
                                 <th scope="row">24 Nov 2026</th>
-                                <td>+£ 3,934.18</td>
+                                <td>+£ 3,124.18</td>
                               </tr>
                               <tr>
                                 <th scope="row">27 Oct 2026</th>
@@ -233,7 +258,7 @@
                                 <td>+£ 831.39</td>
                               </tr>
                               <tr>
-                                <th scope="row">26 May 2026</th>
+                                <th scope="row">29 May 2026</th>
                                 <td>+£ 280.71</td>
                               </tr>
                               <tr>
@@ -271,7 +296,9 @@
                     </div>
                   </section>
                   <section class="card-section" aria-labelledby="group-isas">
-                    <h2 id="group-isas" class="text-meta text-caps section-label">ISAs</h2>
+                    <h2 id="group-isas" class="text-meta text-caps section-label">
+                      ISAs · £ 22,001.16
+                    </h2>
                     <div class="plain-list">
                       <ul class="split-card__rows">
                         <li>
@@ -290,7 +317,41 @@
                                   ><span class="change" data-change="gain"
                                     >+£ 1,781.16 +14.8%</span
                                   ></span
-                                ><span class="text-meta row-figures__note">34% · Today</span></span
+                                ><span class="text-meta row-figures__note">23% · Today</span></span
+                              ></span
+                            ><svg
+                              class="icon link-row__chevron"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                        <li>
+                          <a
+                            href="/accounts/00000000-0000-4000-8000-000000000004"
+                            class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Lifetime ISA</span
+                              ><span class="split-line__sub">AJ Bell · Lifetime ISA</span></span
+                            ><span class="link-row__value"
+                              ><span class="row-figures"
+                                ><span class="text-amount row-figures__value">£ 5,120.00</span
+                                ><span class="text-meta row-figures__change"
+                                  ><span class="change" data-change="gain"
+                                    >+£ 70.00 +1.7%</span
+                                  ></span
+                                ><span class="text-meta row-figures__note"
+                                  >7% · 10 Dec 2026</span
+                                ></span
                               ></span
                             ><svg
                               class="icon link-row__chevron"
@@ -312,7 +373,9 @@
                     </div>
                   </section>
                   <section class="card-section" aria-labelledby="group-pensions">
-                    <h2 id="group-pensions" class="text-meta text-caps section-label">Pensions</h2>
+                    <h2 id="group-pensions" class="text-meta text-caps section-label">
+                      Pensions · £ 26,800.00
+                    </h2>
                     <div class="plain-list">
                       <ul class="split-card__rows">
                         <li>
@@ -326,14 +389,48 @@
                               ></span
                             ><span class="link-row__value"
                               ><span class="row-figures"
-                                ><span class="text-amount row-figures__value">£ 23,450.00</span
+                                ><span class="text-amount row-figures__value">£ 26,800.00</span
                                 ><span class="text-meta row-figures__change"
                                   ><span class="change" data-change="gain"
-                                    >+£ 1,750.00 +8.3%</span
+                                    >+£ 760.00 +3.6%</span
                                   ></span
                                 ><span class="text-meta row-figures__note"
-                                  >47% · 15 Nov 2026</span
+                                  >37% · 15 Nov 2026</span
                                 ></span
+                              ></span
+                            ><svg
+                              class="icon link-row__chevron"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                        <li>
+                          <a
+                            href="/accounts/00000000-0000-4000-8000-000000000003"
+                            class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Old pension</span
+                              ><span class="split-line__sub"
+                                >Bank or other · Workplace pension</span
+                              ></span
+                            ><span class="link-row__value"
+                              ><span class="row-figures"
+                                ><span class="text-amount row-figures__value">£ 0.00</span
+                                ><span class="text-meta row-figures__change"
+                                  ><span class="change" data-change="gain"
+                                    >+£ 180.00 +4.6%</span
+                                  ></span
+                                ><span class="text-meta row-figures__note">10 Nov 2026</span></span
                               ></span
                             ><svg
                               class="icon link-row__chevron"
@@ -362,7 +459,7 @@
                       <ul class="split-card__rows">
                         <li>
                           <a
-                            href="/accounts/00000000-0000-4000-8000-000000000003"
+                            href="/accounts/00000000-0000-4000-8000-000000000005"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Fund account</span
@@ -377,7 +474,7 @@
                                     >+£ 224.00 +3.5%</span
                                   ></span
                                 ><span class="text-meta row-figures__note"
-                                  >13% · 16 Oct 2026</span
+                                  >9% · 16 Oct 2026</span
                                 ></span
                               ></span
                             ><svg
@@ -405,7 +502,7 @@
                       <ul class="split-card__rows">
                         <li>
                           <a
-                            href="/accounts/00000000-0000-4000-8000-000000000004"
+                            href="/accounts/00000000-0000-4000-8000-000000000006"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Coins</span
@@ -418,7 +515,7 @@
                                     >−£ 256.00 −11.9%</span
                                   ></span
                                 ><span class="text-meta row-figures__note"
-                                  >4% · 10 Dec 2026</span
+                                  >2% · 10 Dec 2026</span
                                 ></span
                               ></span
                             ><svg
@@ -441,12 +538,46 @@
                     </div>
                   </section>
                   <section class="card-section" aria-labelledby="group-cash">
-                    <h2 id="group-cash" class="text-meta text-caps section-label">Cash</h2>
+                    <h2 id="group-cash" class="text-meta text-caps section-label">
+                      Cash · £ 15,750.00
+                    </h2>
                     <div class="plain-list">
                       <ul class="split-card__rows">
                         <li>
                           <a
-                            href="/accounts/00000000-0000-4000-8000-000000000005"
+                            href="/accounts/00000000-0000-4000-8000-000000000007"
+                            class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Rainy day savings</span
+                              ><span class="split-line__sub"
+                                >Bank or other · Savings account</span
+                              ></span
+                            ><span class="link-row__value"
+                              ><span class="row-figures"
+                                ><span class="text-amount row-figures__value">£ 14,500.00</span
+                                ><span class="text-meta row-figures__note"
+                                  >20% · 29 May 2026</span
+                                ></span
+                              ></span
+                            ><svg
+                              class="icon link-row__chevron"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                        <li>
+                          <a
+                            href="/accounts/00000000-0000-4000-8000-000000000008"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Everyday</span
@@ -481,8 +612,7 @@
                   </section>
                   <p class="empty-line">Growth leaves out bank and savings accounts.</p>
                   <p class="empty-line">
-                    No payments are recorded for Fund account and Coins, so every change in value
-                    counts as growth.
+                    No payments are recorded for Coins, so every change in value counts as growth.
                   </p>
                 </div>
                 <div class="toast-region" role="status"></div>
@@ -509,9 +639,9 @@
                   >
                     <path d="M6 6l12 12M18 6 6 18"></path></svg
                 ></a>
-                <h1 id="screen-title" class="page-header__title">New account</h1>
+                <h1 id="panel-title" class="page-header__title">New account</h1>
               </div>
-              <section aria-labelledby="screen-title">
+              <section aria-labelledby="panel-title">
                 <form novalidate="" class="stack">
                   <div class="amount-hero money-hero">
                     <div class="field">
@@ -567,6 +697,26 @@
                             aria-expanded="false"
                           >
                             Stocks and shares ISA
+                          </button>
+                        </li>
+                        <li class="split-line pick-row">
+                          <span class="split-line__who"
+                            ><span class="split-line__name"
+                              ><label for="flexible">Flexible ISA</label></span
+                            ><span class="split-line__sub"
+                              >Money you take out can go back in the same tax year. Your provider
+                              can tell you.</span
+                            ></span
+                          ><span class="pick-row__value" aria-hidden="true">No ▾</span
+                          ><button
+                            id="flexible"
+                            type="button"
+                            role="combobox"
+                            class="pick-row__input"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                          >
+                            No
                           </button>
                         </li>
                         <li class="split-line details-card__row">

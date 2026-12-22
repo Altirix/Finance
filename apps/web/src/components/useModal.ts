@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { leaveSheet } from './sheet-leave';
 
 const FOCUSABLE =
@@ -30,9 +30,10 @@ export function useModal<T extends HTMLElement = HTMLButtonElement>(
 ): ModalFocus<T> {
   const rootRef = useRef<HTMLDivElement>(null);
   const keepRef = useRef<T>(null);
+  // Read on the first render: by the time effects run, an `autoFocus` field has the focus.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
 
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
     const back = returnRef?.current ?? opener;
     const root = document.documentElement;
     const leave = leaveSheet(rootRef.current);
@@ -45,8 +46,7 @@ export function useModal<T extends HTMLElement = HTMLButtonElement>(
       leave();
       if (back !== null && back.isConnected) back.focus();
     };
-    // Runs once per open: the opener is the element focused at that moment.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per open, see above
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per open
   }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {

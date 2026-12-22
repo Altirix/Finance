@@ -32,7 +32,8 @@ export const CASH_FLOW_KINDS = [
 ] as const;
 export type CashFlowKind = (typeof CASH_FLOW_KINDS)[number];
 
-const PAID_IN: ReadonlySet<CashFlowKind> = new Set([
+/** The kinds that are paid in or taken out, and not part of the return. */
+export const PAYMENT_KINDS = [
   'contribution',
   'withdrawal',
   'employer_contribution',
@@ -40,7 +41,22 @@ const PAID_IN: ReadonlySet<CashFlowKind> = new Set([
   'government_bonus',
   'transfer_in',
   'transfer_out',
-]);
+] as const satisfies readonly CashFlowKind[];
+
+/** What the person can record and correct: payments, and the interest that may be taxed. */
+export const ENTRY_KINDS = [
+  ...PAYMENT_KINDS,
+  'interest',
+] as const satisfies readonly CashFlowKind[];
+export type EntryKind = (typeof ENTRY_KINDS)[number];
+export const isEntryKind = (kind: CashFlowKind): kind is EntryKind =>
+  (ENTRY_KINDS as readonly CashFlowKind[]).includes(kind);
+
+const PAID_IN: ReadonlySet<CashFlowKind> = new Set(PAYMENT_KINDS);
+
+/** True for the kinds whose amount is below zero: money that leaves the account. */
+export const isMoneyOut = (kind: EntryKind): boolean =>
+  kind === 'withdrawal' || kind === 'transfer_out';
 
 /** True for money put in or taken out, false for what the investments earned or cost. */
 export const isExternalFlow = (kind: CashFlowKind): boolean => PAID_IN.has(kind);

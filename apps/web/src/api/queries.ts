@@ -6,6 +6,26 @@ export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: api.s
 export const accountsQuery = queryOptions({ queryKey: ['accounts'], queryFn: api.accounts });
 export const accountQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) });
+export const connectionsQuery = queryOptions({
+  queryKey: ['connections'],
+  queryFn: api.connections,
+  // A read runs in the background: look again until it ends.
+  refetchInterval: (query) =>
+    query.state.data?.connections.some((c) => c.reading) === true ? READING_MS : false,
+});
+export const paymentsQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
+/** Under `accounts` for the same reason as the allowances below. */
+export const paidQuery = queryOptions({ queryKey: ['accounts', 'paid'], queryFn: api.paid });
+/** Under `accounts`, as every payment and account change can move an allowance. */
+export const allowancesQuery = (year: number | null) =>
+  queryOptions({
+    queryKey: ['accounts', 'allowances', year],
+    queryFn: () => api.allowances(year),
+  });
+/** Under the account's key, so a change to accounts reads it again. */
+export const pricesQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', id, 'prices'], queryFn: () => api.prices(id) });
 
 /*
  * Everything below is worked out from the accounts. Its keys start with the key of the accounts, so
@@ -32,6 +52,7 @@ export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryF
 export const instrumentQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
 
+const READING_MS = 5000;
 const RETRIES = 2;
 
 function createClient(): QueryClient {
@@ -63,6 +84,14 @@ export const queryClient = createClient();
 /** After any change to accounts: the list and every account are read again. */
 export const accountsChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: accountsQuery.queryKey });
+
+/** After any change to a connection, which can change accounts too. */
+export async function connectionsChanged(): Promise<void> {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: connectionsQuery.queryKey }),
+    accountsChanged(),
+  ]);
+}
 
 /**
  * Once every query on screen has its first answer, or after `limitMs`. A move between screens

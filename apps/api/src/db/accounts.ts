@@ -4,11 +4,12 @@ import {
   type AccountDetail,
   type DailyValue,
   type NewAccount,
+  type NewValues,
 } from '@finance/core';
-import { and, asc, desc, eq, getTableColumns } from 'drizzle-orm';
-import type { Database } from './client';
+import { and, asc, desc, eq, getTableColumns, inArray, notExists, sql } from 'drizzle-orm';
+import type { Database, Transaction } from './client';
 import { listPositions } from './holdings';
-import { accounts, dailyValues } from './schema/index';
+import { accounts, connections, dailyValues } from './schema/index';
 
 type ValueRow = typeof dailyValues.$inferSelect;
 
@@ -19,8 +20,8 @@ const toValue = (row: ValueRow): DailyValue => ({
 });
 
 function toAccount(row: typeof accounts.$inferSelect, latest: ValueRow | null): Account {
-  const { id, name, institution, type, currency } = row;
-  return { id, name, institution, type, currency, latest: latest && toValue(latest) };
+  const { id, name, institution, type, currency, flexible } = row;
+  return { id, name, institution, type, currency, flexible, latest: latest && toValue(latest) };
 }
 
 /** Every account with its newest value, oldest account first. */
@@ -82,33 +83,69 @@ export async function changeAccount(
   return rows.length > 0;
 }
 
-/** Removes the account with everything stored for it. */
+/**
+ * Removes the account with everything stored for it. A connection that reads no other account goes
+ * too, with its key.
+ */
 export async function deleteAccount(db: Database, id: string): Promise<boolean> {
-  const rows = await db.delete(accounts).where(eq(accounts.id, id)).returning({ id: accounts.id });
-  return rows.length > 0;
+  return db.transaction(async (tx) => {
+    const [gone] = await tx
+      .delete(accounts)
+      .where(eq(accounts.id, id))
+      .returning({ connectionId: accounts.connectionId });
+    if (gone === undefined) return false;
+    if (gone.connectionId !== null) {
+      const others = tx.select().from(accounts).where(eq(accounts.connectionId, connections.id));
+      await tx
+        .delete(connections)
+        .where(and(eq(connections.id, gone.connectionId), notExists(others)));
+    }
+    return true;
+  });
 }
 
 /** Types in the value of a day. It replaces whatever was stored for that day. */
-export async function setManualValue(
+export const setManualValue = (
   db: Database,
   accountId: string,
   date: string,
   amount: number,
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const [account] = await tx
-      .select({ id: accounts.id })
-      .from(accounts)
-      .where(eq(accounts.id, accountId))
-      .for('update');
-    if (account === undefined) return false;
-    const row = { valueMinor: amount, cashMinor: null, source: 'manual' as const };
-    await tx
-      .insert(dailyValues)
-      .values({ accountId, date, ...row })
-      .onConflictDoUpdate({ target: [dailyValues.accountId, dailyValues.date], set: row });
+): Promise<boolean> => setManualValues(db, { date, values: [{ accountId, amount }] });
+
+/** The values of several accounts on one day. False, and nothing stored, when one is not there. */
+export const setManualValues = (db: Database, input: NewValues): Promise<boolean> =>
+  db.transaction(async (tx) => {
+    const ids = input.values.map((v) => v.accountId);
+    if ((await lockAccounts(tx, ids)).length !== ids.length) return false;
+    await storeManualValues(tx, input);
     return true;
   });
+
+/** The accounts that exist, locked in one order so two changes never wait for each other. */
+export const lockAccounts = (tx: Transaction, ids: readonly string[]) =>
+  tx
+    .select()
+    .from(accounts)
+    .where(inArray(accounts.id, [...ids]))
+    .orderBy(asc(accounts.id))
+    .for('update');
+
+/** The caller holds the lock of the accounts. */
+export async function storeManualValues(tx: Transaction, input: NewValues): Promise<void> {
+  await tx
+    .insert(dailyValues)
+    .values(
+      input.values.map((v) => ({
+        accountId: v.accountId,
+        date: input.date,
+        valueMinor: v.amount,
+        source: 'manual' as const,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [dailyValues.accountId, dailyValues.date],
+      set: { valueMinor: sql`excluded.value_minor`, cashMinor: null, source: 'manual' },
+    });
 }
 
 export async function deleteValue(db: Database, accountId: string, date: string): Promise<boolean> {

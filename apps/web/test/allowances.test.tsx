@@ -1,0 +1,226 @@
+import { taxYearName, taxYearOf, taxYearStart, type NewAccount } from '@finance/core';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryClient } from '../src/api/queries';
+import { App } from '../src/app/App';
+import { createMemoryRouter } from '../src/app/router';
+import { routes } from '../src/app/routes';
+import { today } from '../src/components/dates';
+import { installFakeApi } from './fake-api';
+
+const PENSION: NewAccount = {
+  name: 'Work pension',
+  institution: 'legalandgeneral',
+  type: 'pension_workplace',
+  currency: 'GBP',
+  value: { date: '2026-01-05', amount: 1_000_000 },
+};
+const LIFETIME: NewAccount = { ...PENSION, name: 'My LISA', type: 'isa_lifetime' };
+const thisYear = taxYearOf(today());
+
+function open(path: string) {
+  render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  return userEvent.setup();
+}
+const card = (name: string) => within(screen.getByRole('region', { name }));
+
+beforeEach(() => queryClient.clear());
+afterEach(() => vi.unstubAllGlobals());
+
+describe('payments', () => {
+  it('records a month of a pension, offers the tax relief, then repeats it', async () => {
+    const { state, add } = installFakeApi();
+    const id = add(PENSION);
+    const user = open(`/accounts/${id}`);
+    const saved = () =>
+      (state.accounts.get(id)?.payments ?? []).map((p) => [p.kind, p.amount]).sort();
+    const month = [
+      ['contribution', 8_000],
+      ['employer_contribution', 10_000],
+      ['tax_relief', 2_000],
+    ];
+
+    await user.click(await screen.findByRole('button', { name: 'Add payment' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(saved()).toEqual([]);
+    await user.type(screen.getByLabelText('You paid'), '80');
+    await user.type(screen.getByLabelText('Employer paid'), '100');
+    await user.click(screen.getByRole('button', { name: /20.00 tax relief/ }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(saved()).toEqual(month));
+
+    expect(await screen.findByText('Employer payment')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Add payment' }));
+    expect(await screen.findByText('Same as last time')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(saved()).toEqual([...month, ...month].sort()));
+  });
+
+  it('turns an imported payment into a transfer', async () => {
+    const { state, add, pay } = installFakeApi();
+    const id = add(LIFETIME);
+    pay(id, { amount: 50_000, source: 'file', removable: false });
+    const user = open(`/accounts/${id}`);
+    await user.click(await screen.findByRole('button', { name: /Paid in/ }));
+    expect(screen.queryByRole('button', { name: 'Remove this payment' })).toBeNull();
+    await user.click(screen.getByLabelText('Kind'));
+    await user.click(screen.getByRole('option', { name: 'Transfer in' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() =>
+      expect(state.accounts.get(id)?.payments).toMatchObject([
+        { kind: 'transfer_in', amount: 50_000 },
+      ]),
+    );
+  });
+
+  it('takes money out as an amount below zero', async () => {
+    const { state, add } = installFakeApi();
+    const id = add(LIFETIME);
+    const user = open(`/accounts/${id}`);
+    await user.click(await screen.findByRole('button', { name: 'Add payment' }));
+    await user.type(screen.getByLabelText('Amount'), '25');
+    await user.click(screen.getByLabelText('Kind'));
+    await user.click(screen.getByRole('option', { name: 'Taken out' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() =>
+      expect(state.accounts.get(id)?.payments).toMatchObject([{ amount: -2_500 }]),
+    );
+  });
+});
+
+it('saves the values of the accounts that were typed, in one go', async () => {
+  const { state, add } = installFakeApi();
+  const isa = add(LIFETIME);
+  const pension = add(PENSION);
+  const user = open('/accounts');
+  await user.click(await screen.findByRole('link', { name: 'Update values' }));
+  await user.click(await screen.findByRole('button', { name: 'Save values' }));
+  expect(screen.getByText('Enter at least one value.')).toBeVisible();
+  await user.type(screen.getByLabelText(/Work pension/), '10500');
+  await user.click(screen.getByRole('button', { name: 'Save values' }));
+  expect(await screen.findByText('Values saved.')).toBeVisible();
+  expect(state.accounts.get(pension)?.values.at(-1)?.amount).toBe(1_050_000);
+  expect(state.accounts.get(isa)?.values).toHaveLength(1);
+});
+
+it('records a pension that moved to a new provider and empties the old one', async () => {
+  const { state, add } = installFakeApi();
+  const old = add({ ...PENSION, name: 'Old pension' });
+  const next = add(PENSION);
+  add({ ...PENSION, name: 'Bank', type: 'current' });
+  const user = open(`/accounts/${next}`);
+  await user.click(await screen.findByRole('link', { name: /Record a transfer/ }));
+  await user.type(await screen.findByLabelText('Amount moved'), '10000');
+  await user.click(screen.getByLabelText('From'));
+  expect(screen.queryByRole('option', { name: /Bank/ })).toBeNull();
+  await user.click(screen.getByRole('option', { name: /Old pension/ }));
+  await user.click(screen.getByLabelText('Moved'));
+  await user.click(screen.getByRole('option', { name: 'The whole account' }));
+  await user.click(screen.getByRole('button', { name: 'Save transfer' }));
+  expect(await screen.findByText(/From Old pension/)).toBeVisible();
+  expect(state.accounts.get(old)).toMatchObject({ payments: [{ amount: -1_000_000 }] });
+  expect(state.accounts.get(old)?.values.at(-1)?.amount).toBe(0);
+});
+
+describe('allowances', () => {
+  it('shows what is left of each and keeps the bonus apart', async () => {
+    const { add, pay } = installFakeApi();
+    const lifetime = add(LIFETIME);
+    pay(lifetime, { amount: 100_000 });
+    pay(lifetime, { kind: 'government_bonus', amount: 25_000 });
+    open('/allowances');
+    expect(await screen.findByRole('region', { name: 'All ISAs' })).toHaveTextContent(
+      /Left to pay in£.19,000\.00/,
+    );
+    expect(screen.getByRole('region', { name: 'Lifetime ISA' })).toHaveTextContent(
+      /Left to pay in£.3,000\.00/,
+    );
+    expect(card('Lifetime ISA').getByText('Not a payment and not growth')).toBeVisible();
+  });
+
+  it('counts an earlier year once its total is given', async () => {
+    const { state, add, pay } = installFakeApi();
+    const id = add(PENSION);
+    pay(id, { amount: 500_000, date: taxYearStart(thisYear - 1) });
+    const user = open('/allowances');
+    const region = await screen.findByRole('region', { name: 'Unused from earlier years' });
+    expect(region).toHaveTextContent(/Left in total.*£.60,000\.00/);
+    await user.click(
+      card('Unused from earlier years').getByRole('button', {
+        name: new RegExp(taxYearName(thisYear - 1)),
+      }),
+    );
+    expect(await screen.findByLabelText('Total paid in')).toHaveValue('5000.00');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() =>
+      expect(state.taxYears.get(thisYear - 1)).toMatchObject({ pensionTotal: 500_000 }),
+    );
+    await vi.waitFor(() => expect(region).toHaveTextContent(/Left in total.*£.115,000\.00/));
+  });
+
+  it('asks for the amount of a lower limit', async () => {
+    const { state, add } = installFakeApi();
+    add(PENSION);
+    const user = open('/allowances');
+    await user.click(await screen.findByRole('button', { name: /Your limit/ }));
+    await user.click(await screen.findByLabelText('Limit'));
+    await user.click(screen.getByRole('option', { name: 'Lower: high income' }));
+    await user.type(screen.getByLabelText('Your lower limit'), '5');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText(/Enter £.10,000\.00 to/)).toBeVisible();
+    await user.clear(screen.getByLabelText('Your lower limit'));
+    await user.type(screen.getByLabelText('Your lower limit'), '30000');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() =>
+      expect(state.taxYears.get(thisYear)).toEqual({
+        pensionLimit: 'tapered',
+        taperedLimit: 3_000_000,
+        pensionTotal: null,
+      }),
+    );
+  });
+});
+
+describe('interest', () => {
+  const SAVINGS: NewAccount = { ...PENSION, name: 'Rainy day', type: 'savings' };
+
+  it('adds interest to a savings account and keeps it out of its payments', async () => {
+    const { state, add } = installFakeApi();
+    const id = add(SAVINGS);
+    const user = open(`/accounts/${id}`);
+    await user.click(await screen.findByRole('button', { name: 'Add interest' }));
+    await user.type(screen.getByLabelText('Amount'), '12.34');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() =>
+      expect(state.accounts.get(id)?.payments).toMatchObject([{ kind: 'interest', amount: 1_234 }]),
+    );
+    expect(await card('Interest').findByText(/12\.34/)).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Payments' })).toBeNull();
+  });
+
+  it('is not asked for in an ISA', async () => {
+    const { add } = installFakeApi();
+    open(`/accounts/${add(LIFETIME)}`);
+    expect(await screen.findByRole('button', { name: 'Add payment' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Add interest' })).toBeNull();
+  });
+
+  it('measures the year against the allowance of the tax band that is chosen', async () => {
+    const { state, add, pay } = installFakeApi();
+    pay(add(SAVINGS), { kind: 'interest', amount: 62_000 });
+    pay(add(LIFETIME), { kind: 'interest', amount: 9_900 });
+    const user = open('/allowances');
+    const region = await screen.findByRole('region', { name: 'Taxable interest' });
+    expect(region).toHaveTextContent(/Interest earned£.620\.00/);
+    expect(region).not.toHaveTextContent('Tax-free interest left');
+
+    await user.click(screen.getByLabelText('Your income tax band'));
+    await user.click(screen.getByRole('option', { name: 'Basic rate' }));
+    await vi.waitFor(() => expect(region).toHaveTextContent(/Tax-free interest left£.380\.00/));
+    await user.click(screen.getByLabelText('Your income tax band'));
+    await user.click(screen.getByRole('option', { name: 'Higher rate' }));
+    expect(await screen.findByText(/120\.00 is above your allowance/)).toBeVisible();
+    expect(state.taxBands.get(thisYear)).toBe('higher');
+  });
+});

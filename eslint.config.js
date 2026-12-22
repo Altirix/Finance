@@ -9,7 +9,16 @@ const banImports = (group, message) => ({
 
 // The layers: core imports neither app and does no I/O; the web app and the API meet only in core.
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/.data/**', 'apps/web/public/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.data/**',
+      'apps/web/public/**',
+      // Reports and copies that the checks make.
+      '**/{coverage,reports,.stryker-tmp,test-results,playwright-report}/**',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   prettier,

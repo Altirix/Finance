@@ -20,10 +20,10 @@ import { Link } from '../app/router';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, LinkRow, List, Rows } from '../components/Card';
+import { Card, LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { PlusIcon, WalletIcon } from '../components/icons';
+import { HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
@@ -32,6 +32,7 @@ import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { Toast, useToast } from '../components/Toast';
 import { Change, GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { LoadProblem, Skeleton } from './parts';
+import { keptByHand } from './payment-text';
 
 const GROUP_NAMES: Record<AccountGroup, string> = {
   isas: 'ISAs',
@@ -150,11 +151,34 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
   const shares = accountShares(accounts);
   const parts = groupParts(accounts, shares);
   const actions = <MainActions grow={!wide}>{addAccount}</MainActions>;
+  const paid = (
+    <PlainRows>
+      <li>
+        <NavRow
+          to="/accounts/paid"
+          Icon={HistoryIcon}
+          label="Money in and out"
+          sub="Paid in and taken out each tax year"
+        />
+      </li>
+    </PlainRows>
+  );
   const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
       <AmountHero
         label="Total value"
+        action={
+          accounts.some(keptByHand) ? (
+            <Link
+              to="/accounts/values/new"
+              className="icon-button icon-button--framed"
+              aria-label="Update values"
+            >
+              <RefreshIcon className="icon icon-button__icon" />
+            </Link>
+          ) : undefined
+        }
         sub={
           foreign === 0
             ? undefined
@@ -167,6 +191,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}
       {wide ? null : actions}
+      {wide ? null : paid}
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}
@@ -180,6 +205,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
         {growth?.growth == null ? null : (
           <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
         )}
+        {wide ? paid : null}
       </Beside>
       {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
         <p className="empty-line">Growth leaves out bank and savings accounts.</p>

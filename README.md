@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, and record what each one is worth on a day. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. Reading accounts from providers and files comes next.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell and InvestEngine fill in orders, payments and holdings, and a price service values those each day.
 
 ## Run it on your computer
 
@@ -24,9 +24,11 @@ The API needs Postgres and these settings, as environment variables:
 | -------------------- | ------ | ----------------------------------------------------------------------------------------- |
 | `DATABASE_URL`       | yes    | `postgres://user:password@host/database`                                                  |
 | `PUBLIC_ORIGIN`      | yes    | Where the browser opens the app, such as `https://finance.example.org`. It must be https. |
+| `CREDENTIALS_KEY`    | no     | Encrypts the keys of your connections. Without it, no provider can be connected.          |
 | `API_HOST`           | no     | The address to listen on. `127.0.0.1` by default.                                         |
 | `API_PORT`           | no     | `8788` by default.                                                                        |
 | `TRUSTED_PROXY_HOPS` | no     | How many reverse proxies are in front of the API. `1` by default; `0` when there is none. |
+| `EODHD_API_KEY`      | no     | Your key for daily prices. See [Prices](#prices-for-accounts-kept-from-files).            |
 | `LOG_LEVEL`          | no     | `debug`, `info`, `warn`, `error` or `silent`. `info` by default.                          |
 
 ```sh
@@ -40,6 +42,37 @@ pnpm --filter @finance/api start
 - `start` applies new database migrations, then serves the API under `/v1`.
 - A web server has to serve `apps/web/dist` at the same address, send `/v1` to the API, and answer every other path with `index.html`.
 
+### Connect a provider
+
+Finance encrypts the keys you type in before it stores them. The key that does this stays in the server's settings, so a copy of the database alone opens nothing. Make one, and set it as `CREDENTIALS_KEY`:
+
+```sh
+openssl rand -base64 32
+```
+
+Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
+
+Then open More, Connections. The page says how to make a view-only key at each provider. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212 does not tell what a key can do, so leave everything about placing orders off there.
+
+- Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
+- The first read of a long history takes up to an hour, because the providers limit how fast it goes.
+- The server must reach `live.trading212.com`, `api.kraken.com` and `api.binance.com`. Binance also needs Kraken's public prices, to turn dollars into pounds.
+
+## Import files
+
+Open an account at AJ Bell or InvestEngine and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
+
+- **AJ Bell:** from the history page, the transaction history and the cash statement, both as CSV and for the same dates.
+- **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
+
+Start with the oldest orders: what an account holds is worked out from all its orders.
+
+## Prices for accounts kept from files
+
+Files say what you hold, not what it is worth today. Prices come from [EODHD](https://eodhd.com/pricing). Its free plan allows 20 requests a day with a year of history, and the app needs about one a day for each holding. Make a free account there, set `EODHD_API_KEY`, and restart the API.
+
+InvestEngine holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
+
 ## Check a change
 
 ```sh
@@ -47,7 +80,21 @@ pnpm check
 pnpm build
 ```
 
-`pnpm check` runs the format, lint and type checks and the tests. The API tests use an in-memory Postgres; set `FINANCE_TEST_POSTGRES_URL` to run them on a real server, where each test file makes and drops its own database.
+`pnpm check` runs the format, lint and type checks, looks for unused and copied code, and runs the tests. The API tests use an in-memory Postgres; set `FINANCE_TEST_POSTGRES_URL` to run them on a real server, where each test file makes and drops its own database.
+
+CI runs that and more on every pull request, and every night on `main`. `CI result` is red when any of it fails.
+
+| Check          | What it is                                                                                                                                                              | On your computer            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Coverage       | A floor for each part of the app (`vitest.config.ts`), and 80% of the lines a pull request changes                                                                      | `pnpm test:coverage`        |
+| Browser tests  | The built app with the real API, on a phone and a desktop window, light and dark. Every screen that a link leads to must be accessible (WCAG 2.2 AA) and fit the window | `pnpm e2e`                  |
+| Mutation tests | Small faults put into `packages/core`; the tests must catch 80% of them                                                                                                 | `pnpm mutation`             |
+| Postgres       | The API tests and the server commands on a real Postgres                                                                                                                | `FINANCE_TEST_POSTGRES_URL` |
+| Migrations     | The schema has its migration, no migration on `main` was edited, and a filled database of the first release upgrades                                                    | `pnpm test`                 |
+| Download size  | The scripts and styles, compressed, under a limit (`tools/ci/bundle-size.ts`)                                                                                           | after `pnpm build`          |
+| Audit          | Secrets in the commits, known vulnerabilities, licences, and the safety of the workflows                                                                                |                             |
+
+The browser tests need Chromium once: `pnpm --filter @finance/e2e exec playwright install chromium`.
 
 After a change to how a screen looks, compare the screens with their design boards:
 
@@ -66,6 +113,8 @@ The first command is needed once.
 - [docs/design](docs/design/README.md): the design board of every screen beside the built screen, and [how to change one](docs/design/design-map.md).
 - [docs/data-model.md](docs/data-model.md): what is stored, and the rules for money and dates.
 - [docs/gains.md](docs/gains.md): how gains and returns are worked out, with an example.
+- [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
+- [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 
 ## License

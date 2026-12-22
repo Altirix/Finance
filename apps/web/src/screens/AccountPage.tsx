@@ -3,7 +3,9 @@ import {
   institutionName,
   type Account,
   type DailyValue,
+  type EntryKind,
   type Holding,
+  type Payment,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
@@ -15,11 +17,19 @@ import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { Beside } from '../components/Beside';
 import { BottomSheet } from '../components/BottomSheet';
-import { ActionRow, Card, RowGroup, Rows } from '../components/Card';
+import { ActionRow, Card, NavRow, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { EditIcon, PlusIcon, TrashIcon } from '../components/icons';
+import {
+  ChartIcon,
+  EditIcon,
+  HistoryIcon,
+  PlusIcon,
+  TransferIcon,
+  TrashIcon,
+  UploadIcon,
+} from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
@@ -31,7 +41,11 @@ import { dayError, readAmount } from './amount-text';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
 import { LoadProblem, Skeleton } from './parts';
+import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
 import '../styles/details-card.css';
+
+/** The providers whose exported files the app can read. */
+const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine']);
 
 /** Older values stay closed until asked for: an account read daily has hundreds. */
 const VALUES_SHOWN = 10;
@@ -69,7 +83,10 @@ export function AccountPage() {
   );
 }
 
-type Sheet = { kind: 'value'; value: DailyValue | null } | { kind: 'delete' };
+type Sheet =
+  | { kind: 'value'; value: DailyValue | null }
+  | { kind: 'payment'; payment: Payment | null; newKind?: EntryKind }
+  | { kind: 'delete' };
 
 interface AccountViewProps {
   account: Account;
@@ -95,6 +112,13 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <PlusIcon className="icon" />
         Update value
       </button>
+      <button
+        type="button"
+        className="button button--secondary"
+        onClick={() => setSheet({ kind: 'payment', payment: null })}
+      >
+        Add payment
+      </button>
     </MainActions>
   );
   return (
@@ -119,6 +143,15 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           </Rows>
         </Card>
       )}
+      <PaymentsCard
+        account={account}
+        onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+      />
+      <InterestCard
+        account={account}
+        onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+        onAdd={() => setSheet({ kind: 'payment', payment: null, newKind: 'interest' })}
+      />
       <Beside>
         {values.length === 0 ? null : (
           <Card id="values" title="Values">
@@ -146,6 +179,36 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           </Card>
         )}
         <RowGroup id="manage" heading="Manage">
+          {FILE_INSTITUTIONS.has(account.institution) ? (
+            <>
+              <li>
+                <NavRow
+                  Icon={UploadIcon}
+                  label="Import files"
+                  to={`/accounts/${account.id}/import`}
+                />
+              </li>
+              <li>
+                <NavRow Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
+              </li>
+            </>
+          ) : null}
+          <li>
+            <NavRow
+              to={`/accounts/paid?account=${account.id}`}
+              Icon={HistoryIcon}
+              label="Money in and out"
+              sub="Paid in and taken out each tax year"
+            />
+          </li>
+          <li>
+            <NavRow
+              to={`/accounts/${account.id}/transfer/new`}
+              Icon={TransferIcon}
+              label="Record a transfer"
+              sub="A move from or to another provider"
+            />
+          </li>
           <li>
             <ActionRow
               Icon={TrashIcon}
@@ -161,6 +224,18 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <ValueSheet
           account={account}
           value={sheet.value}
+          onClose={close}
+          onDone={(message) => {
+            close();
+            notify(message);
+          }}
+        />
+      ) : null}
+      {sheet?.kind === 'payment' ? (
+        <PaymentSheet
+          account={account}
+          payment={sheet.payment}
+          newKind={sheet.newKind ?? 'contribution'}
           onClose={close}
           onDone={(message) => {
             close();
@@ -188,7 +263,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
             await accountsChanged();
           }}
         >
-          <p>Its values, holdings and history go too. This cannot be undone.</p>
+          <p>Its values, holdings, payments and history go too. This cannot be undone.</p>
         </ConfirmSheet>
       ) : null}
     </div>

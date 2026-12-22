@@ -1,11 +1,15 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+  - 'tests/e2e'
   - 'tools/design'
 
 overrides:
   # drizzle-kit's old loader (dev only) asks for an esbuild with a known advisory.
   '@esbuild-kit/core-utils>esbuild': '^0.25.0'
+  # Stryker (dev only) asks for versions with known advisories.
+  '@stryker-mutator/core>minimatch': '^11.0.8'
+  'typed-rest-client>qs': '^6.16.1'
 
 # Supply chain guards, as in Balance: a version published less than a day ago is not installed, and
 # a version whose publishing is less trusted than an earlier one of the same package is refused.

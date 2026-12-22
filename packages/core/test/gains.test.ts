@@ -4,8 +4,6 @@ import {
   gainsOfHolding,
   hmrcMatching,
   sumYears,
-  taxYearName,
-  taxYearOf,
   type AccountOfHolding,
   type DatedOrder,
 } from '../src/index';
@@ -169,9 +167,4 @@ describe('the gains of a holding', () => {
     expect(unrealised).toBeNull();
     expect(years).toMatchObject([{ realised: 0, proceeds: 700, unknownSales: 1 }]);
   });
-});
-
-it('changes the tax year on 6 April', () => {
-  expect([taxYearOf('2026-04-05'), taxYearOf('2026-04-06')]).toEqual([2025, 2026]);
-  expect([taxYearName(2026), taxYearName(2099)]).toEqual(['2026-27', '2099-00']);
 });

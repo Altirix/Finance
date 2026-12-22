@@ -344,6 +344,14 @@
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
+.amount-hero__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.amount-hero__line > .amount-hero__amount {
+  min-width: 0px;
+}
 .amount-hero__sign,
 .money-hero .money-field__prefix {
   color: var(--color-text-muted);
@@ -1253,6 +1261,93 @@ div.delete-sheet__body > p {
     forced-color-adjust: none;
   }
 }
+.key-steps {
+  display: grid;
+  gap: var(--space-2);
+  list-style: decimal;
+  margin: 0px;
+  padding: var(--space-3) 0 var(--space-3) var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.key-steps li::marker {
+  color: var(--color-text);
+}
+.allowance-bar {
+  height: 8px;
+  margin-block: var(--space-2) var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--color-track);
+}
+.allowance-bar__used {
+  display: block;
+  height: 100%;
+  background: currentcolor;
+}
+@media (forced-colors: active) {
+  .allowance-bar,
+  .allowance-bar__used {
+    forced-color-adjust: none;
+  }
+}
+.paid-year__mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: var(--space-1);
+  border-radius: 2px;
+}
+.paid-year {
+  display: grid;
+  grid-template-columns: auto minmax(0px, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+  padding-block: var(--space-3);
+}
+.paid-year__name {
+  display: grid;
+  white-space: nowrap;
+}
+.paid-year__amounts {
+  display: grid;
+  gap: var(--space-0-5);
+  justify-items: end;
+}
+.paid-year__amount {
+  text-align: end;
+}
+.paid-year__bars {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+.paid-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+.paid-bar__part {
+  min-width: 2px;
+}
+.paid-bar__part:last-child {
+  border-radius: 0px 4px 4px 0px;
+}
+.paid-bar__part--own {
+  background: var(--color-paid-own);
+}
+.paid-bar__part--added {
+  background: var(--color-paid-added);
+}
+.paid-bar__part--out {
+  background: var(--color-paid-out);
+}
+@media (forced-colors: active) {
+  .paid-bar__part,
+  .paid-year__mark {
+    forced-color-adjust: none;
+  }
+}
 @font-face {
   font-family: 'Maple Mono';
   font-style: normal;
@@ -1392,6 +1487,9 @@ div.delete-sheet__body > p {
   --color-group-investments: #2fa492;
   --color-group-crypto: #931e5a;
   --color-group-cash: #0e5794;
+  --color-paid-own: #7058b8;
+  --color-paid-added: #2fa492;
+  --color-paid-out: #c8641e;
   --color-track: #f0eee9;
   --space-0-5: 2px;
   --space-1: 4px;
@@ -1551,6 +1649,9 @@ div.delete-sheet__body > p {
   --color-group-investments: #1eb39e;
   --color-group-crypto: #b3485f;
   --color-group-cash: #2266a4;
+  --color-paid-own: #9f8be4;
+  --color-paid-added: #1eb39e;
+  --color-paid-out: #cd6d28;
 }
 *,
 ::before,

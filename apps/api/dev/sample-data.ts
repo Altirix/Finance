@@ -1,6 +1,7 @@
-import type { AccountType, InstitutionId } from '@finance/core';
+import type { AccountType, EntryKind, InstitutionId } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
+import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
 import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
 
@@ -137,21 +138,80 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
 
   const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 910_000, WEEKS * 7);
   const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 1_850_000, 330);
+  const oldPension = await add('Old pension', 'other', 'pension_workplace', 392_000, 200);
+  const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 380_000, 120);
   const funds = await add('Fund account', 'investengine', 'general', 640_000, 210);
   const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
+  const savings = await add('Rainy day savings', 'other', 'savings', 1_450_000, 200);
   await add('Everyday', 'other', 'current', 125_000, 12);
   await addIsaHistory(db, isa, today);
 
-  // A pension typed in every three months, with a payment each month.
+  // A pension typed in every three months, with a payment each month and an old one moved into it.
   await setManualValue(db, pension, dayBefore(today, 240), 1_968_000);
   await setManualValue(db, pension, dayBefore(today, 150), 2_041_500);
-  await setManualValue(db, pension, dayBefore(today, 30), 2_345_000);
+  await setManualValue(db, pension, dayBefore(today, 30), 2_680_000);
+  for (const days of [75, 45, 15]) {
+    await addPayments(db, pension, {
+      date: dayBefore(today, days),
+      payments: [
+        { kind: 'contribution', amount: 16_000 },
+        { kind: 'employer_contribution', amount: 24_000 },
+        { kind: 'tax_relief', amount: 4_000 },
+      ],
+    });
+  }
+  await addPayments(db, lifetime, {
+    date: dayBefore(today, 50),
+    payments: [{ kind: 'contribution', amount: 100_000 }],
+  });
+  await addPayments(db, lifetime, {
+    date: dayBefore(today, 10),
+    payments: [{ kind: 'government_bonus', amount: 25_000 }],
+  });
+  await setManualValue(db, lifetime, dayBefore(today, 5), 512_000);
+  for (const [days, amount] of [
+    [160, 5_310],
+    [130, 5_335],
+    [100, 5_358],
+    [70, 5_382],
+    [40, 5_407],
+    [10, 5_431],
+  ] as const) {
+    await addPayments(db, savings, {
+      date: dayBefore(today, days),
+      payments: [{ kind: 'interest', amount }],
+    });
+  }
+  await addPayments(db, funds, {
+    date: dayBefore(today, 20),
+    payments: [{ kind: 'interest', amount: 1_264 }],
+  });
+  const pay = (accountId: string, kind: EntryKind, days: number, amount: number) =>
+    addPayments(db, accountId, { date: dayBefore(today, days), payments: [{ kind, amount }] });
+  for (const [days, paid] of [
+    [430, 480_000],
+    [765, 300_000],
+  ] as const) {
+    await pay(isa, 'contribution', days, paid);
+    await pay(pension, 'contribution', days, 192_000);
+    await pay(pension, 'employer_contribution', days, 288_000);
+    await pay(pension, 'tax_relief', days, 48_000);
+  }
+  await pay(funds, 'contribution', 765, 600_000);
+  await pay(funds, 'withdrawal', 400, -150_000);
+  await addTransfer(db, {
+    from: { accountId: oldPension, date: dayBefore(today, 35) },
+    to: { accountId: pension, date: dayBefore(today, 33) },
+    amount: 410_000,
+    note: null,
+    emptied: true,
+  });
   await recordAccountData(
     db,
     { accountId: pension, provider: 'sample', source: 'file' },
     {
       currency: 'GBP',
-      cashFlows: Array.from({ length: 10 }, (_, i) => ({
+      cashFlows: Array.from({ length: 8 }, (_, i) => ({
         ref: `pension-${i}`,
         kind: i % 2 === 0 ? ('contribution' as const) : ('employer_contribution' as const),
         date: dayBefore(today, 320 - i * 30),

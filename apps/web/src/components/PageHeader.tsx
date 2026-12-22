@@ -3,12 +3,10 @@ import { pageBehind } from '../app/panels';
 import { Link, useLocation, useNavigate } from '../app/router';
 import { upTarget } from '../app/up';
 import { ChevronLeftIcon, CloseIcon } from './icons';
-import { InPanel, ScreenBar } from './HeaderSlot';
+import { InPanel, ScreenBar, useTitleId } from './HeaderSlot';
 
 interface PageHeaderProps {
   title: ReactNode;
-  /** Id of the h1, for `aria-labelledby` on the screen section. */
-  titleId?: string;
   /**
    * The fixed parent of this screen; left out on a top-level screen: no back button. Back is "up"
    * (app/up.ts): to the origin a link passed, else to this parent; it pops the history when the
@@ -23,7 +21,8 @@ interface PageHeaderProps {
  * Header of a screen, drawn in the header pill (`ScreenBar`): a 44px back button, the title as
  * h1, and an optional action at the end. A long title ends in an ellipsis.
  */
-export function PageHeader({ title, titleId = 'screen-title', backTo, action }: PageHeaderProps) {
+export function PageHeader({ title, backTo, action }: PageHeaderProps) {
+  const titleId = useTitleId();
   return (
     <ScreenBar>
       {backTo === undefined ? null : <BackLink to={backTo} />}

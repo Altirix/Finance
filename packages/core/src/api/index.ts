@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
+import { CONNECTION_PROBLEMS } from '../connections';
+import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
-import { DATA_SOURCES, INSTRUMENT_KINDS, ORDER_SIDES } from '../ledger';
+import { TAX_BANDS } from '../interest';
+import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
 import { MAX_MINOR_AMOUNT } from '../money/limits';
 
@@ -35,6 +38,8 @@ export const NewAccount = z.strictObject({
   institution: z.enum(INSTITUTION_IDS),
   type: z.enum(ACCOUNT_TYPES),
   currency: Currency,
+  /** A flexible ISA; false when left out. */
+  flexible: z.boolean().optional(),
   /** The value it starts with. */
   value: z.strictObject({ date: IsoDay, amount: MinorAmount }),
 });
@@ -46,6 +51,7 @@ export const AccountChange = z
     name: AccountName,
     institution: z.enum(INSTITUTION_IDS),
     type: z.enum(ACCOUNT_TYPES),
+    flexible: z.boolean(),
   })
   .partial();
 export type AccountChange = z.infer<typeof AccountChange>;
@@ -66,6 +72,8 @@ export const Account = z.object({
   institution: z.string(),
   type: z.enum(ACCOUNT_TYPES),
   currency: Currency,
+  /** An ISA where money taken out can go back in the same tax year without using allowance. */
+  flexible: z.boolean(),
   /** The newest value, or null when every value was removed. */
   latest: DailyValue.nullable(),
 });
@@ -92,6 +100,54 @@ export const AccountDetail = z.object({
   holdings: z.array(Holding),
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
+
+const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(500));
+
+export const NewConnection = z.strictObject({
+  connector: z.string().max(40),
+  /** Names the connection, and its account when it reads only one. */
+  name: AccountName,
+  type: z.enum(ACCOUNT_TYPES),
+  credentials: Credentials,
+  /** An account that is here already and goes on with this connection; null makes a new one. */
+  accountId: z.uuid().nullable(),
+});
+export type NewConnection = z.infer<typeof NewConnection>;
+
+export const NewCredentials = z.strictObject({ credentials: Credentials });
+export type NewCredentials = z.infer<typeof NewCredentials>;
+
+/** A provider that can be connected, and what to type in. */
+export const ConnectorInfo = z.object({
+  id: z.string(),
+  name: z.string(),
+  usualType: z.enum(ACCOUNT_TYPES),
+  credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),
+  /** How to make a view-only key, one step a line. */
+  steps: z.array(z.string()),
+});
+export type ConnectorInfo = z.infer<typeof ConnectorInfo>;
+
+export const Connection = z.object({
+  id: z.uuid(),
+  connector: z.string(),
+  name: z.string(),
+  accounts: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  /** When its accounts were last read, as an ISO instant. */
+  lastReadAt: z.string().nullable(),
+  /** Why the last read failed, or null. */
+  problem: z.enum(CONNECTION_PROBLEMS).nullable(),
+  reading: z.boolean(),
+});
+export type Connection = z.infer<typeof Connection>;
+
+export const ConnectionList = z.object({
+  /** False until the server has the key that encrypts credentials. */
+  ready: z.boolean(),
+  connectors: z.array(ConnectorInfo),
+  connections: z.array(Connection),
+});
+export type ConnectionList = z.infer<typeof ConnectionList>;
 
 /** The sums of growth.ts, in the currency of the account (or in pounds for all of them). */
 export const GrowthSummary = z.object({
@@ -162,7 +218,7 @@ export const Order = z.object({
 });
 export type Order = z.infer<typeof Order>;
 
-/** What one holding, or several, gained in a tax year (tax-year.ts). */
+/** What one holding, or several, gained in a tax year (allowances.ts). */
 export const YearGains = z.object({
   year: z.int(),
   /** In ISAs and pensions, where gains are not taxed. The rest is a row of its own. */
@@ -212,7 +268,255 @@ export const InstrumentDetail = z.object({
 });
 export type InstrumentDetail = z.infer<typeof InstrumentDetail>;
 
+const MAX_AT_ONCE = 100;
+const PositiveAmount = MinorAmount.min(1);
+
+/** The values of several accounts on one day. */
+export const NewValues = z.strictObject({
+  date: IsoDay,
+  values: z
+    .array(z.strictObject({ accountId: z.uuid(), amount: MinorAmount }))
+    .min(1)
+    .max(MAX_AT_ONCE)
+    .refine((all) => new Set(all.map((v) => v.accountId)).size === all.length, 'Name each once'),
+});
+export type NewValues = z.infer<typeof NewValues>;
+
+const signFits = (p: { kind: (typeof ENTRY_KINDS)[number]; amount: number }) =>
+  p.amount !== 0 && p.amount < 0 === isMoneyOut(p.kind);
+const PaymentFacts = z.strictObject({
+  kind: z.enum(ENTRY_KINDS),
+  /** Above zero into the account, below zero out of it. */
+  amount: MinorAmount,
+});
+
+/** Payments made together on one day, such as yours, your employer's and the tax relief. */
+export const NewPayments = z.strictObject({
+  date: IsoDay,
+  payments: z
+    .array(PaymentFacts.refine(signFits, 'The sign does not fit the kind'))
+    .min(1)
+    .max(ENTRY_KINDS.length),
+});
+export type NewPayments = z.infer<typeof NewPayments>;
+
+export const PaymentChange = PaymentFacts.extend({ date: IsoDay }).refine(
+  signFits,
+  'The sign does not fit the kind',
+);
+export type PaymentChange = z.infer<typeof PaymentChange>;
+
+export const Payment = z.object({
+  id: z.uuid(),
+  kind: z.enum(ENTRY_KINDS),
+  date: IsoDay,
+  amount: MinorAmount,
+  note: z.string().nullable(),
+  source: z.enum(DATA_SOURCES),
+  /** False for one that a connection or file gave: the next read would bring it back. */
+  removable: z.boolean(),
+  /** The account at the other side of a transfer. */
+  counterpart: z.object({ accountId: z.uuid(), name: z.string() }).nullable(),
+});
+export type Payment = z.infer<typeof Payment>;
+/** Newest first. */
+export const PaymentList = z.object({ payments: z.array(Payment) });
+
+export const MAX_TRANSFER_NOTE = 60;
+const TransferSide = z.strictObject({ accountId: z.uuid(), date: IsoDay }).nullable();
+
+/** A move between providers. A side that is null is an account that is not in this app. */
+export const NewTransfer = z
+  .strictObject({
+    from: TransferSide,
+    to: TransferSide,
+    amount: PositiveAmount,
+    /** Who the other side is, when it is not here. */
+    note: z.string().trim().min(1).max(MAX_TRANSFER_NOTE).nullable(),
+    /** The whole account moved, so it is worth nothing from that day on. */
+    emptied: z.boolean(),
+  })
+  .refine((t) => t.from !== null || t.to !== null, 'Name an account')
+  .refine((t) => t.from?.accountId !== t.to?.accountId, 'Name two different accounts')
+  .refine((t) => t.from === null || t.to === null || t.from.date <= t.to.date, {
+    message: 'It cannot arrive before it left',
+    path: ['to', 'date'],
+  });
+export type NewTransfer = z.infer<typeof NewTransfer>;
+
+export const TaxYear = z.coerce.number().int().min(FIRST_TAX_YEAR).max(2100);
+
+/** What the person says about a tax year. It replaces what was stored for it. */
+export const TaxYearChange = z
+  .strictObject({
+    pensionLimit: z.enum(PENSION_LIMIT_KINDS),
+    taperedLimit: MinorAmount.min(0).nullable(),
+    pensionTotal: MinorAmount.min(0).nullable(),
+  })
+  .refine((f) => (f.pensionLimit === 'tapered') === (f.taperedLimit !== null), {
+    message: 'Give the limit when it is tapered, and only then',
+    path: ['taperedLimit'],
+  });
+export type TaxYearChange = z.infer<typeof TaxYearChange>;
+
+/** Null takes back what was said. */
+export const TaxBandChange = z.strictObject({ band: z.enum(TAX_BANDS).nullable() });
+export type TaxBandChange = z.infer<typeof TaxBandChange>;
+
+const AllowanceAmounts = z.object({ limit: MinorAmount, used: MinorAmount, left: MinorAmount });
+export const AllowanceAnswer = z.object({
+  /** The years that can be opened, newest first. */
+  years: z.array(z.int()),
+  facts: z.object({
+    pensionLimit: z.enum(PENSION_LIMIT_KINDS),
+    taperedLimit: MinorAmount.nullable(),
+    pensionTotal: MinorAmount.nullable(),
+  }),
+  summary: z.object({
+    year: z.int(),
+    limitsKnown: z.boolean(),
+    notCounted: z.int(),
+    isa: AllowanceAmounts.extend({
+      accounts: z.array(
+        z.object({
+          id: z.uuid(),
+          name: z.string(),
+          type: z.enum(ACCOUNT_TYPES),
+          used: MinorAmount,
+        }),
+      ),
+    }),
+    lifetime: AllowanceAmounts.extend({
+      bonusReceived: MinorAmount,
+      bonusDue: MinorAmount,
+    }).nullable(),
+    pension: AllowanceAmounts.extend({
+      limitKind: z.enum(PENSION_LIMIT_KINDS),
+      totalGiven: z.boolean(),
+      own: MinorAmount,
+      employer: MinorAmount,
+      relief: MinorAmount,
+      carried: z.array(
+        z.object({
+          year: z.int(),
+          total: MinorAmount.nullable(),
+          recorded: MinorAmount,
+          unused: MinorAmount,
+        }),
+      ),
+      leftWithCarried: MinorAmount,
+    }),
+  }),
+  interest: z.object({
+    band: z.enum(TAX_BANDS).nullable(),
+    total: MinorAmount,
+    /** Null until the band is given. */
+    allowance: AllowanceAmounts.nullable(),
+    accounts: z.array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        type: z.enum(ACCOUNT_TYPES),
+        amount: MinorAmount,
+      }),
+    ),
+    notCounted: z.int(),
+  }),
+});
+export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;
+/** What a file import did, or would do when it is only a preview. */
+export const ImportReport = z.object({
+  files: z.array(
+    z.object({
+      name: z.string(),
+      /** Such as "AJ Bell transaction history". */
+      kind: z.string(),
+      from: IsoDay.nullable(),
+      to: IsoDay.nullable(),
+      /** Rows that are left out because the app does not know their kind. */
+      skipped: z.array(z.object({ line: z.int(), text: z.string() })),
+    }),
+  ),
+  /** `known`: already stored, so nothing is added. */
+  orders: z.object({ added: z.int(), known: z.int() }),
+  /** `typed`: left out, because the same payment was typed in by hand. */
+  cashFlows: z.object({ added: z.int(), known: z.int(), typed: z.int() }),
+  /** What the account holds after the import, from all orders stored. */
+  holdings: z.array(z.object({ name: z.string(), quantity: z.string() })),
+  /** Sold more than was bought: orders from before the files are missing. */
+  incomplete: z.array(z.string()),
+});
+export type ImportReport = z.infer<typeof ImportReport>;
+
+/** All files of one import together. */
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+export const MAX_IMPORT_FILES = 20;
+
+/** Where a price service finds the price of an instrument. */
+export const PriceListing = z.strictObject({
+  /** The service's code, such as "EXWD.LSE". */
+  code: z.string().regex(/^[\w.&-]{1,40}$/),
+  name: z.string().max(200),
+  /** As the service quotes it: GBX is pence. */
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  isin: z.string().max(12).nullable(),
+});
+export type PriceListing = z.infer<typeof PriceListing>;
+
+export const AccountPrices = z.object({
+  /** False: the server has no key for the price service. */
+  ready: z.boolean(),
+  /** What the account holds and where its price comes from. */
+  items: z.array(
+    z.object({
+      instrumentId: z.uuid(),
+      name: z.string(),
+      listing: z.string().nullable(),
+      latest: z.object({ date: IsoDay, price: z.string(), currency: Currency }).nullable(),
+    }),
+  ),
+});
+export type AccountPrices = z.infer<typeof AccountPrices>;
+export const ListingSearch = z.object({ listings: z.array(PriceListing) });
+/** Another instrument here with the same ISIN, which is then the same fund under another name. */
+export const ListingChosen = z.object({
+  same: z.object({ instrumentId: z.uuid(), name: z.string() }).nullable(),
+});
+export type ListingChosen = z.infer<typeof ListingChosen>;
+export const JoinInstruments = z.strictObject({ into: z.uuid() });
+
+const PaidYears = z.array(
+  z.object({
+    year: z.int(),
+    own: MinorAmount,
+    employer: MinorAmount,
+    relief: MinorAmount,
+    bonus: MinorAmount,
+    out: MinorAmount,
+    transferIn: MinorAmount,
+    transferOut: MinorAmount,
+  }),
+);
+/** What was put in and taken out in each tax year, newest first (paid.ts). */
+export const PaidHistoryAnswer = z.object({
+  total: PaidYears,
+  accounts: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      type: z.enum(ACCOUNT_TYPES),
+      currency: Currency,
+      years: PaidYears,
+    }),
+  ),
+});
+
 export const ERROR_CODES = [
+  ...CONNECTION_PROBLEMS,
+  'connections_off',
+  'already_connected',
+  'cannot_link',
+  'other_account',
   'invalid_request',
   'signed_out',
   'wrong_password',
@@ -220,6 +524,11 @@ export const ERROR_CODES = [
   'not_ready',
   'not_found',
   'date_in_future',
+  'transfer_mismatch',
+  'tapered_limit_range',
+  'file_problem',
+  'account_connected',
+  'prices_unavailable',
   'cross_origin',
   'http_error',
   'internal_error',
