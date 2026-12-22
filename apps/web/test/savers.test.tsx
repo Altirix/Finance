@@ -63,7 +63,13 @@ it('goes from nothing to a plan', async () => {
   expect(await screen.findByText(/148\.00 with this plan, .*96\.00 if it all stays/)).toBeVisible();
   expect(await card(/Pay in this month/)).toHaveTextContent(/Sample saver£.200\.00/);
   expect(await card('Savers')).toHaveTextContent(/\+£.104\.00/);
-  expect(await card('Towards your savings allowance')).toHaveTextContent(/In all.*148\.00/);
+  await user.click(screen.getByRole('button', { name: /Towards your savings allowance.*148\.00/ }));
+  expect(await card('Interest')).toHaveTextContent(/From easy access.*In all.*148\.00/);
+  await user.click(screen.getByRole('button', { name: 'Close' }));
+  await user.click(screen.getByRole('button', { name: /Month by month/ }));
+  const months = within(await card('The next 12 months')).getAllByRole('listitem');
+  expect(months).toHaveLength(12);
+  expect(months[0]).toHaveTextContent(/Sample saver £.200\.00 · £.2,200\.00 left in easy access/);
   expect(state.savers.money).toMatchObject({ available: 240_000, monthly: 0, easyRate: '4.00' });
   expect(state.savers.savers).toMatchObject([{ monthlyMax: 20_000, monthlyMin: 0, opened: null }]);
 });

@@ -14,8 +14,8 @@ export interface Screen {
   name: string;
   /** `{Stocks ISA}` is the id of the account, holding or connection of that name in the fixture. */
   path: string;
-  /** A button to press before the picture is taken, by its name. */
-  press?: string;
+  /** The buttons to press before the picture is taken, by their names, in order. */
+  press?: string[];
   /** Answers of the API that differ from the fixture's. */
   answers?: Record<string, unknown>;
   /** A taller window for a screen that goes on below it. */
@@ -128,7 +128,7 @@ ${accepted.map(([key, { max, why }]) => `\n- \`${key}\`, up to ${max}%: ${why}`)
 ${map.screens
   .map(
     (s) =>
-      `## ${s.name}\n\n\`${s.path}\`${s.press === undefined ? '' : `, after pressing "${s.press}"`}\n\n${SIZES.map((size) => table(s, size)).join('\n\n')}\n`,
+      `## ${s.name}\n\n\`${s.path}\`${s.press === undefined ? '' : `, after pressing ${s.press.map((name) => `"${name}"`).join(', then ')}`}\n\n${SIZES.map((size) => table(s, size)).join('\n\n')}\n`,
   )
   .join('\n')}`;
 }

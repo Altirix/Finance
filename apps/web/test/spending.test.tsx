@@ -92,13 +92,14 @@ it('sorts one payment by hand, then every payment like it', async () => {
   expect(await screen.findByText('Category saved.')).toBeVisible();
   expect(state.bankPayments[0]?.chosen).toBe('leisure');
 
+  await press(user, /^All payments/);
   await press(user, /Sample Shop.*Leisure/);
   expect(screen.getByText('You picked its category.')).toBeVisible();
   await choose(user, 'Category', 'Shopping');
   await choose(user, 'Use it for', 'Every payment like it');
   await user.clear(screen.getByLabelText(/With this text/));
   await press(user, 'Save');
-  expect(screen.getByText('Enter at least two letters of the name')).toBeVisible();
+  expect(screen.getByText(/Enter at least two letters of the name/)).toBeVisible();
   await user.type(screen.getByLabelText(/With this text/), 'sample shop');
   await press(user, 'Save');
   expect(await screen.findByText('Rule saved.')).toBeVisible();
@@ -115,6 +116,7 @@ it('takes a picked category off again', async () => {
   const { state, paid } = withAccount();
   state.bankPayments = [paid(THIS_MONTH, { chosen: 'health' })];
   const user = open('/more/spending');
+  await press(user, /^All payments/);
   await press(user, /Sample Shop.*Health/);
   await press(user, 'Remove your category');
   expect(await screen.findByText('Your category was removed.')).toBeVisible();
@@ -193,6 +195,7 @@ it('offers what it finds in the payments, and keeps the 31st', async () => {
   };
   state.bills = [old];
   const user = open('/more/bills');
+  await press(user, /^Found in your payments/);
   await press(user, /Sample Gym/);
   expect(screen.getByLabelText('Next on')).toHaveValue(addDays(today(), 27));
   await press(user, 'Save');

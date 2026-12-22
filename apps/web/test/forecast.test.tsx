@@ -98,7 +98,6 @@ it('shows the chance, the balances and what would last', async () => {
   expect(screen.getByText('It lasts in 0 of 1,000 made-up futures')).toBeVisible();
   const safer = await card('To last in 9 of 10 futures');
   expect(safer).toHaveTextContent(/Spend up to.*£.9,600.*Or stop work at.*Age 56.*Age 63/);
-  expect(await card('When you stop work, at 55')).toHaveTextContent(/Usual.*£.96,000/);
   const pots = await card('Usual balances at 55');
   expect(pots).toHaveTextContent(/ISAs and investments£.30,000 now£.90,000/);
   expect(pots).toHaveTextContent(/Cash£.6,000 now£.6,000/);
@@ -160,7 +159,7 @@ it('fits someone who has stopped, and a plan that has ended', async () => {
   expect(await screen.findByText('Over 99%')).toBeVisible();
   expect(screen.getByText(/You have stopped work/)).toBeVisible();
   expect(screen.queryByText('Or stop work at')).toBeNull();
-  expect(screen.queryByRole('region', { name: /When you stop/ })).toBeNull();
+  expect(screen.queryByRole('region', { name: /Usual balances/ })).toBeNull();
   state.forecast = { ...PLAN, bornOn: born(65) };
   await queryClient.invalidateQueries();
   expect(await screen.findByText(/reached the last age/)).toBeVisible();

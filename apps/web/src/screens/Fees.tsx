@@ -9,6 +9,7 @@ import { Card, Row, Rows } from '../components/Card';
 import { Loaded } from '../components/Loaded';
 import { formatShare } from '../components/money';
 import { Notice } from '../components/Notice';
+import { RowSheet } from '../components/RowSheet';
 import { Screen } from '../components/Screen';
 import { OtherCurrency, pounds } from '../components/TaxParts';
 import { useEditing } from '../components/useEditing';
@@ -44,6 +45,8 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
   const fees = useMemo(() => summarizeFees(accounts), [accounts]);
   if (accounts.length === 0) return <NoAccounts />;
   const { total, value } = fees;
+  const free = fees.accounts.filter((a) => a.platform === 0);
+  const withFee = fees.accounts.filter((a) => a.platform !== 0);
   const unknown = [
     ...fees.accounts.filter((a) => a.platform === null),
     ...fees.funds.filter((f) => f.charge === null),
@@ -67,7 +70,7 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
       <OtherCurrency count={fees.notCounted}>but they can have fees too</OtherCurrency>
       <Card id="platform-fees" title="Platforms and pensions" count={pounds(fees.platform)}>
         <Rows>
-          {fees.accounts.map((account) => (
+          {withFee.map((account) => (
             <Row
               key={account.id}
               label={account.name}
@@ -76,6 +79,27 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
               onClick={() => editAccount(account.id)}
             />
           ))}
+          {free.length === 0 ? null : (
+            <RowSheet label="No yearly fee" sub={listNames(free.map((a) => a.name))}>
+              {(close) => (
+                <Card id="free-accounts" title="Nothing to pay in a year">
+                  <Rows>
+                    {free.map(({ id, name }) => (
+                      <Row
+                        key={id}
+                        label={name}
+                        value="Change"
+                        onClick={() => {
+                          close();
+                          editAccount(id);
+                        }}
+                      />
+                    ))}
+                  </Rows>
+                </Card>
+              )}
+            </RowSheet>
+          )}
         </Rows>
       </Card>
       {fees.funds.length === 0 ? null : (
@@ -128,7 +152,6 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
 
 function platformText({ platform, source, value }: AccountCost): string {
   if (platform === null) return 'Fee not known';
-  if (platform === 0) return 'No yearly fee';
   const share = `${formatShare(platform / value)} a year`;
   return source === 'typed' ? `${share}, as you typed it` : `${share}, the published fee`;
 }

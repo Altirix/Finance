@@ -55,21 +55,23 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('overlap', () => {
   it('shows what the funds hold together', async () => {
-    open(ANSWER);
-    expect(await screen.findByText('Looked into')).toBeInTheDocument();
-    expect(screen.getByText(/Of £\s2,000\.00 in funds/)).toBeInTheDocument();
+    const { user } = open(ANSWER);
+    expect(await screen.findByText(/£.1,000\.00 looked into, of £.2,000\.00/)).toBeVisible();
+    expect(screen.getByText(/^Pension has no list yet/)).toBeVisible();
     expect(rowsOf('In the same companies')[0]).toMatch(/World ETF.*and America ETF.*62%/);
-    const companies = rowsOf('Largest companies');
+    const companies = rowsOf('Inside your funds');
     expect(companies[0]).toMatch(/Alpha Inc.*30% · held in 2 places.*300\.00/);
     expect(companies[1]).toMatch(/Beta PLC<1%£/);
-    expect(rowsOf('Countries')[0]).toContain('United States');
-    expect(rowsOf('Countries')[1]).toContain('Not known');
-    expect(rowsOf('Sectors')[0]).toContain('Technology');
+    await user.click(screen.getByRole('radio', { name: 'Countries' }));
+    expect(rowsOf('Inside your funds')[0]).toContain('United States');
+    expect(rowsOf('Inside your funds')[1]).toContain('Not known');
+    await user.click(screen.getByRole('radio', { name: 'Sectors' }));
+    expect(rowsOf('Inside your funds')[0]).toContain('Technology');
   });
 
   it('says where each list comes from, and lets one be chosen', async () => {
     const { api, user } = open(ANSWER);
-    await screen.findByText('Looked into');
+    await user.click(await screen.findByRole('button', { name: /Fund lists/ }));
     const sources = rowsOf('Funds and pensions');
     expect(sources[0]).toMatch(/its own list of 30 Nov.*Its own/);
     expect(sources[1]).toContain('being read');
@@ -93,9 +95,9 @@ describe('overlap', () => {
 
   it('leaves out empty parts until the first list is read', async () => {
     const none = { companies: [], countries: [], sectors: [], pairs: [] };
-    open({ ...ANSWER, ...none, known: 0 });
-    await screen.findByText('Looked into');
-    expect(screen.queryByRole('region', { name: 'Largest companies' })).not.toBeInTheDocument();
+    const { user } = open({ ...ANSWER, ...none, known: 0 });
+    await user.click(await screen.findByRole('button', { name: /Fund lists/ }));
     expect(screen.getByRole('region', { name: 'Funds and pensions' })).toBeInTheDocument();
+    expect(screen.queryByText('Inside your funds')).not.toBeInTheDocument();
   });
 });

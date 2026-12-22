@@ -11,15 +11,15 @@ import { useMemo } from 'react';
 import { saversQuery } from '../api/queries';
 import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
-import { Card, Row, Rows } from '../components/Card';
+import { Card, PlainRows, Row, Rows } from '../components/Card';
 import { monthText, today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { CalendarIcon, PlusIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
-import { LongRows } from '../components/LongRows';
 import { MainActions } from '../components/MainActions';
 import { formatAmount, formatChange } from '../components/money';
 import { Notice } from '../components/Notice';
+import { RowSheet } from '../components/RowSheet';
 import { Screen } from '../components/Screen';
 import { useEditing } from '../components/useEditing';
 import { listNames } from '../components/words';
@@ -28,7 +28,6 @@ import { SaverMoneySheet, SaverSheet } from './SaverForms';
 type Saver = SaversAnswer['savers'][number];
 type Editing = { kind: 'money' } | { kind: 'saver'; saver: Saver | null };
 
-const MONTHS_SHOWN = 4;
 const amountText = (amount: number) => formatAmount(amount, HOME_CURRENCY);
 
 /** What to pay into which regular saver each month for the most interest. */
@@ -127,22 +126,30 @@ function Planner({ answer, onEdit }: { answer: SaversAnswer; onEdit: (what: Edit
           </Rows>
         )}
       </Card>
-      <AllowanceCard plan={plan} />
-      <Card id="saver-months" title="Month by month">
-        <LongRows items={plan.months} limit={MONTHS_SHOWN}>
-          {({ month, payments, left }) => (
-            <Row
-              key={month}
-              label={monthText(month)}
-              sub={[
-                ...payments.map((p) => `${nameOf(p.id)} ${amountText(p.amount)}`),
-                `${amountText(left)} left in easy access`,
-              ].join(' · ')}
-              value={amountText(payments.reduce((sum, p) => sum + p.amount, 0))}
-            />
-          )}
-        </LongRows>
-      </Card>
+      <Notice tone="warning">
+        {plan.taxable.savers + plan.taxable.easy > SAVINGS_ALLOWANCE.basic &&
+          'The interest is above every savings allowance, so some of it can be taxed.'}
+      </Notice>
+      <PlainRows>
+        <RowSheet label="Month by month" sub="What to pay in, and what stays in easy access">
+          <Card id="saver-months" title="The next 12 months">
+            <Rows>
+              {plan.months.map(({ month, payments, left }) => (
+                <Row
+                  key={month}
+                  label={monthText(month)}
+                  sub={[
+                    ...payments.map((p) => `${nameOf(p.id)} ${amountText(p.amount)}`),
+                    `${amountText(left)} left in easy access`,
+                  ].join(' · ')}
+                  value={amountText(payments.reduce((sum, p) => sum + p.amount, 0))}
+                />
+              ))}
+            </Rows>
+          </Card>
+        </RowSheet>
+        <AllowanceRow plan={plan} />
+      </PlainRows>
       <About>
         <p>
           An estimate with today&apos;s rates. Each saver shows the interest on what the plan pays
@@ -155,25 +162,26 @@ function Planner({ answer, onEdit }: { answer: SaversAnswer; onEdit: (what: Edit
 }
 
 /** The interest that can be taxed. Which allowance applies depends on the person's income. */
-function AllowanceCard({ plan }: { plan: SaverPlan }) {
+function AllowanceRow({ plan }: { plan: SaverPlan }) {
   const { savers, easy } = plan.taxable;
-  const total = savers + easy;
   return (
-    <Card id="saver-taxable" title="Towards your savings allowance">
-      <Rows>
-        <Row label="From the savers" value={formatAmount(savers, HOME_CURRENCY)} />
-        <Row label="From easy access" value={formatAmount(easy, HOME_CURRENCY)} />
-        <Row
-          label="In all"
-          sub={`Tax-free up to ${amountText(SAVINGS_ALLOWANCE.basic)} at the basic rate, ${amountText(SAVINGS_ALLOWANCE.higher)} at the higher rate`}
-          value={formatAmount(total, HOME_CURRENCY)}
-        />
-      </Rows>
-      <Notice tone="warning">
-        {total > SAVINGS_ALLOWANCE.basic &&
-          'This is above every savings allowance, so some of it can be taxed.'}
-      </Notice>
-    </Card>
+    <RowSheet
+      label="Towards your savings allowance"
+      sub="Interest that can be taxed"
+      value={amountText(savers + easy)}
+    >
+      <Card id="saver-taxable" title="Interest">
+        <Rows>
+          <Row label="From the savers" value={amountText(savers)} />
+          <Row label="From easy access" value={amountText(easy)} />
+          <Row
+            label="In all"
+            sub={`Tax-free up to ${amountText(SAVINGS_ALLOWANCE.basic)} at the basic rate, ${amountText(SAVINGS_ALLOWANCE.higher)} at the higher rate`}
+            value={amountText(savers + easy)}
+          />
+        </Rows>
+      </Card>
+    </RowSheet>
   );
 }
 

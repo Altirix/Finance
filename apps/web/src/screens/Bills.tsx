@@ -6,11 +6,10 @@ import {
   type BillsAnswer,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { accountsQuery, billsQuery } from '../api/queries';
 import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
-import { Card, Row, Rows } from '../components/Card';
+import { Card, PlainRows, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { PlusIcon, ReceiptIcon } from '../components/icons';
@@ -20,8 +19,9 @@ import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { Notice } from '../components/Notice';
 import { RowFigures } from '../components/RowFigures';
+import { RowSheet } from '../components/RowSheet';
 import { Screen } from '../components/Screen';
-import { useToast } from '../components/Toast';
+import { useEditing } from '../components/useEditing';
 import { BillSheet, cashAccounts, type BillDraft } from './BillSheet';
 import { AddAccountLink } from './NoAccounts';
 
@@ -29,16 +29,14 @@ type Bill = BillsAnswer['bills'][number];
 type AccountBills = BillsAnswer['accounts'][number];
 
 const UPCOMING_SHOWN = 8;
-const FOUND_SHOWN = 5;
 
 /** Bills and regular income: what is due, and what each account should hold after it. */
 export function Bills() {
   const answer = useQuery(billsQuery);
   const accounts = useQuery(accountsQuery);
-  const [editing, setEditing] = useState<BillDraft | null>(null);
-  const toast = useToast();
+  const { editing, edit, toast, sheet } = useEditing<BillDraft>();
   const add = (
-    <button type="button" className="button" onClick={() => setEditing({ id: null, bill: null })}>
+    <button type="button" className="button" onClick={() => edit({ id: null, bill: null })}>
       <PlusIcon className="icon" />
       Add bill
     </button>
@@ -66,8 +64,8 @@ export function Bills() {
                     ))}
                   </>
                 )}
-                <Found answer={data} all={all} onEdit={setEditing} />
-                <AllBills answer={data} all={all} onEdit={setEditing} />
+                <Found answer={data} all={all} onEdit={edit} />
+                <AllBills answer={data} all={all} onEdit={edit} />
                 {data.bills.length === 0 ? null : (
                   <About>
                     <p>
@@ -82,15 +80,7 @@ export function Bills() {
         )}
       </Loaded>
       {editing === null || accounts.data === undefined ? null : (
-        <BillSheet
-          draft={editing}
-          accounts={cashAccounts(accounts.data)}
-          onClose={() => setEditing(null)}
-          onDone={(message) => {
-            setEditing(null);
-            toast.show(message);
-          }}
-        />
+        <BillSheet draft={editing} accounts={cashAccounts(accounts.data)} {...sheet} />
       )}
     </Screen>
   );
@@ -173,22 +163,32 @@ function Found({ answer, all, onEdit }: ListProps) {
   const { found } = answer;
   if (found.length === 0) return null;
   return (
-    <>
-      <Card id="found-bills" title="Found in your payments" count={found.length}>
-        <LongRows items={found} limit={FOUND_SHOWN}>
-          {(bill) => (
-            <Row
-              key={`${bill.accountId}-${bill.text}-${bill.amount}`}
-              label={bill.name}
-              sub={`${billPeriodLabel(bill.every)} · ${nameIn(all)(bill.accountId)}`}
-              value={formatAmount(bill.amount, currencyIn(all, bill.accountId))}
-              onClick={() => onEdit({ id: null, bill })}
-            />
-          )}
-        </LongRows>
-      </Card>
-      <p className="text-meta">These look regular. Press one to add it to your bills.</p>
-    </>
+    <PlainRows>
+      <RowSheet
+        label="Found in your payments"
+        sub="These look regular, and are not in your bills yet"
+        value={found.length}
+      >
+        {(close) => (
+          <Card id="found-bills" title="Press one to add it">
+            <Rows>
+              {found.map((bill) => (
+                <Row
+                  key={`${bill.accountId}-${bill.text}-${bill.amount}`}
+                  label={bill.name}
+                  sub={`${billPeriodLabel(bill.every)} · ${nameIn(all)(bill.accountId)}`}
+                  value={formatAmount(bill.amount, currencyIn(all, bill.accountId))}
+                  onClick={() => {
+                    close();
+                    onEdit({ id: null, bill });
+                  }}
+                />
+              ))}
+            </Rows>
+          </Card>
+        )}
+      </RowSheet>
+    </PlainRows>
   );
 }
 

@@ -60,8 +60,8 @@ async function openApp(context: BrowserContext, origin: string, screen: Screen):
   await page.goto(origin + pathOf(screen, fixture));
   await page.locator('#screen-title').first().waitFor();
   await page.waitForLoadState('networkidle');
-  if (screen.press !== undefined) {
-    await page.getByRole('button', { name: screen.press, exact: true }).click();
+  for (const name of screen.press ?? []) {
+    await page.getByRole('button', { name, exact: true }).click();
     await page.getByRole('dialog').waitFor();
   }
   await still(page);

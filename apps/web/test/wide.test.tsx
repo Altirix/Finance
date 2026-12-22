@@ -121,6 +121,15 @@ describe('the tax screens on a wide window', () => {
 });
 
 describe('a panel on a wide window', () => {
+  it('keeps what stands beside a page in the panel, which has no side column', async () => {
+    const api = installFakeApi();
+    const id = addAccounts(api);
+    api.state.feesPaid.set(id, { charged: 24_00, dealing: 5_00 });
+    widen();
+    open('/more/fees');
+    expect(await screen.findByText('Taken in the last 12 months')).toBeInTheDocument();
+  });
+
   it('opens a form beside its page, and Close and Escape leave the page', async () => {
     addAccounts(installFakeApi());
     widen();
