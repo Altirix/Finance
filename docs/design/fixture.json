@@ -978,6 +978,7 @@
      "id": "trading212",
      "name": "Trading 212",
      "usualType": "isa_stocks",
+     "manyAccounts": false,
      "credentials": [
       {
        "key": "key",
@@ -998,9 +999,34 @@
      ]
     },
     {
+     "id": "snaptrade",
+     "name": "AJ Bell, Robinhood",
+     "usualType": "general",
+     "manyAccounts": true,
+     "credentials": [
+      {
+       "key": "clientId",
+       "label": "Client ID",
+       "secret": false
+      },
+      {
+       "key": "consumerKey",
+       "label": "Consumer key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Make a free SnapTrade Personal account at dashboard.snaptrade.com, and turn on two-factor sign-in.",
+      "Connect AJ Bell and Robinhood there, for reading only. You sign in to them at SnapTrade, which then sees your holdings and transactions. Finance never gets those sign-ins.",
+      "Open dashboard.snaptrade.com/api-key and make a Personal API key.",
+      "Copy the client ID and the consumer key. Finance reads AJ Bell and Robinhood with them, and leaves out every other broker."
+     ]
+    },
+    {
      "id": "kraken",
      "name": "Kraken",
      "usualType": "crypto",
+     "manyAccounts": false,
      "credentials": [
       {
        "key": "key",
@@ -1023,6 +1049,7 @@
      "id": "binance",
      "name": "Binance",
      "usualType": "crypto",
+     "manyAccounts": false,
      "credentials": [
       {
        "key": "key",
@@ -2270,16 +2297,6 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000028",
-     "kind": "tax_relief",
-     "date": "2026-11-30",
-     "amount": 4000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000029",
      "kind": "employer_contribution",
      "date": "2026-11-30",
      "amount": 24000,
@@ -2289,10 +2306,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000030",
+     "id": "00000000-0000-4000-8000-000000000029",
      "kind": "contribution",
      "date": "2026-11-30",
      "amount": 16000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "kind": "tax_relief",
+     "date": "2026-11-30",
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2313,9 +2340,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000032",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2333,9 +2360,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000034",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2483,6 +2510,16 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000049",
+     "kind": "contribution",
+     "date": "2024-11-10",
+     "amount": 192000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000050",
      "kind": "tax_relief",
      "date": "2024-11-10",
      "amount": 48000,
@@ -2492,20 +2529,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000050",
+     "id": "00000000-0000-4000-8000-000000000051",
      "kind": "employer_contribution",
      "date": "2024-11-10",
      "amount": 288000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000051",
-     "kind": "contribution",
-     "date": "2024-11-10",
-     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
