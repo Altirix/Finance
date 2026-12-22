@@ -19,6 +19,7 @@ import { allowanceRoutes } from './routes/allowances';
 import { benchmarkRoutes } from './routes/benchmark';
 import { billRoutes } from './routes/bills';
 import { connectionRoutes } from './routes/connections';
+import { feeRoutes } from './routes/fees';
 import { forecastRoutes } from './routes/forecast';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
@@ -95,6 +96,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     c.json(await readReminders(deps.db, londonDay(deps.now()))),
   );
   app.route('/v1/forecast', forecastRoutes(deps));
+  app.route('/v1/fees', feeRoutes(deps));
   app.get('/v1/export', async (c) =>
     c.body(await exportZip(deps.db), 200, {
       'Content-Type': 'application/zip',

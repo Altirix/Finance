@@ -10,6 +10,7 @@ import {
   CategoryRuleList,
   ConnectionList,
   ErrorAnswer,
+  FeesAnswer,
   GainsAnswer,
   ImportReport,
   InstrumentDetail,
@@ -27,6 +28,7 @@ import {
   SpendingAnswer,
   TotalGrowth,
   type AccountChange,
+  type AccountFeeChange,
   type BenchmarkId,
   type BillInput,
   type CategoryRuleInput,
@@ -169,6 +171,12 @@ export const api = {
     send('PUT', `/allowances/${year}/earlier-losses`, change),
   forecast: () => read('/forecast', ForecastAnswer),
   setForecast: (plan: ForecastInput) => send('PUT', '/forecast', plan),
+  fees: () => read('/fees', FeesAnswer),
+  setAccountFee: (id: string, fee: AccountFeeChange['fee']) =>
+    send('PUT', `/fees/accounts/${id}`, { fee }),
+  /** Null: not known. */
+  setFundCharge: (instrumentId: string, charge: string | null) =>
+    send('PUT', `/fees/funds/${instrumentId}`, { charge }),
   savers: () => read('/savers', SaversAnswer),
   setSaverMoney: (money: SaverMoneyInput) => send('PUT', '/savers/money', money),
   addSaver: (saver: SaverInput) => send('POST', '/savers', saver),

@@ -7,7 +7,7 @@ import {
   type SaversAnswer,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { saversQuery } from '../api/queries';
 import { AmountHero, Money } from '../components/AmountHero';
 import { ButtonRow, Card, Row, Rows } from '../components/Card';
@@ -21,7 +21,7 @@ import { formatAmount, formatChange } from '../components/money';
 import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
-import { useToast } from '../components/Toast';
+import { useEditing } from '../components/useEditing';
 import { listNames } from '../components/words';
 import { SaverMoneySheet, SaverSheet } from './SaverForms';
 
@@ -34,21 +34,13 @@ const amountText = (amount: number) => formatAmount(amount, HOME_CURRENCY);
 /** What to pay into which regular saver each month for the most interest. */
 export function RegularSavers() {
   const answer = useQuery(saversQuery);
-  const [editing, setEditing] = useState<Editing | null>(null);
-  const toast = useToast();
-  const sheet = {
-    onClose: () => setEditing(null),
-    onDone: (message: string) => {
-      setEditing(null);
-      toast.show(message);
-    },
-  };
+  const { editing, edit, toast, sheet } = useEditing<Editing>();
   return (
     <Screen title="Regular savers" backTo="/more" toast={toast}>
       <Loaded query={answer}>
         {(data) => (
           <>
-            <Planner answer={data} onEdit={setEditing} />
+            <Planner answer={data} onEdit={edit} />
             {editing?.kind === 'money' ? <SaverMoneySheet money={data.money} {...sheet} /> : null}
             {editing?.kind === 'saver' ? <SaverSheet saver={editing.saver} {...sheet} /> : null}
           </>

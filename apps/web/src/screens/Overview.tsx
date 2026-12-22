@@ -16,7 +16,7 @@ import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, NavRow, PlainRows, RowGroup } from '../components/Card';
-import { ChartIcon, GaugeIcon, HourglassIcon } from '../components/icons';
+import { ChartIcon, GaugeIcon, HourglassIcon, PercentIcon } from '../components/icons';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
@@ -123,6 +123,14 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
               Icon={HourglassIcon}
               label="Forecast"
               sub="How long your money could last"
+            />
+          </li>
+          <li>
+            <NavRow
+              to="/overview/fees"
+              Icon={PercentIcon}
+              label="Fees"
+              sub="What your investments cost a year"
             />
           </li>
         </PlainRows>

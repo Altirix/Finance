@@ -15,6 +15,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                           |
 | Something to know, or that went wrong                         | `Notice`                                                                                      |
 | A short form or detail over the page                          | `Sheet`                                                                                       |
+| Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                                  |
 | "Are you sure?"                                               | `ConfirmSheet`                                                                                |
 | The tax year to show                                          | `TaxYearCard`, with more rows about the year inside; `taxYearDays` for its first and last day |
 | Tax bands, allowances and estimated tax                       | `TaxParts`: `TaxBandRow`, `PoundsRow`, `TaxText`, `OtherCurrency`                             |
@@ -54,5 +55,5 @@ Ask whether it is one thing or several things of one kind, as in Balance.
 
 ## Words and figures
 
-- `money.ts`: every amount, change and percentage. `dates.ts`: every day, month and time.
+- `money.ts`: every amount, change and percentage; `formatShare` for a small share such as a fee. `dates.ts`: every day, month and time.
 - `words.ts`: `plural` ("1 account", "2 accounts") and `listNames` ("A, B and C").

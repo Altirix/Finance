@@ -213,7 +213,7 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
             <AmountRow
               {...row('growth')}
               label="Above inflation"
-              sub="A year, after fees"
+              sub="A year, before fees"
               unit="%"
             />
             <AmountRow

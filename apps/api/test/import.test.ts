@@ -15,6 +15,7 @@ import {
   cashFlows,
   connections,
   dailyValues,
+  fundCharges,
   holdingValues,
   instruments,
   orders,
@@ -385,12 +386,16 @@ describe('daily prices', () => {
     const second = await pick('New Name ETF');
     expect(second.json).toMatchObject({ same: { name: 'Old Name ETF' } });
     const { same } = second.json as { same: { instrumentId: string } };
+    await browser.send('PUT', `/fees/funds/${second.id}`, { charge: '0.22' });
     const joined = await browser.send('POST', `/instruments/${second.id}/join`, {
       into: same.instrumentId,
     });
     expect(joined.status).toBe(204);
     expect((await detail()).holdings).toMatchObject([
       { name: 'Old Name ETF', quantity: '15', cost: 15_000, value: 15_000 },
+    ]);
+    expect(await db.select().from(fundCharges)).toMatchObject([
+      { instrumentId: same.instrumentId },
     ]);
     const third = await importIt({
       'more.csv': `${header}\n06/12/2026,Sale,New Name ETF,15,160,SAMPLE12`,

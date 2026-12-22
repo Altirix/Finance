@@ -8,13 +8,15 @@ import {
   type InstitutionId,
   type SpendingCategory,
 } from '@finance/core';
-import { benchmarkPrices } from '../src/db/schema/index';
+import { eq } from 'drizzle-orm';
+import { benchmarkPrices, instruments } from '../src/db/schema/index';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import { setTaxBand } from '../src/db/allowances';
 import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
+import { setAccountFee, setFundCharge } from '../src/db/fees';
 import { setForecastPlan } from '../src/db/forecast';
 import { addSaver, setSaverMoney } from '../src/db/savers';
 import { setRule } from '../src/db/spending';
@@ -354,7 +356,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
       orders: [
         order(WORLD, 'buy', dayBefore(today, 215), 70, 9_100),
         order(WORLD, 'sell', dayBefore(today, 100), 25, 9_900),
-        order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700),
+        { ...order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700), fees: 595 },
         order(TECH, 'buy', dayBefore(today, 760), 40, 7_500),
         order(TECH, 'sell', dayBefore(today, 60), 40, 17_100),
         order(ENERGY, 'buy', dayBefore(today, 700), 80, 3_000),
@@ -375,6 +377,10 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
   await addSampleSavers(db, today);
   await addSampleSpending(db, everyday, savings, today);
+  // The fee of the AJ Bell account is the published one, and the charge of the UK fund is not known.
+  await setAccountFee(db, pension, { rate: '0.4', most: null, fixed: 0 });
+  const [world] = await db.select().from(instruments).where(eq(instruments.name, WORLD.name));
+  if (world !== undefined) await setFundCharge(db, world.id, '0.22');
   await setForecastPlan(db, {
     bornOn: '1985-05-20',
     stopAge: 60,

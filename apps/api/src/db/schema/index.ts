@@ -436,6 +436,32 @@ export const forecastPlan = pgTable(
   ],
 );
 
+/** What a platform or pension charges in a year, when the person typed it in (core fees.ts). */
+export const accountFees = pgTable(
+  'account_fees',
+  {
+    accountId: accountId().primaryKey(),
+    /** In percent of the value. */
+    rate: decimal('rate').notNull(),
+    /** The most that the rate comes to; null when there is no limit. */
+    mostMinor: minor('most_minor'),
+    fixedMinor: minor('fixed_minor').notNull(),
+  },
+  (t) => [
+    check(
+      'account_fees_amounts',
+      sql`${t.rate} >= 0 and ${t.mostMinor} >= 0 and ${t.fixedMinor} >= 0`,
+    ),
+  ],
+);
+
+/** The ongoing charge of a fund in a year, in percent. No row: not known. */
+export const fundCharges = pgTable(
+  'fund_charges',
+  { instrumentId: instrumentId().primaryKey(), charge: decimal('charge').notNull() },
+  (t) => [check('fund_charges_charge', sql`${t.charge} >= 0`)],
+);
+
 /** A regular saver that is open, or that the person could open. In pounds. */
 export const regularSavers = pgTable(
   'regular_savers',
