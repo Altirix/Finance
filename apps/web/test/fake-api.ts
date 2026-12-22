@@ -60,6 +60,7 @@ import {
   type InstrumentDetail,
   type PaidHistory,
   type Payment,
+  type Reminder,
   type IncomeFlow,
   type SalesOfHolding,
   type SaversAnswer,
@@ -190,6 +191,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     overlap: null as OverlapAnswer | null,
     /** The lists that were picked. */
     standIns: [] as StandInChange[],
+    reminders: [] as Reminder[],
     forecast: null as ForecastInput | null,
     /** Accounts in another currency that sold something. */
     otherSellers: 0,
@@ -540,6 +542,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       return account === undefined ? problem(404, 'not_found') : Response.json(account.prices);
     }
     if (route.includes(' /connections')) return answerConnections(route, body);
+    if (route === 'GET /reminders') return Response.json({ reminders: state.reminders });
     if (route === 'GET /forecast') return Response.json({ plan: state.forecast });
     if (route === 'PUT /forecast') {
       state.forecast = ForecastInput.parse(body);

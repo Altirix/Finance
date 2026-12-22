@@ -1,5 +1,5 @@
 {
-  "id": "eb2c48f3-9aa0-4df0-b0c2-a138860b4fff",
+  "id": "239d7217-fc3a-45fc-a0de-437d2648b9ad",
   "prevId": "c89896da-8605-4f11-962c-a38ad7faa376",
   "version": "7",
   "dialect": "postgresql",
@@ -757,6 +757,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "access_ends_at": {
+          "name": "access_ends_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -950,54 +956,6 @@
         "forecast_plan_amounts": {
           "name": "forecast_plan_amounts",
           "value": "\"forecast_plan\".\"spending_minor\" >= 0 and \"forecast_plan\".\"pension_monthly_minor\" >= 0 and \"forecast_plan\".\"other_monthly_minor\" >= 0 and \"forecast_plan\".\"state_pension_minor\" >= 0 and \"forecast_plan\".\"growth\" >= 0 and \"forecast_plan\".\"swing\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.fund_lists": {
-      "name": "fund_lists",
-      "schema": "",
-      "columns": {
-        "isin": {
-          "name": "isin",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "as_of": {
-          "name": "as_of",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lines": {
-          "name": "lines",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "checked_on": {
-          "name": "checked_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "failed": {
-          "name": "failed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "fund_lists_whole": {
-          "name": "fund_lists_whole",
-          "value": "(\"fund_lists\".\"as_of\" is null) = (\"fund_lists\".\"lines\" is null)"
         }
       },
       "isRLSEnabled": false
@@ -1857,95 +1815,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.stand_ins": {
-      "name": "stand_ins",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "instrument_id": {
-          "name": "instrument_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "stand_in": {
-          "name": "stand_in",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "stand_ins_instrument_id_instruments_id_fk": {
-          "name": "stand_ins_instrument_id_instruments_id_fk",
-          "tableFrom": "stand_ins",
-          "tableTo": "instruments",
-          "columnsFrom": [
-            "instrument_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "stand_ins_account_id_accounts_id_fk": {
-          "name": "stand_ins_account_id_accounts_id_fk",
-          "tableFrom": "stand_ins",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "stand_ins_instrument_id_unique": {
-          "name": "stand_ins_instrument_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "instrument_id"
-          ]
-        },
-        "stand_ins_account_id_unique": {
-          "name": "stand_ins_account_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "account_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "stand_ins_one_owner": {
-          "name": "stand_ins_one_owner",
-          "value": "(\"stand_ins\".\"instrument_id\" is null) <> (\"stand_ins\".\"account_id\" is null)"
-        },
-        "stand_ins_stand_in": {
-          "name": "stand_ins_stand_in",
-          "value": "\"stand_ins\".\"stand_in\" in ('all_world', 'global_all_cap', 'developed_world', 'sp500', 'uk', 'ftse100', 'europe', 'emerging', 'mix_80', 'mix_60', 'mix_40', 'global_bonds', 'gilts')"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.tax_years": {

@@ -82,6 +82,8 @@ export const connections = pgTable('connections', {
   lastSyncedAt: instant('last_synced_at'),
   /** A `ConnectorError` kind, or null after a good read. */
   lastProblem: text('last_problem'),
+  /** When the sign-in at the provider ends. Null: it does not end, or the provider does not say. */
+  accessEndsAt: instant('access_ends_at'),
   createdAt: instant('created_at').notNull().defaultNow(),
 });
 

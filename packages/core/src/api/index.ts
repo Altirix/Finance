@@ -831,6 +831,36 @@ export const BillsAnswer = z.object({
   found: z.array(BillInput),
 });
 export type BillsAnswer = z.infer<typeof BillsAnswer>;
+
+const OfConnection = { connectionId: z.uuid(), name: z.string() };
+const LeftUntil = { left: MinorAmount, date: IsoDay };
+
+/** What to do something about soon, the most urgent first (reminders.ts). */
+export const ReminderList = z.object({
+  reminders: z.array(
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('connection_stopped'), ...OfConnection }),
+      z.object({ kind: z.literal('sign_in_ending'), ...OfConnection, date: IsoDay }),
+      z.object({
+        kind: z.literal('bill_short'),
+        accountId: z.uuid(),
+        account: z.string(),
+        bill: z.string(),
+        short: MinorAmount,
+        currency: Currency,
+        date: IsoDay,
+      }),
+      z.object({
+        kind: z.literal('saver_ending'),
+        saverId: z.uuid(),
+        name: z.string(),
+        date: IsoDay,
+      }),
+      z.object({ kind: z.enum(['isa_left', 'lifetime_isa_left']), ...LeftUntil }),
+    ]),
+  ),
+});
+export type ReminderList = z.infer<typeof ReminderList>;
 /** Someone under 18 has no pension of their own to plan, and nobody passes the last age. */
 const Age = z.int().min(18).max(110);
 /** Above this the futures say nothing: no mix of investments grows or swings that much. */

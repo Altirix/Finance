@@ -53,6 +53,43 @@
       }
     },
     {
+      "id": "overview-reminders",
+      "name": "Overview, with reminders",
+      "path": "/overview",
+      "answers": {
+        "/reminders": {
+          "reminders": [
+            {
+              "kind": "connection_stopped",
+              "connectionId": "c0000000-0000-4000-8000-000000000002",
+              "name": "Kraken"
+            },
+            {
+              "kind": "bill_short",
+              "accountId": "00000000-0000-4000-8000-000000000008",
+              "account": "Everyday",
+              "bill": "Council tax",
+              "short": 4200,
+              "currency": "GBP",
+              "date": "2026-12-20"
+            },
+            {
+              "kind": "sign_in_ending",
+              "connectionId": "c0000000-0000-4000-8000-000000000003",
+              "name": "Example Bank",
+              "date": "2026-12-27"
+            },
+            {
+              "kind": "saver_ending",
+              "saverId": "c0000000-0000-4000-8000-000000000004",
+              "name": "Sample Building Society",
+              "date": "2027-01-08"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "values-new",
       "name": "Update values",
       "path": "/overview/values/new"

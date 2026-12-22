@@ -93,6 +93,9 @@ interface Keyring {
   keep: (credentials: Credentials) => Promise<void>;
 }
 
+const accessEndOf = ({ signIn }: Connector, { credentials }: Keyring): Date | null =>
+  signIn?.endsAt?.(credentials) ?? null;
+
 /** A sign-in at a provider that the person has started and not finished. */
 interface PendingSignIn {
   connector: Connector;
@@ -348,6 +351,7 @@ export function createConnections(options: ConnectionsOptions) {
       accountId: input.accountId,
       manyAccounts: connector.manyAccounts === true,
       sealedCredentials: seal(key, id, JSON.stringify(keyring.credentials)),
+      accessEndsAt: accessEndOf(connector, keyring),
       readAt,
       read,
     });
@@ -367,6 +371,7 @@ export function createConnections(options: ConnectionsOptions) {
     await store(id, connector.id, read);
     await updateConnection(db, id, {
       sealedCredentials: seal(key, id, JSON.stringify(keyring.credentials)),
+      accessEndsAt: accessEndOf(connector, keyring),
       lastSyncedAt: readAt,
       lastProblem: null,
     });

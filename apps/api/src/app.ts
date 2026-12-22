@@ -23,6 +23,7 @@ import { forecastRoutes } from './routes/forecast';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
 import { overlapRoutes } from './routes/overlap';
+import { readReminders } from './db/reminders';
 import { paidRoutes, paymentRoutes, transferRoutes } from './routes/payments';
 import { saverRoutes } from './routes/savers';
 import { sessionRoutes } from './routes/session';
@@ -92,6 +93,9 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.route('/v1/savers', saverRoutes(deps));
   app.route('/v1/spending', spendingRoutes(deps));
   app.route('/v1/bills', billRoutes(deps));
+  app.get('/v1/reminders', async (c) =>
+    c.json(await readReminders(deps.db, londonDay(deps.now()))),
+  );
   app.route('/v1/forecast', forecastRoutes(deps));
   app.get('/v1/export', async (c) =>
     c.body(await exportZip(deps.db), 200, {

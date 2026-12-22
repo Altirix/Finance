@@ -20,6 +20,7 @@ export * from './matching';
 export * from './money/index';
 export * from './overlap';
 export * from './paid';
+export * from './reminders';
 export * from './savers';
 export * from './shares';
 export * from './spending';
