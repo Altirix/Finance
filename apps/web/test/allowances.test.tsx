@@ -338,7 +338,7 @@ describe('dividends and capital gains', () => {
     await user.click(screen.getByRole('button', { name: /Earlier losses/ }));
     await user.type(screen.getByLabelText('Unused losses'), '-5');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByText('Enter the loss without a minus')).toBeVisible();
+    expect(screen.getByText(/Enter the loss without a minus/)).toBeVisible();
     await user.clear(screen.getByLabelText('Unused losses'));
     await user.type(screen.getByLabelText('Unused losses'), '2000');
     await user.click(screen.getByRole('button', { name: 'Save' }));

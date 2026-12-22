@@ -15,7 +15,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                     |
 | Something to know, or that went wrong                         | `Notice`                                                                                |
 | A short form or detail over the page                          | `Sheet`                                                                                 |
-| A few values to type in a sheet, and take back                | `FieldSheet`                                                                            |
+| A short form: values to type, options to pick, some folded    | `FieldSheet`, `choice`                                                                  |
 | Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                            |
 | "Are you sure?"                                               | `ConfirmSheet`                                                                          |
 | What the whole screen shows: a month, an account, an index    | `Picker` in `Pickers`, first on the screen                                              |

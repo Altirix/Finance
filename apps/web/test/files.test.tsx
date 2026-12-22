@@ -126,4 +126,13 @@ describe('prices', () => {
     expect(await screen.findByText('Joined into one holding.')).toBeVisible();
     expect(state.joined).toEqual([HELD.instrumentId, other]);
   });
+
+  it('keeps the two apart when asked, with the price source saved', async () => {
+    const { state, user } = setUp();
+    state.same = { instrumentId: crypto.randomUUID(), name: 'Old Name ETF' };
+    await pick(user);
+    await user.click(await screen.findByRole('button', { name: 'Keep them apart' }));
+    expect(await screen.findByText('Price source saved.')).toBeVisible();
+    expect(state.joined).toEqual([]);
+  });
 });

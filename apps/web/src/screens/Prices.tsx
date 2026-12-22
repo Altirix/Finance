@@ -5,13 +5,14 @@ import { api, problemText } from '../api/client';
 import { accountsChanged, pricesQuery } from '../api/queries';
 import { useParams } from '../app/router';
 import { Card, Row, Rows } from '../components/Card';
+import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { FieldRow } from '../components/FieldRow';
 import { ChartIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { currencySymbol } from '../components/money';
-import { FieldError, Notice } from '../components/Notice';
+import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
@@ -110,91 +111,77 @@ function ListingSheet({ item, onClose, onDone }: ListingSheetProps) {
       else setSame(answer.same);
     });
 
+  if (same !== null) {
+    return (
+      <ConfirmSheet
+        title="The same fund?"
+        tone="primary"
+        closeLabel="Keep them apart"
+        yes="Join them"
+        failed="They were not joined. Try again."
+        onClose={() => onDone('Price source saved.')}
+        onYes={async () => {
+          await api.joinInstruments(item.instrumentId, same.instrumentId);
+          await accountsChanged();
+          onDone('Joined into one holding.');
+        }}
+      >
+        <p>
+          {item.name} and {same.name} have the same ISIN, so they look like one fund under two
+          names. Joining them makes one holding of both. This cannot be undone.
+        </p>
+      </ConfirmSheet>
+    );
+  }
   return (
-    <Sheet
-      title={same === null ? 'Find the price' : 'The same fund?'}
-      busy={task.busy}
-      onClose={onClose}
-    >
-      {same !== null ? (
-        <div className="stack">
-          <p>
-            {item.name} and {same.name} have the same ISIN, so they look like one fund under two
-            names. Joining them makes one holding of both. This cannot be undone.
-          </p>
-          <FieldError>{task.problem}</FieldError>
-          <button
-            type="button"
-            className="button button--block"
-            disabled={task.busy}
-            onClick={() =>
-              task.run(async () => {
-                await api.joinInstruments(item.instrumentId, same.instrumentId);
-                await accountsChanged();
-                onDone('Joined into one holding.');
-              })
-            }
-          >
-            {task.busy ? 'Joining' : 'Join them'}
-          </button>
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={task.busy}
-            onClick={() => onDone('Price source saved.')}
-          >
-            Keep them apart
-          </button>
-        </div>
-      ) : (
-        <form
-          noValidate
-          className="stack"
-          onSubmit={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            const text = query.trim();
-            if (text.length < 2) task.fail('Enter a name, a ticker or an ISIN.');
-            else task.run(async () => setFound(await api.searchListings(text)));
-          }}
-        >
-          <Card id="find" title={item.name}>
+    <Sheet title="Find the price" busy={task.busy} onClose={onClose}>
+      <form
+        noValidate
+        className="stack"
+        onSubmit={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const text = query.trim();
+          if (text.length < 2) task.fail('Enter a name, a ticker or an ISIN.');
+          else task.run(async () => setFound(await api.searchListings(text)));
+        }}
+      >
+        <Card id="find" title={item.name}>
+          <Rows>
+            <FieldRow
+              id="listing-query"
+              name="listing-query"
+              label="Search"
+              placeholder="Name, ticker or ISIN"
+              autoComplete="off"
+              maxLength={100}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </Rows>
+        </Card>
+        <SaveRow form={task} busyText="Working">
+          Search
+        </SaveRow>
+        {found === null ? null : found.length === 0 ? (
+          <Notice role="status">Nothing found. An ISIN from a factsheet works best.</Notice>
+        ) : (
+          <Card id="results" title="Results">
             <Rows>
-              <FieldRow
-                id="listing-query"
-                name="listing-query"
-                label="Search"
-                placeholder="Name, ticker or ISIN"
-                autoComplete="off"
-                maxLength={100}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
+              {found.map((listing) => (
+                <Row
+                  key={`${listing.code} ${listing.currency}`}
+                  label={listing.name}
+                  sub={listing.isin === null ? listing.code : `${listing.code} · ${listing.isin}`}
+                  value={listing.currency === 'GBX' ? 'Pence' : listing.currency}
+                  disabled={task.busy}
+                  onClick={() => choose(listing)}
+                />
+              ))}
             </Rows>
           </Card>
-          <SaveRow form={task} busyText="Working">
-            Search
-          </SaveRow>
-          {found === null ? null : found.length === 0 ? (
-            <Notice role="status">Nothing found. An ISIN from a factsheet works best.</Notice>
-          ) : (
-            <Card id="results" title="Results">
-              <Rows>
-                {found.map((listing) => (
-                  <Row
-                    key={`${listing.code} ${listing.currency}`}
-                    label={listing.name}
-                    sub={listing.isin === null ? listing.code : `${listing.code} · ${listing.isin}`}
-                    value={listing.currency === 'GBX' ? 'Pence' : listing.currency}
-                    disabled={task.busy}
-                    onClick={() => choose(listing)}
-                  />
-                ))}
-              </Rows>
-            </Card>
-          )}
-        </form>
-      )}
+        )}
+      </form>
     </Sheet>
   );
 }

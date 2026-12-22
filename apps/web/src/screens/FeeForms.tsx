@@ -67,8 +67,7 @@ export function AccountFeeSheet({
       saved="Fee saved."
       changed={feesChanged}
       title="Yearly fee"
-      heading={name}
-      fields={fields}
+      cards={[{ title: name, fields }]}
       save={() =>
         api.setAccountFee(id, {
           rate: rate.rate ?? '0',
@@ -103,16 +102,20 @@ export function FundChargeSheet({ fund, ...sheet }: SheetProps & { fund: FundCos
       saved="Fee saved."
       changed={feesChanged}
       title="Fund charge"
-      heading={name}
-      fields={[
+      cards={[
         {
-          id: 'fund-charge',
-          label: 'Ongoing charge',
-          sub: 'A year',
-          unit: '%',
-          value: text,
-          error: read.error,
-          onChange: setText,
+          title: name,
+          fields: [
+            {
+              id: 'fund-charge',
+              label: 'Ongoing charge',
+              sub: 'A year',
+              unit: '%',
+              value: text,
+              error: read.error,
+              onChange: setText,
+            },
+          ],
         },
       ]}
       save={() => api.setFundCharge(instrumentId, read.rate)}

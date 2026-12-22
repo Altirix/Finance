@@ -103,17 +103,21 @@ export function MixTargetSheet({ target, ...sheet }: SheetProps & { target: MixT
     <FieldSheet
       {...sheet}
       title="Target mix"
-      heading="The split you want"
-      fields={MIX_PARTS.map((part) => ({
-        id: `mix-${part}`,
-        label: mixPartName(part),
-        ...(SUBS[part] === undefined ? {} : { sub: SUBS[part] }),
-        unit: '%',
-        placeholder: '0',
-        value: texts[part],
-        error: typed[part].error,
-        onChange: (text) => setTexts((now) => ({ ...now, [part]: text })),
-      }))}
+      cards={[
+        {
+          title: 'The split you want',
+          fields: MIX_PARTS.map((part) => ({
+            id: `mix-${part}`,
+            label: mixPartName(part),
+            ...(SUBS[part] === undefined ? {} : { sub: SUBS[part] }),
+            unit: '%',
+            placeholder: '0',
+            value: texts[part],
+            error: typed[part].error,
+            onChange: (text) => setTexts((now) => ({ ...now, [part]: text })),
+          })),
+        },
+      ]}
       problem={sum === 100 ? null : `These add up to ${sum}%. Make it 100%.`}
       save={() => api.setMixTarget(wanted)}
       clear={

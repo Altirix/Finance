@@ -57,11 +57,13 @@ it('goes from More to a first plan', async () => {
   fireEvent.change(screen.getByLabelText('Born on'), { target: { value: born(50) } });
   await user.type(screen.getByLabelText('Stop work at age'), '99');
   await user.type(screen.getByLabelText('Spending a year'), '12000');
+  expect(screen.queryByLabelText('Swing in a year')).toBeNull();
+  await user.click(screen.getByRole('button', { name: /Assumptions/ }));
   await user.clear(screen.getByLabelText('Swing in a year'));
   await user.type(screen.getByLabelText('Swing in a year'), '80');
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  expect(screen.getByText('This has to be after you stop work')).toBeVisible();
-  expect(screen.getByText('Enter 60% or less')).toBeVisible();
+  expect(screen.getByText(/This has to be after you stop work/)).toBeVisible();
+  expect(screen.getByText(/Enter 60% or less/)).toBeVisible();
   await user.clear(screen.getByLabelText('Stop work at age'));
   await user.type(screen.getByLabelText('Stop work at age'), '55');
   await user.clear(screen.getByLabelText('Swing in a year'));
@@ -141,6 +143,7 @@ it('shows the tax on pensions, by where the person lives', async () => {
   expect(plan).toHaveTextContent(/Tax when pensions pay.*Tax with the State Pension.*from age 67/);
   const before = plan.textContent;
   await user.click(within(plan).getByRole('button', { name: /Spending a year/ }));
+  await user.click(screen.getByRole('button', { name: /Assumptions/ }));
   await user.click(screen.getByLabelText('Income Tax'));
   await user.click(screen.getByRole('option', { name: 'Scotland' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
