@@ -3,6 +3,7 @@ import {
   AccountGrowth,
   AccountList,
   AccountPrices,
+  AddedAccounts,
   AllowanceAnswer,
   ConnectionList,
   ErrorAnswer,
@@ -113,6 +114,8 @@ export const api = {
   replaceKey: (id: string, credentials: Record<string, string>) =>
     send('PUT', `${connectionPath(id)}/credentials`, { credentials }),
   readConnection: (id: string) => send('POST', `${connectionPath(id)}/read`),
+  addNewAccounts: async (id: string) =>
+    AddedAccounts.parse(await (await send('POST', `${connectionPath(id)}/accounts`)).json()).added,
   disconnect: (id: string) => send('DELETE', connectionPath(id)),
   setValues: (input: NewValues) => send('POST', '/accounts/values', input),
   payments: async (id: string) => (await read(`${accountPath(id)}/payments`, PaymentList)).payments,
@@ -140,6 +143,10 @@ const PROVIDER_PROBLEMS: Record<ConnectionProblem, string> = {
     'This key can trade or move money. Make one that can only read, and delete this one.',
   key_lacks_access: 'This key may not read everything that is needed. Check its permissions.',
   key_unreadable: 'The stored key no longer opens. Enter it again.',
+  sign_in_again:
+    'SnapTrade is no longer signed in to one of your brokers. Sign in to it again at dashboard.snaptrade.com, then press Update now.',
+  no_accounts:
+    'The key works, but it reads no accounts. Connect your broker at the provider first, then try again.',
   busy: 'The provider asks to wait. Try again in a few minutes.',
   unreachable: 'The provider did not answer. Try again later.',
   region_blocked: 'The provider does not answer from where your server is.',

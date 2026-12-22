@@ -29,6 +29,16 @@ There are two kinds:
 - **Rows you do not know.** A file reader puts them in `skipped`, and the person sees them before importing. Never guess what a payment was.
 - **Holdings from files.** Return the orders; the app works out what is held (docs/data-model.md, "Accounts kept from files").
 
+## SnapTrade
+
+[`snaptrade.ts`](../apps/api/src/providers/snaptrade.ts) reads AJ Bell and Robinhood, which have no API for their customers, through [SnapTrade](https://docs.snaptrade.com). The person signs in to the brokers there, and gives Finance a Personal API key.
+
+- **Several accounts, one key** (`manyAccounts`). Each keeps the broker's name and is added on the first read. The daily read adds none, so a deleted account stays away; "Add new accounts" does.
+- **A signed-out broker** gives an account with `problem: 'sign_in_again'` and no data. The other accounts are read as usual.
+- **In pounds.** Dollars are turned into pounds with Kraken's public price, of now for a value and of the moment for an order. What a holding in dollars cost is left unknown, and is worked out from the orders.
+- **No ISIN.** A fund that you also hold at another provider shows as two instruments, and HMRC's matching treats them apart.
+- **Another broker** of SnapTrade is a line in `BROKERS` and one in `INSTITUTIONS`.
+
 ## When it fails
 
 - A connector throws `ConnectorError` with one of the problems in `packages/core/src/connections.ts`. After `busy` in the history, the app waits and asks again. The message is logged, so it must hold no key and nothing from the answer.

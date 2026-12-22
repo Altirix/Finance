@@ -189,6 +189,23 @@ export async function recordAccountData(
   });
 }
 
+/** True when orders, payments or other cash flows of the account came from this source. */
+export async function hasDataFrom(
+  db: Database,
+  accountId: string,
+  source: Exclude<DataSource, 'manual'>,
+): Promise<boolean> {
+  for (const table of [orders, cashFlows]) {
+    const found = await db
+      .select({ ref: table.ref })
+      .from(table)
+      .where(and(eq(table.accountId, accountId), eq(table.source, source)))
+      .limit(1);
+    if (found.length > 0) return true;
+  }
+  return false;
+}
+
 /** Stores the instruments the data names, and returns how to find the row of each. */
 async function storeInstruments(
   tx: Transaction,

@@ -4,6 +4,8 @@ A private app for one person that shows how investments have grown over time, ac
 
 You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell and InvestEngine fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
 
+AJ Bell and Robinhood can be read every day too, through [SnapTrade](https://snaptrade.com).
+
 ## Run it on your computer
 
 You need [Node 22 or newer](https://nodejs.org) and pnpm. No database is needed: the local copy keeps its own, with made-up accounts.
@@ -56,7 +58,8 @@ Then open More, Connections. The page says how to make a view-only key at each p
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
-- The server must reach `live.trading212.com`, `api.kraken.com` and `api.binance.com`. Binance also needs Kraken's public prices, to turn dollars into pounds.
+- The server must reach `live.trading212.com`, `api.snaptrade.com`, `api.kraken.com` and `api.binance.com`. Binance and Robinhood also need Kraken's public prices, to turn dollars into pounds.
+- AJ Bell and Robinhood have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 
 ## Import files
 
@@ -64,6 +67,8 @@ Open an account at AJ Bell or InvestEngine and choose Import files. You see what
 
 - **AJ Bell:** from the history page, the transaction history and the cash statement, both as CSV and for the same dates.
 - **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
+
+If SnapTrade reads your AJ Bell account, you need no files. If it stops working, add a new AJ Bell account, import the files there and delete the old one: files are refused on an account that a connection has filled.
 
 Start with the oldest orders: what an account holds is worked out from all its orders.
 
