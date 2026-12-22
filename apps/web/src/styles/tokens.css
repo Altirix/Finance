@@ -28,19 +28,19 @@
   --color-text-soft: #4a4852;
 
   /* Accent: the primary fill and the focus ring. Text in the accent colour uses accent-text. */
-  --color-primary: #7a68a6;
-  --color-primary-hover: #6b5a9e;
-  --color-primary-pressed: #5d4c91;
+  --color-primary: #2b62ad;
+  --color-primary-hover: #25569a;
+  --color-primary-pressed: #1e4983;
   --color-on-primary: #ffffff;
-  --color-accent-text: #6b5a9e;
+  --color-accent-text: #25569a;
   /* Text on the accent tint (the active tab), a step darker than accent-text. */
-  --color-accent-strong: #5d4c91;
+  --color-accent-strong: #1e4983;
   /* Highlight cards. */
-  --color-accent-soft: #f5f3f9;
-  --color-accent-soft-border: #e7e2f1;
+  --color-accent-soft: #f1f5fa;
+  --color-accent-soft-border: #d9e4f2;
   /* The active tab, a hovered row. */
-  --color-accent-tint: #f0edf6;
-  --color-focus: #7a68a6;
+  --color-accent-tint: #e9f0f8;
+  --color-focus: #2b62ad;
 
   /* The header is a surface pill; these names stay for the parts that read them. */
   --color-header-bg: #ffffff;
@@ -59,7 +59,7 @@
   --color-warning-bg: #fbf3e2;
   /* Edges of the warning and error boxes. */
   /* Activity: an entry changed on two devices at once. */
-  --color-info-bg: #f5f3f9;
+  --color-info-bg: #f1f5fa;
 
   --color-disabled-text: #66646e;
   --color-skeleton: #f0eee9;
@@ -141,12 +141,12 @@
   --color-group-cash: #0e5794;
   --color-group-property: #218321;
   /* Money in and out: yours, added for you, taken out. Checked like the groups, on a card. */
-  --color-paid-own: #7058b8;
+  --color-paid-own: #2b62ad;
   --color-paid-added: #2fa492;
   --color-paid-out: #c8641e;
   /* Bands of a forecast: good, usual, poor. The same three as above, and checked with them. */
   --color-band-high: #2fa492;
-  --color-band-middle: #7058b8;
+  --color-band-middle: #2b62ad;
   --color-band-low: #c8641e;
   /* Budget bars: near the budget (90% or more) and over it. */
   /* Tracks of bars and of the period control. */
@@ -263,16 +263,16 @@
   --color-text: #ecebef;
   --color-text-muted: #a9a6b3;
   --color-text-soft: #cfccd6;
-  --color-primary: #b3a5d9;
-  --color-primary-hover: #c2b6e6;
-  --color-primary-pressed: #d3c9f1;
+  --color-primary: #93b9ea;
+  --color-primary-hover: #aac8f0;
+  --color-primary-pressed: #c3d8f5;
   --color-on-primary: #17151c;
-  --color-accent-text: #c2b6e6;
-  --color-accent-strong: #d3c9f1;
-  --color-accent-soft: #221f2b;
-  --color-accent-soft-border: #332d42;
-  --color-accent-tint: #2d2838;
-  --color-focus: #b3a5d9;
+  --color-accent-text: #aac8f0;
+  --color-accent-strong: #c3d8f5;
+  --color-accent-soft: #1b212b;
+  --color-accent-soft-border: #293547;
+  --color-accent-tint: #222e40;
+  --color-focus: #93b9ea;
   --color-header-bg: #1d1c22;
   --color-on-header: #ecebef;
   --color-error: #f08a73;
@@ -283,7 +283,7 @@
   --color-amount-loss-sign: #985a4e;
   --color-amount-gain-sign: #4b7f63;
   --color-warning-bg: #2c2417;
-  --color-info-bg: #221f2b;
+  --color-info-bg: #1b212b;
   --color-disabled-text: #a9a6b3;
   --color-skeleton: #27252d;
   --color-nav-bg: rgb(29 28 34 / 0.86);
@@ -345,10 +345,10 @@
   --color-group-crypto: #b3485f;
   --color-group-cash: #2266a4;
   --color-group-property: #476b24;
-  --color-paid-own: #9f8be4;
+  --color-paid-own: #5288d8;
   --color-paid-added: #1eb39e;
   --color-paid-out: #cd6d28;
   --color-band-high: #1eb39e;
-  --color-band-middle: #9f8be4;
+  --color-band-middle: #5288d8;
   --color-band-low: #cd6d28;
 }
