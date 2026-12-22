@@ -448,6 +448,25 @@
 .dropdown__tick {
   color: var(--color-accent-strong);
 }
+.allowance-bar {
+  display: block;
+  height: 8px;
+  margin-block: var(--space-2) var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--color-track);
+}
+.allowance-bar__used {
+  display: block;
+  height: 100%;
+  background: currentcolor;
+}
+@media (forced-colors: active) {
+  .allowance-bar,
+  .allowance-bar__used {
+    forced-color-adjust: none;
+  }
+}
 .split-card {
   --card-pad-x: var(--space-4);
   --card-pad-y: var(--space-2);
@@ -580,6 +599,14 @@
   flex-direction: column;
   align-items: flex-end;
   line-height: var(--leading-snug);
+}
+.split-line > .allowance-bar {
+  flex: 0 0 100%;
+  margin: 0 0 var(--space-3);
+}
+.split-line:has(> .allowance-bar) {
+  flex-wrap: wrap;
+  row-gap: 0px;
 }
 .split-line:has(> .split-line__icon) {
   min-height: 54px;
@@ -1144,24 +1171,6 @@ div.delete-sheet__body > p {
     height: 260px;
   }
 }
-.allowance-bar {
-  height: 8px;
-  margin-block: var(--space-2) var(--space-3);
-  overflow: hidden;
-  border-radius: var(--radius-xs);
-  background: var(--color-track);
-}
-.allowance-bar__used {
-  display: block;
-  height: 100%;
-  background: currentcolor;
-}
-@media (forced-colors: active) {
-  .allowance-bar,
-  .allowance-bar__used {
-    forced-color-adjust: none;
-  }
-}
 .segments {
   display: flex;
   margin: 0px;
@@ -1314,6 +1323,53 @@ div.delete-sheet__body > p {
     forced-color-adjust: none;
   }
 }
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.picker {
+  position: relative;
+}
+.picker .dropdown {
+  right: auto;
+  left: 0px;
+}
+.picker__button {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-style: inherit;
+  font-variant: inherit;
+  font-weight: inherit;
+  font-stretch: inherit;
+  line-height: inherit;
+  font-family: inherit;
+  font-optical-sizing: inherit;
+  font-size-adjust: inherit;
+  font-kerning: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  font-language-override: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.picker__button:disabled {
+  color: var(--color-disabled-text);
+  cursor: default;
+}
+.picker__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .picker__button:not(:disabled):hover {
+    background: var(--color-accent-tint);
+  }
+}
 .key-steps {
   display: grid;
   gap: var(--space-2);
@@ -1325,63 +1381,6 @@ div.delete-sheet__body > p {
 }
 .key-steps li::marker {
   color: var(--color-text);
-}
-.paid-year__mark {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-inline-end: var(--space-1);
-  border-radius: 2px;
-}
-button.paid-year {
-  display: grid;
-  grid-template-columns: auto minmax(0px, 1fr);
-  gap: var(--space-2) var(--space-3);
-  align-items: start;
-  padding-block: var(--space-3);
-}
-.paid-year__name {
-  display: grid;
-  white-space: nowrap;
-}
-.paid-year__amounts {
-  display: grid;
-  gap: var(--space-0-5);
-  justify-items: end;
-}
-.paid-year__amount {
-  text-align: end;
-}
-.paid-year__bars {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: 2px;
-}
-.paid-bar {
-  display: flex;
-  gap: 2px;
-  height: 8px;
-}
-.paid-bar__part {
-  min-width: 2px;
-}
-.paid-bar__part:last-child {
-  border-radius: 0px 4px 4px 0px;
-}
-.paid-bar__part--own {
-  background: var(--color-paid-own);
-}
-.paid-bar__part--added {
-  background: var(--color-paid-added);
-}
-.paid-bar__part--out {
-  background: var(--color-paid-out);
-}
-@media (forced-colors: active) {
-  .paid-bar__part,
-  .paid-year__mark {
-    forced-color-adjust: none;
-  }
 }
 @font-face {
   font-family: 'Maple Mono';
@@ -1523,9 +1522,6 @@ button.paid-year {
   --color-group-crypto: #931e5a;
   --color-group-cash: #0e5794;
   --color-group-property: #218321;
-  --color-paid-own: #2b62ad;
-  --color-paid-added: #2fa492;
-  --color-paid-out: #c8641e;
   --color-band-high: #2fa492;
   --color-band-middle: #2b62ad;
   --color-band-low: #c8641e;
@@ -1689,9 +1685,6 @@ button.paid-year {
   --color-group-crypto: #b3485f;
   --color-group-cash: #2266a4;
   --color-group-property: #476b24;
-  --color-paid-own: #5288d8;
-  --color-paid-added: #1eb39e;
-  --color-paid-out: #cd6d28;
   --color-band-high: #1eb39e;
   --color-band-middle: #5288d8;
   --color-band-low: #cd6d28;

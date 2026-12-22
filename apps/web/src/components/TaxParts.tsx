@@ -8,9 +8,9 @@ import {
 import type { ReactNode } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged } from '../api/queries';
-import { SelectRow } from './Card';
 import { formatAmount } from './money';
 import { FieldError, Notice } from './Notice';
+import { Picker } from './Picker';
 import { useTask } from './useTask';
 import { plural } from './words';
 
@@ -20,25 +20,23 @@ import { plural } from './words';
 export const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
 
 const BAND_NAMES: Record<TaxBand | 'unknown', string> = {
-  unknown: 'Choose',
+  unknown: 'Choose tax band',
   basic: 'Basic rate',
   higher: 'Higher rate',
   additional: 'Additional rate',
 };
 
-/** The person's tax band in a year. Give it the year as its key, so a problem does not outlive it. */
-export function TaxBandRow({ year, band }: { year: number; band: TaxBand | null }) {
+/** What the band sets, for the small print. */
+export const TAX_BAND_TEXT = `Your income tax band sets your tax rates and your tax-free interest: ${pounds(SAVINGS_ALLOWANCE.basic)} at the basic rate, ${pounds(SAVINGS_ALLOWANCE.higher)} at the higher rate and none above it.`;
+
+/** Picks the person's tax band in a year. Goes in `Pickers`. Give it the year as its key, so a problem does not outlive it. */
+export function TaxBandPicker({ year, band }: { year: number; band: TaxBand | null }) {
   const task = useTask(problemText);
   return (
     <>
-      <SelectRow
+      <Picker
         id="tax-band"
         label="Your income tax band"
-        sub={
-          band === null
-            ? `Sets your tax rates and tax-free interest: ${pounds(SAVINGS_ALLOWANCE.basic)}, ${pounds(SAVINGS_ALLOWANCE.higher)} or none`
-            : undefined
-        }
         value={band ?? 'unknown'}
         options={['unknown', ...TAX_BANDS]}
         name={(b) => BAND_NAMES[b]}
@@ -50,11 +48,7 @@ export function TaxBandRow({ year, band }: { year: number; band: TaxBand | null 
           })
         }
       />
-      {task.problem === null ? null : (
-        <li>
-          <FieldError>{task.problem}</FieldError>
-        </li>
-      )}
+      <FieldError>{task.problem}</FieldError>
     </>
   );
 }

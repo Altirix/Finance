@@ -4,22 +4,24 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 
 ## A screen
 
-| Need                                                          | Part                                                                                          |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| The frame: header, Back, action, toast                        | `Screen`, with `useToast` for "saved" messages                                                |
-| Data from the API: loading, failed, there                     | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone                                |
-| Facts and actions beside a wide page                          | `Beside`                                                                                      |
-| The big amount at the top                                     | `AmountHero` with `Money`                                                                     |
-| Value over time, with what it is compared with or three bands | `HistoryChart`                                                                                |
-| The main buttons                                              | `MainActions`                                                                                 |
-| Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                           |
-| Something to know, or that went wrong                         | `Notice`                                                                                      |
-| A short form or detail over the page                          | `Sheet`                                                                                       |
-| A few values to type in a sheet, and take back                | `FieldSheet`                                                                                  |
-| Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                                  |
-| "Are you sure?"                                               | `ConfirmSheet`                                                                                |
-| The tax year to show                                          | `TaxYearCard`, with more rows about the year inside; `taxYearDays` for its first and last day |
-| Tax bands, allowances and estimated tax                       | `TaxParts`: `TaxBandRow`, `pounds`, `TaxText`, `OtherCurrency`                                |
+| Need                                                          | Part                                                                                    |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The frame: header, Back, action, toast                        | `Screen`, with `useToast` for "saved" messages                                          |
+| Data from the API: loading, failed, there                     | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone                          |
+| Facts and actions beside a wide page                          | `Beside`                                                                                |
+| The big amount at the top                                     | `AmountHero` with `Money`                                                               |
+| Value over time, with what it is compared with or three bands | `HistoryChart`                                                                          |
+| The main buttons                                              | `MainActions`                                                                           |
+| Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                     |
+| Something to know, or that went wrong                         | `Notice`                                                                                |
+| A short form or detail over the page                          | `Sheet`                                                                                 |
+| A few values to type in a sheet, and take back                | `FieldSheet`                                                                            |
+| Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                            |
+| "Are you sure?"                                               | `ConfirmSheet`                                                                          |
+| What the whole screen shows: a month, an account, an index    | `Picker` in `Pickers`, first on the screen                                              |
+| The tax year to show, and the tax band                        | `TaxYearPicker`, `TaxBandPicker` in `Pickers`; `taxYearDays` for its first and last day |
+| How the figures are worked out, and what they leave out       | `About`, last on the screen; what the person must act on is a `Notice`                  |
+| Tax bands, allowances and estimated tax                       | `TaxParts`: `pounds`, `TaxText`, `OtherCurrency`                                        |
 
 ## Card or list
 
@@ -33,15 +35,15 @@ Ask whether it is one thing or several things of one kind, as in Balance.
 
 `Row` is the one row: an icon if it leads somewhere of its own kind, the label, a second line, and a value on the right. **An arrow means that it opens something.** A row with no arrow only shows, or does its work in place (`here`), such as a download.
 
-| Need                                        | Part                                                                |
-| ------------------------------------------- | ------------------------------------------------------------------- |
-| Says something                              | `Row` with `value`: `formatAmount`, `pounds`, or a word             |
-| Opens another page                          | `Row` with `to`                                                     |
-| Opens a sheet                               | `Row` with `onClick`                                                |
-| Does something at once                      | `Row` with `onClick` and `here`; `danger` when it removes something |
-| Value, change and share at the end of a row | `RowFigures`, as the `value` of a `Row`                             |
-| More rows than fit                          | `LongRows`: the first ones, then "Show all"                         |
-| How much of a limit is used                 | `Meter`, above the rows with the amounts                            |
+| Need                                             | Part                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| Says something                                   | `Row` with `value`: `formatAmount`, `pounds`, or a word             |
+| Opens another page                               | `Row` with `to`                                                     |
+| Opens a sheet                                    | `Row` with `onClick`                                                |
+| Does something at once                           | `Row` with `onClick` and `here`; `danger` when it removes something |
+| Value, change and share at the end of a row      | `RowFigures`, as the `value` of a `Row`                             |
+| More rows than fit                               | `LongRows`: the first ones, then "Show all"                         |
+| How much of a limit is used, or how rows compare | `Row` with `meter`; `Meter` alone above the rows of one card        |
 
 ## Forms
 

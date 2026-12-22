@@ -328,42 +328,30 @@
               </div>
               <section aria-labelledby="panel-title">
                 <div class="stack">
+                  <div class="pickers">
+                    <div class="picker">
+                      <button
+                        id="month"
+                        type="button"
+                        role="combobox"
+                        class="picker__button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Month"
+                      >
+                        Dec 2026 <span aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+                  </div>
                   <div class="amount-hero-text">
                     <p class="amount-hero__label">Spent in Dec 2026</p>
                     <p class="amount-hero__amount">
                       <span class="amount-hero__sign">£ </span>1,271.75
                     </p>
-                    <p class="amount-hero__sub">£ 11.35 more than by this day in Nov 2026</p>
+                    <p class="amount-hero__sub">
+                      £ 11.35 more than by this day in Nov 2026. £ 0.00 came in
+                    </p>
                   </div>
-                  <section class="card-section" aria-labelledby="spending-month">
-                    <h2 id="spending-month" class="text-meta text-caps section-label">Month</h2>
-                    <div class="split-card">
-                      <ul class="split-card__rows">
-                        <li class="split-line pick-row">
-                          <span class="split-line__who"
-                            ><span class="split-line__name"
-                              ><label for="month">Month</label></span
-                            ></span
-                          ><span class="pick-row__value" aria-hidden="true">Dec 2026 ▾</span
-                          ><button
-                            id="month"
-                            type="button"
-                            role="combobox"
-                            class="pick-row__input"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                          >
-                            Dec 2026
-                          </button>
-                        </li>
-                        <li class="split-line">
-                          <span class="split-line__who"
-                            ><span class="split-line__name">Income</span></span
-                          ><span class="text-amount split-line__amount">£ 0.00</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
                   <section class="card-section" aria-labelledby="categories">
                     <h2 id="categories" class="text-meta text-caps section-label">By category</h2>
                     <div class="split-card">
@@ -876,10 +864,31 @@
                       <button type="button" class="button button--ghost">Show all 14</button>
                     </div>
                   </section>
-                  <p class="text-meta">
-                    Money moved between your own accounts, or into savings, is not spending. A
-                    refund comes off its category.
-                  </p>
+                  <div class="plain-list">
+                    <ul class="split-card__rows">
+                      <li>
+                        <button type="button" class="split-line link-row">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">About these figures</span></span
+                          ><svg
+                            class="icon split-line__arrow"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path>
+                          </svg>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
                 <div class="toast-region" role="status"></div>
               </section>

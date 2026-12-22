@@ -9,14 +9,15 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { allowancesQuery } from '../api/queries';
 import { shownYearPath, useShownYear } from '../app/shown-year';
-import { Beside } from '../components/Beside';
+import { About } from '../components/About';
 import { Card, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { Loaded } from '../components/Loaded';
 import { Notice } from '../components/Notice';
+import { Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
 import { pounds } from '../components/TaxParts';
-import { TaxYearCard } from '../components/TaxYearCard';
+import { TaxYearPicker } from '../components/TaxYearPicker';
 import { listNames } from '../components/words';
 import { MustReport, unknownText } from './GainParts';
 
@@ -57,9 +58,9 @@ function Figures({ answer, onYear }: { answer: AllowanceAnswer; onYear: (year: n
   const unknownCost = unknownText({ unknownSales: report.unknownSales.length });
   return (
     <div className="stack">
-      <Beside>
-        <TaxYearCard year={year} years={answer.years} onChange={onYear} />
-      </Beside>
+      <Pickers>
+        <TaxYearPicker year={year} years={answer.years} onChange={onYear} />
+      </Pickers>
       {year === taxYearOf(today()) ? (
         <Notice>
           {taxYearName(year)} runs until {dayText(taxYearEnd(year))}, so these figures can still
@@ -127,16 +128,18 @@ function Figures({ answer, onYear }: { answer: AllowanceAnswer; onYear: (year: n
           />
         </Rows>
       </Card>
-      <p className="text-meta">
-        Only accounts here, and nothing from ISAs or pensions. A dividend is placed by the country
-        its share or fund is registered in, so check it: one from a UK investment trust goes under
-        other dividends, and what a bond fund pays is interest.
-      </p>
-      <p className="text-meta">
-        Add what the app does not know: dividends that an accumulation fund kept, and foreign tax
-        taken off. Shares that are not listed, such as on AIM, have a part of their own. Leave out
-        UK government bonds.
-      </p>
+      <About>
+        <p>
+          Only accounts here, and nothing from ISAs or pensions. A dividend is placed by the country
+          its share or fund is registered in, so check it: one from a UK investment trust goes under
+          other dividends, and what a bond fund pays is interest.
+        </p>
+        <p>
+          Add what the app does not know: dividends that an accumulation fund kept, and foreign tax
+          taken off. Shares that are not listed, such as on AIM, have a part of their own. Leave out
+          UK government bonds.
+        </p>
+      </About>
     </div>
   );
 }

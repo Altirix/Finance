@@ -8,6 +8,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { accountsQuery, billsQuery } from '../api/queries';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Card, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
@@ -68,10 +69,12 @@ export function Bills() {
                 <Found answer={data} all={all} onEdit={setEditing} />
                 <AllBills answer={data} all={all} onEdit={setEditing} />
                 {data.bills.length === 0 ? null : (
-                  <p className="text-meta">
-                    For an account that is read from the bank, a bill counts until its payment is
-                    seen there. Otherwise the ones due after the day of the balance count.
-                  </p>
+                  <About>
+                    <p>
+                      For an account that is read from the bank, a bill counts until its payment is
+                      seen there. Otherwise the ones due after the day of the balance count.
+                    </p>
+                  </About>
                 )}
               </div>
             )}

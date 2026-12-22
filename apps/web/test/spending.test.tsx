@@ -77,7 +77,7 @@ it('sorts one payment by hand, then every payment like it', async () => {
   const user = open('/more/spending');
   expect(await screen.findByText(/6\.00 less than by this day in/)).toBeVisible();
   expect(await card('By category')).toHaveTextContent(/Not sorted2 payments£.14\.00/);
-  expect(await card('Month')).toHaveTextContent(/Income£.900\.00/);
+  expect(screen.getByText(/£.900\.00 came in/)).toBeVisible();
 
   // From the category to its payments, and on to one of them.
   await press(user, /^Not sorted/);

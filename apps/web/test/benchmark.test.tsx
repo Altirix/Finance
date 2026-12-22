@@ -63,9 +63,11 @@ describe('benchmark', () => {
 
   it('says when they are behind, or level', async () => {
     const api = start(104_000, []);
-    open();
+    const user = open();
     expect(await screen.findByText('Behind the FTSE All-World')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About these figures' }));
     expect(screen.getByText(/No payments are recorded for Sample ISA/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     const [stored] = api.state.accounts.values();
     stored?.values.push({ date: TODAY, amount: 110_000, source: 'file' });
     await queryClient.invalidateQueries();
@@ -89,15 +91,19 @@ describe('benchmark', () => {
     await user.click(await screen.findByRole('combobox', { name: 'Index' }));
     await user.click(screen.getByRole('option', { name: 'S&P 500' }));
     expect(await screen.findByText('Ahead of the S&P 500')).toBeInTheDocument();
-    expect(screen.getByText('Vanguard S&P 500 (VUAG)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About these figures' }));
+    expect(screen.getByText(/Vanguard S&P 500 \(VUAG\)/)).toBeInTheDocument();
     expect(api.state.benchmark).toBe('sp500');
   });
 
   it('keeps to the chosen period', async () => {
     start(115_000);
     const user = open();
-    expect(await screen.findByText(/nothing before that day is/)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'About these figures' }));
+    expect(screen.getByText(/nothing before that day is/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     await user.click(screen.getByRole('radio', { name: '1 month' }));
+    await user.click(screen.getByRole('button', { name: 'About these figures' }));
     await vi.waitFor(() =>
       expect(screen.queryByText(/nothing before that day is/)).not.toBeInTheDocument(),
     );

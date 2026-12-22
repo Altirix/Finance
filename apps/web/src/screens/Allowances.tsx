@@ -11,7 +11,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
-import { Card, Row, Rows, SelectRow } from '../components/Card';
+import { Card, PlainRows, Row, Rows, SelectRow } from '../components/Card';
 import { shownYearPath, useShownYear } from '../app/shown-year';
 import { Beside } from '../components/Beside';
 import { today } from '../components/dates';
@@ -21,10 +21,11 @@ import { Meter } from '../components/Meter';
 import { amountToInputText } from '../components/money';
 import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
+import { Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
-import { pounds, TaxBandRow, TaxText } from '../components/TaxParts';
-import { TaxYearCard } from '../components/TaxYearCard';
+import { pounds, TaxBandPicker, TaxText } from '../components/TaxParts';
+import { TaxYearPicker } from '../components/TaxYearPicker';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { plural } from '../components/words';
@@ -72,11 +73,14 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
   const leftLabel = running ? 'Left to pay in' : 'Not used';
   return (
     <div className="stack">
+      <Pickers>
+        <TaxYearPicker year={year} years={years} onChange={onYear} />
+        <TaxBandPicker key={year} year={year} band={answer.interest.band} />
+      </Pickers>
       <Beside>
-        <TaxYearCard year={year} years={years} onChange={onYear}>
-          <TaxBandRow key={year} year={year} band={answer.interest.band} />
+        <PlainRows>
           <Row to={shownYearPath('/allowances/return', year)} label="Tax return figures" />
-        </TaxYearCard>
+        </PlainRows>
       </Beside>
       {summary.limitsKnown ? null : (
         <Notice tone="warning">

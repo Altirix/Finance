@@ -212,7 +212,7 @@ describe('gains', () => {
     expect(screen.getByRole('link', { name: /Example Fund/ })).toHaveTextContent('20.00');
     expect(screen.getByText('Other dividends')).toBeVisible();
 
-    await user.click(screen.getByRole('combobox', { name: 'Year' }));
+    await user.click(screen.getByRole('combobox', { name: 'Tax year' }));
     await user.click(screen.getByRole('option', { name: taxYearName(now - 1) }));
     expect(screen.queryByRole('region', { name: 'In ISAs and pensions' })).toBeNull();
     expect(screen.getByRole('link', { name: /Example Fund/ })).toHaveTextContent('Not known');

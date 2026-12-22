@@ -2,6 +2,7 @@ import { summarizeFees, type AccountCost, type FeesAnswer, type FundCost } from 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { feesQuery } from '../api/queries';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, Row, Rows } from '../components/Card';
@@ -114,11 +115,13 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
           </Card>
         </Beside>
       )}
-      <p className="text-meta">
-        An estimate at today&apos;s values. Funds take their charge inside the fund, so you never
-        see a payment. This leaves out bank accounts and cash ISAs, currency conversion, and what
-        funds pay to buy and sell. Your forecast takes these fees off its growth.
-      </p>
+      <About>
+        <p>
+          An estimate at today&apos;s values. Funds take their charge inside the fund, so you never
+          see a payment. This leaves out bank accounts and cash ISAs, currency conversion, and what
+          funds pay to buy and sell. Your forecast takes these fees off its growth.
+        </p>
+      </About>
     </div>
   );
 }

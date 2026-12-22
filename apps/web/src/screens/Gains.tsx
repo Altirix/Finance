@@ -9,6 +9,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { gainsQuery } from '../api/queries';
+import { About } from '../components/About';
 import { Beside } from '../components/Beside';
 import { Card, List, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
@@ -16,8 +17,9 @@ import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
+import { Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
-import { TaxYearCard } from '../components/TaxYearCard';
+import { TaxYearPicker } from '../components/TaxYearPicker';
 import { GainSplit, GainValue, unknownText } from './GainParts';
 
 /** Realised gains, unrealised gains and dividends, in total and for each tax year. */
@@ -51,10 +53,12 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
   const other = sumYears(inYear(otherDividends)).dividends;
   return (
     <div className="stack">
+      <Pickers>
+        <TaxYearPicker year={year} years={years} onChange={setYear} />
+      </Pickers>
       <Beside>
         <AllGains holdings={holdings} otherDividends={otherDividends} />
       </Beside>
-      <TaxYearCard year={year} years={years} sub="6 April to 5 April" onChange={setYear} />
       <YearSide
         id="taxable-gains"
         title="Outside ISAs and pensions"
@@ -105,10 +109,13 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
           </Rows>
         </List>
       )}
-      <p className="empty-line">
-        Outside ISAs and pensions, sales are matched with purchases by HMRC’s rules, over all those
-        accounts together. Accounts in another currency are left out.
-      </p>
+      <About>
+        <p>A tax year runs from 6 April to 5 April.</p>
+        <p>
+          Outside ISAs and pensions, sales are matched with purchases by HMRC’s rules, over all
+          those accounts together. Accounts in another currency are left out.
+        </p>
+      </About>
     </div>
   );
 }

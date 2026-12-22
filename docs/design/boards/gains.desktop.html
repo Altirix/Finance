@@ -71,29 +71,21 @@
             <div class="app-desk__main">
               <section aria-labelledby="screen-title">
                 <div class="stack">
-                  <section class="card-section" aria-labelledby="tax-year">
-                    <h2 id="tax-year" class="text-meta text-caps section-label">Tax year</h2>
-                    <div class="split-card">
-                      <ul class="split-card__rows">
-                        <li class="split-line pick-row">
-                          <span class="split-line__who"
-                            ><span class="split-line__name"><label for="year">Year</label></span
-                            ><span class="split-line__sub">6 April to 5 April</span></span
-                          ><span class="pick-row__value" aria-hidden="true">2026-27 ▾</span
-                          ><button
-                            id="year"
-                            type="button"
-                            role="combobox"
-                            class="pick-row__input"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                          >
-                            2026-27
-                          </button>
-                        </li>
-                      </ul>
+                  <div class="pickers">
+                    <div class="picker">
+                      <button
+                        id="year"
+                        type="button"
+                        role="combobox"
+                        class="picker__button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Tax year"
+                      >
+                        2026-27 <span aria-hidden="true">▾</span>
+                      </button>
                     </div>
-                  </section>
+                  </div>
                   <section class="card-section" aria-labelledby="taxable-gains">
                     <h2 id="taxable-gains" class="text-meta text-caps section-label">
                       Outside ISAs and pensions
@@ -255,10 +247,31 @@
                       </ul>
                     </div>
                   </section>
-                  <p class="empty-line">
-                    Outside ISAs and pensions, sales are matched with purchases by HMRC’s rules,
-                    over all those accounts together. Accounts in another currency are left out.
-                  </p>
+                  <div class="plain-list">
+                    <ul class="split-card__rows">
+                      <li>
+                        <button type="button" class="split-line link-row">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">About these figures</span></span
+                          ><svg
+                            class="icon split-line__arrow"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path>
+                          </svg>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </section>
             </div>

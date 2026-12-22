@@ -39,6 +39,21 @@
         <main id="main" class="app-main app-column" tabindex="-1">
           <section aria-labelledby="screen-title">
             <div class="stack">
+              <div class="pickers">
+                <div class="picker">
+                  <button
+                    id="benchmark"
+                    type="button"
+                    role="combobox"
+                    class="picker__button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-label="Index"
+                  >
+                    FTSE All-World <span aria-hidden="true">▾</span>
+                  </button>
+                </div>
+              </div>
               <div class="amount-hero-text" data-tone="loss">
                 <p class="amount-hero__label">Behind the FTSE All-World</p>
                 <p class="amount-hero__amount"><span class="amount-hero__sign">£ </span>2,979.26</p>
@@ -53,7 +68,7 @@
                     class="segments__input"
                     aria-label="1 month"
                     type="radio"
-                    name="_r_0_"
+                    name="_r_1_"
                     value="on"
                   /><span>1M</span></label
                 ><label class="segments__option"
@@ -61,7 +76,7 @@
                     class="segments__input"
                     aria-label="3 months"
                     type="radio"
-                    name="_r_0_"
+                    name="_r_1_"
                     value="on"
                   /><span>3M</span></label
                 ><label class="segments__option"
@@ -69,7 +84,7 @@
                     class="segments__input"
                     aria-label="1 year"
                     type="radio"
-                    name="_r_0_"
+                    name="_r_1_"
                     value="on"
                   /><span>1Y</span></label
                 ><label class="segments__option"
@@ -78,7 +93,7 @@
                     aria-label="All time"
                     type="radio"
                     checked=""
-                    name="_r_0_"
+                    name="_r_1_"
                     value="on"
                   /><span>All</span></label
                 >
@@ -151,8 +166,8 @@
                   </div>
                   <details class="history-chart__more">
                     <summary>Show as a table</summary>
-                    <table aria-labelledby="_r_1_">
-                      <caption id="_r_1_">
+                    <table aria-labelledby="_r_2_">
+                      <caption id="_r_2_">
                         Your investments and the index, the last value of each month
                       </caption>
                       <thead>
@@ -233,31 +248,6 @@
                   </details>
                 </figure>
               </div>
-              <section class="card-section" aria-labelledby="benchmark-choice">
-                <h2 id="benchmark-choice" class="text-meta text-caps section-label">
-                  Compare with
-                </h2>
-                <div class="split-card">
-                  <ul class="split-card__rows">
-                    <li class="split-line pick-row">
-                      <span class="split-line__who"
-                        ><span class="split-line__name"><label for="benchmark">Index</label></span
-                        ><span class="split-line__sub">Vanguard FTSE All-World (VWRP)</span></span
-                      ><span class="pick-row__value" aria-hidden="true">FTSE All-World ▾</span
-                      ><button
-                        id="benchmark"
-                        type="button"
-                        role="combobox"
-                        class="pick-row__input"
-                        aria-haspopup="listbox"
-                        aria-expanded="false"
-                      >
-                        FTSE All-World
-                      </button>
-                    </li>
-                  </ul>
-                </div>
-              </section>
               <section class="card-section" aria-labelledby="benchmark-figures">
                 <h2 id="benchmark-figures" class="text-meta text-caps section-label">
                   Side by side
@@ -449,14 +439,31 @@
                   </ul>
                 </div>
               </section>
-              <p class="empty-line">
-                Prices of the index are known from 15 Dec 2025, so nothing before that day is
-                compared.
-              </p>
-              <p class="empty-line">
-                No payments are recorded for Coins, so money paid in there counts as doing better
-                than the index.
-              </p>
+              <div class="plain-list">
+                <ul class="split-card__rows">
+                  <li>
+                    <button type="button" class="split-line link-row">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">About these figures</span></span
+                      ><svg
+                        class="icon split-line__arrow"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="m9 6 6 6-6 6"></path>
+                      </svg>
+                    </button>
+                  </li>
+                </ul>
+              </div>
             </div>
           </section>
         </main>

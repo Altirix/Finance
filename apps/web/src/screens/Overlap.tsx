@@ -9,6 +9,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { api, problemText } from '../api/client';
 import { overlapChanged, overlapQuery } from '../api/queries';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, Row, Rows, SelectRow } from '../components/Card';
@@ -165,10 +166,12 @@ function Sources({ parts }: { parts: readonly Part[] }) {
       <Notice tone="error" role="alert">
         {change.problem}
       </Notice>
-      <p className="empty-line">
-        The lists come from iShares and Vanguard, once a week. For another manager&rsquo;s fund or a
-        pension, choose the one most like it.
-      </p>
+      <About>
+        <p>
+          The lists come from iShares and Vanguard, once a week. For another manager&rsquo;s fund or
+          a pension, choose the one most like it.
+        </p>
+      </About>
     </>
   );
 }
