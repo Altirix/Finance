@@ -840,6 +840,7 @@ export const ForecastInput = z
     swing: PercentTo(MAX_FORECAST_SWING),
     countSavings: z.boolean(),
     countCrypto: z.boolean(),
+    scottishTax: z.boolean(),
   })
   .refine((plan) => plan.stopAge < plan.untilAge, { path: ['untilAge'] });
 export type ForecastInput = z.infer<typeof ForecastInput>;

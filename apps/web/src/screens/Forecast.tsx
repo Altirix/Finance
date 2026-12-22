@@ -4,6 +4,7 @@ import {
   ageInMonths,
   forecast,
   HOME_CURRENCY,
+  pensionTaxOf,
   potOf,
   potsOf,
   type Account,
@@ -114,6 +115,7 @@ function ForecastView({ accounts, plan, onEdit }: ForecastViewProps) {
               value={formatAmount(plan.spending, HOME_CURRENCY)}
               onClick={onEdit}
             />
+            {pots.pension + plan.pensionMonthly > 0 ? <TaxRows plan={plan} /> : null}
           </Rows>
         </Card>
         {futures === null ? null : <Safer futures={futures} plan={plan} working={working} />}
@@ -124,13 +126,33 @@ function ForecastView({ accounts, plan, onEdit }: ForecastViewProps) {
       <p className="text-meta">
         An estimate, not advice. All amounts are in today&apos;s money. Investments grow{' '}
         {Number(plan.growth)}% a year above inflation in a usual future, with a swing of{' '}
-        {Number(plan.swing)}% in a year; cash only keeps up with prices. Spending includes the tax
-        on it. In the chart, the usual band holds the middle 4 in 10 futures, the poor band the 2 in
-        10 below them and the good band the 2 in 10 above; the best and the worst 1 in 10 are not
-        drawn.
+        {Number(plan.swing)}% in a year; cash only keeps up with prices. Spending is after tax:
+        Income Tax on your pensions and State Pension is worked out, tax on other savings and
+        investments is not. In the chart, the usual band holds the middle 4 in 10 futures, the poor
+        band the 2 in 10 below them and the good band the 2 in 10 above; the best and the worst 1 in
+        10 are not drawn.
         {leftOut.length > 0 && ` Left out: ${listNames(leftOut)}.`}
       </p>
     </div>
+  );
+}
+
+/** What the tax comes to in a year that pensions pay for. Other money goes first, untaxed. */
+function TaxRows({ plan }: { plan: ForecastInput }) {
+  const { before, after } = pensionTaxOf(plan, today());
+  return (
+    <>
+      {before === null ? null : (
+        <Row label="Tax when pensions pay" sub="A year, once your other money is spent">
+          <Figure>{rough(before)}</Figure>
+        </Row>
+      )}
+      {after === null ? null : (
+        <Row label="Tax with the State Pension" sub={`A year, from age ${plan.statePensionAge}`}>
+          <Figure>{rough(after)}</Figure>
+        </Row>
+      )}
+    </>
   );
 }
 
@@ -187,7 +209,7 @@ function Safer(props: { futures: Futures; plan: ForecastInput; working: boolean 
       <Rows>
         <Row
           label="Spend up to"
-          sub={working ? `A year, stopping work at ${plan.stopAge}` : 'A year'}
+          sub={working ? `A year after tax, stopping work at ${plan.stopAge}` : 'A year after tax'}
         >
           <Figure>{rough(mostSpending)}</Figure>
         </Row>

@@ -1,0 +1,1 @@
+ALTER TABLE "forecast_plan" ADD COLUMN "scottish_tax" boolean DEFAULT false NOT NULL;
