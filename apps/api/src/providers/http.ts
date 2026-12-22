@@ -7,6 +7,8 @@ export interface Answer {
   status: number;
   /** The JSON of the answer, or null when it is something else. */
   body: unknown;
+  /** The answer as it came, for a provider that does not speak JSON. */
+  text: string;
 }
 
 interface Request {
@@ -60,9 +62,9 @@ export async function sendForText(
 export async function send(...request: Parameters<typeof sendForText>): Promise<Answer> {
   const { status, text } = await sendForText(...request);
   try {
-    return { status, body: JSON.parse(text) as unknown };
+    return { status, body: JSON.parse(text) as unknown, text };
   } catch {
-    return { status, body: null };
+    return { status, body: null, text };
   }
 }
 
