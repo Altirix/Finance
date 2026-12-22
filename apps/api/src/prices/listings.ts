@@ -9,6 +9,7 @@ import type { Database } from '../db/client';
 import {
   accounts,
   cashFlows,
+  fundCharges,
   holdings,
   holdingValues,
   instrumentAliases,
@@ -139,6 +140,17 @@ export async function joinInstruments(
     const move = { instrumentId: stays.id };
     await tx.update(orders).set(move).where(eq(orders.instrumentId, gone.id));
     await tx.update(cashFlows).set(move).where(eq(cashFlows.instrumentId, gone.id));
+    const [charge] = await tx
+      .select({ charge: fundCharges.charge })
+      .from(fundCharges)
+      .where(eq(fundCharges.instrumentId, gone.id));
+    if (charge !== undefined) {
+      await tx.delete(fundCharges).where(eq(fundCharges.instrumentId, gone.id));
+      await tx
+        .insert(fundCharges)
+        .values({ ...move, ...charge })
+        .onConflictDoNothing();
+    }
     // Worked out again from the orders by `revalue`.
     await tx.delete(holdings).where(eq(holdings.instrumentId, gone.id));
     await tx.delete(holdingValues).where(eq(holdingValues.instrumentId, gone.id));

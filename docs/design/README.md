@@ -56,6 +56,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/overview-empty.desktop.dark.board.webp" width="420" alt="Overview, no accounts yet, desktop, dark: board"></td><td><img src="pictures/overview-empty.desktop.dark.app.webp" width="420" alt="Overview, no accounts yet, desktop, dark: app"></td></tr>
 </table>
 
+## Overview, with reminders
+
+`/overview`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/overview-reminders.phone.light.board.webp" width="240" alt="Overview, with reminders, phone, light: board"></td><td><img src="pictures/overview-reminders.phone.light.app.webp" width="240" alt="Overview, with reminders, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/overview-reminders.phone.dark.board.webp" width="240" alt="Overview, with reminders, phone, dark: board"></td><td><img src="pictures/overview-reminders.phone.dark.app.webp" width="240" alt="Overview, with reminders, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/overview-reminders.desktop.light.board.webp" width="420" alt="Overview, with reminders, desktop, light: board"></td><td><img src="pictures/overview-reminders.desktop.light.app.webp" width="420" alt="Overview, with reminders, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/overview-reminders.desktop.dark.board.webp" width="420" alt="Overview, with reminders, desktop, dark: board"></td><td><img src="pictures/overview-reminders.desktop.dark.app.webp" width="420" alt="Overview, with reminders, desktop, dark: app"></td></tr>
+</table>
+
 ## Update values
 
 `/overview/values/new`
@@ -358,6 +374,38 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
 <tr><th>light</th><td><img src="pictures/forecast-plan.desktop.light.board.webp" width="420" alt="Forecast, making a plan, desktop, light: board"></td><td><img src="pictures/forecast-plan.desktop.light.app.webp" width="420" alt="Forecast, making a plan, desktop, light: app"></td></tr>
 <tr><th>dark</th><td><img src="pictures/forecast-plan.desktop.dark.board.webp" width="420" alt="Forecast, making a plan, desktop, dark: board"></td><td><img src="pictures/forecast-plan.desktop.dark.app.webp" width="420" alt="Forecast, making a plan, desktop, dark: app"></td></tr>
+</table>
+
+## Fees
+
+`/overview/fees`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/fees.phone.light.board.webp" width="240" alt="Fees, phone, light: board"></td><td><img src="pictures/fees.phone.light.app.webp" width="240" alt="Fees, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/fees.phone.dark.board.webp" width="240" alt="Fees, phone, dark: board"></td><td><img src="pictures/fees.phone.dark.app.webp" width="240" alt="Fees, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/fees.desktop.light.board.webp" width="420" alt="Fees, desktop, light: board"></td><td><img src="pictures/fees.desktop.light.app.webp" width="420" alt="Fees, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/fees.desktop.dark.board.webp" width="420" alt="Fees, desktop, dark: board"></td><td><img src="pictures/fees.desktop.dark.app.webp" width="420" alt="Fees, desktop, dark: app"></td></tr>
+</table>
+
+## Yearly fee of an account
+
+`/overview/fees`, after pressing "Lifetime ISA 0.25% a year, the published fee £ 12.80"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/fees-account.phone.light.board.webp" width="240" alt="Yearly fee of an account, phone, light: board"></td><td><img src="pictures/fees-account.phone.light.app.webp" width="240" alt="Yearly fee of an account, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/fees-account.phone.dark.board.webp" width="240" alt="Yearly fee of an account, phone, dark: board"></td><td><img src="pictures/fees-account.phone.dark.app.webp" width="240" alt="Yearly fee of an account, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/fees-account.desktop.light.board.webp" width="420" alt="Yearly fee of an account, desktop, light: board"></td><td><img src="pictures/fees-account.desktop.light.app.webp" width="420" alt="Yearly fee of an account, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/fees-account.desktop.dark.board.webp" width="420" alt="Yearly fee of an account, desktop, dark: board"></td><td><img src="pictures/fees-account.desktop.dark.app.webp" width="420" alt="Yearly fee of an account, desktop, dark: app"></td></tr>
 </table>
 
 ## Allowances

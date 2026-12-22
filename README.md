@@ -4,6 +4,8 @@ A private app for one person that shows how investments have grown over time, ac
 
 You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Interactive Brokers, eToro, Alpaca, tastytrade, Kraken, Binance, Coinbase, Bitpanda and 13 more crypto exchanges are read for you every day with a view-only key, and so are Bitcoin and Ethereum wallets by their public address. Files from AJ Bell, InvestEngine and Freetrade fill in orders, payments and holdings, and a price service values those each day. Your home, car, mortgage, loans and credit cards can be added as accounts too: the total is then your net worth, with a chart of it over time. Everything can be exported as CSV files, under More.
 
+The Fees page says what platforms, pensions and funds cost you in a year.
+
 The Forecast page says how likely it is that your money lasts after you stop work.
 
 AJ Bell, Hargreaves Lansdown, Vanguard UK, Robinhood and [many other brokers](https://snaptrade.com/brokerage-integrations) can be read every day too, through [SnapTrade](https://snaptrade.com).
@@ -156,8 +158,10 @@ The first command is needed once.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
 - [docs/forecast.md](docs/forecast.md): how the retirement forecast works, and what it leaves out.
+- [docs/fees.md](docs/fees.md): how the yearly cost is worked out, and where the published platform fees come from.
 - [docs/regular-savers.md](docs/regular-savers.md): how the plan for regular savers is worked out, with an example.
 - [docs/spending.md](docs/spending.md): how payments get a category, and how bills and the balance after them are worked out.
+- [docs/reminders.md](docs/reminders.md): what Overview reminds you of, and when.
 - [docs/hosting.md](docs/hosting.md): the web server, backups and restoring one.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 

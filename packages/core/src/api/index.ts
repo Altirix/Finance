@@ -793,6 +793,36 @@ export const BillsAnswer = z.object({
   found: z.array(BillInput),
 });
 export type BillsAnswer = z.infer<typeof BillsAnswer>;
+
+const OfConnection = { connectionId: z.uuid(), name: z.string() };
+const LeftUntil = { left: MinorAmount, date: IsoDay };
+
+/** What to do something about soon, the most urgent first (reminders.ts). */
+export const ReminderList = z.object({
+  reminders: z.array(
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('connection_stopped'), ...OfConnection }),
+      z.object({ kind: z.literal('sign_in_ending'), ...OfConnection, date: IsoDay }),
+      z.object({
+        kind: z.literal('bill_short'),
+        accountId: z.uuid(),
+        account: z.string(),
+        bill: z.string(),
+        short: MinorAmount,
+        currency: Currency,
+        date: IsoDay,
+      }),
+      z.object({
+        kind: z.literal('saver_ending'),
+        saverId: z.uuid(),
+        name: z.string(),
+        date: IsoDay,
+      }),
+      z.object({ kind: z.enum(['isa_left', 'lifetime_isa_left']), ...LeftUntil }),
+    ]),
+  ),
+});
+export type ReminderList = z.infer<typeof ReminderList>;
 /** Someone under 18 has no pension of their own to plan, and nobody passes the last age. */
 const Age = z.int().min(18).max(110);
 /** Above this the futures say nothing: no mix of investments grows or swings that much. */
@@ -816,6 +846,7 @@ export const ForecastInput = z
     swing: PercentTo(MAX_FORECAST_SWING),
     countSavings: z.boolean(),
     countCrypto: z.boolean(),
+    scottishTax: z.boolean(),
   })
   .refine((plan) => plan.stopAge < plan.untilAge, { path: ['untilAge'] });
 export type ForecastInput = z.infer<typeof ForecastInput>;
@@ -823,6 +854,36 @@ export type ForecastInput = z.infer<typeof ForecastInput>;
 /** Null: not given yet. */
 export const ForecastAnswer = z.object({ plan: ForecastInput.nullable() });
 export type ForecastAnswer = z.infer<typeof ForecastAnswer>;
+
+/** A yearly charge in percent. Funds give it with up to three places, such as 0.055. */
+const ChargeRate = z.string().regex(/^\d{1,2}(\.\d{1,3})?$/, 'Use a percentage such as 0.22');
+
+/** Null: back to the fee the platform publishes, if this app knows it (fees.ts). */
+export const AccountFeeChange = z.strictObject({
+  fee: z.strictObject({ rate: ChargeRate, most: PoundsIn.nullable(), fixed: PoundsIn }).nullable(),
+});
+export type AccountFeeChange = z.infer<typeof AccountFeeChange>;
+
+/** Null: not known. */
+export const FundChargeChange = z.strictObject({ charge: ChargeRate.nullable() });
+export type FundChargeChange = z.infer<typeof FundChargeChange>;
+
+/** What the yearly cost is worked out from (fees.ts explains each). */
+export const FeesAnswer = z.object({
+  accounts: z.array(
+    Account.extend({
+      holdings: z.array(
+        Holding.pick({ instrumentId: true, name: true, kind: true, value: true }).extend({
+          charge: z.string().nullable(),
+        }),
+      ),
+      fee: AccountFeeChange.shape.fee,
+      charged: MinorAmount,
+      dealing: MinorAmount,
+    }),
+  ),
+});
+export type FeesAnswer = z.infer<typeof FeesAnswer>;
 
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,

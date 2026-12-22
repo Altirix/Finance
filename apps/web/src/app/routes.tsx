@@ -9,6 +9,7 @@ import { ConnectionPage } from '../screens/ConnectionPage';
 import { Connections } from '../screens/Connections';
 import { ConnectionReturn } from '../screens/ConnectionReturn';
 import { Allowances } from '../screens/Allowances';
+import { Fees } from '../screens/Fees';
 import { Forecast } from '../screens/Forecast';
 import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
           { path: '/', element: <Navigate to="/overview" replace /> },
           { path: '/overview', element: <Overview /> },
           { path: '/overview/forecast', element: <Forecast /> },
+          { path: '/overview/fees', element: <Fees /> },
           { path: '/overview/values/new', element: <ValuesForm /> },
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },

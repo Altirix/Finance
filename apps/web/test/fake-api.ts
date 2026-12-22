@@ -1,5 +1,6 @@
 import {
   AccountChange,
+  AccountFeeChange,
   accountHistory,
   BenchmarkChange,
   BillInput,
@@ -31,6 +32,7 @@ import {
   summarizeInterest,
   EarlierLossesChange,
   ForecastInput,
+  FundChargeChange,
   SaverInput,
   SaverMoneyInput,
   TaxBandChange,
@@ -59,6 +61,7 @@ import {
   type InstrumentDetail,
   type PaidHistory,
   type Payment,
+  type Reminder,
   type IncomeFlow,
   type SalesOfHolding,
   type SaversAnswer,
@@ -186,7 +189,12 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     bankPayments: [] as BankPayment[],
     rules: [] as CategoryRuleList['rules'],
     bills: [] as Bill[],
+    reminders: [] as Reminder[],
     forecast: null as ForecastInput | null,
+    accountFees: new Map<string, AccountFeeChange['fee']>(),
+    fundCharges: new Map<string, string | null>(),
+    /** What each account paid in fees in the last 12 months. */
+    feesPaid: new Map<string, { charged: number; dealing: number }>(),
     /** Accounts in another currency that sold something. */
     otherSellers: 0,
   };
@@ -488,6 +496,24 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     return route.startsWith('POST ') ? Response.json({ id }, { status: 201 }) : done();
   }
 
+  function answerFees(route: string, body: unknown): Response {
+    const [, kind, id = ''] = /^PUT \/fees\/(\w+)\/(.+)$/.exec(route) ?? [];
+    if (kind === 'accounts') state.accountFees.set(id, AccountFeeChange.parse(body).fee);
+    if (kind === 'funds') state.fundCharges.set(id, FundChargeChange.parse(body).charge);
+    if (kind !== undefined) return done();
+    return Response.json({
+      accounts: [...state.accounts.values()].map((stored) => ({
+        ...detail(stored).account,
+        holdings: stored.holdings.map((h) => ({
+          ...h,
+          charge: state.fundCharges.get(h.instrumentId) ?? null,
+        })),
+        fee: state.accountFees.get(stored.account.id) ?? null,
+        ...(state.feesPaid.get(stored.account.id) ?? { charged: 0, dealing: 0 }),
+      })),
+    });
+  }
+
   function answer(method: string, path: string, body: unknown): Response {
     const url = new URL(path, 'https://finance.example.org');
     const route = `${method} ${url.pathname.replace(/^\/v1/, '')}`;
@@ -536,11 +562,13 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       return account === undefined ? problem(404, 'not_found') : Response.json(account.prices);
     }
     if (route.includes(' /connections')) return answerConnections(route, body);
+    if (route === 'GET /reminders') return Response.json({ reminders: state.reminders });
     if (route === 'GET /forecast') return Response.json({ plan: state.forecast });
     if (route === 'PUT /forecast') {
       state.forecast = ForecastInput.parse(body);
       return done();
     }
+    if (route.includes(' /fees')) return answerFees(route, body);
     if (route.includes(' /savers')) return answerSavers(route, body);
     if (route.includes(' /spending')) return answerSpending(method, route, body);
     if (route.includes(' /bills')) return answerBills(method, route, body);

@@ -16,7 +16,7 @@ import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, NavRow, PlainRows, RowGroup } from '../components/Card';
-import { ChartIcon, GaugeIcon, HourglassIcon } from '../components/icons';
+import { ChartIcon, GaugeIcon, HourglassIcon, PercentIcon } from '../components/icons';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
@@ -27,6 +27,7 @@ import { accountShares, groupParts, totalOf } from './account-groups';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
+import { Reminders } from './Reminders';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
 /** Everything at a glance: the total, its split, how it grew and what can still be paid in. */
@@ -108,6 +109,7 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
         <Money text={pounds(totalOf(accounts))} />
       </AmountHero>
       <RefreshProblems refresh={refresh} />
+      <Reminders />
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} owes={more} />}</Beside>
       {chart}
       <Beside>
@@ -131,6 +133,14 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
               Icon={HourglassIcon}
               label="Forecast"
               sub="How long your money could last"
+            />
+          </li>
+          <li>
+            <NavRow
+              to="/overview/fees"
+              Icon={PercentIcon}
+              label="Fees"
+              sub="What your investments cost a year"
             />
           </li>
         </PlainRows>

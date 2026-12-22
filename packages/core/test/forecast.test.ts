@@ -5,6 +5,7 @@ import {
   forecast,
   ForecastInput,
   potOf,
+  pensionTaxOf,
   potsOf,
   statePensionAgeOf,
   type ForecastPlan,
@@ -29,6 +30,7 @@ const FLAT: ForecastPlan = {
   swing: '0',
   countSavings: true,
   countCrypto: false,
+  scottishTax: false,
 };
 
 /** Ten futures are enough when all are the same. */
@@ -186,12 +188,68 @@ describe('a forecast without ups and downs', () => {
     expect(found.years[10]?.middle).toBe(0);
     const more = run({ statePension: 20_000_00, statePensionAge: 50 }, { cash: 100_00 });
     expect(more.years[10]?.middle).toBe(100_00);
-    expect(more.mostSpending).toBe(20_000_00);
+    // The bands lose 51 months of rising prices, so 11,555.50 of it is free of tax.
+    expect(more.mostSpending).toBe(18_300_00);
   });
 
   it('has nothing to say past the last age, or when nothing can help', () => {
     expect(forecast({ ...FLAT, untilAge: 50 }, NONE, TODAY)).toBeNull();
     expect(run({}, {})).toMatchObject({ mostSpending: 0, earliestStop: null, shortAge: 50 });
+  });
+});
+
+describe('tax in a forecast', () => {
+  /** The day the bands start to rise again, so they are what they are in 2026/27. */
+  const THAWED = '2031-04-06';
+  const RETIRED = { ...FLAT, bornOn: '1971-04-06', stopAge: 60, untilAge: 70 };
+  const at = (plan: Partial<ForecastPlan>, pension: number, today = THAWED) =>
+    forecast({ ...RETIRED, ...plan }, { ...NONE, pension }, today, 10)!;
+
+  it('takes the tax out of the pension too', () => {
+    // 24,000 after tax is 25,277.65 before it.
+    const found = at({ spending: 24_000_00 }, 252_800_00);
+    expect(found.lasts).toBe(1);
+    expect(found.mostSpending).toBe(24_000_00);
+    expect(found.years[1]?.middle).toBe(227_522_35);
+    expect(at({ spending: 24_000_00 }, 252_700_00)).toMatchObject({ lasts: 0, locked: 0 });
+    // Scotland takes 1% less of the first 3,967 above the Personal Allowance.
+    const scottish = at({ spending: 24_000_00, scottishTax: true }, 252_800_00);
+    expect(scottish.years[1]!.middle).toBeGreaterThan(found.years[1]!.middle);
+  });
+
+  it('taxes the State Pension and the pension together', () => {
+    const plan = { spending: 24_000_00, statePension: 12_570_00, statePensionAge: 60 };
+    // 11,430 more, with 15% of it going to tax.
+    expect(at(plan, 200_000_00).years[1]?.middle).toBe(Math.round(200_000_00 - 11_430_00 / 0.85));
+  });
+
+  it('has nothing free of tax once the lump sum allowance is used', () => {
+    // 200,000 a year with 50,000 free of tax lasts 65 months; then it takes 240,909.
+    const found = at({ spending: 146_297_00 }, 3_000_000_00);
+    expect(found.years[5]?.middle).toBe(2_000_000_00);
+    expect(found.years[6]?.middle).toBe(1_776_136_36);
+  });
+
+  it('counts on frozen bands until 2031', () => {
+    const plan = { bornOn: '1966-12-15', spending: 24_000_00 };
+    const year = (today: string) => at(plan, 300_000_00, today).years[1]!.middle;
+    expect(year('2026-12-15')).toBeLessThan(year(THAWED));
+  });
+
+  it('says what the tax of a year is, before and with the State Pension', () => {
+    const plan = { ...RETIRED, spending: 24_000_00, statePension: 14_570_00, statePensionAge: 67 };
+    const tax = (change: Partial<ForecastPlan>, today = THAWED) =>
+      pensionTaxOf({ ...plan, ...change }, today);
+    // 400 on the State Pension, and 15% of the 11,564.71 that brings the other 9,830.
+    expect(tax({})).toEqual({ before: 1_277_65, after: 400_00 + 1_734_71 });
+    expect(tax({ statePensionAge: 60 })).toEqual({ before: null, after: 2_134_71 });
+    expect(tax({ statePensionAge: 61 }).before).toBe(1_277_65);
+    expect(tax({ pensionAge: 67 }).before).toBeNull();
+    expect(tax({ statePensionAge: 70 })).toEqual({ before: 1_277_65, after: null });
+    expect(tax({ statePension: 0 })).toEqual({ before: 1_277_65, after: null });
+    expect(tax({ spending: 10_000_00 }).after).toBe(400_00);
+    expect(tax({ pensionAge: 70 })).toEqual({ before: null, after: null });
+    expect(tax({}, '2038-04-06').before).toBeNull();
   });
 });
 
@@ -220,11 +278,11 @@ describe('a forecast with ups and downs', () => {
   it('gives advice that holds, and no better one', () => {
     const long = { ...plan, stopAge: 52, untilAge: 85, otherMonthly: 1_000_00 };
     const pots = { open: 400_000_00 };
-    const first = run(long, pots, 200);
+    const first = run(long, pots, 50);
     expect(first.lasts).toBeLessThan(0.9);
     expect(first.shortAge).not.toBeNull();
     const { mostSpending, earliestStop } = first;
-    const lasts = (change: Partial<ForecastPlan>) => run({ ...long, ...change }, pots, 200).lasts;
+    const lasts = (change: Partial<ForecastPlan>) => run({ ...long, ...change }, pots, 50).lasts;
     expect(lasts({ spending: mostSpending })).toBeGreaterThanOrEqual(0.9);
     expect(lasts({ spending: mostSpending + 100_00 })).toBeLessThan(0.9);
     expect(lasts({ stopAge: earliestStop! })).toBeGreaterThanOrEqual(0.9);

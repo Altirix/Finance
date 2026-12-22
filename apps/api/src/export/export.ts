@@ -13,6 +13,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { strToU8, zipSync } from 'fflate';
 import type { Database, Transaction } from '../db/client';
 import {
+  accountFees,
   accounts,
   bills,
   cashBalances,
@@ -20,6 +21,7 @@ import {
   connections,
   dailyValues,
   forecastPlan,
+  fundCharges,
   fxRates,
   holdings,
   holdingValues,
@@ -326,7 +328,7 @@ async function forecastFile(tx: Transaction): Promise<string> {
       'Born on',
       'Stop work at',
       'Last until',
-      'Spending a year',
+      'Spending a year after tax',
       'Into pensions a month',
       'Into other accounts a month',
       'State Pension a year',
@@ -336,6 +338,7 @@ async function forecastFile(tx: Transaction): Promise<string> {
       'Swing %',
       'Savings counted',
       'Crypto counted',
+      'Scottish tax',
       'Currency',
     ],
     rows.map((r) => [
@@ -352,8 +355,40 @@ async function forecastFile(tx: Transaction): Promise<string> {
       quantity(r.swing),
       r.countSavings ? 'yes' : 'no',
       r.countCrypto ? 'yes' : 'no',
+      r.scottishTax ? 'yes' : 'no',
       HOME_CURRENCY,
     ]),
+  );
+}
+
+async function feesFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, fee: accountFees })
+    .from(accountFees)
+    .innerJoin(accounts, eq(accounts.id, accountFees.accountId))
+    .orderBy(asc(accounts.name), asc(accounts.id));
+  return csvFile(
+    ['Account ID', 'Account', 'Fee % a year', 'At most a year', 'Fixed a year', 'Currency'],
+    rows.map(({ fee, ...r }) => [
+      r.accountId,
+      r.account,
+      quantity(fee.rate),
+      amount(fee.mostMinor, r.currency),
+      amount(fee.fixedMinor, r.currency),
+      r.currency,
+    ]),
+  );
+}
+
+async function fundChargesFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...INSTRUMENT, charge: fundCharges.charge })
+    .from(fundCharges)
+    .innerJoin(instruments, eq(instruments.id, fundCharges.instrumentId))
+    .orderBy(asc(instruments.name), asc(instruments.id));
+  return csvFile(
+    ['Name', 'Symbol', 'ISIN', 'Ongoing charge % a year'],
+    rows.map((r) => [r.name, r.symbol, r.isin, quantity(r.charge)]),
   );
 }
 
@@ -435,6 +470,8 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'spending-rules.csv': rulesFile,
   'bills.csv': billsFile,
   'forecast.csv': forecastFile,
+  'fees.csv': feesFile,
+  'fund-charges.csv': fundChargesFile,
 };
 
 /** A zip of CSV files, all read at one moment, so an update halfway through cannot split them. */

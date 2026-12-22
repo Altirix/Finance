@@ -43,6 +43,8 @@ const START = {
 };
 type Field = keyof typeof START;
 
+const TAX_PLACES = { uk: 'Outside Scotland', scotland: 'Scotland' };
+
 const textsOf = (plan: ForecastInput): typeof START => ({
   bornOn: plan.bornOn,
   stopAge: String(plan.stopAge),
@@ -96,6 +98,7 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
   const [texts, setTexts] = useState(plan === null ? START : textsOf(plan));
   const [countSavings, setSavings] = useState(plan?.countSavings ?? true);
   const [countCrypto, setCrypto] = useState(plan?.countCrypto ?? false);
+  const [scottishTax, setScottish] = useState(plan?.scottishTax ?? false);
   const history = useQuery(paidQuery).data;
   const paid = history === undefined ? null : monthlyPaid(history);
 
@@ -147,6 +150,7 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
       swing: swing.rate,
       countSavings,
       countCrypto,
+      scottishTax,
     });
     return async () => {
       await api.setForecast(input);
@@ -180,7 +184,15 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
         </Card>
         <Card id="forecast-money" title="Money, as prices are today">
           <Rows>
-            {pounds('spending', 'Spending a year', 'After you stop work, with the tax on it')}
+            {pounds('spending', 'Spending a year', 'After you stop work, after tax')}
+            <SelectRow
+              id="forecast-tax"
+              label="Income Tax"
+              value={scottishTax ? 'scotland' : 'uk'}
+              options={['uk', 'scotland']}
+              name={(place) => TAX_PLACES[place]}
+              onChange={(place) => setScottish(place === 'scotland')}
+            />
             {pounds(
               'pensionMonthly',
               'Into pensions',
@@ -201,7 +213,7 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
             <AmountRow
               {...row('growth')}
               label="Above inflation"
-              sub="A year, after fees"
+              sub="A year, before fees"
               unit="%"
             />
             <AmountRow

@@ -259,9 +259,7 @@
                 <li class="split-line details-card__row">
                   <span class="split-line__who"
                     ><label class="split-line__name" for="forecast-spending">Spending a year</label
-                    ><span class="split-line__sub"
-                      >After you stop work, with the tax on it</span
-                    ></span
+                    ><span class="split-line__sub">After you stop work, after tax</span></span
                   ><span class="details-card__field"
                     ><input
                       id="forecast-spending"
@@ -273,6 +271,23 @@
                       name="forecast-spending"
                     /><span class="details-card__unit">GBP</span></span
                   >
+                </li>
+                <li class="split-line pick-row">
+                  <span class="split-line__who"
+                    ><span class="split-line__name"
+                      ><label for="forecast-tax">Income Tax</label></span
+                    ></span
+                  ><span class="pick-row__value" aria-hidden="true">Outside Scotland ▾</span
+                  ><button
+                    id="forecast-tax"
+                    type="button"
+                    role="combobox"
+                    class="pick-row__input"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    Outside Scotland
+                  </button>
                 </li>
                 <li class="split-line details-card__row">
                   <span class="split-line__who"
@@ -372,7 +387,7 @@
                 <li class="split-line details-card__row">
                   <span class="split-line__who"
                     ><label class="split-line__name" for="forecast-growth">Above inflation</label
-                    ><span class="split-line__sub">A year, after fees</span></span
+                    ><span class="split-line__sub">A year, before fees</span></span
                   ><span class="details-card__field"
                     ><input
                       id="forecast-growth"

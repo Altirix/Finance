@@ -1,5 +1,5 @@
 {
-  "id": "14079678-d09b-4380-9f64-ece24c2a7726",
+  "id": "239d7217-fc3a-45fc-a0de-437d2648b9ad",
   "prevId": "c89896da-8605-4f11-962c-a38ad7faa376",
   "version": "7",
   "dialect": "postgresql",
@@ -103,7 +103,7 @@
       "checkConstraints": {
         "accounts_type": {
           "name": "accounts_type",
-          "value": "\"accounts\".\"type\" in ('isa_stocks', 'isa_cash', 'isa_lifetime', 'pension_workplace', 'pension_personal', 'general', 'crypto', 'savings', 'current', 'home', 'other_owned', 'mortgage', 'loan', 'student_loan', 'credit_card', 'other_debt')"
+          "value": "\"accounts\".\"type\" in ('isa_stocks', 'isa_cash', 'isa_lifetime', 'pension_workplace', 'pension_personal', 'general', 'crypto', 'savings', 'current')"
         },
         "accounts_currency": {
           "name": "accounts_currency",
@@ -754,6 +754,12 @@
         "last_problem": {
           "name": "last_problem",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_ends_at": {
+          "name": "access_ends_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

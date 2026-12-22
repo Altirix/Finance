@@ -1,4 +1,10 @@
-import { keepPreviousData, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  QueryCache,
+  QueryClient,
+  queryOptions,
+  type QueryKey,
+} from '@tanstack/react-query';
 import { api, ApiError } from './client';
 
 /** What the screens read, kept between screens and read again when it may have changed. */
@@ -19,8 +25,20 @@ export const forecastChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: forecastQuery.queryKey });
 /** Kept apart from `accounts`: nothing here is worked out from them. */
 export const saversQuery = queryOptions({ queryKey: ['savers'], queryFn: api.savers });
-export const saversChanged = (): Promise<void> =>
-  queryClient.invalidateQueries({ queryKey: saversQuery.queryKey });
+export const saversChanged = () => changed(saversQuery.queryKey);
+/** Under `accounts`: most of them follow from accounts, and signing out forgets them. */
+export const remindersQuery = queryOptions({
+  queryKey: ['accounts', 'reminders'],
+  queryFn: api.reminders,
+});
+/** Reads something again, with the reminders that follow from it. */
+async function changed(queryKey: QueryKey): Promise<void> {
+  await Promise.all(
+    [queryKey, remindersQuery.queryKey].map((key) =>
+      queryClient.invalidateQueries({ queryKey: key }),
+    ),
+  );
+}
 /** Under `accounts`, like the bills: a read of an account brings new payments and a new balance. */
 export const spendingQuery = (month: string | null) =>
   queryOptions({
@@ -35,8 +53,7 @@ export const spendingRulesQuery = queryOptions({
 export const spendingChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: ['accounts', 'spending'] });
 export const billsQuery = queryOptions({ queryKey: ['accounts', 'bills'], queryFn: api.bills });
-export const billsChanged = (): Promise<void> =>
-  queryClient.invalidateQueries({ queryKey: billsQuery.queryKey });
+export const billsChanged = () => changed(billsQuery.queryKey);
 export const paymentsQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
 /** Under `accounts` for the same reason as the allowances below. */
@@ -81,6 +98,10 @@ export const positionsQuery = queryOptions({
 export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryFn: api.gains });
 export const instrumentQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
+
+export const feesQuery = queryOptions({ queryKey: ['accounts', 'fees'], queryFn: api.fees });
+export const feesChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: feesQuery.queryKey });
 
 const READING_MS = 5000;
 const RETRIES = 2;

@@ -121,6 +121,8 @@ const Session = z.object({
     }),
   ),
   aspsp: z.object({ name: z.string() }),
+  /** What the person agreed to, which can be shorter than what was asked for. */
+  access: z.object({ valid_until: z.iso.datetime({ offset: true }) }),
 });
 
 /** What a sign-in gives is told once, so it is stored with the credentials. */
@@ -154,7 +156,13 @@ async function finish(
   );
   const { appId = '', privateKey = '' } = context.credentials;
   const bank = session.aspsp.name;
-  return { appId, privateKey, bank, accounts: JSON.stringify(accounts) };
+  return {
+    appId,
+    privateKey,
+    bank,
+    accounts: JSON.stringify(accounts),
+    validUntil: session.access.valid_until,
+  };
 }
 
 const Balances = z.object({
@@ -283,6 +291,7 @@ export const enableBanking: Connector = {
       return readAnswer(z.object({ url: z.url({ protocol: /^https$/ }) }), answer, 'sign-in');
     },
     finish,
+    endsAt: ({ validUntil = '' }) => new Date(validUntil),
   },
   steps: [
     'Make an account at enablebanking.com and open API applications. Look at enablebanking.com/open-banking-apis for your bank first.',

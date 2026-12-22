@@ -1,6 +1,16 @@
 import { accountGroupOf, holdsMoney, type AccountType } from './accounts';
 import { ALLOWANCE_CURRENCY } from './allowances';
 import { monthsBefore } from './dates';
+import {
+  BANDS_FROZEN_UNTIL,
+  incomeTax,
+  LUMP_SUM_ALLOWANCE,
+  monthlySteps,
+  pensionNeeded,
+  taxedShare,
+  taxSteps,
+  type TaxStep,
+} from './pension-tax';
 
 /*
  * How long the money could last after the person stops work, tried on many made-up futures.
@@ -24,7 +34,7 @@ export interface ForecastPlan {
   stopAge: number;
   /** The age the money has to reach. */
   untilAge: number;
-  /** A year, from the day work stops, with the tax on it. */
+  /** A year, from the day work stops, after tax. */
   spending: number;
   /** Paid in each month until then: by the person, an employer and as tax relief. */
   pensionMonthly: number;
@@ -40,6 +50,8 @@ export interface ForecastPlan {
   swing: string;
   countSavings: boolean;
   countCrypto: boolean;
+  /** Scotland has Income Tax bands of its own. */
+  scottishTax: boolean;
 }
 
 /** What there is, by when it can be used and whether it goes up and down. */
@@ -150,8 +162,11 @@ interface Course {
   pots: PotAmounts;
   pensionMonthly: number;
   otherMonthly: number;
+  /** After tax. */
   spending: number;
+  /** Before tax. */
   statePension: number;
+  taxSteps: readonly TaxStep[];
   /** The first month of each; 0 or less when it has begun. */
   stop: number;
   statePensionFrom: number;
@@ -183,6 +198,8 @@ function follow(
   const { months, stop, spending, statePension, pensionMonthly, otherMonthly } = course;
   const { statePensionFrom, lifetimeFrom, pensionFrom } = course;
   let { cash, open, lifetime, pension } = course.pots;
+  let taxFreeLeft = LUMP_SUM_ALLOWANCE;
+  const statePensionLeft = statePension - incomeTax(statePension, course.taxSteps);
   const end: RunEnd = { short: null, locked: false };
   for (let month = 0; month < months; month += 1) {
     if (see !== undefined && (month === stop || month % 12 === 0)) {
@@ -192,7 +209,8 @@ function follow(
       pension += pensionMonthly;
       open += otherMonthly;
     } else {
-      let need = Math.max(0, spending - (month < statePensionFrom ? 0 : statePension));
+      const hasState = month >= statePensionFrom;
+      let need = Math.max(0, spending - (hasState ? statePensionLeft : 0));
       let taken = Math.min(cash, need);
       cash -= taken;
       need -= taken;
@@ -202,9 +220,14 @@ function follow(
       taken = month < lifetimeFrom ? 0 : Math.min(lifetime, need);
       lifetime -= taken;
       need -= taken;
-      taken = month < pensionFrom ? 0 : Math.min(pension, need);
-      pension -= taken;
-      need -= taken;
+      if (need > 0 && month >= pensionFrom) {
+        // From here on, before tax.
+        need = pensionNeeded(need, hasState ? statePension : 0, taxFreeLeft, course.taxSteps);
+        taken = Math.min(pension, need);
+        pension -= taken;
+        need -= taken;
+        taxFreeLeft -= taken * (1 - taxedShare(taxFreeLeft));
+      }
       if (need > NOTHING && end.short === null) {
         end.short = month;
         end.locked = lifetime + pension > NOTHING;
@@ -266,6 +289,33 @@ function spreadOf(amounts: Float64Array): Spread & { usual: [number, number] } {
 const totalOf = (pots: Readonly<PotAmounts>) =>
   pots.cash + pots.open + pots.lifetime + pots.pension;
 
+const yearlySteps = (plan: ForecastPlan, today: string) =>
+  taxSteps(plan.scottishTax, ageInMonths(today, BANDS_FROZEN_UNTIL));
+
+/** The tax of one year in which pensions pay for all the spending; null when no year is like it. */
+export interface PensionTax {
+  /** Before the State Pension starts. */
+  before: number | null;
+  /** With the State Pension, and the tax on that too. */
+  after: number | null;
+}
+
+export function pensionTaxOf(plan: ForecastPlan, today: string): PensionTax {
+  const steps = yearlySteps(plan, today);
+  const taxWith = (state: number) => {
+    const stateTax = incomeTax(state, steps);
+    const need = Math.max(0, plan.spending - (state - stateTax));
+    return Math.round(stateTax + pensionNeeded(need, state, LUMP_SUM_ALLOWANCE, steps) - need);
+  };
+  const ageNow = Math.floor(ageInMonths(plan.bornOn, today) / 12);
+  const from = Math.max(plan.stopAge, plan.pensionAge, ageNow);
+  const stateFrom = plan.statePension === 0 ? plan.untilAge : plan.statePensionAge;
+  return {
+    before: from < Math.min(stateFrom, plan.untilAge) ? taxWith(0) : null,
+    after: Math.max(from, stateFrom) < plan.untilAge ? taxWith(plan.statePension) : null,
+  };
+}
+
 /** Null when the person has reached the last age of the plan already. `runs`: fewer, for a test. */
 export function forecast(
   plan: ForecastPlan,
@@ -284,6 +334,7 @@ export function forecast(
     otherMonthly: plan.otherMonthly,
     spending: plan.spending / 12,
     statePension: plan.statePension / 12,
+    taxSteps: monthlySteps(yearlySteps(plan, today)),
     stop: until(plan.stopAge),
     statePensionFrom: until(plan.statePensionAge),
     lifetimeFrom: until(LIFETIME_ISA_AGE),
