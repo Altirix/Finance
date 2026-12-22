@@ -161,6 +161,7 @@ The first command is needed once.
 - [docs/fees.md](docs/fees.md): how the yearly cost is worked out, and where the published platform fees come from.
 - [docs/regular-savers.md](docs/regular-savers.md): how the plan for regular savers is worked out, with an example.
 - [docs/spending.md](docs/spending.md): how payments get a category, and how bills and the balance after them are worked out.
+- [docs/reminders.md](docs/reminders.md): what Overview reminds you of, and when.
 - [docs/hosting.md](docs/hosting.md): the web server, backups and restoring one.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 

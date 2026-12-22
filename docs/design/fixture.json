@@ -2756,6 +2756,9 @@
     }
    ]
   },
+  "/reminders": {
+   "reminders": []
+  },
   "/forecast": {
    "plan": {
     "bornOn": "1985-05-20",
@@ -4166,9 +4169,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000054",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4176,9 +4179,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000055",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4239,9 +4242,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000061",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-01",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4259,9 +4262,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000063",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-01",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4379,16 +4382,6 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000075",
-     "kind": "contribution",
-     "date": "2024-11-10",
-     "amount": 192000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000076",
      "kind": "tax_relief",
      "date": "2024-11-10",
      "amount": 48000,
@@ -4398,10 +4391,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000077",
+     "id": "00000000-0000-4000-8000-000000000076",
      "kind": "employer_contribution",
      "date": "2024-11-10",
      "amount": 288000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000077",
+     "kind": "contribution",
+     "date": "2024-11-10",
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
