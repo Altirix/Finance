@@ -149,7 +149,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
   const shares = accountShares(accounts);
   const parts = groupParts(accounts, shares);
-  const actions = <MainActions grow>{addAccount}</MainActions>;
+  const actions = <MainActions grow={!wide}>{addAccount}</MainActions>;
   const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
@@ -163,7 +163,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
       >
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
-      {wide ? <Beside>{actions}</Beside> : null}
+      {wide ? actions : null}
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}
       {wide ? null : actions}

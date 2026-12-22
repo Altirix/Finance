@@ -35,7 +35,7 @@ const LOAD_WAIT_MS = 400;
 
 /**
  * Where the page sits on a wide window, and whether a panel is beside it (AppShell's
- * .app-desk, DeskPanel's app-desk--<look>); null on a phone.
+ * .app-desk, DeskPanel's app-desk--form); null on a phone.
  */
 export interface Frame {
   panel: boolean;

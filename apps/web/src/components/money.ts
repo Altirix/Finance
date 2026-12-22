@@ -31,6 +31,19 @@ export function cleanAmountText(raw: string): string {
   return kept.slice(0, 1) + kept.slice(1).replace(/-/g, '');
 }
 
+const MARKS: Readonly<Record<string, string>> = { '-': '−', '*': '×', '/': '÷', ':': '÷' };
+
+/**
+ * Clean text typed or pasted into an amount field that takes sums (core `readSum`): "12.50 + 3*2"
+ * gives "12.50+3×2". Of two marks in a row the last one counts, as on a calculator; a minus before
+ * the first number is its sign.
+ */
+export function cleanSumText(raw: string): string {
+  const marked = raw.replace(/[-*/:]/g, (c) => MARKS[c] ?? c).replace(/[^0-9.+−×÷]/g, '');
+  const sign = /^[+×÷]*−/.test(marked) ? '-' : '';
+  return sign + marked.replace(/^[+−×÷]+/, '').replace(/[+−×÷]+(?=[+−×÷])/g, '');
+}
+
 /** A change with its sign: "+£ 5.00", "−£ 5.00", and no sign for zero. */
 export const formatChange = (amount: number, currency: string): string =>
   `${amount > 0 ? '+' : ''}${formatAmount(amount, currency)}`;

@@ -86,7 +86,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
   const close = () => setSheet(null);
   const shown = all ? values : values.slice(0, VALUES_SHOWN);
   const actions = (
-    <MainActions grow>
+    <MainActions grow={!wide}>
       <button
         type="button"
         className="button"
@@ -107,7 +107,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           <Money text={formatAmount(account.latest.amount, account.currency)} />
         )}
       </AmountHero>
-      {wide ? <Beside>{actions}</Beside> : null}
+      {wide ? actions : null}
       <AccountGrowth account={account} />
       {wide ? null : actions}
       {holdings.length === 0 ? null : (

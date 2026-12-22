@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+  - 'tools/design'
 
 overrides:
   # drizzle-kit's old loader (dev only) asks for an esbuild with a known advisory.

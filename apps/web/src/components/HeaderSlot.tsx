@@ -74,3 +74,6 @@ export const useSideSlotState = side.useSlotState;
 export const SideSlotProvider = side.Provider;
 /** What a screen shows in the side column of a wide window. */
 export const Side = side.Fill;
+
+/** True inside a desktop panel (components/DeskPanel.tsx): Back shows × there, as it closes it. */
+export const InPanel = createContext(false);

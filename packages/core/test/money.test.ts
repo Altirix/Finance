@@ -8,6 +8,7 @@ import {
   negate,
   parseDecimalMinor,
   parseMoney,
+  readSum,
   sum,
 } from '../src/index';
 
@@ -29,5 +30,30 @@ describe('money', () => {
     expect(sum([money(5, 'GBP'), negate(money(7, 'GBP'))], 'GBP').amount).toBe(-2);
     expect(() => add(money(1, 'GBP'), money(1, 'USD'))).toThrow(MoneyError);
     expect(() => add(money(MAX_MINOR_AMOUNT, 'GBP'), money(1, 'GBP'))).toThrow(MoneyError);
+  });
+});
+
+describe('a sum typed as an amount', () => {
+  it.each([
+    ['12.50+8', '20.50'],
+    ['100−2.5×4', '90.00'],
+    ['10÷3', '3.33'],
+    ['0.01÷2', '0.01'],
+    ['12.50+', '12.50'],
+    ['5−8', '-3.00'],
+  ])('reads %s as %s', (text, total) => {
+    expect(readSum(text, 'GBP')).toBe(total);
+  });
+
+  it.each(['', '+5', '5++5', '5÷0', '1.005+1', '1e3+1', `${'9'.repeat(99)}+1`])(
+    'has no total for "%s"',
+    (text) => {
+      expect(readSum(text, 'GBP')).toBeNull();
+    },
+  );
+
+  it('keeps to the digits of the currency', () => {
+    expect(readSum('1500+0.5', 'JPY')).toBeNull();
+    expect(readSum('1500÷7', 'JPY')).toBe('214');
   });
 });

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Add account, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--sheet">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <a
+                href="/accounts"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">New account</h1>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <form novalidate="" class="stack">
+              <div class="amount-hero money-hero">
+                <div class="field">
+                  <label class="field__label" for="amount">Value</label>
+                  <div class="money-field">
+                    <span class="money-field__prefix" aria-hidden="true">£</span
+                    ><input
+                      id="amount"
+                      class="input money-field__input"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0.00"
+                      value=""
+                      name="amount"
+                    />
+                  </div>
+                </div>
+              </div>
+              <section class="card-section" aria-labelledby="details">
+                <h2 id="details" class="text-meta text-caps section-label">Details</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line pick-row">
+                      <span class="split-line__who"
+                        ><span class="split-line__name"
+                          ><label for="institution">Provider</label></span
+                        ></span
+                      ><span class="pick-row__value" aria-hidden="true">Trading 212 ▾</span
+                      ><button
+                        id="institution"
+                        type="button"
+                        role="combobox"
+                        class="pick-row__input"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        Trading 212
+                      </button>
+                    </li>
+                    <li class="split-line pick-row">
+                      <span class="split-line__who"
+                        ><span class="split-line__name"><label for="type">Type</label></span></span
+                      ><span class="pick-row__value" aria-hidden="true"
+                        >Stocks and shares ISA ▾</span
+                      ><button
+                        id="type"
+                        type="button"
+                        role="combobox"
+                        class="pick-row__input"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        Stocks and shares ISA
+                      </button>
+                    </li>
+                    <li class="split-line details-card__row">
+                      <label class="split-line__name" for="name">Name</label
+                      ><span class="details-card__field"
+                        ><input
+                          id="name"
+                          class="details-card__input"
+                          placeholder="For example: Stocks ISA"
+                          autocomplete="off"
+                          maxlength="60"
+                          value=""
+                          name="name"
+                      /></span>
+                    </li>
+                    <li class="split-line pick-row">
+                      <span class="split-line__who"
+                        ><span class="split-line__name"
+                          ><label for="currency">Currency</label></span
+                        ></span
+                      ><span class="pick-row__value" aria-hidden="true">GBP ▾</span
+                      ><button
+                        id="currency"
+                        type="button"
+                        role="combobox"
+                        class="pick-row__input"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        GBP
+                      </button>
+                    </li>
+                    <li class="split-line details-card__row">
+                      <label class="split-line__name" for="date">Value on</label
+                      ><span class="details-card__field"
+                        ><input
+                          id="date"
+                          class="details-card__input"
+                          max="2026-12-15"
+                          type="date"
+                          value="2026-12-15"
+                          name="date"
+                      /></span>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <div class="form-actions">
+                <button type="submit" class="button button--block">Add account</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

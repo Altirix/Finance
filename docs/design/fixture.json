@@ -1,0 +1,2561 @@
+{
+ "now": "2026-12-15T12:00:00Z",
+ "answers": {
+  "/session": {
+   "signedIn": true,
+   "ready": true
+  },
+  "/accounts": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Stocks ISA",
+     "institution": "trading212",
+     "type": "isa_stocks",
+     "currency": "GBP",
+     "latest": {
+      "date": "2026-12-15",
+      "amount": 1688116,
+      "source": "file"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Work pension",
+     "institution": "legalandgeneral",
+     "type": "pension_workplace",
+     "currency": "GBP",
+     "latest": {
+      "date": "2026-11-15",
+      "amount": 2345000,
+      "source": "manual"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Fund account",
+     "institution": "investengine",
+     "type": "general",
+     "currency": "GBP",
+     "latest": {
+      "date": "2026-10-16",
+      "amount": 662400,
+      "source": "file"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Coins",
+     "institution": "kraken",
+     "type": "crypto",
+     "currency": "GBP",
+     "latest": {
+      "date": "2026-12-10",
+      "amount": 189400,
+      "source": "manual"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "Everyday",
+     "institution": "other",
+     "type": "current",
+     "currency": "GBP",
+     "latest": {
+      "date": "2026-12-03",
+      "amount": 125000,
+      "source": "manual"
+     }
+    }
+   ]
+  },
+  "/growth": {
+   "growth": {
+    "summary": {
+     "from": "2025-10-21",
+     "to": "2026-12-15",
+     "start": 3615000,
+     "paidIn": 920000,
+     "bonus": 0,
+     "income": 12600,
+     "costs": 0,
+     "gain": 349916,
+     "value": 4884916,
+     "returned": 0.10627220055587117,
+     "yearly": 0.09180297731045695,
+     "hasPayments": false
+    },
+    "points": [
+     {
+      "date": "2025-10-21",
+      "value": 910000,
+      "added": 910000
+     },
+     {
+      "date": "2025-10-28",
+      "value": 923600,
+      "added": 910000
+     },
+     {
+      "date": "2025-11-04",
+      "value": 935920,
+      "added": 910000
+     },
+     {
+      "date": "2025-11-11",
+      "value": 946260,
+      "added": 910000
+     },
+     {
+      "date": "2025-11-18",
+      "value": 993520,
+      "added": 950000
+     },
+     {
+      "date": "2025-11-25",
+      "value": 997971,
+      "added": 950000
+     },
+     {
+      "date": "2025-12-02",
+      "value": 998730,
+      "added": 950000
+     },
+     {
+      "date": "2025-12-09",
+      "value": 996278,
+      "added": 950000
+     },
+     {
+      "date": "2025-12-16",
+      "value": 1031763,
+      "added": 990000
+     },
+     {
+      "date": "2025-12-23",
+      "value": 1025665,
+      "added": 990000
+     },
+     {
+      "date": "2025-12-30",
+      "value": 1019503,
+      "added": 990000
+     },
+     {
+      "date": "2026-01-06",
+      "value": 1014601,
+      "added": 990000
+     },
+     {
+      "date": "2026-01-13",
+      "value": 1051343,
+      "added": 1030000
+     },
+     {
+      "date": "2026-01-19",
+      "value": 2901343,
+      "added": 2880000
+     },
+     {
+      "date": "2026-01-20",
+      "value": 2903914,
+      "added": 2880000
+     },
+     {
+      "date": "2026-01-27",
+      "value": 2906285,
+      "added": 2880000
+     },
+     {
+      "date": "2026-02-03",
+      "value": 2911474,
+      "added": 2880000
+     },
+     {
+      "date": "2026-02-10",
+      "value": 2959151,
+      "added": 2920000
+     },
+     {
+      "date": "2026-02-17",
+      "value": 2968195,
+      "added": 2920000
+     },
+     {
+      "date": "2026-02-24",
+      "value": 2977307,
+      "added": 2920000
+     },
+     {
+      "date": "2026-03-03",
+      "value": 2985127,
+      "added": 2920000
+     },
+     {
+      "date": "2026-03-10",
+      "value": 3031111,
+      "added": 2960000
+     },
+     {
+      "date": "2026-03-17",
+      "value": 3034061,
+      "added": 2960000
+     },
+     {
+      "date": "2026-03-24",
+      "value": 3032851,
+      "added": 2960000
+     },
+     {
+      "date": "2026-03-31",
+      "value": 3028261,
+      "added": 2960000
+     },
+     {
+      "date": "2026-04-07",
+      "value": 3060361,
+      "added": 3000000
+     },
+     {
+      "date": "2026-04-14",
+      "value": 3049329,
+      "added": 3000000
+     },
+     {
+      "date": "2026-04-19",
+      "value": 3167329,
+      "added": 3096000
+     },
+     {
+      "date": "2026-04-21",
+      "value": 3158357,
+      "added": 3096000
+     },
+     {
+      "date": "2026-04-28",
+      "value": 3146009,
+      "added": 3096000
+     },
+     {
+      "date": "2026-05-05",
+      "value": 3175491,
+      "added": 3136000
+     },
+     {
+      "date": "2026-05-12",
+      "value": 3167841,
+      "added": 3136000
+     },
+     {
+      "date": "2026-05-19",
+      "value": 3803807,
+      "added": 3776000
+     },
+     {
+      "date": "2026-05-26",
+      "value": 3804071,
+      "added": 3776000
+     },
+     {
+      "date": "2026-06-02",
+      "value": 3849019,
+      "added": 3816000
+     },
+     {
+      "date": "2026-06-09",
+      "value": 3858413,
+      "added": 3816000
+     },
+     {
+      "date": "2026-06-16",
+      "value": 3870609,
+      "added": 3816000
+     },
+     {
+      "date": "2026-06-23",
+      "value": 3884999,
+      "added": 3816000
+     },
+     {
+      "date": "2026-06-30",
+      "value": 3939139,
+      "added": 3856000
+     },
+     {
+      "date": "2026-07-07",
+      "value": 3953089,
+      "added": 3856000
+     },
+     {
+      "date": "2026-07-14",
+      "value": 3964045,
+      "added": 3856000
+     },
+     {
+      "date": "2026-07-18",
+      "value": 4252545,
+      "added": 4167000
+     },
+     {
+      "date": "2026-07-21",
+      "value": 4263606,
+      "added": 4167000
+     },
+     {
+      "date": "2026-07-28",
+      "value": 4307899,
+      "added": 4207000
+     },
+     {
+      "date": "2026-08-04",
+      "value": 4308141,
+      "added": 4207000
+     },
+     {
+      "date": "2026-08-11",
+      "value": 4305428,
+      "added": 4207000
+     },
+     {
+      "date": "2026-08-18",
+      "value": 4300824,
+      "added": 4207000
+     },
+     {
+      "date": "2026-08-25",
+      "value": 4335551,
+      "added": 4247000
+     },
+     {
+      "date": "2026-09-01",
+      "value": 4331429,
+      "added": 4247000
+     },
+     {
+      "date": "2026-09-08",
+      "value": 4329034,
+      "added": 4247000
+     },
+     {
+      "date": "2026-09-15",
+      "value": 4330634,
+      "added": 4247000
+     },
+     {
+      "date": "2026-09-22",
+      "value": 4375702,
+      "added": 4287000
+     },
+     {
+      "date": "2026-09-29",
+      "value": 4384351,
+      "added": 4287000
+     },
+     {
+      "date": "2026-10-06",
+      "value": 4396816,
+      "added": 4287000
+     },
+     {
+      "date": "2026-10-13",
+      "value": 4411342,
+      "added": 4287000
+     },
+     {
+      "date": "2026-10-16",
+      "value": 4433742,
+      "added": 4287000
+     },
+     {
+      "date": "2026-10-20",
+      "value": 4492831,
+      "added": 4327000
+     },
+     {
+      "date": "2026-10-27",
+      "value": 4509068,
+      "added": 4327000
+     },
+     {
+      "date": "2026-11-03",
+      "value": 4523607,
+      "added": 4327000
+     },
+     {
+      "date": "2026-11-10",
+      "value": 4534996,
+      "added": 4327000
+     },
+     {
+      "date": "2026-11-15",
+      "value": 4838496,
+      "added": 4455000
+     },
+     {
+      "date": "2026-11-17",
+      "value": 4885640,
+      "added": 4495000
+     },
+     {
+      "date": "2026-11-24",
+      "value": 4888418,
+      "added": 4495000
+     },
+     {
+      "date": "2026-12-01",
+      "value": 4886148,
+      "added": 4495000
+     },
+     {
+      "date": "2026-12-08",
+      "value": 4880070,
+      "added": 4495000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 4854470,
+      "added": 4495000
+     },
+     {
+      "date": "2026-12-15",
+      "value": 4884916,
+      "added": 4535000
+     }
+    ]
+   },
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "summary": {
+      "from": "2025-10-21",
+      "to": "2026-12-15",
+      "start": 910000,
+      "paidIn": 600000,
+      "bonus": 0,
+      "income": 12600,
+      "costs": 0,
+      "gain": 178116,
+      "value": 1688116,
+      "returned": 0.1482258675943633,
+      "yearly": 0.12772273458391692,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "summary": {
+      "from": "2026-01-19",
+      "to": "2026-11-15",
+      "start": 1850000,
+      "paidIn": 320000,
+      "bonus": 0,
+      "income": 0,
+      "costs": 0,
+      "gain": 175000,
+      "value": 2345000,
+      "returned": 0.08342358914533476,
+      "yearly": null,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "summary": {
+      "from": "2026-05-19",
+      "to": "2026-10-16",
+      "start": 640000,
+      "paidIn": 0,
+      "bonus": 0,
+      "income": 0,
+      "costs": 0,
+      "gain": 22400,
+      "value": 662400,
+      "returned": 0.03499999999999992,
+      "yearly": null,
+      "hasPayments": false
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "summary": {
+      "from": "2026-07-18",
+      "to": "2026-12-10",
+      "start": 215000,
+      "paidIn": 0,
+      "bonus": 0,
+      "income": 0,
+      "costs": 0,
+      "gain": -25600,
+      "value": 189400,
+      "returned": -0.11906976744186049,
+      "yearly": null,
+      "hasPayments": false
+     }
+    }
+   ]
+  },
+  "/holdings": {
+   "positions": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "symbol": "EXWD",
+     "kind": "etf",
+     "quantity": "84",
+     "cost": 775015,
+     "value": 914844,
+     "accountId": "00000000-0000-4000-8000-000000000001",
+     "accountName": "Stocks ISA",
+     "currency": "GBP"
+    },
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "symbol": "EXWD",
+     "kind": "etf",
+     "quantity": "65",
+     "cost": 603500,
+     "value": 662400,
+     "accountId": "00000000-0000-4000-8000-000000000003",
+     "accountName": "Fund account",
+     "currency": "GBP"
+    },
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000007",
+     "name": "Example UK Shares ETF",
+     "symbol": "EXUK",
+     "kind": "etf",
+     "quantity": "386",
+     "cost": 488423,
+     "value": 514538,
+     "accountId": "00000000-0000-4000-8000-000000000001",
+     "accountName": "Stocks ISA",
+     "currency": "GBP"
+    }
+   ]
+  },
+  "/gains": {
+   "holdings": [
+    {
+     "unrealised": 26115,
+     "matched": false,
+     "years": [
+      {
+       "year": 2026,
+       "sheltered": true,
+       "realised": -428,
+       "proceeds": 150360,
+       "dividends": 9450,
+       "unknownSales": 0
+      },
+      {
+       "year": 2025,
+       "sheltered": true,
+       "realised": 0,
+       "proceeds": 0,
+       "dividends": 3150,
+       "unknownSales": 0
+      }
+     ],
+     "instrumentId": "00000000-0000-4000-8000-000000000007",
+     "name": "Example UK Shares ETF",
+     "held": true
+    },
+    {
+     "unrealised": 210729,
+     "matched": true,
+     "years": [
+      {
+       "year": 2026,
+       "sheltered": false,
+       "realised": 8000,
+       "proceeds": 247500,
+       "dividends": 0,
+       "unknownSales": 0
+      }
+     ],
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "held": true
+    }
+   ],
+   "otherDividends": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000001": {
+   "account": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "Stocks ISA",
+    "institution": "trading212",
+    "type": "isa_stocks",
+    "currency": "GBP",
+    "latest": {
+     "date": "2026-12-15",
+     "amount": 1688116,
+     "source": "file"
+    }
+   },
+   "values": [
+    {
+     "date": "2026-12-15",
+     "amount": 1688116,
+     "source": "file"
+    },
+    {
+     "date": "2026-12-08",
+     "amount": 1657670,
+     "source": "file"
+    },
+    {
+     "date": "2026-12-01",
+     "amount": 1663748,
+     "source": "file"
+    },
+    {
+     "date": "2026-11-24",
+     "amount": 1666018,
+     "source": "file"
+    },
+    {
+     "date": "2026-11-17",
+     "amount": 1663240,
+     "source": "file"
+    },
+    {
+     "date": "2026-11-10",
+     "amount": 1616096,
+     "source": "file"
+    },
+    {
+     "date": "2026-11-03",
+     "amount": 1604707,
+     "source": "file"
+    },
+    {
+     "date": "2026-10-27",
+     "amount": 1590168,
+     "source": "file"
+    },
+    {
+     "date": "2026-10-20",
+     "amount": 1573931,
+     "source": "file"
+    },
+    {
+     "date": "2026-10-13",
+     "amount": 1514842,
+     "source": "file"
+    },
+    {
+     "date": "2026-10-06",
+     "amount": 1500316,
+     "source": "file"
+    },
+    {
+     "date": "2026-09-29",
+     "amount": 1487851,
+     "source": "file"
+    },
+    {
+     "date": "2026-09-22",
+     "amount": 1479202,
+     "source": "file"
+    },
+    {
+     "date": "2026-09-15",
+     "amount": 1434134,
+     "source": "file"
+    },
+    {
+     "date": "2026-09-08",
+     "amount": 1432534,
+     "source": "file"
+    },
+    {
+     "date": "2026-09-01",
+     "amount": 1434929,
+     "source": "file"
+    },
+    {
+     "date": "2026-08-25",
+     "amount": 1439051,
+     "source": "file"
+    },
+    {
+     "date": "2026-08-18",
+     "amount": 1404324,
+     "source": "file"
+    },
+    {
+     "date": "2026-08-11",
+     "amount": 1408928,
+     "source": "file"
+    },
+    {
+     "date": "2026-08-04",
+     "amount": 1411641,
+     "source": "file"
+    },
+    {
+     "date": "2026-07-28",
+     "amount": 1411399,
+     "source": "file"
+    },
+    {
+     "date": "2026-07-21",
+     "amount": 1367106,
+     "source": "file"
+    },
+    {
+     "date": "2026-07-14",
+     "amount": 1356045,
+     "source": "file"
+    },
+    {
+     "date": "2026-07-07",
+     "amount": 1345089,
+     "source": "file"
+    },
+    {
+     "date": "2026-06-30",
+     "amount": 1331139,
+     "source": "file"
+    },
+    {
+     "date": "2026-06-23",
+     "amount": 1276999,
+     "source": "file"
+    },
+    {
+     "date": "2026-06-16",
+     "amount": 1262609,
+     "source": "file"
+    },
+    {
+     "date": "2026-06-09",
+     "amount": 1250413,
+     "source": "file"
+    },
+    {
+     "date": "2026-06-02",
+     "amount": 1241019,
+     "source": "file"
+    },
+    {
+     "date": "2026-05-26",
+     "amount": 1196071,
+     "source": "file"
+    },
+    {
+     "date": "2026-05-19",
+     "amount": 1195807,
+     "source": "file"
+    },
+    {
+     "date": "2026-05-12",
+     "amount": 1199841,
+     "source": "file"
+    },
+    {
+     "date": "2026-05-05",
+     "amount": 1207491,
+     "source": "file"
+    },
+    {
+     "date": "2026-04-28",
+     "amount": 1178009,
+     "source": "file"
+    },
+    {
+     "date": "2026-04-21",
+     "amount": 1190357,
+     "source": "file"
+    },
+    {
+     "date": "2026-04-14",
+     "amount": 1199329,
+     "source": "file"
+    },
+    {
+     "date": "2026-04-07",
+     "amount": 1210361,
+     "source": "file"
+    },
+    {
+     "date": "2026-03-31",
+     "amount": 1178261,
+     "source": "file"
+    },
+    {
+     "date": "2026-03-24",
+     "amount": 1182851,
+     "source": "file"
+    },
+    {
+     "date": "2026-03-17",
+     "amount": 1184061,
+     "source": "file"
+    },
+    {
+     "date": "2026-03-10",
+     "amount": 1181111,
+     "source": "file"
+    },
+    {
+     "date": "2026-03-03",
+     "amount": 1135127,
+     "source": "file"
+    },
+    {
+     "date": "2026-02-24",
+     "amount": 1127307,
+     "source": "file"
+    },
+    {
+     "date": "2026-02-17",
+     "amount": 1118195,
+     "source": "file"
+    },
+    {
+     "date": "2026-02-10",
+     "amount": 1109151,
+     "source": "file"
+    },
+    {
+     "date": "2026-02-03",
+     "amount": 1061474,
+     "source": "file"
+    },
+    {
+     "date": "2026-01-27",
+     "amount": 1056285,
+     "source": "file"
+    },
+    {
+     "date": "2026-01-20",
+     "amount": 1053914,
+     "source": "file"
+    },
+    {
+     "date": "2026-01-13",
+     "amount": 1051343,
+     "source": "file"
+    },
+    {
+     "date": "2026-01-06",
+     "amount": 1014601,
+     "source": "file"
+    },
+    {
+     "date": "2025-12-30",
+     "amount": 1019503,
+     "source": "file"
+    },
+    {
+     "date": "2025-12-23",
+     "amount": 1025665,
+     "source": "file"
+    },
+    {
+     "date": "2025-12-16",
+     "amount": 1031763,
+     "source": "file"
+    },
+    {
+     "date": "2025-12-09",
+     "amount": 996278,
+     "source": "file"
+    },
+    {
+     "date": "2025-12-02",
+     "amount": 998730,
+     "source": "file"
+    },
+    {
+     "date": "2025-11-25",
+     "amount": 997971,
+     "source": "file"
+    },
+    {
+     "date": "2025-11-18",
+     "amount": 993520,
+     "source": "file"
+    },
+    {
+     "date": "2025-11-11",
+     "amount": 946260,
+     "source": "file"
+    },
+    {
+     "date": "2025-11-04",
+     "amount": 935920,
+     "source": "file"
+    },
+    {
+     "date": "2025-10-28",
+     "amount": 923600,
+     "source": "file"
+    },
+    {
+     "date": "2025-10-21",
+     "amount": 910000,
+     "source": "manual"
+    }
+   ],
+   "holdings": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "symbol": "EXWD",
+     "kind": "etf",
+     "quantity": "84",
+     "cost": 775015,
+     "value": 914844,
+     "accountId": "00000000-0000-4000-8000-000000000001",
+     "accountName": "Stocks ISA",
+     "currency": "GBP"
+    },
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000007",
+     "name": "Example UK Shares ETF",
+     "symbol": "EXUK",
+     "kind": "etf",
+     "quantity": "386",
+     "cost": 488423,
+     "value": 514538,
+     "accountId": "00000000-0000-4000-8000-000000000001",
+     "accountName": "Stocks ISA",
+     "currency": "GBP"
+    }
+   ]
+  },
+  "/accounts/00000000-0000-4000-8000-000000000002": {
+   "account": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "name": "Work pension",
+    "institution": "legalandgeneral",
+    "type": "pension_workplace",
+    "currency": "GBP",
+    "latest": {
+     "date": "2026-11-15",
+     "amount": 2345000,
+     "source": "manual"
+    }
+   },
+   "values": [
+    {
+     "date": "2026-11-15",
+     "amount": 2345000,
+     "source": "manual"
+    },
+    {
+     "date": "2026-07-18",
+     "amount": 2041500,
+     "source": "manual"
+    },
+    {
+     "date": "2026-04-19",
+     "amount": 1968000,
+     "source": "manual"
+    },
+    {
+     "date": "2026-01-19",
+     "amount": 1850000,
+     "source": "manual"
+    }
+   ],
+   "holdings": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000003": {
+   "account": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "name": "Fund account",
+    "institution": "investengine",
+    "type": "general",
+    "currency": "GBP",
+    "latest": {
+     "date": "2026-10-16",
+     "amount": 662400,
+     "source": "file"
+    }
+   },
+   "values": [
+    {
+     "date": "2026-10-16",
+     "amount": 662400,
+     "source": "file"
+    },
+    {
+     "date": "2026-05-19",
+     "amount": 640000,
+     "source": "manual"
+    }
+   ],
+   "holdings": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "symbol": "EXWD",
+     "kind": "etf",
+     "quantity": "65",
+     "cost": 603500,
+     "value": 662400,
+     "accountId": "00000000-0000-4000-8000-000000000003",
+     "accountName": "Fund account",
+     "currency": "GBP"
+    }
+   ]
+  },
+  "/accounts/00000000-0000-4000-8000-000000000004": {
+   "account": {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "name": "Coins",
+    "institution": "kraken",
+    "type": "crypto",
+    "currency": "GBP",
+    "latest": {
+     "date": "2026-12-10",
+     "amount": 189400,
+     "source": "manual"
+    }
+   },
+   "values": [
+    {
+     "date": "2026-12-10",
+     "amount": 189400,
+     "source": "manual"
+    },
+    {
+     "date": "2026-07-18",
+     "amount": 215000,
+     "source": "manual"
+    }
+   ],
+   "holdings": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000005": {
+   "account": {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "name": "Everyday",
+    "institution": "other",
+    "type": "current",
+    "currency": "GBP",
+    "latest": {
+     "date": "2026-12-03",
+     "amount": 125000,
+     "source": "manual"
+    }
+   },
+   "values": [
+    {
+     "date": "2026-12-03",
+     "amount": 125000,
+     "source": "manual"
+    }
+   ],
+   "holdings": []
+  },
+  "/accounts/00000000-0000-4000-8000-000000000001/growth": {
+   "growth": {
+    "summary": {
+     "from": "2025-10-21",
+     "to": "2026-12-15",
+     "start": 910000,
+     "paidIn": 600000,
+     "bonus": 0,
+     "income": 12600,
+     "costs": 0,
+     "gain": 178116,
+     "value": 1688116,
+     "returned": 0.1482258675943633,
+     "yearly": 0.12772273458391692,
+     "hasPayments": true
+    },
+    "points": [
+     {
+      "date": "2025-10-21",
+      "value": 910000,
+      "added": 910000
+     },
+     {
+      "date": "2025-10-28",
+      "value": 923600,
+      "added": 910000
+     },
+     {
+      "date": "2025-11-04",
+      "value": 935920,
+      "added": 910000
+     },
+     {
+      "date": "2025-11-11",
+      "value": 946260,
+      "added": 910000
+     },
+     {
+      "date": "2025-11-18",
+      "value": 993520,
+      "added": 950000
+     },
+     {
+      "date": "2025-11-25",
+      "value": 997971,
+      "added": 950000
+     },
+     {
+      "date": "2025-12-02",
+      "value": 998730,
+      "added": 950000
+     },
+     {
+      "date": "2025-12-09",
+      "value": 996278,
+      "added": 950000
+     },
+     {
+      "date": "2025-12-16",
+      "value": 1031763,
+      "added": 990000
+     },
+     {
+      "date": "2025-12-23",
+      "value": 1025665,
+      "added": 990000
+     },
+     {
+      "date": "2025-12-30",
+      "value": 1019503,
+      "added": 990000
+     },
+     {
+      "date": "2026-01-06",
+      "value": 1014601,
+      "added": 990000
+     },
+     {
+      "date": "2026-01-13",
+      "value": 1051343,
+      "added": 1030000
+     },
+     {
+      "date": "2026-01-20",
+      "value": 1053914,
+      "added": 1030000
+     },
+     {
+      "date": "2026-01-27",
+      "value": 1056285,
+      "added": 1030000
+     },
+     {
+      "date": "2026-02-03",
+      "value": 1061474,
+      "added": 1030000
+     },
+     {
+      "date": "2026-02-10",
+      "value": 1109151,
+      "added": 1070000
+     },
+     {
+      "date": "2026-02-17",
+      "value": 1118195,
+      "added": 1070000
+     },
+     {
+      "date": "2026-02-24",
+      "value": 1127307,
+      "added": 1070000
+     },
+     {
+      "date": "2026-03-03",
+      "value": 1135127,
+      "added": 1070000
+     },
+     {
+      "date": "2026-03-10",
+      "value": 1181111,
+      "added": 1110000
+     },
+     {
+      "date": "2026-03-17",
+      "value": 1184061,
+      "added": 1110000
+     },
+     {
+      "date": "2026-03-24",
+      "value": 1182851,
+      "added": 1110000
+     },
+     {
+      "date": "2026-03-31",
+      "value": 1178261,
+      "added": 1110000
+     },
+     {
+      "date": "2026-04-07",
+      "value": 1210361,
+      "added": 1150000
+     },
+     {
+      "date": "2026-04-14",
+      "value": 1199329,
+      "added": 1150000
+     },
+     {
+      "date": "2026-04-21",
+      "value": 1190357,
+      "added": 1150000
+     },
+     {
+      "date": "2026-04-28",
+      "value": 1178009,
+      "added": 1150000
+     },
+     {
+      "date": "2026-05-05",
+      "value": 1207491,
+      "added": 1190000
+     },
+     {
+      "date": "2026-05-12",
+      "value": 1199841,
+      "added": 1190000
+     },
+     {
+      "date": "2026-05-19",
+      "value": 1195807,
+      "added": 1190000
+     },
+     {
+      "date": "2026-05-26",
+      "value": 1196071,
+      "added": 1190000
+     },
+     {
+      "date": "2026-06-02",
+      "value": 1241019,
+      "added": 1230000
+     },
+     {
+      "date": "2026-06-09",
+      "value": 1250413,
+      "added": 1230000
+     },
+     {
+      "date": "2026-06-16",
+      "value": 1262609,
+      "added": 1230000
+     },
+     {
+      "date": "2026-06-23",
+      "value": 1276999,
+      "added": 1230000
+     },
+     {
+      "date": "2026-06-30",
+      "value": 1331139,
+      "added": 1270000
+     },
+     {
+      "date": "2026-07-07",
+      "value": 1345089,
+      "added": 1270000
+     },
+     {
+      "date": "2026-07-14",
+      "value": 1356045,
+      "added": 1270000
+     },
+     {
+      "date": "2026-07-21",
+      "value": 1367106,
+      "added": 1270000
+     },
+     {
+      "date": "2026-07-28",
+      "value": 1411399,
+      "added": 1310000
+     },
+     {
+      "date": "2026-08-04",
+      "value": 1411641,
+      "added": 1310000
+     },
+     {
+      "date": "2026-08-11",
+      "value": 1408928,
+      "added": 1310000
+     },
+     {
+      "date": "2026-08-18",
+      "value": 1404324,
+      "added": 1310000
+     },
+     {
+      "date": "2026-08-25",
+      "value": 1439051,
+      "added": 1350000
+     },
+     {
+      "date": "2026-09-01",
+      "value": 1434929,
+      "added": 1350000
+     },
+     {
+      "date": "2026-09-08",
+      "value": 1432534,
+      "added": 1350000
+     },
+     {
+      "date": "2026-09-15",
+      "value": 1434134,
+      "added": 1350000
+     },
+     {
+      "date": "2026-09-22",
+      "value": 1479202,
+      "added": 1390000
+     },
+     {
+      "date": "2026-09-29",
+      "value": 1487851,
+      "added": 1390000
+     },
+     {
+      "date": "2026-10-06",
+      "value": 1500316,
+      "added": 1390000
+     },
+     {
+      "date": "2026-10-13",
+      "value": 1514842,
+      "added": 1390000
+     },
+     {
+      "date": "2026-10-20",
+      "value": 1573931,
+      "added": 1430000
+     },
+     {
+      "date": "2026-10-27",
+      "value": 1590168,
+      "added": 1430000
+     },
+     {
+      "date": "2026-11-03",
+      "value": 1604707,
+      "added": 1430000
+     },
+     {
+      "date": "2026-11-10",
+      "value": 1616096,
+      "added": 1430000
+     },
+     {
+      "date": "2026-11-17",
+      "value": 1663240,
+      "added": 1470000
+     },
+     {
+      "date": "2026-11-24",
+      "value": 1666018,
+      "added": 1470000
+     },
+     {
+      "date": "2026-12-01",
+      "value": 1663748,
+      "added": 1470000
+     },
+     {
+      "date": "2026-12-08",
+      "value": 1657670,
+      "added": 1470000
+     },
+     {
+      "date": "2026-12-15",
+      "value": 1688116,
+      "added": 1510000
+     }
+    ]
+   }
+  },
+  "/accounts/00000000-0000-4000-8000-000000000002/growth": {
+   "growth": {
+    "summary": {
+     "from": "2026-01-19",
+     "to": "2026-11-15",
+     "start": 1850000,
+     "paidIn": 320000,
+     "bonus": 0,
+     "income": 0,
+     "costs": 0,
+     "gain": 175000,
+     "value": 2345000,
+     "returned": 0.08342358914533476,
+     "yearly": null,
+     "hasPayments": true
+    },
+    "points": [
+     {
+      "date": "2026-01-19",
+      "value": 1850000,
+      "added": 1850000
+     },
+     {
+      "date": "2026-04-19",
+      "value": 1968000,
+      "added": 1946000
+     },
+     {
+      "date": "2026-07-18",
+      "value": 2041500,
+      "added": 2042000
+     },
+     {
+      "date": "2026-11-15",
+      "value": 2345000,
+      "added": 2170000
+     }
+    ]
+   }
+  },
+  "/accounts/00000000-0000-4000-8000-000000000003/growth": {
+   "growth": {
+    "summary": {
+     "from": "2026-05-19",
+     "to": "2026-10-16",
+     "start": 640000,
+     "paidIn": 0,
+     "bonus": 0,
+     "income": 0,
+     "costs": 0,
+     "gain": 22400,
+     "value": 662400,
+     "returned": 0.03499999999999992,
+     "yearly": null,
+     "hasPayments": false
+    },
+    "points": [
+     {
+      "date": "2026-05-19",
+      "value": 640000,
+      "added": 640000
+     },
+     {
+      "date": "2026-10-16",
+      "value": 662400,
+      "added": 640000
+     }
+    ]
+   }
+  },
+  "/accounts/00000000-0000-4000-8000-000000000004/growth": {
+   "growth": {
+    "summary": {
+     "from": "2026-07-18",
+     "to": "2026-12-10",
+     "start": 215000,
+     "paidIn": 0,
+     "bonus": 0,
+     "income": 0,
+     "costs": 0,
+     "gain": -25600,
+     "value": 189400,
+     "returned": -0.11906976744186049,
+     "yearly": null,
+     "hasPayments": false
+    },
+    "points": [
+     {
+      "date": "2026-07-18",
+      "value": 215000,
+      "added": 215000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 189400,
+      "added": 215000
+     }
+    ]
+   }
+  },
+  "/accounts/00000000-0000-4000-8000-000000000005/growth": {
+   "growth": null
+  },
+  "/holdings/00000000-0000-4000-8000-000000000006": {
+   "name": "Example World ETF",
+   "symbol": "EXWD",
+   "currency": "GBP",
+   "positions": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "symbol": "EXWD",
+     "kind": "etf",
+     "quantity": "84",
+     "cost": 775015,
+     "value": 914844,
+     "accountId": "00000000-0000-4000-8000-000000000001",
+     "accountName": "Stocks ISA",
+     "currency": "GBP"
+    },
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000006",
+     "name": "Example World ETF",
+     "symbol": "EXWD",
+     "kind": "etf",
+     "quantity": "65",
+     "cost": 603500,
+     "value": 662400,
+     "accountId": "00000000-0000-4000-8000-000000000003",
+     "accountName": "Fund account",
+     "currency": "GBP"
+    }
+   ],
+   "history": [
+    {
+     "date": "2025-10-21",
+     "value": 540000,
+     "cost": 540000
+    },
+    {
+     "date": "2025-10-28",
+     "value": 548280,
+     "cost": 540000
+    },
+    {
+     "date": "2025-11-04",
+     "value": 555840,
+     "cost": 540000
+    },
+    {
+     "date": "2025-11-11",
+     "value": 562260,
+     "cost": 540000
+    },
+    {
+     "date": "2025-11-18",
+     "value": 585900,
+     "cost": 558900
+    },
+    {
+     "date": "2025-11-25",
+     "value": 588876,
+     "cost": 558900
+    },
+    {
+     "date": "2025-12-02",
+     "value": 589930,
+     "cost": 558900
+    },
+    {
+     "date": "2025-12-09",
+     "value": 589248,
+     "cost": 558900
+    },
+    {
+     "date": "2025-12-16",
+     "value": 606336,
+     "cost": 577848
+    },
+    {
+     "date": "2025-12-23",
+     "value": 603648,
+     "cost": 577848
+    },
+    {
+     "date": "2025-12-30",
+     "value": 600896,
+     "cost": 577848
+    },
+    {
+     "date": "2026-01-06",
+     "value": 598784,
+     "cost": 577848
+    },
+    {
+     "date": "2026-01-13",
+     "value": 616374,
+     "cost": 596526
+    },
+    {
+     "date": "2026-01-20",
+     "value": 616770,
+     "cost": 596526
+    },
+    {
+     "date": "2026-01-27",
+     "value": 618816,
+     "cost": 596526
+    },
+    {
+     "date": "2026-02-03",
+     "value": 622380,
+     "cost": 596526
+    },
+    {
+     "date": "2026-02-10",
+     "value": 646136,
+     "cost": 615530
+    },
+    {
+     "date": "2026-02-17",
+     "value": 651780,
+     "cost": 615530
+    },
+    {
+     "date": "2026-02-24",
+     "value": 657492,
+     "cost": 615530
+    },
+    {
+     "date": "2026-03-03",
+     "value": 662592,
+     "cost": 615530
+    },
+    {
+     "date": "2026-03-10",
+     "value": 686140,
+     "cost": 635134
+    },
+    {
+     "date": "2026-03-17",
+     "value": 688380,
+     "cost": 635134
+    },
+    {
+     "date": "2026-03-24",
+     "value": 688590,
+     "cost": 635134
+    },
+    {
+     "date": "2026-03-31",
+     "value": 686840,
+     "cost": 635134
+    },
+    {
+     "date": "2026-04-07",
+     "value": 702720,
+     "cost": 654654
+    },
+    {
+     "date": "2026-04-14",
+     "value": 697608,
+     "cost": 654654
+    },
+    {
+     "date": "2026-04-21",
+     "value": 691776,
+     "cost": 654654
+    },
+    {
+     "date": "2026-04-28",
+     "value": 686088,
+     "cost": 654654
+    },
+    {
+     "date": "2026-05-05",
+     "value": 700040,
+     "cost": 673574
+    },
+    {
+     "date": "2026-05-12",
+     "value": 696636,
+     "cost": 673574
+    },
+    {
+     "date": "2026-05-19",
+     "value": 695304,
+     "cost": 673574
+    },
+    {
+     "date": "2026-05-26",
+     "value": 696340,
+     "cost": 673574
+    },
+    {
+     "date": "2026-06-02",
+     "value": 718656,
+     "cost": 692486
+    },
+    {
+     "date": "2026-06-09",
+     "value": 724432,
+     "cost": 692486
+    },
+    {
+     "date": "2026-06-16",
+     "value": 731804,
+     "cost": 692486
+    },
+    {
+     "date": "2026-06-23",
+     "value": 740164,
+     "cost": 692486
+    },
+    {
+     "date": "2026-06-30",
+     "value": 768378,
+     "cost": 712188
+    },
+    {
+     "date": "2026-07-07",
+     "value": 776490,
+     "cost": 712188
+    },
+    {
+     "date": "2026-07-14",
+     "value": 783276,
+     "cost": 712188
+    },
+    {
+     "date": "2026-07-21",
+     "value": 788268,
+     "cost": 712188
+    },
+    {
+     "date": "2026-07-28",
+     "value": 801455,
+     "cost": 722333
+    },
+    {
+     "date": "2026-08-04",
+     "value": 802561,
+     "cost": 722333
+    },
+    {
+     "date": "2026-08-11",
+     "value": 802008,
+     "cost": 722333
+    },
+    {
+     "date": "2026-08-18",
+     "value": 800428,
+     "cost": 722333
+    },
+    {
+     "date": "2026-08-25",
+     "value": 808720,
+     "cost": 732442
+    },
+    {
+     "date": "2026-09-01",
+     "value": 807280,
+     "cost": 732442
+    },
+    {
+     "date": "2026-09-08",
+     "value": 807120,
+     "cost": 732442
+    },
+    {
+     "date": "2026-09-15",
+     "value": 808720,
+     "cost": 732442
+    },
+    {
+     "date": "2026-09-22",
+     "value": 822636,
+     "cost": 742598
+    },
+    {
+     "date": "2026-09-29",
+     "value": 828549,
+     "cost": 742598
+    },
+    {
+     "date": "2026-10-06",
+     "value": 836568,
+     "cost": 742598
+    },
+    {
+     "date": "2026-10-13",
+     "value": 845964,
+     "cost": 742598
+    },
+    {
+     "date": "2026-10-16",
+     "value": 1508364,
+     "cost": 1346098
+    },
+    {
+     "date": "2026-10-20",
+     "value": 1529058,
+     "cost": 1356667
+    },
+    {
+     "date": "2026-10-27",
+     "value": 1539226,
+     "cost": 1356667
+    },
+    {
+     "date": "2026-11-03",
+     "value": 1548410,
+     "cost": 1356667
+    },
+    {
+     "date": "2026-11-10",
+     "value": 1555872,
+     "cost": 1356667
+    },
+    {
+     "date": "2026-11-17",
+     "value": 1571831,
+     "cost": 1367624
+    },
+    {
+     "date": "2026-11-24",
+     "value": 1574238,
+     "cost": 1367624
+    },
+    {
+     "date": "2026-12-01",
+     "value": 1573823,
+     "cost": 1367624
+    },
+    {
+     "date": "2026-12-08",
+     "value": 1571084,
+     "cost": 1367624
+    },
+    {
+     "date": "2026-12-15",
+     "value": 1577244,
+     "cost": 1378515
+    }
+   ],
+   "orders": [
+    {
+     "id": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-12-15",
+     "quantity": "1",
+     "unitPrice": "108.91",
+     "priceCurrency": "GBP",
+     "total": 10891
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000009",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-11-17",
+     "quantity": "1",
+     "unitPrice": "109.57",
+     "priceCurrency": "GBP",
+     "total": 10957
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000010",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-10-20",
+     "quantity": "1",
+     "unitPrice": "105.69",
+     "priceCurrency": "GBP",
+     "total": 10569
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-09-22",
+     "quantity": "1",
+     "unitPrice": "101.56",
+     "priceCurrency": "GBP",
+     "total": 10156
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000012",
+     "accountName": "Fund account",
+     "side": "buy",
+     "date": "2026-09-21",
+     "quantity": "20",
+     "unitPrice": "97",
+     "priceCurrency": "GBP",
+     "total": 194000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000013",
+     "accountName": "Fund account",
+     "side": "sell",
+     "date": "2026-09-06",
+     "quantity": "25",
+     "unitPrice": "99",
+     "priceCurrency": "GBP",
+     "total": 247500
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000014",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-08-25",
+     "quantity": "1",
+     "unitPrice": "101.09",
+     "priceCurrency": "GBP",
+     "total": 10109
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000015",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-07-28",
+     "quantity": "1",
+     "unitPrice": "101.45",
+     "priceCurrency": "GBP",
+     "total": 10145
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000016",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-06-30",
+     "quantity": "2",
+     "unitPrice": "98.51",
+     "priceCurrency": "GBP",
+     "total": 19702
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000017",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-06-02",
+     "quantity": "2",
+     "unitPrice": "94.56",
+     "priceCurrency": "GBP",
+     "total": 18912
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000018",
+     "accountName": "Fund account",
+     "side": "buy",
+     "date": "2026-05-14",
+     "quantity": "70",
+     "unitPrice": "91",
+     "priceCurrency": "GBP",
+     "total": 637000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000019",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-05-05",
+     "quantity": "2",
+     "unitPrice": "94.6",
+     "priceCurrency": "GBP",
+     "total": 18920
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000020",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-04-07",
+     "quantity": "2",
+     "unitPrice": "97.6",
+     "priceCurrency": "GBP",
+     "total": 19520
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000021",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-03-10",
+     "quantity": "2",
+     "unitPrice": "98.02",
+     "priceCurrency": "GBP",
+     "total": 19604
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000022",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-02-10",
+     "quantity": "2",
+     "unitPrice": "95.02",
+     "priceCurrency": "GBP",
+     "total": 19004
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000023",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-01-13",
+     "quantity": "2",
+     "unitPrice": "93.39",
+     "priceCurrency": "GBP",
+     "total": 18678
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000024",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2025-12-16",
+     "quantity": "2",
+     "unitPrice": "94.74",
+     "priceCurrency": "GBP",
+     "total": 18948
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000025",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2025-11-18",
+     "quantity": "2",
+     "unitPrice": "94.5",
+     "priceCurrency": "GBP",
+     "total": 18900
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000026",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2025-09-21",
+     "quantity": "60",
+     "unitPrice": "90",
+     "priceCurrency": "GBP",
+     "total": 540000
+    }
+   ],
+   "gains": {
+    "unrealised": 210729,
+    "matched": true,
+    "years": [
+     {
+      "year": 2026,
+      "sheltered": false,
+      "realised": 8000,
+      "proceeds": 247500,
+      "dividends": 0,
+      "unknownSales": 0
+     }
+    ],
+    "instrumentId": "00000000-0000-4000-8000-000000000006",
+    "name": "Example World ETF",
+    "held": true
+   }
+  },
+  "/holdings/00000000-0000-4000-8000-000000000007": {
+   "name": "Example UK Shares ETF",
+   "symbol": "EXUK",
+   "currency": "GBP",
+   "positions": [
+    {
+     "instrumentId": "00000000-0000-4000-8000-000000000007",
+     "name": "Example UK Shares ETF",
+     "symbol": "EXUK",
+     "kind": "etf",
+     "quantity": "386",
+     "cost": 488423,
+     "value": 514538,
+     "accountId": "00000000-0000-4000-8000-000000000001",
+     "accountName": "Stocks ISA",
+     "currency": "GBP"
+    }
+   ],
+   "history": [
+    {
+     "date": "2025-10-21",
+     "value": 350000,
+     "cost": 350000
+    },
+    {
+     "date": "2025-10-28",
+     "value": 355320,
+     "cost": 350000
+    },
+    {
+     "date": "2025-11-04",
+     "value": 360080,
+     "cost": 350000
+    },
+    {
+     "date": "2025-11-11",
+     "value": 364000,
+     "cost": 350000
+    },
+    {
+     "date": "2025-11-18",
+     "value": 386155,
+     "cost": 369635
+    },
+    {
+     "date": "2025-11-25",
+     "value": 387630,
+     "cost": 369635
+    },
+    {
+     "date": "2025-12-02",
+     "value": 387335,
+     "cost": 369635
+    },
+    {
+     "date": "2025-12-09",
+     "value": 385565,
+     "cost": 369635
+    },
+    {
+     "date": "2025-12-16",
+     "value": 402380,
+     "cost": 389105
+    },
+    {
+     "date": "2025-12-23",
+     "value": 398970,
+     "cost": 389105
+    },
+    {
+     "date": "2025-12-30",
+     "value": 395560,
+     "cost": 389105
+    },
+    {
+     "date": "2026-01-06",
+     "value": 392770,
+     "cost": 389105
+    },
+    {
+     "date": "2026-01-13",
+     "value": 409500,
+     "cost": 408005
+    },
+    {
+     "date": "2026-01-20",
+     "value": 408525,
+     "cost": 408005
+    },
+    {
+     "date": "2026-01-27",
+     "value": 408850,
+     "cost": 408005
+    },
+    {
+     "date": "2026-02-03",
+     "value": 410475,
+     "cost": 408005
+    },
+    {
+     "date": "2026-02-10",
+     "value": 432480,
+     "cost": 427085
+    },
+    {
+     "date": "2026-02-17",
+     "value": 435880,
+     "cost": 427085
+    },
+    {
+     "date": "2026-02-24",
+     "value": 439280,
+     "cost": 427085
+    },
+    {
+     "date": "2026-03-03",
+     "value": 442000,
+     "cost": 427085
+    },
+    {
+     "date": "2026-03-10",
+     "value": 463630,
+     "cost": 446675
+    },
+    {
+     "date": "2026-03-17",
+     "value": 464340,
+     "cost": 446675
+    },
+    {
+     "date": "2026-03-24",
+     "value": 462920,
+     "cost": 446675
+    },
+    {
+     "date": "2026-03-31",
+     "value": 460080,
+     "cost": 446675
+    },
+    {
+     "date": "2026-04-07",
+     "value": 475080,
+     "cost": 465935
+    },
+    {
+     "date": "2026-04-14",
+     "value": 469160,
+     "cost": 465935
+    },
+    {
+     "date": "2026-04-21",
+     "value": 462870,
+     "cost": 465935
+    },
+    {
+     "date": "2026-04-28",
+     "value": 456210,
+     "cost": 465935
+    },
+    {
+     "date": "2026-05-05",
+     "value": 470148,
+     "cost": 485423
+    },
+    {
+     "date": "2026-05-12",
+     "value": 465902,
+     "cost": 485423
+    },
+    {
+     "date": "2026-05-19",
+     "value": 463200,
+     "cost": 485423
+    },
+    {
+     "date": "2026-05-26",
+     "value": 462428,
+     "cost": 485423
+    },
+    {
+     "date": "2026-06-02",
+     "value": 483204,
+     "cost": 504655
+    },
+    {
+     "date": "2026-06-09",
+     "value": 486822,
+     "cost": 504655
+    },
+    {
+     "date": "2026-06-16",
+     "value": 491646,
+     "cost": 504655
+    },
+    {
+     "date": "2026-06-23",
+     "value": 497676,
+     "cost": 504655
+    },
+    {
+     "date": "2026-06-30",
+     "value": 522084,
+     "cost": 523435
+    },
+    {
+     "date": "2026-07-07",
+     "value": 527922,
+     "cost": 523435
+    },
+    {
+     "date": "2026-07-14",
+     "value": 532092,
+     "cost": 523435
+    },
+    {
+     "date": "2026-07-21",
+     "value": 535011,
+     "cost": 523435
+    },
+    {
+     "date": "2026-07-28",
+     "value": 555552,
+     "cost": 542725
+    },
+    {
+     "date": "2026-08-04",
+     "value": 554688,
+     "cost": 542725
+    },
+    {
+     "date": "2026-08-11",
+     "value": 552528,
+     "cost": 542725
+    },
+    {
+     "date": "2026-08-18",
+     "value": 549504,
+     "cost": 542725
+    },
+    {
+     "date": "2026-08-25",
+     "value": 565008,
+     "cost": 561685
+    },
+    {
+     "date": "2026-09-01",
+     "value": 562326,
+     "cost": 561685
+    },
+    {
+     "date": "2026-09-08",
+     "value": 409731,
+     "cost": 410897
+    },
+    {
+     "date": "2026-09-15",
+     "value": 409731,
+     "cost": 410897
+    },
+    {
+     "date": "2026-09-22",
+     "value": 429894,
+     "cost": 429752
+    },
+    {
+     "date": "2026-09-29",
+     "value": 432630,
+     "cost": 429752
+    },
+    {
+     "date": "2026-10-06",
+     "value": 437076,
+     "cost": 429752
+    },
+    {
+     "date": "2026-10-13",
+     "value": 442206,
+     "cost": 429752
+    },
+    {
+     "date": "2026-10-20",
+     "value": 467670,
+     "cost": 449402
+    },
+    {
+     "date": "2026-10-27",
+     "value": 473739,
+     "cost": 449402
+    },
+    {
+     "date": "2026-11-03",
+     "value": 479094,
+     "cost": 449402
+    },
+    {
+     "date": "2026-11-10",
+     "value": 483021,
+     "cost": 449402
+    },
+    {
+     "date": "2026-11-17",
+     "value": 504189,
+     "cost": 468428
+    },
+    {
+     "date": "2026-11-24",
+     "value": 504560,
+     "cost": 468428
+    },
+    {
+     "date": "2026-12-01",
+     "value": 502705,
+     "cost": 468428
+    },
+    {
+     "date": "2026-12-08",
+     "value": 499366,
+     "cost": 468428
+    },
+    {
+     "date": "2026-12-15",
+     "value": 514538,
+     "cost": 488423
+    }
+   ],
+   "orders": [
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-12-15",
+     "quantity": "15",
+     "unitPrice": "13.33",
+     "priceCurrency": "GBP",
+     "total": 19995
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000028",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-11-17",
+     "quantity": "14",
+     "unitPrice": "13.59",
+     "priceCurrency": "GBP",
+     "total": 19026
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000029",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-10-20",
+     "quantity": "15",
+     "unitPrice": "13.1",
+     "priceCurrency": "GBP",
+     "total": 19650
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-09-22",
+     "quantity": "15",
+     "unitPrice": "12.57",
+     "priceCurrency": "GBP",
+     "total": 18855
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000031",
+     "accountName": "Stocks ISA",
+     "side": "sell",
+     "date": "2026-09-08",
+     "quantity": "120",
+     "unitPrice": "12.53",
+     "priceCurrency": "GBP",
+     "total": 150360
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000032",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-08-25",
+     "quantity": "15",
+     "unitPrice": "12.64",
+     "priceCurrency": "GBP",
+     "total": 18960
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000033",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-07-28",
+     "quantity": "15",
+     "unitPrice": "12.86",
+     "priceCurrency": "GBP",
+     "total": 19290
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000034",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-06-30",
+     "quantity": "15",
+     "unitPrice": "12.52",
+     "priceCurrency": "GBP",
+     "total": 18780
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000035",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-06-02",
+     "quantity": "16",
+     "unitPrice": "12.02",
+     "priceCurrency": "GBP",
+     "total": 19232
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000036",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-05-05",
+     "quantity": "16",
+     "unitPrice": "12.18",
+     "priceCurrency": "GBP",
+     "total": 19488
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000037",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-04-07",
+     "quantity": "15",
+     "unitPrice": "12.84",
+     "priceCurrency": "GBP",
+     "total": 19260
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000038",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-03-10",
+     "quantity": "15",
+     "unitPrice": "13.06",
+     "priceCurrency": "GBP",
+     "total": 19590
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000039",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-02-10",
+     "quantity": "15",
+     "unitPrice": "12.72",
+     "priceCurrency": "GBP",
+     "total": 19080
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000040",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2026-01-13",
+     "quantity": "15",
+     "unitPrice": "12.6",
+     "priceCurrency": "GBP",
+     "total": 18900
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000041",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2025-12-16",
+     "quantity": "15",
+     "unitPrice": "12.98",
+     "priceCurrency": "GBP",
+     "total": 19470
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000042",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2025-11-18",
+     "quantity": "15",
+     "unitPrice": "13.09",
+     "priceCurrency": "GBP",
+     "total": 19635
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000043",
+     "accountName": "Stocks ISA",
+     "side": "buy",
+     "date": "2025-09-21",
+     "quantity": "280",
+     "unitPrice": "12.5",
+     "priceCurrency": "GBP",
+     "total": 350000
+    }
+   ],
+   "gains": {
+    "unrealised": 26115,
+    "matched": false,
+    "years": [
+     {
+      "year": 2026,
+      "sheltered": true,
+      "realised": -428,
+      "proceeds": 150360,
+      "dividends": 9450,
+      "unknownSales": 0
+     },
+     {
+      "year": 2025,
+      "sheltered": true,
+      "realised": 0,
+      "proceeds": 0,
+      "dividends": 3150,
+      "unknownSales": 0
+     }
+    ],
+    "instrumentId": "00000000-0000-4000-8000-000000000007",
+    "name": "Example UK Shares ETF",
+    "held": true
+   }
+  }
+ }
+}

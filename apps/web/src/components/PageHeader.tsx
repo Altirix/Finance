@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { pageBehind } from '../app/panels';
 import { Link, useLocation, useNavigate } from '../app/router';
 import { upTarget } from '../app/up';
-import { ChevronLeftIcon } from './icons';
-import { ScreenBar } from './HeaderSlot';
+import { ChevronLeftIcon, CloseIcon } from './icons';
+import { InPanel, ScreenBar } from './HeaderSlot';
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -42,6 +43,8 @@ export function PageHeader({ title, titleId = 'screen-title', backTo, action }: 
 function BackLink({ to }: { to: string }) {
   const location = useLocation();
   const navigate = useNavigate();
+  // Back out of a desktop panel closes it. Back to a page that is a panel too is an arrow.
+  const closes = useContext(InPanel) && pageBehind(to) === null;
   const up = upTarget(location.state, to);
   return (
     <Link
@@ -49,7 +52,7 @@ function BackLink({ to }: { to: string }) {
       state={up.state}
       replace
       className="icon-button icon-button--framed screen-bar__back"
-      aria-label="Back"
+      aria-label={closes ? 'Close' : 'Back'}
       onClick={(event) => {
         // Read again at the tap: the trail may have moved since this header was drawn.
         if (!upTarget(location.state, to).pop) return;
@@ -57,7 +60,7 @@ function BackLink({ to }: { to: string }) {
         void navigate(-1);
       }}
     >
-      <ChevronLeftIcon />
+      {closes ? <CloseIcon /> : <ChevronLeftIcon />}
     </Link>
   );
 }

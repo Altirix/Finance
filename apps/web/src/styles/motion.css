@@ -85,6 +85,10 @@
   view-transition-name: desk-page;
 }
 
+:root[data-nav]:not([data-nav='page'], [data-nav='swap']) .desk-panel {
+  view-transition-name: desk-panel;
+}
+
 /*
  * Every move, whatever the screen, runs in the same three steps, one after the other:
  *

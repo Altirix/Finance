@@ -1,8 +1,10 @@
 import { londonDay, monthsBefore, type Holding } from '@finance/core';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryClient } from '../src/api/queries';
 import { App } from '../src/app/App';
+import { pageBehind } from '../src/app/panels';
 import { createMemoryRouter } from '../src/app/router';
 import { routes } from '../src/app/routes';
 import { installFakeApi } from './fake-api';
@@ -67,9 +69,10 @@ describe('on a wide window', () => {
     await within(side).findByRole('heading', { name: 'How it grew' });
     // The growth loads last and still comes after what was there.
     expect(names(side)).toEqual(['Share of the total', 'How it grew']);
-    expect(within(side).getByRole('link', { name: 'Add account' })).toBeInTheDocument();
     expect(within(side).getByText(/£.?500\.00/)).toBeInTheDocument();
     expect(within(side).queryByRole('link', { name: /Sample ISA/ })).toBeNull();
+    // The main action stands under the total, not in the side column.
+    expect(within(side).queryByRole('link', { name: 'Add account' })).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Add account' })).toHaveLength(1);
   });
 
@@ -97,7 +100,42 @@ describe('on a wide window', () => {
   });
 });
 
+describe('a panel on a wide window', () => {
+  it('opens a form beside its page, and Close and Escape leave the page', async () => {
+    addAccounts(installFakeApi());
+    widen();
+    open('/accounts');
+    const user = userEvent.setup();
+    for (const close of [
+      () => user.click(screen.getByRole('link', { name: 'Close' })),
+      () => user.keyboard('{Escape}'),
+    ]) {
+      await user.click(await screen.findByRole('link', { name: 'Add account' }));
+      expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
+      await close();
+      await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());
+      expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
+    }
+  });
+
+  it('is used for forms and the pages under More only', () => {
+    expect(pageBehind('/accounts/new')).toBe('/accounts');
+    expect(pageBehind('/accounts/a1/edit')).toBe('/accounts/a1');
+    expect(pageBehind('/more/about')).toBe('/more');
+    for (const page of ['/accounts', '/accounts/a1', '/holdings/gains', '/more'])
+      expect(pageBehind(page)).toBeNull();
+  });
+});
+
 describe('on a phone', () => {
+  it('opens a form as a screen of its own', async () => {
+    addAccounts(installFakeApi());
+    open('/accounts/new');
+    expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Sample ISA/ })).toBeNull();
+  });
+
   it('has no side column and keeps the split without amounts', async () => {
     addAccounts(installFakeApi());
     open('/accounts');
