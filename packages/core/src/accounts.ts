@@ -59,6 +59,7 @@ export const INSTITUTIONS = {
   kraken: { name: 'Kraken', usualType: 'crypto' },
   binance: { name: 'Binance', usualType: 'crypto' },
   coinbase: { name: 'Coinbase', usualType: 'crypto' },
+  bitpanda: { name: 'Bitpanda', usualType: 'crypto' },
   revolutx: { name: 'Revolut X', usualType: 'crypto' },
   bitstamp: { name: 'Bitstamp', usualType: 'crypto' },
   okx: { name: 'OKX', usualType: 'crypto' },

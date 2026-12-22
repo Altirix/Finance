@@ -1,6 +1,7 @@
 import { ajBellCash, ajBellTransactions } from './ajbell';
 import { binance } from './binance';
 import { coinbase } from './coinbase';
+import { bitpanda } from './bitpanda';
 import { exchanges } from './exchanges';
 import { investEngineTrades } from './investengine';
 import { kraken } from './kraken';
@@ -15,6 +16,7 @@ export const CONNECTORS: readonly Connector[] = [
   kraken,
   binance,
   coinbase,
+  bitpanda,
   ...exchanges,
 ];
 export const FILE_READERS: readonly FileReader[] = [
