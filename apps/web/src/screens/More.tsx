@@ -39,7 +39,7 @@ export function More() {
               to="/more/connections"
               Icon={LinkIcon}
               label="Connections"
-              sub="Trading 212, Kraken and Binance, read every day"
+              sub="Accounts read for you every day"
             />
           </li>
           <li>

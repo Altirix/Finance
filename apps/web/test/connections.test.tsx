@@ -112,8 +112,10 @@ it('asks for no account type when one key reads several accounts', async () => {
   const { state } = installFakeApi();
   const user = open('/more/connections/new');
   expect(await screen.findByLabelText('Type')).toBeVisible();
+  expect(screen.queryByText(/Nobody has tried/)).toBeNull();
   await user.click(screen.getByLabelText('Provider'));
   await user.click(screen.getByRole('option', { name: 'Two brokers' }));
+  expect(screen.getByText(/Nobody has tried Two brokers/)).toBeVisible();
   expect(screen.queryByLabelText('Type')).toBeNull();
   expect(screen.getByText(/Check the type of each one/)).toBeVisible();
   await user.type(screen.getByLabelText('API key'), 'made-up-key');
