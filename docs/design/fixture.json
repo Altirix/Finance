@@ -2770,7 +2770,8 @@
     "growth": "4",
     "swing": "15",
     "countSavings": true,
-    "countCrypto": false
+    "countCrypto": false,
+    "scottishTax": false
    }
   },
   "/accounts/00000000-0000-4000-8000-000000000001": {

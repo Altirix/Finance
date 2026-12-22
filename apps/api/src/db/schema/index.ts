@@ -408,7 +408,7 @@ export const forecastPlan = pgTable(
     bornOn: day('born_on').notNull(),
     stopAge: smallint('stop_age').notNull(),
     untilAge: smallint('until_age').notNull(),
-    /** A year, in today's money, with the tax on it. */
+    /** A year, in today's money, after tax. */
     spendingMinor: minor('spending_minor').notNull(),
     pensionMonthlyMinor: minor('pension_monthly_minor').notNull(),
     otherMonthlyMinor: minor('other_monthly_minor').notNull(),
@@ -422,6 +422,7 @@ export const forecastPlan = pgTable(
     swing: decimal('swing').notNull(),
     countSavings: boolean('count_savings').notNull(),
     countCrypto: boolean('count_crypto').notNull(),
+    scottishTax: boolean('scottish_tax').notNull().default(false),
   },
   (t) => [
     check('forecast_plan_single_row', sql`${t.id} = 1`),

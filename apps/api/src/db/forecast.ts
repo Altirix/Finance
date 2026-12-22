@@ -20,6 +20,7 @@ export async function readForecastPlan(db: Database): Promise<ForecastAnswer> {
       swing: normalizeDecimal(row.swing),
       countSavings: row.countSavings,
       countCrypto: row.countCrypto,
+      scottishTax: row.scottishTax,
     },
   };
 }

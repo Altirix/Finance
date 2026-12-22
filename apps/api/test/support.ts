@@ -202,6 +202,7 @@ export const SAMPLE_PLAN: ForecastInput = {
   swing: '15',
   countSavings: true,
   countCrypto: false,
+  scottishTax: false,
 };
 
 /** A made-up export in test/fixtures. */

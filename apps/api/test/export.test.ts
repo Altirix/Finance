@@ -203,7 +203,7 @@ it('gives everything in CSV files, and no secret', async () => {
     'Sample saver,6.25,200.00,0.00,yes,12,2027-06-01,400.00,2026-12,GBP',
   );
   expect(files['forecast.csv']?.[1]).toBe(
-    '1985-05-20,60,95,24000.00,600.00,450.00,12547.60,68,57,4,15,yes,no,GBP',
+    '1985-05-20,60,95,24000.00,600.00,450.00,12547.60,68,57,4,15,yes,no,no,GBP',
   );
   expect(files['regular-saver-money.csv']?.[1]).toBe('500.00,250.00,4.5,no,,GBP');
   expect(files['spending.csv']?.[1]).toBe(
