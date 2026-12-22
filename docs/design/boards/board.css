@@ -969,11 +969,31 @@ div.delete-sheet__body > p {
 .history-chart__key--base {
   border-top: 2px dashed var(--color-text-muted);
 }
-.history-chart__key--range {
+.history-chart__at {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.history-chart__key:is(
+  .history-chart__key--high,
+  .history-chart__key--middle,
+  .history-chart__key--low
+) {
   height: 10px;
   border-top: 0;
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.history-chart__key--high {
+  background: var(--color-band-high);
+}
+
+.history-chart__key--middle {
+  background: var(--color-band-middle);
+}
+
+.history-chart__key--low {
+  background: var(--color-band-low);
 }
 
 .history-chart__frame {
@@ -1013,6 +1033,22 @@ div.delete-sheet__body > p {
   fill: var(--color-primary);
   fill-opacity: 0.1;
 }
+.history-chart__plot .history-chart__band {
+  fill-opacity: 0.4;
+}
+
+.history-chart__plot .history-chart__band--high {
+  fill: var(--color-band-high);
+}
+
+.history-chart__plot .history-chart__band--middle {
+  fill: var(--color-band-middle);
+}
+
+.history-chart__plot .history-chart__band--low {
+  fill: var(--color-band-low);
+}
+
 .history-chart__plot .history-chart__line {
   stroke: var(--color-primary);
   stroke-width: 2px;
@@ -1497,6 +1533,10 @@ div.delete-sheet__body > p {
   --color-paid-own: #7058b8;
   --color-paid-added: #2fa492;
   --color-paid-out: #c8641e;
+  /* Bands of a forecast: good, usual, poor. The same three as above, and checked with them. */
+  --color-band-high: #2fa492;
+  --color-band-middle: #7058b8;
+  --color-band-low: #c8641e;
   --color-track: #f0eee9;
   --space-0-5: 2px;
   --space-1: 4px;
@@ -1659,6 +1699,9 @@ div.delete-sheet__body > p {
   --color-paid-own: #9f8be4;
   --color-paid-added: #1eb39e;
   --color-paid-out: #cd6d28;
+  --color-band-high: #1eb39e;
+  --color-band-middle: #9f8be4;
+  --color-band-low: #cd6d28;
 }
 *,
 ::before,

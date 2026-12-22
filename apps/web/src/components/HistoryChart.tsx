@@ -8,9 +8,15 @@ export interface ChartPoint {
   value: number;
   /** What the value is compared with, such as the money paid in; null when it is not known. */
   base?: number | null;
-  /** What the value could be instead, shaded around the line. With `rangeNames`, not with a base. */
-  range?: { low: number; high: number };
+  /** What the value could be instead: the edges of three bands around it, from low to high. */
+  bands?: readonly [number, number, number, number];
 }
+
+/** The bands from the top down, as they are drawn and listed. */
+const BANDS = ['high', 'middle', 'low'] as const;
+type Band = (typeof BANDS)[number];
+/** Where each one's lower edge is in `bands`. */
+const BAND_AT = { low: 0, middle: 1, high: 2 } as const;
 
 interface HistoryChartProps {
   /** What the chart shows, for a screen reader. */
@@ -22,8 +28,8 @@ interface HistoryChartProps {
   baseName?: string;
   /** What the gap between the two lines is, for a screen reader: growth, unless it is said here. */
   gapName?: string;
-  /** The names of the two ends of each point's `range`. */
-  rangeNames?: { low: string; high: string };
+  /** The names of the points' `bands`, each shaded in its own colour. Not with a base. */
+  bandNames?: Record<Band, string>;
   /** How points are named when a day says too little, such as by age. */
   naming?: { text: (point: ChartPoint) => string; column: string; caption: string };
   /** How an amount is written, when not to the penny. */
@@ -70,7 +76,9 @@ function pathOf(points: readonly { x: number; y: number | null }[]): string {
 const areaOf = (top: Parameters<typeof pathOf>[0], bottom: Parameters<typeof pathOf>[0]) =>
   `${pathOf(top)}${pathOf([...bottom].reverse()).replace('M', 'L')}Z`;
 
-const ends = (range: ChartPoint['range']) => (range === undefined ? [] : [range.low, range.high]);
+/** What a band is known by: the outer edge of the high and low ones, and the line in the middle. */
+const bandAmount = ({ value, bands }: ChartPoint, band: Band): number =>
+  bands === undefined || band === 'middle' ? value : bands[band === 'high' ? 3 : 0];
 
 const BY_DAY = {
   text: (point: ChartPoint) => dayText(point.date),
@@ -87,7 +95,7 @@ const monthEnds = (points: readonly ChartPoint[]): ChartPoint[] =>
  * chart, or the arrow keys, picks a day, and the figures above it change to that day.
  */
 export function HistoryChart(props: HistoryChartProps) {
-  const { label, points, currency, baseName, gapName = 'Growth', rangeNames, action } = props;
+  const { label, points, currency, baseName, gapName = 'Growth', bandNames, action } = props;
   const { naming = BY_DAY } = props;
   const write = props.signed === true ? formatChange : formatAmount;
   const text = props.amountText ?? ((amount: number) => write(amount, currency));
@@ -101,7 +109,7 @@ export function HistoryChart(props: HistoryChartProps) {
   if (point === undefined || first === undefined || final === undefined || last === 0) return null;
 
   const { low, high, step } = niceScale(
-    points.flatMap((p) => [p.value, p.base ?? p.value, ...ends(p.range)]),
+    points.flatMap((p) => [p.value, p.base ?? p.value, ...(p.bands ?? [])]),
   );
   const time = (date: string) => Date.parse(date);
   const [begin, length] = [time(first.date), time(final.date) - time(first.date)];
@@ -110,8 +118,8 @@ export function HistoryChart(props: HistoryChartProps) {
   const line = points.map((p) => ({ x: xOf(p.date), y: yOf(p.value) }));
   const base = points.map((p) => ({ x: xOf(p.date), y: p.base == null ? null : yOf(p.base) }));
   const whole = base.every((p) => p.y !== null);
-  const edge = (end: 'low' | 'high') =>
-    points.map((p) => ({ x: xOf(p.date), y: yOf(p.range?.[end] ?? p.value) }));
+  const edge = (at: 0 | 1 | 2 | 3) =>
+    points.map((p) => ({ x: xOf(p.date), y: yOf(p.bands?.[at] ?? p.value) }));
   const ticks = Array.from(
     { length: Math.round((high - low) / step) + 1 },
     (_, i) => low + i * step,
@@ -136,28 +144,28 @@ export function HistoryChart(props: HistoryChartProps) {
   const gap = point.base == null ? null : formatChange(point.value - point.base, currency);
   const value = text(point.value);
   const baseText = point.base == null ? 'Not known' : formatAmount(point.base, currency);
-  const { range } = point;
   return (
     <figure className="history-chart" aria-label={label}>
       <div className="history-chart__head">
+        {bandNames === undefined ? null : (
+          <p className="text-meta history-chart__at">{naming.text(point)}</p>
+        )}
         <dl className="history-chart__figures">
-          <Figure name={naming.text(point)} mark="value">
-            {value}
-          </Figure>
+          {bandNames === undefined ? (
+            <Figure name={naming.text(point)} mark="value">
+              {value}
+            </Figure>
+          ) : (
+            BANDS.map((band) => (
+              <Figure key={band} name={bandNames[band]} mark={band}>
+                {text(bandAmount(point, band))}
+              </Figure>
+            ))
+          )}
           {baseName === undefined ? null : (
             <Figure name={baseName} mark="base">
               {baseText}
             </Figure>
-          )}
-          {rangeNames === undefined || range === undefined ? null : (
-            <>
-              <Figure name={rangeNames.low} mark="range">
-                {text(range.low)}
-              </Figure>
-              <Figure name={rangeNames.high} mark="range">
-                {text(range.high)}
-              </Figure>
-            </>
           )}
         </dl>
         {action}
@@ -173,14 +181,10 @@ export function HistoryChart(props: HistoryChartProps) {
           aria-valuenow={at}
           aria-valuetext={[
             naming.text(point),
-            `${props.signed === true ? 'growth' : 'value'} ${value}`,
+            ...(bandNames === undefined
+              ? [`${props.signed === true ? 'growth' : 'value'} ${value}`]
+              : BANDS.map((b) => `${bandNames[b].toLowerCase()} ${text(bandAmount(point, b))}`)),
             ...(baseName === undefined ? [] : [`${baseName.toLowerCase()} ${baseText}`]),
-            ...(rangeNames === undefined || range === undefined
-              ? []
-              : [
-                  `${rangeNames.low.toLowerCase()} ${text(range.low)}`,
-                  `${rangeNames.high.toLowerCase()} ${text(range.high)}`,
-                ]),
             ...(gap === null ? [] : [`${gapName.toLowerCase()} ${gap}`]),
           ].join(', ')}
           onPointerMove={pick}
@@ -193,8 +197,14 @@ export function HistoryChart(props: HistoryChartProps) {
             {ticks.map((tick) => (
               <path key={tick} className="history-chart__grid" d={`M0 ${yOf(tick)}H${SIZE}`} />
             ))}
-            {rangeNames !== undefined ? (
-              <path className="history-chart__gap" d={areaOf(edge('high'), edge('low'))} />
+            {bandNames !== undefined ? (
+              BANDS.map((band) => (
+                <path
+                  key={band}
+                  className={`history-chart__band history-chart__band--${band}`}
+                  d={areaOf(edge((BAND_AT[band] + 1) as 1 | 2 | 3), edge(BAND_AT[band]))}
+                />
+              ))
             ) : whole ? (
               <path className="history-chart__gap" d={areaOf(line, base)} />
             ) : null}
@@ -230,27 +240,30 @@ export function HistoryChart(props: HistoryChartProps) {
           <thead>
             <tr>
               <th scope="col">{naming.column}</th>
-              <th scope="col">{props.signed === true ? 'Growth' : 'Value'}</th>
-              {baseName === undefined ? null : <th scope="col">{baseName}</th>}
-              {rangeNames === undefined ? null : (
-                <>
-                  <th scope="col">{rangeNames.low}</th>
-                  <th scope="col">{rangeNames.high}</th>
-                </>
+              {bandNames === undefined ? (
+                <th scope="col">{props.signed === true ? 'Growth' : 'Value'}</th>
+              ) : (
+                BANDS.map((band) => (
+                  <th key={band} scope="col">
+                    {bandNames[band]}
+                  </th>
+                ))
               )}
+              {baseName === undefined ? null : <th scope="col">{baseName}</th>}
             </tr>
           </thead>
           <tbody>
             {monthEnds(points).map((p) => (
               <tr key={p.date}>
                 <th scope="row">{naming.text(p)}</th>
-                <td>{text(p.value)}</td>
+                {bandNames === undefined ? (
+                  <td>{text(p.value)}</td>
+                ) : (
+                  BANDS.map((band) => <td key={band}>{text(bandAmount(p, band))}</td>)
+                )}
                 {baseName === undefined ? null : (
                   <td>{p.base == null ? 'Not known' : formatAmount(p.base, currency)}</td>
                 )}
-                {ends(p.range).map((amount, i) => (
-                  <td key={i}>{text(amount)}</td>
-                ))}
               </tr>
             ))}
           </tbody>
@@ -261,7 +274,7 @@ export function HistoryChart(props: HistoryChartProps) {
 }
 
 /** One figure above the chart. Its mark is drawn like its line, so this is the legend as well. */
-function Figure(props: { name: string; mark: 'value' | 'base' | 'range'; children: ReactNode }) {
+function Figure(props: { name: string; mark: 'value' | 'base' | Band; children: ReactNode }) {
   return (
     <div>
       <dt className="text-meta">

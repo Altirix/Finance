@@ -8,7 +8,7 @@ The Forecast page, under Overview, says how likely it is that the money lasts af
 - **The same futures each time.** Nothing changes on its own between two visits but the accounts and the day, so a different chance comes from a different plan. Every future has a mirror image, in which each rise is a fall.
 - **Today's money.** Growth is above inflation, and payments in, spending and the State Pension keep up with prices.
 - **Growth is what a usual future gets.** Half of them do better, half worse. In each month, growth is drawn from a normal distribution of its logarithm.
-- **Poor, usual and good** are the futures that 10%, 50% and 90% are below, each looked up on its own at every age. So the lines are not one future, and the balances by kind do not add up to the total.
+- **Poor, usual and good** are the futures that 10%, 50% and 90% are below, each looked up on its own at every age. So the lines are not one future, and the balances by kind do not add up to the total. The chart's bands go from 10% to 30% (poor), to 70% (usual) and to 90% (good).
 
 ## What counts
 

@@ -61,8 +61,8 @@ export interface Forecast {
   locked: number;
   /** The age by which one in ten futures has run short; null when fewer do. */
   shortAge: number | null;
-  /** From today, a year apart, up to the last age. */
-  years: (Spread & { date: string; age: number })[];
+  /** From today, a year apart, up to the last age. `usual` holds the middle four in ten futures. */
+  years: (Spread & { date: string; age: number; usual: [number, number] })[];
   /** What there is on the day work stops. */
   atStop: Spread;
   /** The same by pot, in the middle future. */
@@ -253,12 +253,13 @@ function lastSure(
 
 const LOW = 0.1;
 const HIGH = 0.9;
+const USUAL = [0.3, 0.7] as const;
 const HUNDRED_POUNDS = 100_00;
 
-function spreadOf(amounts: Float64Array): Spread {
+function spreadOf(amounts: Float64Array): Spread & { usual: [number, number] } {
   const sorted = amounts.slice().sort();
   const at = (part: number) => Math.round(sorted[Math.round(part * (sorted.length - 1))] ?? 0);
-  return { low: at(LOW), middle: at(0.5), high: at(HIGH) };
+  return { low: at(LOW), middle: at(0.5), high: at(HIGH), usual: [at(USUAL[0]), at(USUAL[1])] };
 }
 
 const totalOf = (pots: Readonly<PotAmounts>) =>
