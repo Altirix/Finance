@@ -31,12 +31,38 @@
       }
     },
     {
+      "id": "overview",
+      "name": "Overview",
+      "path": "/overview",
+      "heights": {
+        "phone": 1700
+      }
+    },
+    {
+      "id": "overview-empty",
+      "name": "Overview, no accounts yet",
+      "path": "/overview",
+      "answers": {
+        "/accounts": {
+          "accounts": []
+        },
+        "/growth": {
+          "growth": null,
+          "accounts": []
+        }
+      }
+    },
+    {
+      "id": "values-new",
+      "name": "Update values",
+      "path": "/overview/values/new"
+    },
+    {
       "id": "accounts",
       "name": "Accounts",
       "path": "/accounts",
       "heights": {
-        "phone": 2640,
-        "desktop": 1640
+        "phone": 1500
       }
     },
     {
@@ -57,11 +83,6 @@
       "id": "account-new",
       "name": "Add account",
       "path": "/accounts/new"
-    },
-    {
-      "id": "values-new",
-      "name": "Update values",
-      "path": "/accounts/values/new"
     },
     {
       "id": "paid",
@@ -164,7 +185,7 @@
     }
   ],
   "withoutBoard": {
-    "/": "Sends you to Accounts.",
+    "/": "Sends you to Overview.",
     "*": "Page not found, from Balance."
   }
 }

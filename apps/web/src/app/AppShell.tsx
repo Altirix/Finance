@@ -66,7 +66,7 @@ export function AppShell({ bare = false, children }: { bare?: boolean; children?
             <div className="app-header__inner app-column">
               {/* Wide: the brand always leads; the screen's bar follows as "/ title". */}
               {wide || !header.claimed ? (
-                <Link to="/accounts" className="app-brand">
+                <Link to="/overview" className="app-brand">
                   <BrandMark className="app-brand__mark" />
                   <span className="app-brand__name">Finance</span>
                 </Link>

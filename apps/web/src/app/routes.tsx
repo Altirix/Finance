@@ -12,6 +12,7 @@ import { ImportFiles } from '../screens/ImportFiles';
 import { MoneyInOut } from '../screens/MoneyInOut';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
+import { Overview } from '../screens/Overview';
 import { Prices } from '../screens/Prices';
 import { TransferForm } from '../screens/TransferForm';
 import { ValuesForm } from '../screens/ValuesForm';
@@ -29,10 +30,11 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         errorElement: <CrashScreen />,
         children: [
-          { path: '/', element: <Navigate to="/accounts" replace /> },
+          { path: '/', element: <Navigate to="/overview" replace /> },
+          { path: '/overview', element: <Overview /> },
+          { path: '/overview/values/new', element: <ValuesForm /> },
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },
-          { path: '/accounts/values/new', element: <ValuesForm /> },
           { path: '/accounts/paid', element: <MoneyInOut /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/import', element: <ImportFiles /> },
