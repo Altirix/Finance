@@ -122,6 +122,8 @@ export const ConnectorInfo = z.object({
   id: z.string(),
   name: z.string(),
   usualType: z.enum(ACCOUNT_TYPES),
+  /** One key reads several accounts, and can find more later. */
+  manyAccounts: z.boolean(),
   credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),
   /** How to make a view-only key, one step a line. */
   steps: z.array(z.string()),
@@ -148,6 +150,10 @@ export const ConnectionList = z.object({
   connections: z.array(Connection),
 });
 export type ConnectionList = z.infer<typeof ConnectionList>;
+
+/** How many accounts a look for new ones added. */
+export const AddedAccounts = z.object({ added: z.int() });
+export type AddedAccounts = z.infer<typeof AddedAccounts>;
 
 /** The sums of growth.ts, in the currency of the account (or in pounds for all of them). */
 export const GrowthSummary = z.object({

@@ -9,6 +9,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setPassword } from '../src/auth/owner';
 import { createAccount } from '../src/db/accounts';
+import { recordAccountData } from '../src/db/record';
 import type { Database } from '../src/db/client';
 import {
   accounts,
@@ -226,6 +227,28 @@ describe('importing files', () => {
       status: 409,
       json: { error: { code: 'account_connected' } },
     });
+  });
+
+  it('refuses an account that a connection filled before', async () => {
+    const { accountId, send } = await setUp('ajbell');
+    const flow = {
+      ref: 'transaction:1',
+      kind: 'contribution' as const,
+      date: '2026-12-01',
+      amount: 100,
+      instrument: null,
+      note: null,
+    };
+    await recordAccountData(
+      db,
+      { accountId, provider: 'snaptrade', source: 'connection' },
+      { currency: 'GBP', cashFlows: [flow] },
+    );
+    expect(await send(AJ)).toMatchObject({
+      status: 409,
+      json: { error: { message: expect.stringContaining('into a new account') } },
+    });
+    expect(await db.select().from(orders)).toEqual([]);
   });
 });
 

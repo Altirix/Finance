@@ -1,4 +1,4 @@
-import { NewConnection, NewCredentials } from '@finance/core';
+import { NewConnection, NewCredentials, type AddedAccounts } from '@finance/core';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppDeps } from '../app';
@@ -23,6 +23,11 @@ export function connectionRoutes({ connections }: Pick<AppDeps, 'connections'>) 
       await connections.readSoon(readParam(c, 'id', Id));
       return c.body(null, 202);
     })
+    .post('/:id/accounts', async (c) =>
+      c.json({
+        added: await connections.addNewAccounts(readParam(c, 'id', Id)),
+      } satisfies AddedAccounts),
+    )
     .delete('/:id', async (c) => {
       await connections.disconnect(readParam(c, 'id', Id));
       return c.body(null, 204);

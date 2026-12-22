@@ -65,6 +65,7 @@ Files give orders, not holdings. For an account with no connection, `revalue` in
 - **Cash** is the last balance a file gave, moved on by the orders and cash flows after it. When no file gives a balance, `cash_minor` is null and the value is the investments only.
 - **A holding moved in** is a buy with a `transfer_in` of the same amount, so it needs no cash.
 - **A payment typed in by hand** wins over the same one in a file: same kind, day and amount.
+- **One source for each account.** A file and a connection give the same order another `ref`, and it would count twice. So files are refused on an account that a connection has filled, also after it is disconnected, and a connection never goes on in an account with files. To change from one to the other, start a new account and delete the old one.
 
 ## Changing the schema
 

@@ -7,7 +7,7 @@ import { useNavigate, useParams } from '../app/router';
 import { ActionRow, LinkRow, List, NavRow, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { timeText } from '../components/dates';
-import { EditIcon, RefreshIcon, TrashIcon } from '../components/icons';
+import { EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { Notice } from '../components/Notice';
 import { useTitleId } from '../components/HeaderSlot';
@@ -16,17 +16,29 @@ import { Toast, useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
 import { LoadProblem, Skeleton } from './parts';
 
+const addedText = (added: number): string =>
+  added === 0
+    ? 'There are no new accounts.'
+    : added === 1
+      ? '1 account was added.'
+      : `${added} accounts were added.`;
+
 export function ConnectionPage() {
   const titleId = useTitleId();
   const { connectionId = '' } = useParams<'connectionId'>();
   const list = useQuery(connectionsQuery);
   const connection = list.data?.connections.find((c) => c.id === connectionId);
+  const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
   const toast = useToast();
   return (
     <section aria-labelledby={titleId}>
       <PageHeader title={connection?.name ?? 'Connection'} backTo="/more/connections" />
       {connection !== undefined ? (
-        <ConnectionView connection={connection} />
+        <ConnectionView
+          connection={connection}
+          manyAccounts={connector?.manyAccounts === true}
+          say={toast.show}
+        />
       ) : list.isError ? (
         <LoadProblem error={list.error} onRetry={() => void list.refetch()} />
       ) : list.data !== undefined ? (
@@ -39,10 +51,16 @@ export function ConnectionPage() {
   );
 }
 
-function ConnectionView({ connection }: { connection: Connection }) {
+function ConnectionView(props: {
+  connection: Connection;
+  manyAccounts: boolean;
+  say: (message: string) => void;
+}) {
+  const { connection, manyAccounts, say } = props;
   const { id, name, accounts, reading, problem, lastReadAt } = connection;
   const navigate = useNavigate();
   const update = useTask(problemText);
+  const look = useTask(problemText);
   const [removing, setRemoving] = useState(false);
 
   // The end of a read brought new values: the accounts are asked for again.
@@ -79,7 +97,7 @@ function ConnectionView({ connection }: { connection: Connection }) {
         </button>
       </MainActions>
       <Notice tone="error" role="alert">
-        {update.problem}
+        {update.problem ?? look.problem}
       </Notice>
       <List
         id="accounts"
@@ -93,6 +111,24 @@ function ConnectionView({ connection }: { connection: Connection }) {
         </Rows>
       </List>
       <RowGroup id="manage" heading="Manage">
+        {manyAccounts ? (
+          <li>
+            <ActionRow
+              Icon={PlusIcon}
+              End={null}
+              label={look.busy ? 'Looking for accounts' : 'Add new accounts'}
+              sub="Also brings back one that you deleted here"
+              disabled={look.busy || reading}
+              onClick={() =>
+                look.run(async () => {
+                  const added = await api.addNewAccounts(id);
+                  await Promise.all([connectionsChanged(), accountsChanged()]);
+                  say(addedText(added));
+                })
+              }
+            />
+          </li>
+        ) : null}
         <li>
           <NavRow to={`/more/connections/${id}/edit`} Icon={EditIcon} label="Replace the key" />
         </li>

@@ -215,7 +215,7 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
               onChange={setTarget}
             />
           )}
-          {target === NEW_ACCOUNT ? (
+          {target === NEW_ACCOUNT && !connector.manyAccounts ? (
             <SelectRow
               id="type"
               label="Type"
@@ -237,6 +237,13 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
           />
         </Rows>
       </Card>
+      {connector.manyAccounts ? (
+        <Notice>
+          Every account that the key reads is added, with its own name. Check the type of each one
+          after that: allowances and gains depend on it. If you keep one of them here already,
+          delete the old one, or it counts twice.
+        </Notice>
+      ) : null}
       {target === NEW_ACCOUNT ? null : (
         <Notice>
           This account keeps its past values. Payments you typed in stay too, so remove any that{' '}

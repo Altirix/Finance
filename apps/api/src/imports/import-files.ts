@@ -1,7 +1,7 @@
 import { londonDay, scaledToDecimal, type ImportReport } from '@finance/core';
 import { eq, inArray } from 'drizzle-orm';
 import type { Database, Transaction } from '../db/client';
-import { recordAccountData } from '../db/record';
+import { hasDataFrom, recordAccountData } from '../db/record';
 import { accounts, cashFlows, instruments, orders } from '../db/schema/index';
 import { notFound, Refusal } from '../http/errors';
 import { advance, noPositions } from '../ledger/positions';
@@ -64,6 +64,14 @@ export async function importFiles(
       if (account === undefined) throw notFound();
       if (account.connectionId !== null) {
         throw new Refusal(409, 'account_connected', 'A connection already updates this account.');
+      }
+      // A file and a connection give the same order another ref, so it would count twice.
+      if (await hasDataFrom(tx, accountId, 'connection')) {
+        throw new Refusal(
+          409,
+          'account_connected',
+          'A connection filled this account. Import the files into a new account, then delete this one.',
+        );
       }
       const files = input.files.map((file) => readImportFile(file, account.institution));
       const report = await store(tx, accountId, account.currency, files, today);
