@@ -1,5 +1,6 @@
 import {
   DEFAULT_BENCHMARK,
+  FULL_STATE_PENSION,
   taxYearOf,
   type AccountType,
   type EntryKind,
@@ -11,6 +12,7 @@ import { setTaxBand } from '../src/db/allowances';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
+import { setForecastPlan } from '../src/db/forecast';
 import { addSaver, setSaverMoney } from '../src/db/savers';
 import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
 
@@ -300,6 +302,21 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await setTaxBand(db, taxYearOf(today), 'higher');
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
   await addSampleSavers(db, today);
+  await setForecastPlan(db, {
+    bornOn: '1985-05-20',
+    stopAge: 60,
+    untilAge: 95,
+    spending: 2_400_000,
+    pensionMonthly: 60_000,
+    otherMonthly: 45_000,
+    statePension: FULL_STATE_PENSION,
+    statePensionAge: 68,
+    pensionAge: 57,
+    growth: '4',
+    swing: '15',
+    countSavings: true,
+    countCrypto: false,
+  });
   // A year of a made-up index: the price service needs a key, which a sample has not.
   await db.insert(benchmarkPrices).values(
     Array.from({ length: 366 }, (_, day) => ({

@@ -296,6 +296,54 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/benchmark.desktop.dark.board.webp" width="420" alt="Benchmark, desktop, dark: board"></td><td><img src="pictures/benchmark.desktop.dark.app.webp" width="420" alt="Benchmark, desktop, dark: app"></td></tr>
 </table>
 
+## Forecast
+
+`/overview/forecast`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/forecast.phone.light.board.webp" width="240" alt="Forecast, phone, light: board"></td><td><img src="pictures/forecast.phone.light.app.webp" width="240" alt="Forecast, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/forecast.phone.dark.board.webp" width="240" alt="Forecast, phone, dark: board"></td><td><img src="pictures/forecast.phone.dark.app.webp" width="240" alt="Forecast, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/forecast.desktop.light.board.webp" width="420" alt="Forecast, desktop, light: board"></td><td><img src="pictures/forecast.desktop.light.app.webp" width="420" alt="Forecast, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/forecast.desktop.dark.board.webp" width="420" alt="Forecast, desktop, dark: board"></td><td><img src="pictures/forecast.desktop.dark.app.webp" width="420" alt="Forecast, desktop, dark: app"></td></tr>
+</table>
+
+## Forecast, no plan yet
+
+`/overview/forecast`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/forecast-empty.phone.light.board.webp" width="240" alt="Forecast, no plan yet, phone, light: board"></td><td><img src="pictures/forecast-empty.phone.light.app.webp" width="240" alt="Forecast, no plan yet, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/forecast-empty.phone.dark.board.webp" width="240" alt="Forecast, no plan yet, phone, dark: board"></td><td><img src="pictures/forecast-empty.phone.dark.app.webp" width="240" alt="Forecast, no plan yet, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/forecast-empty.desktop.light.board.webp" width="420" alt="Forecast, no plan yet, desktop, light: board"></td><td><img src="pictures/forecast-empty.desktop.light.app.webp" width="420" alt="Forecast, no plan yet, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/forecast-empty.desktop.dark.board.webp" width="420" alt="Forecast, no plan yet, desktop, dark: board"></td><td><img src="pictures/forecast-empty.desktop.dark.app.webp" width="420" alt="Forecast, no plan yet, desktop, dark: app"></td></tr>
+</table>
+
+## Forecast, making a plan
+
+`/overview/forecast`, after pressing "Make a plan"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/forecast-plan.phone.light.board.webp" width="240" alt="Forecast, making a plan, phone, light: board"></td><td><img src="pictures/forecast-plan.phone.light.app.webp" width="240" alt="Forecast, making a plan, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/forecast-plan.phone.dark.board.webp" width="240" alt="Forecast, making a plan, phone, dark: board"></td><td><img src="pictures/forecast-plan.phone.dark.app.webp" width="240" alt="Forecast, making a plan, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/forecast-plan.desktop.light.board.webp" width="420" alt="Forecast, making a plan, desktop, light: board"></td><td><img src="pictures/forecast-plan.desktop.light.app.webp" width="420" alt="Forecast, making a plan, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/forecast-plan.desktop.dark.board.webp" width="420" alt="Forecast, making a plan, desktop, dark: board"></td><td><img src="pictures/forecast-plan.desktop.dark.app.webp" width="420" alt="Forecast, making a plan, desktop, dark: app"></td></tr>
+</table>
+
 ## Allowances
 
 `/allowances`

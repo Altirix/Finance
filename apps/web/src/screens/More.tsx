@@ -1,5 +1,5 @@
 import { api, problemText } from '../api/client';
-import { queryClient, saversQuery, sessionQuery } from '../api/queries';
+import { forecastQuery, queryClient, saversQuery, sessionQuery } from '../api/queries';
 import { ActionRow, NavRow, RowGroup } from '../components/Card';
 import {
   CalendarIcon,
@@ -81,6 +81,7 @@ export function More() {
                   queryClient.removeQueries({ queryKey: ['accounts'] });
                   queryClient.removeQueries({ queryKey: ['connections'] });
                   queryClient.removeQueries({ queryKey: saversQuery.queryKey });
+                  queryClient.removeQueries({ queryKey: forecastQuery.queryKey });
                   queryClient.setQueryData(
                     sessionQuery.queryKey,
                     (session) => session && { ...session, signedIn: false },

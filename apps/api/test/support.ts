@@ -1,5 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
-import type { NewAccount } from '@finance/core';
+import type { ForecastInput, NewAccount } from '@finance/core';
 import { sql } from 'drizzle-orm';
 import { drizzle as onServer } from 'drizzle-orm/node-postgres';
 import { drizzle } from 'drizzle-orm/pglite';
@@ -186,6 +186,22 @@ export const SAMPLE_ACCOUNT: NewAccount = {
   type: 'isa_stocks',
   currency: 'GBP',
   value: { date: '2026-12-01', amount: 100_000 },
+};
+
+export const SAMPLE_PLAN: ForecastInput = {
+  bornOn: '1985-05-20',
+  stopAge: 60,
+  untilAge: 95,
+  spending: 2_400_000,
+  pensionMonthly: 60_000,
+  otherMonthly: 45_000,
+  statePension: 1_254_760,
+  statePensionAge: 68,
+  pensionAge: 57,
+  growth: '4',
+  swing: '15',
+  countSavings: true,
+  countCrypto: false,
 };
 
 /** A made-up export in test/fixtures. */

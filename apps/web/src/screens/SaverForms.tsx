@@ -19,7 +19,7 @@ import { amountToInputText } from '../components/money';
 import { SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
-import { readAmount, readRate } from './amount-text';
+import { readPounds, readRate } from './amount-text';
 
 interface SheetProps {
   onClose: () => void;
@@ -27,15 +27,6 @@ interface SheetProps {
 }
 
 const toText = (amount: number) => amountToInputText(amount, HOME_CURRENCY);
-
-/** An amount of zero or more. An empty field is zero when `optional`. */
-function readPounds(text: string, optional = false) {
-  if (optional && text.trim() === '') return { amount: 0, error: null };
-  const read = readAmount(text, HOME_CURRENCY);
-  return read.amount !== null && read.amount < 0
-    ? { amount: null, error: 'Enter zero or more' }
-    : read;
-}
 
 type TaxChoice = TaxBand | 'none';
 const BAND_WORDS: Record<TaxBand, string> = {

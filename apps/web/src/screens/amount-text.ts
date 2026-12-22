@@ -1,4 +1,4 @@
-import { currencyExponent, readDecimal } from '@finance/core';
+import { currencyExponent, HOME_CURRENCY, readDecimal } from '@finance/core';
 
 /** The typed amount in minor units, or what is wrong with it. */
 export function readAmount(
@@ -14,6 +14,15 @@ export function readAmount(
     range: 'That amount is too large',
   };
   return { amount: null, error: errors[read.problem] };
+}
+
+/** An amount in pounds of zero or more. An empty field is zero when `optional`. */
+export function readPounds(text: string, optional = false) {
+  if (optional && text.trim() === '') return { amount: 0, error: null };
+  const read = readAmount(text, HOME_CURRENCY);
+  return read.amount !== null && read.amount < 0
+    ? { amount: null, error: 'Enter zero or more' }
+    : read;
 }
 
 /** What is wrong with a day from a date field, or null. */

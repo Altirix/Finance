@@ -105,6 +105,13 @@ export const UploadIcon = lineIcon('M12 21V9M7 14l5-5 5 5M4 3h16');
 
 export const ChartIcon = lineIcon('M4 20h16M7 20v-7M12 20V5M17 20v-10');
 
+/** Lucide "hourglass" (ISC). */
+export const HourglassIcon = lineIcon(
+  'M5 22h14M5 2h14',
+  'M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22',
+  'M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2',
+);
+
 export const PlusIcon = lineIcon('M12 5v14M5 12h14');
 
 export const MoonIcon = lineIcon('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z');

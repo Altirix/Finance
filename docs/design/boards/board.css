@@ -969,6 +969,13 @@ div.delete-sheet__body > p {
 .history-chart__key--base {
   border-top: 2px dashed var(--color-text-muted);
 }
+.history-chart__key--range {
+  height: 10px;
+  border-top: 0;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
 .history-chart__frame {
   display: grid;
   grid-template-columns: minmax(0px, 1fr) auto;

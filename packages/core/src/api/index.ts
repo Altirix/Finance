@@ -692,6 +692,37 @@ export const SaversAnswer = z.object({
 });
 export type SaversAnswer = z.infer<typeof SaversAnswer>;
 
+/** Someone under 18 has no pension of their own to plan, and nobody passes the last age. */
+const Age = z.int().min(18).max(110);
+/** Above this the futures say nothing: no mix of investments grows or swings that much. */
+export const MAX_FORECAST_GROWTH = 20;
+export const MAX_FORECAST_SWING = 60;
+const PercentTo = (max: number) => SaverRate.refine((text) => Number(text) <= max);
+
+/** What the forecast needs to know (forecast.ts). */
+export const ForecastInput = z
+  .strictObject({
+    bornOn: IsoDay,
+    stopAge: Age,
+    untilAge: Age,
+    spending: PoundsIn,
+    pensionMonthly: PoundsIn,
+    otherMonthly: PoundsIn,
+    statePension: PoundsIn,
+    statePensionAge: Age,
+    pensionAge: Age,
+    growth: PercentTo(MAX_FORECAST_GROWTH),
+    swing: PercentTo(MAX_FORECAST_SWING),
+    countSavings: z.boolean(),
+    countCrypto: z.boolean(),
+  })
+  .refine((plan) => plan.stopAge < plan.untilAge, { path: ['untilAge'] });
+export type ForecastInput = z.infer<typeof ForecastInput>;
+
+/** Null: not given yet. */
+export const ForecastAnswer = z.object({ plan: ForecastInput.nullable() });
+export type ForecastAnswer = z.infer<typeof ForecastAnswer>;
+
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,
   'connections_off',

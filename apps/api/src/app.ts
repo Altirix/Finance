@@ -18,6 +18,7 @@ import { accountRoutes } from './routes/accounts';
 import { allowanceRoutes } from './routes/allowances';
 import { benchmarkRoutes } from './routes/benchmark';
 import { connectionRoutes } from './routes/connections';
+import { forecastRoutes } from './routes/forecast';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
 import { paidRoutes, paymentRoutes, transferRoutes } from './routes/payments';
@@ -85,6 +86,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.route('/v1/paid', paidRoutes(deps));
   app.route('/v1/allowances', allowanceRoutes(deps));
   app.route('/v1/savers', saverRoutes(deps));
+  app.route('/v1/forecast', forecastRoutes(deps));
   app.get('/v1/export', async (c) =>
     c.body(await exportZip(deps.db), 200, {
       'Content-Type': 'application/zip',
