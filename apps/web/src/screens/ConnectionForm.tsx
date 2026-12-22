@@ -3,6 +3,7 @@ import {
   accountTypeLabel,
   MAX_ACCOUNT_NAME,
   MAX_CREDENTIAL,
+  SIGNED_IN_PATH,
   type Account,
   type AccountType,
   type ConnectionList,
@@ -11,6 +12,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
+import { goTo } from '../api/leave';
 import { accountsQuery, connectionsChanged, connectionsQuery } from '../api/queries';
 import { useNavigate } from '../app/router';
 import { navigateUp } from '../app/up';
@@ -57,8 +59,8 @@ export function ReplaceKey() {
     <Screen title={replaceText(connector)} backTo={`${LIST}/${connectionId}`}>
       <Loaded query={list}>
         {({ ready }) =>
-          connector === undefined ? (
-            <Notice>This connection no longer exists.</Notice>
+          connector === undefined || connector.signIn ? (
+            <Notice>This connection has no key to replace.</Notice>
           ) : ready ? (
             <NewKeyFields connectionId={connectionId} connector={connector} />
           ) : (
@@ -87,6 +89,11 @@ function useKeys(connector: ConnectorInfo | undefined) {
   };
 }
 
+const stepsTitle = ({ keyless, signIn }: ConnectorInfo): string => {
+  if (signIn) return 'Before you sign in';
+  return keyless ? 'What to enter' : 'Make a view-only key';
+};
+
 function KeyCard(props: {
   connector: ConnectorInfo;
   keys: ReturnType<typeof useKeys>;
@@ -95,7 +102,7 @@ function KeyCard(props: {
   const { connector, keys, attempted } = props;
   return (
     <>
-      <Card id="steps" title={connector.keyless ? 'What to enter' : 'Make a view-only key'}>
+      <Card id="steps" title={stepsTitle(connector)}>
         <ol className="key-steps">
           {connector.steps.map((step) => (
             <li key={step}>{step}</li>
@@ -104,6 +111,15 @@ function KeyCard(props: {
       </Card>
       <Card id="key" title={connector.keyless ? 'Wallet' : 'Key'}>
         <Rows>
+          {connector.signIn ? (
+            <FieldRow
+              id="redirect-url"
+              label="Redirect URL"
+              readOnly
+              value={window.location.origin + SIGNED_IN_PATH}
+              onFocus={(event) => event.target.select()}
+            />
+          ) : null}
           {connector.credentials.map((field) => {
             const value = keys.typed[field.key] ?? '';
             return (
@@ -141,6 +157,9 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
   const [pickedType, setPickedType] = useState<AccountType | null>(null);
   const [typedName, setTypedName] = useState<string | null>(null);
   const [target, setTarget] = useState(NEW_ACCOUNT);
+  /** What the provider wants to know before the sign-in, such as which bank. */
+  const [choices, setChoices] = useState<readonly string[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
   const keys = useKeys(connector);
 
   const type = pickedType ?? connector?.usualType ?? 'general';
@@ -152,6 +171,24 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
   const form = useSubmit(problemText, () => {
     if (name.trim() === '') return 'name';
     if (keys.missing !== null) return keys.missing;
+    if (connector?.signIn === true) {
+      return async () => {
+        const step = await api.startConnection({
+          connector: connectorId,
+          name: name.trim(),
+          type,
+          credentials: keys.values(),
+          choice: picked,
+        });
+        if ('url' in step) {
+          goTo(step.url);
+          return;
+        }
+        setChoices(step.choices);
+        setPicked(step.choices[0] ?? null);
+        form.reset();
+      };
+    }
     return async () => {
       const id = await api.connect({
         connector: connectorId,
@@ -179,6 +216,8 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
             onChange={(id) => {
               setConnectorId(id);
               setTarget(NEW_ACCOUNT);
+              setChoices([]);
+              setPicked(null);
               keys.clear();
             }}
           />
@@ -234,8 +273,22 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
         </Notice>
       )}
       <KeyCard connector={connector} keys={keys} attempted={form.attempted} />
+      {choices.length === 0 ? null : (
+        <Card id="choice" title="Your bank">
+          <Rows>
+            <SelectRow
+              id="bank"
+              label="Bank"
+              value={picked ?? ''}
+              options={choices}
+              name={(bank) => bank}
+              onChange={setPicked}
+            />
+          </Rows>
+        </Card>
+      )}
       <SaveBar form={form} busyText="Checking">
-        Connect
+        {connector.signIn ? 'Continue' : 'Connect'}
       </SaveBar>
     </form>
   );

@@ -7,6 +7,8 @@ import {
   NewAccount,
   NewConnection,
   NewCredentials,
+  NewSignIn,
+  SignInReturn,
   tracksGrowth,
   NewPayments,
   NewTransfer,
@@ -77,6 +79,7 @@ export const CONNECTORS: ConnectorInfo[] = [
     manyAccounts: false,
     keyless: false,
     untested: false,
+    signIn: false,
     credentials: KEYS,
     steps: ['Make a made-up key.'],
   },
@@ -87,6 +90,7 @@ export const CONNECTORS: ConnectorInfo[] = [
     manyAccounts: false,
     keyless: false,
     untested: false,
+    signIn: false,
     credentials: KEYS,
     steps: ['Make one.'],
   },
@@ -97,8 +101,20 @@ export const CONNECTORS: ConnectorInfo[] = [
     manyAccounts: true,
     keyless: false,
     untested: true,
+    signIn: false,
     credentials: KEYS,
     steps: ['Make one.'],
+  },
+  {
+    id: 'monzo',
+    name: 'Sign-in bank',
+    usualType: 'current',
+    manyAccounts: true,
+    keyless: false,
+    untested: true,
+    signIn: true,
+    credentials: KEYS,
+    steps: ['Register an app.'],
   },
   {
     id: 'bitcoin',
@@ -107,6 +123,7 @@ export const CONNECTORS: ConnectorInfo[] = [
     manyAccounts: false,
     keyless: true,
     untested: true,
+    signIn: false,
     credentials: [{ key: 'addresses', label: 'Addresses', secret: false }],
     steps: ['Copy the made-up addresses.'],
   },
@@ -135,6 +152,9 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     connections: [] as Connection[],
     /** What the last form sent, keys included. */
     connected: null as NewConnection | null,
+    /** Each step towards a provider's sign-in page, and what the person came back with. */
+    signIns: [] as NewSignIn[],
+    returned: null as SignInReturn | null,
     /** The next key is refused with this problem. */
     keyProblem: null as ErrorCode | null,
     instruments: new Map<string, InstrumentDetail>(),
@@ -229,6 +249,17 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       return done();
     }
     if (state.keyProblem !== null) return problem(422, state.keyProblem);
+    if (route.endsWith('/sign-in')) {
+      if (id === 'sign-in') state.signIns.push(NewSignIn.parse(body));
+      const first = id === 'sign-in' && state.signIns.at(-1)?.choice === null;
+      return Response.json(
+        first ? { choices: ['Bank A', 'Bank B'] } : { url: 'https://bank.example.org/sign-in' },
+      );
+    }
+    if (route.endsWith('/signed-in')) {
+      state.returned = SignInReturn.parse(body);
+      return Response.json({ id: state.connections[0]?.id }, { status: 201 });
+    }
     if (route.startsWith('PUT ')) {
       NewCredentials.parse(body);
       state.connections = state.connections.map((c) => ({ ...c, problem: null }));

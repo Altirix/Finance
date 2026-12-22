@@ -19,6 +19,7 @@ import {
   SaversAnswer,
   SessionState,
   SignInStarted,
+  SignInStep,
   TotalGrowth,
   type AccountChange,
   type BenchmarkId,
@@ -28,12 +29,14 @@ import {
   type NewAccount,
   type NewConnection,
   type NewPayments,
+  type NewSignIn,
   type NewTransfer,
   type NewValues,
   type PaymentChange,
   type PriceListing,
   type SaverInput,
   type SaverMoneyInput,
+  type SignInReturn,
   type TaxBandChange,
   type TaxYearChange,
 } from '@finance/core';
@@ -124,6 +127,14 @@ export const api = {
     readId(await send('POST', '/connections', connection)),
   replaceKey: (id: string, credentials: Record<string, string>) =>
     send('PUT', `${connectionPath(id)}/credentials`, { credentials }),
+  /** The provider's sign-in page, or what to choose from first. */
+  startConnection: async (connection: NewSignIn) =>
+    SignInStep.parse(await (await send('POST', '/connections/sign-in', connection)).json()),
+  signInAgain: async (id: string) =>
+    SignInStep.parse(await (await send('POST', `${connectionPath(id)}/sign-in`)).json()),
+  /** Back from the provider's sign-in page. Returns the connection's id. */
+  finishConnection: async (back: SignInReturn) =>
+    readId(await send('POST', '/connections/signed-in', back)),
   readConnection: (id: string) => send('POST', `${connectionPath(id)}/read`),
   addNewAccounts: async (id: string) =>
     AddedAccounts.parse(await (await send('POST', `${connectionPath(id)}/accounts`)).json()).added,
@@ -163,6 +174,10 @@ const PROVIDER_PROBLEMS: Record<ConnectionProblem, string> = {
   key_unreadable: 'The stored key no longer opens. Enter it again.',
   sign_in_again:
     'The provider is no longer signed in to one of your banks or brokers. Sign in to it again at the provider, such as SnapTrade or Lunch Flow, then press Update now.',
+  consent_ended:
+    'The bank no longer lets Finance read this. Open the connection and sign in again.',
+  not_approved:
+    "The bank has not let Finance in yet. Open the bank's app and allow it, then try again. If the app does not ask, sign in again.",
   no_accounts:
     'The key works, but it reads no accounts. Connect your bank or broker at the provider first, then try again.',
   busy: 'The provider asks to wait. Try again in a few minutes.',
@@ -204,6 +219,8 @@ export function problemText(error: unknown): string {
       return 'This no longer exists.';
     case 'connections_off':
       return 'Connections are not set up on the server yet.';
+    case 'sign_in_expired':
+      return 'The sign-in took too long, or was finished already. Look under Connections, or start again.';
     case 'already_connected':
       return 'This account is connected already.';
     case 'cannot_link':

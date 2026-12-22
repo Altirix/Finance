@@ -75,14 +75,15 @@ openssl rand -base64 32
 
 Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
 
-Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken, Binance, Coinbase, Bitpanda or Starling key that can trade or move money. Trading 212, Alpaca, eToro, Wise and most of the other crypto exchanges do not tell what a key can do, so allow only reading there.
+Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken, Binance, Coinbase, Bitpanda or Starling key that can trade or move money. Trading 212, Alpaca, eToro, Monzo, Wise and most of the other crypto exchanges do not tell what a key can do, so allow only reading there.
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
-- The server must reach the providers you connect: `live.trading212.com`, `api.snaptrade.com`, `ndcdyn.interactivebrokers.com`, `public-api.etoro.com`, `api.alpaca.markets`, `api.tastyworks.com`, `api.kraken.com`, `api.binance.com`, `api.starlingbank.com`, `lunchflow.app` and `api.wise.com`. Those with accounts in dollars also need Kraken's public prices, to turn dollars into pounds.
+- The server must reach the providers you connect: `live.trading212.com`, `api.snaptrade.com`, `ndcdyn.interactivebrokers.com`, `public-api.etoro.com`, `api.alpaca.markets`, `api.tastyworks.com`, `api.kraken.com`, `api.binance.com`, `api.starlingbank.com`, `api.monzo.com`, `api.enablebanking.com`, `lunchflow.app` and `api.wise.com`. Those with accounts in dollars also need Kraken's public prices, to turn dollars into pounds.
 - **Other crypto exchanges:** Revolut X, Bitstamp, OKX, Bybit, Crypto.com Exchange, Blockchain.com Exchange, Bitvavo, Bitfinex, Gate, Bitget, MEXC, CoinMate and Poloniex are read through [ccxt](https://docs.ccxt.com), at the exchange's own API address. Coins in earn products, loans and futures are not counted.
 - **Coinbase and Bitpanda** are read at `api.coinbase.com` and `api.public.bitpanda.com`. A Bitpanda key lasts a year at most, so replace it before then.
 - **Wallets:** bitcoin addresses are looked up at `blockstream.info`, and an Ethereum address at `api.blockscout.com` with a free key. Both companies see which addresses you ask for. An Ethereum wallet counts ether and nine well-known tokens on Ethereum itself, no other network.
+- Monzo and Enable Banking (Barclays, HSBC, NatWest, RBS, Coutts) have no key to paste. You register an app there, and sign in at the bank. The bank asks you to sign in again after some months.
 - eToro does not list deposits. Add what you paid in and took out by hand, or it counts as growth.
 - AJ Bell, Robinhood and many other brokers have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 

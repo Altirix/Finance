@@ -1,5 +1,5 @@
 import type { AccountDetail, ConnectionList } from '@finance/core';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createConnections } from '../src/connections/service';
@@ -81,6 +81,38 @@ const manyConnector: Connector = {
     ),
 };
 
+/** Signs in at the provider's own site, and renews its token at each read. */
+let bank: { problem: ConnectorError | null; hash: string; codes: string[]; tokens: string[] };
+const bankConnector: Connector = {
+  id: 'monzo',
+  name: 'Sign-in bank',
+  usualType: 'current',
+  manyAccounts: true,
+  credentials: [{ key: 'app', label: 'App', secret: false }],
+  steps: [],
+  signIn: {
+    start: ({ credentials }, { state, returnUrl, choice }) =>
+      Promise.resolve(
+        choice === null && credentials.bank === undefined
+          ? { choices: ['Bank A'] }
+          : { url: `https://bank.example.org/?state=${state}&back=${returnUrl}` },
+      ),
+    finish: ({ credentials }, { code }) => {
+      bank.codes.push(code);
+      if (code === 'bad') return Promise.reject(new ConnectorError('key_refused', 'x'));
+      return Promise.resolve({ ...credentials, bank: 'Bank A', token: '0' });
+    },
+  },
+  readNow: async ({ credentials, keep, now }) => {
+    bank.tokens.push(credentials.token ?? '');
+    await keep({ ...credentials, token: String(Number(credentials.token) + 1) });
+    if (bank.problem !== null) throw bank.problem;
+    const values = [{ date: now.toISOString().slice(0, 10), total: 700, cash: 700 }];
+    const data = { currency: 'GBP', values };
+    return [{ externalId: bank.hash, name: 'Everyday', institution: 'monzo', data }];
+  },
+};
+
 const flow = (ref: string) => ({
   ref,
   kind: 'contribution' as const,
@@ -101,7 +133,7 @@ function makeService(sealKey: Buffer | null = randomBytes(32)) {
     log: silentLog,
     now: () => clock,
     sealKey,
-    connectors: [connector, manyConnector],
+    connectors: [connector, manyConnector, bankConnector],
     wait: () => Promise.resolve(),
   });
 }
@@ -135,6 +167,7 @@ beforeEach(async () => {
     reads: 0,
   };
   brokers = [{ externalId: 'isa' }, { externalId: 'lisa' }];
+  bank = { problem: null, hash: 'h1', codes: [], tokens: [] };
 });
 
 describe('connecting', () => {
@@ -411,5 +444,109 @@ describe('a key that reads several accounts', () => {
     expect((await send('POST', `/connections/${one.id}/accounts`)).status).toBe(404);
     await db.update(connections).set({ sealedCredentials: 'x' }).where(eq(connections.id, id));
     expect(errorCode(await send('POST', `/connections/${id}/accounts`))).toBe('key_unreadable');
+  });
+});
+
+describe('a provider that is signed in to on its own site', () => {
+  async function leaving() {
+    const browser = await signedIn();
+    const start = (choice: string | null, more: object = {}) =>
+      browser.send('POST', '/connections/sign-in', {
+        connector: 'monzo',
+        name: 'My bank',
+        type: 'current',
+        credentials: { app: 'made-up-app' },
+        choice,
+        ...more,
+      });
+    const stateOf = (answer: { json: unknown }) =>
+      new URL((answer.json as { url: string }).url).searchParams.get('state') ?? '';
+    const back = (state: string, code = 'made-up-code') =>
+      browser.send('POST', '/connections/signed-in', { state, code });
+    return { ...browser, start, stateOf, back };
+  }
+
+  it('asks what to choose, sends the person there, and connects once they are back', async () => {
+    const { start, stateOf, back, service, list } = await leaving();
+    expect((await start(null)).json).toEqual({ choices: ['Bank A'] });
+    const step = await start('Bank A');
+    expect((step.json as { url: string }).url).toMatch(/\/more\/connections\/signed-in$/);
+    const state = stateOf(step);
+    expect((await back(state)).status).toBe(201);
+    await service.idle();
+    const [shown] = (await list()).connections;
+    expect(shown).toMatchObject({ name: 'My bank', accounts: [{ name: 'Everyday' }] });
+    expect(JSON.stringify(await list())).not.toContain('made-up');
+    expect(errorCode(await back(state))).toBe('sign_in_expired');
+  });
+
+  it('uses the code once while the bank waits for a yes in its app', async () => {
+    const { start, stateOf, back } = await leaving();
+    const state = stateOf(await start('Bank A'));
+    bank.problem = new ConnectorError('not_approved', 'x');
+    expect(errorCode(await back(state))).toBe('not_approved');
+    expect(await db.select().from(connections)).toEqual([]);
+    bank.problem = null;
+    expect((await back(state)).status).toBe(201);
+    expect(bank.codes).toEqual(['made-up-code']);
+    // The second try goes on with the renewed token.
+    expect(bank.tokens).toEqual(['0', '1']);
+  });
+
+  it('forgets a sign-in that failed, took too long or was never started', async () => {
+    const { start, stateOf, back } = await leaving();
+    const failed = stateOf(await start('Bank A'));
+    expect(errorCode(await back(failed, 'bad'))).toBe('key_refused');
+    expect(errorCode(await back(failed))).toBe('sign_in_expired');
+    const late = stateOf(await start('Bank A'));
+    clock = new Date(clock.getTime() + 31 * 60_000);
+    expect(errorCode(await back(late))).toBe('sign_in_expired');
+    expect(errorCode(await back('made-up-state'))).toBe('sign_in_expired');
+    const first = stateOf(await start('Bank A'));
+    for (let i = 0; i < 20; i += 1) await start('Bank A');
+    expect(errorCode(await back(first))).toBe('sign_in_expired');
+  });
+
+  it('stores each renewed token, and signs in again at the same bank', async () => {
+    const { start, stateOf, back, service, list, send } = await leaving();
+    const made = await back(stateOf(await start('Bank A')));
+    const { id } = made.json as { id: string };
+    const readNextDay = async () => {
+      clock = new Date(clock.getTime() + 86_400_000);
+      await service.readDue();
+      await service.idle();
+    };
+    await service.idle();
+    await readNextDay();
+    await readNextDay();
+    expect(bank.tokens).toEqual(['0', '1', '2']);
+
+    bank.problem = new ConnectorError('consent_ended', 'x');
+    await readNextDay();
+    expect((await list()).connections[0]?.problem).toBe('consent_ended');
+    bank.problem = null;
+    const again = () => send('POST', `/connections/${id}/sign-in`);
+    bank.hash = 'someone-else';
+    expect(errorCode(await back(stateOf(await again())))).toBe('other_account');
+    bank.hash = 'h1';
+    expect((await back(stateOf(await again()))).json).toEqual({ id });
+    await service.idle();
+    expect((await list()).connections).toMatchObject([{ id, problem: null }]);
+    expect(await db.select().from(accounts)).toHaveLength(1);
+  });
+
+  it('keeps the two ways to connect apart', async () => {
+    const { start, connect, stateOf, back, send, service } = await leaving();
+    expect((await start('x', { connector: 'none' })).status).toBe(400);
+    const pasted = await start('x', { connector: 'trading212', credentials: CREDENTIALS });
+    expect(pasted.status).toBe(400);
+    const credentials = { app: 'made-up-app' };
+    expect((await connect({ connector: 'monzo', credentials })).status).toBe(400);
+    const made = await back(stateOf(await start('Bank A')));
+    const { id } = made.json as { id: string };
+    await service.idle();
+    const put = await send('PUT', `/connections/${id}/credentials`, { credentials });
+    expect(put.status).toBe(404);
+    expect((await send('POST', `/connections/${randomUUID()}/sign-in`)).status).toBe(404);
   });
 });

@@ -6,6 +6,7 @@ import { CapitalGains } from '../screens/CapitalGains';
 import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
 import { ConnectionPage } from '../screens/ConnectionPage';
 import { Connections } from '../screens/Connections';
+import { ConnectionReturn } from '../screens/ConnectionReturn';
 import { Allowances } from '../screens/Allowances';
 import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
@@ -53,6 +54,7 @@ export const routes: RouteObject[] = [
           { path: '/more', element: <More /> },
           { path: '/more/connections', element: <Connections /> },
           { path: '/more/connections/new', element: <ConnectionForm /> },
+          { path: '/more/connections/signed-in', element: <ConnectionReturn /> },
           { path: '/more/connections/:connectionId', element: <ConnectionPage /> },
           { path: '/more/connections/:connectionId/edit', element: <ReplaceKey /> },
           { path: '/more/savers', element: <RegularSavers /> },

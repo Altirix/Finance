@@ -4,6 +4,7 @@ import { binance } from './binance';
 import { bitcoin } from './bitcoin';
 import { bitpanda } from './bitpanda';
 import { coinbase } from './coinbase';
+import { enableBanking } from './enablebanking';
 import { ethereum } from './ethereum';
 import { exchanges } from './exchanges';
 import { etoro } from './etoro';
@@ -12,6 +13,7 @@ import { interactiveBrokers } from './interactivebrokers';
 import { investEngineTrades } from './investengine';
 import { kraken } from './kraken';
 import { lunchFlow } from './lunchflow';
+import { monzo } from './monzo';
 import { snaptrade } from './snaptrade';
 import { starling } from './starling';
 import { tastytrade } from './tastytrade';
@@ -35,6 +37,8 @@ export const CONNECTORS: readonly Connector[] = [
   bitcoin,
   ethereum,
   starling,
+  monzo,
+  enableBanking,
   lunchFlow,
   wise,
 ];
