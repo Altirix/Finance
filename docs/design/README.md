@@ -72,6 +72,38 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/account-new.desktop.dark.board.webp" width="420" alt="Add account, desktop, dark: board"></td><td><img src="pictures/account-new.desktop.dark.app.webp" width="420" alt="Add account, desktop, dark: app"></td></tr>
 </table>
 
+## Update values
+
+`/accounts/values/new`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/values-new.phone.light.board.webp" width="240" alt="Update values, phone, light: board"></td><td><img src="pictures/values-new.phone.light.app.webp" width="240" alt="Update values, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/values-new.phone.dark.board.webp" width="240" alt="Update values, phone, dark: board"></td><td><img src="pictures/values-new.phone.dark.app.webp" width="240" alt="Update values, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/values-new.desktop.light.board.webp" width="420" alt="Update values, desktop, light: board"></td><td><img src="pictures/values-new.desktop.light.app.webp" width="420" alt="Update values, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/values-new.desktop.dark.board.webp" width="420" alt="Update values, desktop, dark: board"></td><td><img src="pictures/values-new.desktop.dark.app.webp" width="420" alt="Update values, desktop, dark: app"></td></tr>
+</table>
+
+## Money in and out
+
+`/accounts/paid`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/paid.phone.light.board.webp" width="240" alt="Money in and out, phone, light: board"></td><td><img src="pictures/paid.phone.light.app.webp" width="240" alt="Money in and out, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/paid.phone.dark.board.webp" width="240" alt="Money in and out, phone, dark: board"></td><td><img src="pictures/paid.phone.dark.app.webp" width="240" alt="Money in and out, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/paid.desktop.light.board.webp" width="420" alt="Money in and out, desktop, light: board"></td><td><img src="pictures/paid.desktop.light.app.webp" width="420" alt="Money in and out, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/paid.desktop.dark.board.webp" width="420" alt="Money in and out, desktop, dark: board"></td><td><img src="pictures/paid.desktop.dark.app.webp" width="420" alt="Money in and out, desktop, dark: app"></td></tr>
+</table>
+
 ## Account
 
 `/accounts/{Stocks ISA}`
@@ -118,6 +150,54 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
 <tr><th>light</th><td><img src="pictures/account-edit.desktop.light.board.webp" width="420" alt="Edit account, desktop, light: board"></td><td><img src="pictures/account-edit.desktop.light.app.webp" width="420" alt="Edit account, desktop, light: app"></td></tr>
 <tr><th>dark</th><td><img src="pictures/account-edit.desktop.dark.board.webp" width="420" alt="Edit account, desktop, dark: board"></td><td><img src="pictures/account-edit.desktop.dark.app.webp" width="420" alt="Edit account, desktop, dark: app"></td></tr>
+</table>
+
+## Record a transfer
+
+`/accounts/{Stocks ISA}/transfer/new`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/transfer-new.phone.light.board.webp" width="240" alt="Record a transfer, phone, light: board"></td><td><img src="pictures/transfer-new.phone.light.app.webp" width="240" alt="Record a transfer, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/transfer-new.phone.dark.board.webp" width="240" alt="Record a transfer, phone, dark: board"></td><td><img src="pictures/transfer-new.phone.dark.app.webp" width="240" alt="Record a transfer, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/transfer-new.desktop.light.board.webp" width="420" alt="Record a transfer, desktop, light: board"></td><td><img src="pictures/transfer-new.desktop.light.app.webp" width="420" alt="Record a transfer, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/transfer-new.desktop.dark.board.webp" width="420" alt="Record a transfer, desktop, dark: board"></td><td><img src="pictures/transfer-new.desktop.dark.app.webp" width="420" alt="Record a transfer, desktop, dark: app"></td></tr>
+</table>
+
+## Import files
+
+`/accounts/{Fund account}/import`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/import.phone.light.board.webp" width="240" alt="Import files, phone, light: board"></td><td><img src="pictures/import.phone.light.app.webp" width="240" alt="Import files, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/import.phone.dark.board.webp" width="240" alt="Import files, phone, dark: board"></td><td><img src="pictures/import.phone.dark.app.webp" width="240" alt="Import files, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/import.desktop.light.board.webp" width="420" alt="Import files, desktop, light: board"></td><td><img src="pictures/import.desktop.light.app.webp" width="420" alt="Import files, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/import.desktop.dark.board.webp" width="420" alt="Import files, desktop, dark: board"></td><td><img src="pictures/import.desktop.dark.app.webp" width="420" alt="Import files, desktop, dark: app"></td></tr>
+</table>
+
+## Prices
+
+`/accounts/{Fund account}/prices`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/prices.phone.light.board.webp" width="240" alt="Prices, phone, light: board"></td><td><img src="pictures/prices.phone.light.app.webp" width="240" alt="Prices, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/prices.phone.dark.board.webp" width="240" alt="Prices, phone, dark: board"></td><td><img src="pictures/prices.phone.dark.app.webp" width="240" alt="Prices, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/prices.desktop.light.board.webp" width="420" alt="Prices, desktop, light: board"></td><td><img src="pictures/prices.desktop.light.app.webp" width="420" alt="Prices, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/prices.desktop.dark.board.webp" width="420" alt="Prices, desktop, dark: board"></td><td><img src="pictures/prices.desktop.dark.app.webp" width="420" alt="Prices, desktop, dark: app"></td></tr>
 </table>
 
 ## Holdings
@@ -168,6 +248,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/gains.desktop.dark.board.webp" width="420" alt="Gains, desktop, dark: board"></td><td><img src="pictures/gains.desktop.dark.app.webp" width="420" alt="Gains, desktop, dark: app"></td></tr>
 </table>
 
+## Allowances
+
+`/allowances`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/allowances.phone.light.board.webp" width="240" alt="Allowances, phone, light: board"></td><td><img src="pictures/allowances.phone.light.app.webp" width="240" alt="Allowances, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/allowances.phone.dark.board.webp" width="240" alt="Allowances, phone, dark: board"></td><td><img src="pictures/allowances.phone.dark.app.webp" width="240" alt="Allowances, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/allowances.desktop.light.board.webp" width="420" alt="Allowances, desktop, light: board"></td><td><img src="pictures/allowances.desktop.light.app.webp" width="420" alt="Allowances, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/allowances.desktop.dark.board.webp" width="420" alt="Allowances, desktop, dark: board"></td><td><img src="pictures/allowances.desktop.dark.app.webp" width="420" alt="Allowances, desktop, dark: app"></td></tr>
+</table>
+
 ## More
 
 `/more`
@@ -182,4 +278,68 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
 <tr><th>light</th><td><img src="pictures/more.desktop.light.board.webp" width="420" alt="More, desktop, light: board"></td><td><img src="pictures/more.desktop.light.app.webp" width="420" alt="More, desktop, light: app"></td></tr>
 <tr><th>dark</th><td><img src="pictures/more.desktop.dark.board.webp" width="420" alt="More, desktop, dark: board"></td><td><img src="pictures/more.desktop.dark.app.webp" width="420" alt="More, desktop, dark: app"></td></tr>
+</table>
+
+## Connections
+
+`/more/connections`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/connections.phone.light.board.webp" width="240" alt="Connections, phone, light: board"></td><td><img src="pictures/connections.phone.light.app.webp" width="240" alt="Connections, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connections.phone.dark.board.webp" width="240" alt="Connections, phone, dark: board"></td><td><img src="pictures/connections.phone.dark.app.webp" width="240" alt="Connections, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/connections.desktop.light.board.webp" width="420" alt="Connections, desktop, light: board"></td><td><img src="pictures/connections.desktop.light.app.webp" width="420" alt="Connections, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connections.desktop.dark.board.webp" width="420" alt="Connections, desktop, dark: board"></td><td><img src="pictures/connections.desktop.dark.app.webp" width="420" alt="Connections, desktop, dark: app"></td></tr>
+</table>
+
+## New connection
+
+`/more/connections/new`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/connection-new.phone.light.board.webp" width="240" alt="New connection, phone, light: board"></td><td><img src="pictures/connection-new.phone.light.app.webp" width="240" alt="New connection, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connection-new.phone.dark.board.webp" width="240" alt="New connection, phone, dark: board"></td><td><img src="pictures/connection-new.phone.dark.app.webp" width="240" alt="New connection, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/connection-new.desktop.light.board.webp" width="420" alt="New connection, desktop, light: board"></td><td><img src="pictures/connection-new.desktop.light.app.webp" width="420" alt="New connection, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connection-new.desktop.dark.board.webp" width="420" alt="New connection, desktop, dark: board"></td><td><img src="pictures/connection-new.desktop.dark.app.webp" width="420" alt="New connection, desktop, dark: app"></td></tr>
+</table>
+
+## Connection
+
+`/more/connections/{Trading 212}`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/connection.phone.light.board.webp" width="240" alt="Connection, phone, light: board"></td><td><img src="pictures/connection.phone.light.app.webp" width="240" alt="Connection, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connection.phone.dark.board.webp" width="240" alt="Connection, phone, dark: board"></td><td><img src="pictures/connection.phone.dark.app.webp" width="240" alt="Connection, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/connection.desktop.light.board.webp" width="420" alt="Connection, desktop, light: board"></td><td><img src="pictures/connection.desktop.light.app.webp" width="420" alt="Connection, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connection.desktop.dark.board.webp" width="420" alt="Connection, desktop, dark: board"></td><td><img src="pictures/connection.desktop.dark.app.webp" width="420" alt="Connection, desktop, dark: app"></td></tr>
+</table>
+
+## Replace the key
+
+`/more/connections/{Trading 212}/edit`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/connection-key.phone.light.board.webp" width="240" alt="Replace the key, phone, light: board"></td><td><img src="pictures/connection-key.phone.light.app.webp" width="240" alt="Replace the key, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connection-key.phone.dark.board.webp" width="240" alt="Replace the key, phone, dark: board"></td><td><img src="pictures/connection-key.phone.dark.app.webp" width="240" alt="Replace the key, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/connection-key.desktop.light.board.webp" width="420" alt="Replace the key, desktop, light: board"></td><td><img src="pictures/connection-key.desktop.light.app.webp" width="420" alt="Replace the key, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/connection-key.desktop.dark.board.webp" width="420" alt="Replace the key, desktop, dark: board"></td><td><img src="pictures/connection-key.desktop.dark.app.webp" width="420" alt="Replace the key, desktop, dark: app"></td></tr>
 </table>
