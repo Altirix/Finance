@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
+import { BENCHMARK_IDS } from '../benchmark';
 import { CONNECTION_PROBLEMS } from '../connections';
 import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
@@ -224,6 +225,42 @@ export const TotalGrowth = z.object({
   accounts: z.array(z.object({ id: z.uuid(), summary: GrowthSummary })),
 });
 export type TotalGrowth = z.infer<typeof TotalGrowth>;
+
+/** Accounts beside the same payments in an index fund (benchmark.ts). */
+export const ComparisonSummary = z.object({
+  /** The first and last day of a recorded value that the index has a price for. */
+  from: IsoDay,
+  to: IsoDay,
+  value: MinorAmount,
+  /** What the starting value and the payments since would be worth in the index. */
+  indexValue: MinorAmount,
+  /** As in `GrowthSummary`: whatever was paid in and when. Both are worked out the same way. */
+  returned: z.number().nullable(),
+  indexReturned: z.number().nullable(),
+  hasPayments: z.boolean(),
+});
+export type ComparisonSummary = z.infer<typeof ComparisonSummary>;
+
+export const Comparison = z.object({
+  summary: ComparisonSummary,
+  points: z.array(z.object({ date: IsoDay, value: MinorAmount, indexValue: MinorAmount })),
+});
+export type Comparison = z.infer<typeof Comparison>;
+
+export const BenchmarkChange = z.strictObject({ benchmark: z.enum(BENCHMARK_IDS) });
+export type BenchmarkChange = z.infer<typeof BenchmarkChange>;
+
+export const BenchmarkAnswer = z.object({
+  benchmark: z.enum(BENCHMARK_IDS),
+  /** False: the server has no key for the price service. */
+  ready: z.boolean(),
+  /** The first day the index has a price for; null when there are no prices yet. */
+  pricesFrom: IsoDay.nullable(),
+  /** Every investment account in pounds together. Null: no day has both a value and a price. */
+  total: Comparison.nullable(),
+  accounts: z.array(z.object({ id: z.uuid(), name: z.string(), summary: ComparisonSummary })),
+});
+export type BenchmarkAnswer = z.infer<typeof BenchmarkAnswer>;
 
 /** What one account holds of an instrument. */
 export const Position = Holding.extend({

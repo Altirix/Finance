@@ -16,6 +16,7 @@ import type { Log } from './log';
 import type { PriceSource } from './prices/source';
 import { accountRoutes } from './routes/accounts';
 import { allowanceRoutes } from './routes/allowances';
+import { benchmarkRoutes } from './routes/benchmark';
 import { connectionRoutes } from './routes/connections';
 import { holdingRoutes } from './routes/holdings';
 import { importRoutes } from './routes/imports';
@@ -77,6 +78,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.get('/v1/growth', async (c) =>
     c.json(await readTotalGrowth(deps.db, readQuery(c, 'from', IsoDay))),
   );
+  app.route('/v1/benchmark', benchmarkRoutes(deps));
   app.route('/v1/accounts/:id/payments', paymentRoutes(deps));
   app.route('/v1/transfers', transferRoutes(deps));
   app.route('/v1/paid', paidRoutes(deps));

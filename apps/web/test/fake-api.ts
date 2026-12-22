@@ -1,6 +1,8 @@
 import {
   AccountChange,
   accountHistory,
+  BenchmarkChange,
+  compareWithIndex,
   growthOf,
   NewAccount,
   NewConnection,
@@ -20,6 +22,8 @@ import {
   ValueChange,
   type AllowanceAnswer,
   type AccountDetail,
+  type BenchmarkAnswer,
+  type IndexPrice,
   type Connection,
   type ConnectorInfo,
   type DailyValue,
@@ -111,6 +115,9 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     keyProblem: null as ErrorCode | null,
     instruments: new Map<string, InstrumentDetail>(),
     gains: { holdings: [], otherDividends: [] } as GainsAnswer,
+    benchmark: 'all_world' as BenchmarkAnswer['benchmark'],
+    pricesReady: true,
+    indexPrices: [] as IndexPrice[],
     taxYears: new Map<number, TaxYearChange>(),
     taxBands: new Map<number, TaxBand | null>(),
   };
@@ -124,19 +131,35 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     };
   };
 
+  const histories = (stored: readonly Stored[]) =>
+    stored
+      .filter((s) => tracksGrowth(s.account.type))
+      .flatMap(
+        (s) =>
+          accountHistory(
+            s.values.map((v) => ({ date: v.date, value: v.amount })),
+            s.payments,
+          ) ?? [],
+      );
   const growth = (stored: readonly Stored[], from: string | null): Growth | null =>
-    growthOf(
-      stored
-        .filter((s) => tracksGrowth(s.account.type))
-        .flatMap(
-          (s) =>
-            accountHistory(
-              s.values.map((v) => ({ date: v.date, value: v.amount })),
-              s.payments,
-            ) ?? [],
-        ),
-      from,
-    );
+    growthOf(histories(stored), from);
+
+  function benchmark(from: string | null): BenchmarkAnswer {
+    const all = [...state.accounts.values()];
+    const compare = (stored: readonly Stored[]) =>
+      compareWithIndex(histories(stored), state.indexPrices, from);
+    return {
+      benchmark: state.benchmark,
+      ready: state.pricesReady,
+      pricesFrom: state.indexPrices[0]?.date ?? null,
+      total: compare(all),
+      accounts: all.flatMap((s) => {
+        const own = compare([s]);
+        const { id, name } = s.account;
+        return own === null ? [] : [{ id, name, summary: own.summary }];
+      }),
+    };
+  }
 
   function add(
     input: NewAccount,
@@ -358,6 +381,11 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
           return own === null ? [] : [{ id: s.account.id, summary: own.summary }];
         }),
       });
+    }
+    if (route === 'GET /benchmark') return Response.json(benchmark(from));
+    if (route === 'PUT /benchmark') {
+      state.benchmark = BenchmarkChange.parse(body).benchmark;
+      return done();
     }
     if (route === 'GET /gains') return Response.json(state.gains);
     if (route === 'GET /holdings') {

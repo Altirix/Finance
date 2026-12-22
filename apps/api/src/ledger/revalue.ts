@@ -1,4 +1,4 @@
-import { addDays, londonDay, scaledToDecimal } from '@finance/core';
+import { addDays, londonDay, MAX_PRICE_AGE_DAYS, scaledToDecimal } from '@finance/core';
 import { and, asc, eq, gte, inArray, isNull } from 'drizzle-orm';
 import type { Database, Transaction } from '../db/client';
 import { chunks } from '../db/record';
@@ -14,7 +14,7 @@ import {
   prices,
 } from '../db/schema/index';
 import { advance, inOrder, noPositions, type LedgerOrder } from './positions';
-import { MAX_PRICE_AGE_DAYS, Series, worth } from './series';
+import { Series, worth } from './series';
 
 /** The accounts whose holdings and values are worked out here: no connection, orders from files. */
 export async function fileAccountIds(db: Database): Promise<string[]> {

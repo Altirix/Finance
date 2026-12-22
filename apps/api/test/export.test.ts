@@ -19,7 +19,13 @@ const FUND: ProviderInstrument = {
 };
 
 /** Tables that hold nothing of the person's own that another program could use. */
-const LEFT_OUT = ['sessions', 'price_listings', 'instrument_aliases'];
+const LEFT_OUT = [
+  'sessions',
+  'price_listings',
+  'instrument_aliases',
+  'benchmark_choice',
+  'benchmark_prices',
+];
 const EXPORTED = [
   'connections',
   'accounts',

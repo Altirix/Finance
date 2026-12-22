@@ -44,6 +44,12 @@ export const accountGrowthQuery = (id: string, from: string | null) =>
     queryFn: () => api.accountGrowth(id, from),
     placeholderData: keepPreviousData,
   });
+export const benchmarkQuery = (from: string | null) =>
+  queryOptions({
+    queryKey: ['accounts', 'benchmark', from],
+    queryFn: () => api.benchmark(from),
+    placeholderData: keepPreviousData,
+  });
 export const positionsQuery = queryOptions({
   queryKey: ['accounts', 'holdings'],
   queryFn: api.positions,

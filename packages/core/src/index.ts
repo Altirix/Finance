@@ -1,6 +1,7 @@
 export * from './accounts';
 export * from './allowances';
 export * from './api/index';
+export * from './benchmark';
 export * from './connections';
 export * from './dates';
 export * from './decimal';

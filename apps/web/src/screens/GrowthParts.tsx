@@ -39,11 +39,27 @@ export function usePeriod() {
   return { period, setPeriod, from: months === null ? null : monthsBefore(today(), months) };
 }
 
-interface GrowthChartProps {
-  growth: Growth;
-  currency: string;
+interface PeriodPickerProps {
   period: Period;
   onPeriod: (period: Period) => void;
+}
+
+export function PeriodPicker({ period, onPeriod }: PeriodPickerProps) {
+  return (
+    <Segments
+      label="Period"
+      value={period}
+      options={PERIOD_IDS}
+      text={(option) => PERIODS[option].short}
+      name={(option) => PERIODS[option].name}
+      onChange={onPeriod}
+    />
+  );
+}
+
+interface GrowthChartProps extends PeriodPickerProps {
+  growth: Growth;
+  currency: string;
   /** The growth of another period is still on screen while this one loads. */
   stale: boolean;
 }
@@ -63,14 +79,7 @@ export function GrowthChart(props: GrowthChartProps) {
           <Change amount={summary.gain} currency={currency} returned={summary.returned} />
         </p>
       </div>
-      <Segments
-        label="Period"
-        value={props.period}
-        options={PERIOD_IDS}
-        text={(period) => PERIODS[period].short}
-        name={(period) => PERIODS[period].name}
-        onChange={props.onPeriod}
-      />
+      <PeriodPicker period={props.period} onPeriod={props.onPeriod} />
       <div className={stale ? 'history-chart__stale' : undefined} aria-busy={stale}>
         {points.length < 2 ? (
           <p className="empty-line">

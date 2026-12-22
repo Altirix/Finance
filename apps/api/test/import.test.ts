@@ -311,7 +311,8 @@ describe('daily prices', () => {
     const callsAt = async (time: string) => {
       now = `2026-12-22T${time}:00Z`;
       await job();
-      return calls.length;
+      // The index of the benchmark is asked for on its own (benchmark.test.ts).
+      return calls.filter((call) => !call.includes('VWRP')).length;
     };
     expect(await callsAt('05:55')).toBe(0);
     expect(await callsAt('06:00')).toBe(1);
