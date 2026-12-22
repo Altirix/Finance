@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "rules": {
+    "exports": "off",
+    "types": "off"
+  },
+  "ignoreDependencies": ["@swc/core"],
+  "workspaces": {
+    ".": {
+      "entry": ["tools/ci/*.ts"]
+    },
+    "apps/api": {
+      "ignore": ["src/providers/registry.ts"]
+    }
+  }
+}
