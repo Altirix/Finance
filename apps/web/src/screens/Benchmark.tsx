@@ -35,7 +35,7 @@ export function Benchmark() {
       await accountsChanged();
     });
   return (
-    <Screen title="Benchmark" backTo="/accounts">
+    <Screen title="Benchmark" backTo="/overview">
       <Loaded query={answer}>
         {(data) => (
           <BenchmarkView

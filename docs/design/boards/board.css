@@ -1857,7 +1857,7 @@ a.app-brand:hover {
   gap: var(--space-0-5);
 }
 .bottom-nav__item {
-  flex: 1 1 0%;
+  flex: 1 1 auto;
   min-width: 0px;
 }
 .bottom-nav__link {

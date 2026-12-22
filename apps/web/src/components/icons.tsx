@@ -57,6 +57,12 @@ export const WalletIcon = lineIcon(
   'M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
 );
 
+/** Lucide "layout-dashboard" (ISC). */
+export const OverviewIcon = lineIcon(
+  'M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z',
+  'M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z',
+);
+
 /** Lucide "chart-pie" (ISC). */
 export const HoldingsIcon = lineIcon(
   'M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z',
@@ -86,6 +92,8 @@ export const ChevronRightIcon = lineIcon('m9 6 6 6-6 6');
 export const CloseIcon = lineIcon('M6 6l12 12M18 6 6 18');
 
 export const CheckIcon = lineIcon('M5 12l5 5L20 7');
+
+export const DownloadIcon = lineIcon('M12 3v12M7 10l5 5 5-5M4 21h16');
 
 export const UploadIcon = lineIcon('M12 21V9M7 14l5-5 5 5M4 3h16');
 

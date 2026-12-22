@@ -12,7 +12,7 @@
         <a class="skip-link" href="#main">Skip to content</a>
         <header class="app-header">
           <div class="app-header__inner app-column">
-            <a href="/accounts" class="app-brand"
+            <a href="/overview" class="app-brand"
               ><svg
                 class="app-brand__mark"
                 viewBox="0 0 24 24"
@@ -75,6 +75,7 @@
             </div>
             <nav class="header-tabs" aria-label="Main">
               <ul class="header-tabs__list">
+                <li><a href="/overview" class="header-tabs__link">Overview</a></li>
                 <li>
                   <a href="/accounts" class="header-tabs__link active" aria-current="page"
                     >Accounts</a
@@ -94,9 +95,35 @@
                 <div class="stack">
                   <div class="amount-hero-text">
                     <p class="amount-hero__label">Value · Today</p>
-                    <p class="amount-hero__amount">
-                      <span class="amount-hero__sign">£ </span>16,881.16
-                    </p>
+                    <div class="amount-hero__line">
+                      <p class="amount-hero__amount">
+                        <span class="amount-hero__sign">£ </span>16,881.16
+                      </p>
+                      <button
+                        type="button"
+                        class="icon-button icon-button--framed"
+                        aria-label="Update value"
+                      >
+                        <svg
+                          class="icon icon-button__icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M20 11a8 8 0 0 0-14.3-4L4 9"></path>
+                          <path d="M4 4v5h5"></path>
+                          <path d="M4 13a8 8 0 0 0 14.3 4L20 15"></path>
+                          <path d="M20 20v-5h-5"></path>
+                        </svg>
+                      </button>
+                    </div>
                     <p class="amount-hero__sub">Trading 212 · Stocks and shares ISA</p>
                   </div>
                   <div class="main-actions">
@@ -115,8 +142,8 @@
                         focusable="false"
                       >
                         <path d="M12 5v14M5 12h14"></path></svg
-                      >Update value</button
-                    ><button type="button" class="button button--secondary">Add payment</button>
+                      >Add payment
+                    </button>
                   </div>
                   <section class="growth" aria-labelledby="growth-title">
                     <div class="growth__head">

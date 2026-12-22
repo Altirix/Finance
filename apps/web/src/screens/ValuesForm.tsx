@@ -2,7 +2,7 @@ import { ACCOUNT_GROUPS, accountGroupOf, institutionName, type Account } from '@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountsChanged, accountsQuery } from '../api/queries';
+import { accountsChanged, accountsQuery, connectionsQuery } from '../api/queries';
 import { useNavigate } from '../app/router';
 import { Card, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
@@ -26,7 +26,7 @@ const order = (account: Account) => {
 export function ValuesForm() {
   const accounts = useQuery(accountsQuery);
   return (
-    <Screen title="Update values" backTo="/accounts">
+    <Screen title="Update values" backTo="/overview">
       <Loaded query={accounts}>
         {(data) => <Form accounts={data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />}
       </Loaded>
@@ -36,6 +36,7 @@ export function ValuesForm() {
 
 function Form({ accounts }: { accounts: readonly Account[] }) {
   const navigate = useNavigate();
+  const reading = useQuery(connectionsQuery).data?.connections.some((c) => c.reading) === true;
   const [texts, setTexts] = useState<Readonly<Record<string, string>>>({});
   const [date, setDate] = useState(today);
   const badDay = dayError(date, today());
@@ -59,7 +60,7 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
         ),
       });
       await accountsChanged();
-      await navigate('/accounts', { replace: true, state: { notice: 'Values saved.' } });
+      await navigate('/overview', { replace: true, state: { notice: 'Values saved.' } });
     };
   });
   const shown = (error: string | null) => (form.attempted ? error : null);
@@ -69,6 +70,9 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
   }
   return (
     <form noValidate className="stack" onSubmit={form.onSubmit}>
+      <Notice role="status">
+        {reading && 'Your connected accounts are being read now. Type in the others here.'}
+      </Notice>
       <Card id="values-day" title="Day">
         <Rows>
           <DateRow

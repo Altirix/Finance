@@ -23,7 +23,7 @@ const PRICES: IndexPrice[] = Array.from({ length: 121 }, (_, i) => ({
   price: i < 100 ? '100' : '110',
 }));
 
-function open(path = '/benchmark') {
+function open(path = '/overview/benchmark') {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
   return userEvent.setup();
 }
@@ -41,9 +41,9 @@ beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('benchmark', () => {
-  it('opens from the accounts and says how far ahead the investments are', async () => {
+  it('opens from the overview and says how far ahead the investments are', async () => {
     start(115_000);
-    const user = open('/accounts');
+    const user = open('/overview');
     await user.click(await screen.findByRole('link', { name: /Benchmark/ }));
     expect(await screen.findByText('Ahead of the FTSE All-World')).toBeInTheDocument();
     const figures = within(screen.getByRole('region', { name: 'Side by side' }));

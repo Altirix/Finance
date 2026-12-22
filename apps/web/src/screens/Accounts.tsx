@@ -4,197 +4,51 @@ import {
   accountTypeLabel,
   HOME_CURRENCY,
   institutionName,
-  money,
-  sharesOf,
-  sum,
-  tracksGrowth,
   type Account,
   type AccountGroup,
   type GrowthSummary,
-  type TotalGrowth,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
 import { accountsQuery, growthQuery } from '../api/queries';
-import { Link } from '../app/router';
 import { useWide } from '../app/wide';
-import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
+import { LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
-import { EmptyState } from '../components/EmptyState';
-import { ChartIcon, HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
-import { Loaded, LoadProblem } from '../components/Loaded';
+import { HistoryIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { RowFigures } from '../components/RowFigures';
+import { shareText } from '../components/ShareBar';
 import { Screen } from '../components/Screen';
-import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { useToast } from '../components/Toast';
-import { listNames, plural } from '../components/words';
-import { Change, GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
-import { keptByHand } from './payment-text';
+import { accountShares, GROUP_NAMES, totalOf } from './account-groups';
+import { Change } from './GrowthParts';
+import { AddAccountLink, NoAccounts } from './NoAccounts';
 
-const GROUP_NAMES: Record<AccountGroup, string> = {
-  isas: 'ISAs',
-  pensions: 'Pensions',
-  investments: 'Investments',
-  crypto: 'Crypto',
-  cash: 'Cash',
-};
-
-const totalOf = (accounts: readonly Account[]) =>
-  sum(
-    accounts.flatMap((a) =>
-      a.latest === null || a.currency !== HOME_CURRENCY
-        ? []
-        : [money(a.latest.amount, HOME_CURRENCY)],
-    ),
-    HOME_CURRENCY,
-  ).amount;
-
-/** Each account's percentage of the total, by id. Empty while there is nothing to compare. */
-function accountShares(accounts: readonly Account[]): ReadonlyMap<string, number> {
-  const counted = accounts.filter((a) => a.currency === HOME_CURRENCY);
-  const shares = sharesOf(counted.map((a) => a.latest?.amount ?? 0));
-  const found = counted.flatMap((a, i) => {
-    const share = shares[i] ?? null;
-    return share === null ? [] : [[a.id, share] as const];
-  });
-  return new Map(found.length > 1 ? found : []);
-}
-
-/** The groups as parts of the total. A group's percentage is the sum of its accounts'. */
-function groupParts(
-  accounts: readonly Account[],
-  shares: ReadonlyMap<string, number>,
-): SharePart[] {
-  return ACCOUNT_GROUPS.flatMap((group) => {
-    const members = accounts.filter((a) => accountGroupOf(a.type) === group && shares.has(a.id));
-    if (members.length === 0) return [];
-    const amount = totalOf(members);
-    return {
-      id: group,
-      name: GROUP_NAMES[group],
-      amount,
-      share: members.reduce((total, a) => total + (shares.get(a.id) ?? 0), 0),
-      amountText: formatAmount(amount, HOME_CURRENCY),
-      color: `var(--color-group-${group})`,
-    };
-  });
-}
-
+/** Every account by kind, with what it is worth and how it grew since its first value. */
 export function Accounts() {
   const accounts = useQuery(accountsQuery);
-  const { period, setPeriod, from } = usePeriod();
-  const growth = useQuery(growthQuery(from));
   const toast = useToast();
   return (
     <Screen title="Accounts" toast={toast}>
-      <Loaded query={accounts}>
-        {(data) => (
-          <AccountSections
-            accounts={data}
-            growth={growth.data}
-            chart={
-              growth.data?.growth == null ? (
-                growth.isError ? (
-                  <LoadProblem query={growth} />
-                ) : null
-              ) : (
-                <GrowthChart
-                  growth={growth.data.growth}
-                  currency={HOME_CURRENCY}
-                  period={period}
-                  onPeriod={setPeriod}
-                  stale={growth.isPlaceholderData}
-                />
-              )
-            }
-          />
-        )}
-      </Loaded>
+      <Loaded query={accounts}>{(data) => <AccountGroups accounts={data} />}</Loaded>
     </Screen>
   );
 }
 
-const addAccount = (
-  <Link to="/accounts/new" className="button">
-    <PlusIcon className="icon" />
-    Add account
-  </Link>
-);
-
-interface AccountSectionsProps {
-  accounts: readonly Account[];
-  /** Undefined while it loads: the accounts do not wait for it. */
-  growth: TotalGrowth | undefined;
-  chart: ReactNode;
-}
-
-function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
+function AccountGroups({ accounts }: { accounts: readonly Account[] }) {
   const wide = useWide();
-  if (accounts.length === 0) {
-    return (
-      <EmptyState
-        icon={<WalletIcon />}
-        title="No accounts yet"
-        text="Add an ISA, a pension or any other account to see what it is worth over time."
-        action={addAccount}
-      />
-    );
-  }
-  const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
+  // The accounts do not wait for their growth.
+  const growth = useQuery(growthQuery(null));
+  if (accounts.length === 0) return <NoAccounts />;
   const shares = accountShares(accounts);
-  const parts = groupParts(accounts, shares);
-  const actions = <MainActions grow={!wide}>{addAccount}</MainActions>;
-  const more = (
-    <PlainRows>
-      <li>
-        <NavRow
-          to="/accounts/paid"
-          Icon={HistoryIcon}
-          label="Money in and out"
-          sub="Paid in and taken out each tax year"
-        />
-      </li>
-      <li>
-        <NavRow
-          to="/benchmark"
-          Icon={ChartIcon}
-          label="Benchmark"
-          sub="Your investments beside an index"
-        />
-      </li>
-    </PlainRows>
-  );
-  const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
+  const grown = new Map(growth.data?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
-      <AmountHero
-        label="Total value"
-        action={
-          accounts.some(keptByHand) ? (
-            <Link
-              to="/accounts/values/new"
-              className="icon-button icon-button--framed"
-              aria-label="Update values"
-            >
-              <RefreshIcon className="icon icon-button__icon" />
-            </Link>
-          ) : undefined
-        }
-        sub={
-          foreign === 0 ? undefined : `Without ${plural(foreign, 'account')} in another currency`
-        }
-      >
-        <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
-      </AmountHero>
-      {wide ? actions : null}
-      <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
-      {chart}
-      {wide ? null : actions}
-      {wide ? null : more}
+      <MainActions grow={!wide}>
+        <AddAccountLink />
+      </MainActions>
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}
@@ -205,42 +59,18 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
         />
       ))}
       <Beside>
-        {growth?.growth == null ? null : (
-          <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
-        )}
-        {wide ? more : null}
+        <PlainRows>
+          <li>
+            <NavRow
+              to="/accounts/paid"
+              Icon={HistoryIcon}
+              label="Money in and out"
+              sub="Paid in and taken out each tax year"
+            />
+          </li>
+        </PlainRows>
       </Beside>
-      {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
-        <p className="empty-line">Growth leaves out bank and savings accounts.</p>
-      )}
-      <UnpaidNote names={accounts.filter((a) => paymentsMissing(grown.get(a.id))).map(nameOf)} />
     </div>
-  );
-}
-
-/** The split of the total: a bar on a phone, a card with the amounts beside a wide page. */
-function Shares({ parts }: { parts: readonly SharePart[] }) {
-  const label = 'Share of the total';
-  if (!useWide()) return <ShareBar label={label} parts={parts} />;
-  return (
-    <Card id="shares" title={label}>
-      <ShareBar label={label} parts={parts} amounts />
-    </Card>
-  );
-}
-
-const nameOf = (account: Account) => account.name;
-
-/** The value changed, and no payment says how much of that was money put in. */
-const paymentsMissing = (summary: GrowthSummary | undefined) =>
-  summary !== undefined && !summary.hasPayments && summary.gain !== 0;
-
-function UnpaidNote({ names }: { names: readonly string[] }) {
-  if (names.length === 0) return null;
-  return (
-    <p className="empty-line">
-      No payments are recorded for {listNames(names)}, so every change in value counts as growth.
-    </p>
   );
 }
 
@@ -248,7 +78,7 @@ interface GroupListProps {
   group: AccountGroup;
   accounts: readonly Account[];
   shares: ReadonlyMap<string, number>;
-  /** The growth of the chosen period, by account id. */
+  /** The growth since the first value, by account id. */
   grown: ReadonlyMap<string, GrowthSummary>;
 }
 

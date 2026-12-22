@@ -1,0 +1,58 @@
+# What Caddy has to do for Finance: serve the built web app, send /v1 to the API. For inside a site:
+#
+#   finance.example.org {
+#     import /path/to/config/finance.caddy 127.0.0.1:8788 /path/to/apps/web/dist
+#   }
+#
+# The first word is where the API listens, the second the folder of the built app. With another
+# proxy in front of Caddy, see docs/hosting.md.
+
+encode zstd gzip
+
+# No access log: nobody's address is kept.
+log {
+	output discard
+}
+
+header {
+	Strict-Transport-Security "max-age=31536000"
+	-Server
+}
+
+# The API sends headers of its own. The app loads nothing from another site, and no other site may
+# show it in a frame. The browser tests (tests/e2e) run with this policy.
+@app not path /v1/*
+header @app {
+	Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+	Referrer-Policy "no-referrer"
+	X-Content-Type-Options "nosniff"
+	Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+	Cross-Origin-Opener-Policy "same-origin"
+	Cross-Origin-Resource-Policy "same-origin"
+}
+
+handle /v1/* {
+	# Above the largest body the API takes, the files of one import (MAX_IMPORT_BYTES). The API
+	# still applies its own, smaller limits.
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy {args[0]} {
+		{blocks.proxy}
+	}
+}
+
+# A file here never changes under the same name. A missing one is a plain 404.
+handle /assets/* {
+	root * {args[1]}
+	header Cache-Control "public, max-age=31536000, immutable"
+	file_server
+}
+
+# Everything else is asked for on every visit, so a new release shows at once.
+handle {
+	root * {args[1]}
+	header Cache-Control "no-cache"
+	try_files {path} /index.html
+	file_server
+}

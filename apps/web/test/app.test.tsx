@@ -6,6 +6,7 @@ import { queryClient } from '../src/api/queries';
 import { App } from '../src/app/App';
 import { createMemoryRouter } from '../src/app/router';
 import { routes } from '../src/app/routes';
+import { today } from '../src/components/dates';
 import { installFakeApi, PASSWORD } from './fake-api';
 
 const ISA: NewAccount = {
@@ -53,6 +54,29 @@ describe('signing in', () => {
   });
 });
 
+it('saves everything as one file, and says when it cannot', async () => {
+  const { state } = installFakeApi();
+  const saved: string[] = [];
+  vi.stubGlobal(
+    'URL',
+    Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }),
+  );
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download);
+  });
+  const user = open('/more');
+  await user.click(await screen.findByRole('button', { name: /Export all data/ }));
+  await vi.waitFor(() => expect(saved).toEqual([`finance-${today()}.zip`]));
+
+  state.offline = true;
+  await user.click(await screen.findByRole('button', { name: /Export all data/ }));
+  expect(await screen.findByText(/The server cannot be reached/)).toBeVisible();
+  expect(saved).toHaveLength(1);
+  click.mockRestore();
+});
+
 describe('accounts', () => {
   it('adds an account by hand and shows it in the list', async () => {
     const { state } = installFakeApi();
@@ -98,11 +122,12 @@ describe('accounts', () => {
       type: 'current',
       value: { date: '2026-01-05', amount: -900 },
     });
-    open();
+    const user = open();
     const legend = await screen.findByRole('list', { name: 'Share of the total' });
     const items = within(legend).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual(['ISAs 75%', 'Cash 25%']);
-    expect(screen.getByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
+    await user.click(screen.getByRole('link', { name: 'Accounts' }));
+    expect(await screen.findByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
     expect(screen.getByRole('link', { name: /Overdrawn/ })).not.toHaveTextContent('%');
   });
 

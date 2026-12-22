@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, PASSWORD, test } from '../support/fixtures.ts';
 
 test('signs in and out, and a refused password says so', async ({ page }) => {
@@ -31,7 +32,7 @@ test('adds an account, updates its value, renames it and deletes it', async ({
   await expect(page.getByRole('heading', { name: 'My ISA' })).toBeVisible();
   await expect(page.getByText('1,500.50').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Update value' }).click();
+  await page.getByRole('button', { name: 'Update value', exact: true }).click();
   await page.getByRole('dialog').getByLabel('Value', { exact: true }).fill('1600');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('1,600.00').first()).toBeVisible();
@@ -62,4 +63,14 @@ test('keeps the picked theme after a reload', async ({ signedIn: page }) => {
   const picked = (await html.getAttribute('data-theme')) ?? '';
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', picked);
+});
+
+test('exports all data as a zip file', async ({ signedIn: page }) => {
+  await page.goto('/more');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Export all data/ }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^finance-\d{4}-\d{2}-\d{2}\.zip$/);
+  // A zip file starts with "PK".
+  expect((await readFile(await download.path())).subarray(0, 2).toString()).toBe('PK');
 });
