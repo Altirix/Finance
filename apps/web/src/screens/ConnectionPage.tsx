@@ -1,6 +1,6 @@
 import type { Connection } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { api, connectionProblemText, problemText } from '../api/client';
 import { accountsChanged, connectionsChanged, connectionsQuery } from '../api/queries';
 import { useNavigate, useParams } from '../app/router';
@@ -15,6 +15,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Toast, useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
 import { LoadProblem, Skeleton } from './parts';
+import { useReadsFollowed } from './RefreshParts';
 
 const addedText = (added: number): string =>
   added === 0
@@ -30,6 +31,7 @@ export function ConnectionPage() {
   const connection = list.data?.connections.find((c) => c.id === connectionId);
   const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
   const toast = useToast();
+  useReadsFollowed(list.data?.connections);
   return (
     <section aria-labelledby={titleId}>
       <PageHeader title={connection?.name ?? 'Connection'} backTo="/more/connections" />
@@ -62,13 +64,6 @@ function ConnectionView(props: {
   const update = useTask(problemText);
   const look = useTask(problemText);
   const [removing, setRemoving] = useState(false);
-
-  // The end of a read brought new values: the accounts are asked for again.
-  const wasReading = useRef(reading);
-  useEffect(() => {
-    if (wasReading.current && !reading) void accountsChanged();
-    wasReading.current = reading;
-  }, [reading]);
 
   return (
     <div className="stack">
