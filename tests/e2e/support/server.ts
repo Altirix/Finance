@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import {
   createServer,
@@ -22,14 +22,12 @@ import { fileURLToPath } from 'node:url';
 const API = fileURLToPath(new URL('../../../apps/api', import.meta.url));
 const DIST = fileURLToPath(new URL('../../../apps/web/dist', import.meta.url));
 
-/** The strict headers Balance is served with: the app must work when nothing else is allowed. */
-const HEADERS = {
-  'content-security-policy':
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-    "connect-src 'self'; manifest-src 'self'; font-src 'self'; base-uri 'none'; " +
-    "form-action 'self'; frame-ancestors 'none'",
-  'x-content-type-options': 'nosniff',
-};
+/** The policy a host serves the app with: the app must work when nothing else is allowed. */
+const POLICY = /Content-Security-Policy "([^"]+)"/.exec(
+  readFileSync(new URL('../../../config/finance.caddy', import.meta.url), 'utf8'),
+)?.[1];
+if (POLICY === undefined) throw new Error('No Content-Security-Policy in config/finance.caddy');
+const HEADERS = { 'content-security-policy': POLICY, 'x-content-type-options': 'nosniff' };
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

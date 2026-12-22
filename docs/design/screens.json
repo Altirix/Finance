@@ -81,7 +81,7 @@
       "id": "account-value",
       "name": "Update value",
       "path": "/accounts/{Stocks ISA}",
-      "press": "Update value"
+      "press": "Type in a value"
     },
     {
       "id": "account-edit",

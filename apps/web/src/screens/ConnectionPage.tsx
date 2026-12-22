@@ -1,5 +1,5 @@
 import type { Connection } from '@finance/core';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { api, connectionProblemText, problemText } from '../api/client';
 import { accountsChanged, connectionsChanged } from '../api/queries';
 import { useNavigate } from '../app/router';
@@ -14,6 +14,7 @@ import { Screen } from '../components/Screen';
 import { useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
 import { plural } from '../components/words';
+import { useReadsFollowed } from './RefreshParts';
 import { useConnection } from './useConnection';
 
 const addedText = (added: number): string =>
@@ -24,6 +25,7 @@ const addedText = (added: number): string =>
 export function ConnectionPage() {
   const { list, connection, connector } = useConnection();
   const toast = useToast();
+  useReadsFollowed(list.data?.connections);
   return (
     <Screen title={connection?.name ?? 'Connection'} backTo="/more/connections" toast={toast}>
       <Loaded query={list}>
@@ -54,13 +56,6 @@ function ConnectionView(props: {
   const update = useTask(problemText);
   const look = useTask(problemText);
   const [removing, setRemoving] = useState(false);
-
-  // The end of a read brought new values: the accounts are asked for again.
-  const wasReading = useRef(reading);
-  useEffect(() => {
-    if (wasReading.current && !reading) void accountsChanged();
-    wasReading.current = reading;
-  }, [reading]);
 
   return (
     <div className="stack">
