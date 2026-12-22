@@ -642,6 +642,7 @@ li:first-child > .value-row {
   justify-content: space-between;
 }
 .details-card__input {
+  min-height: 24px;
   min-width: 0px;
   padding: 0px;
   border: 0px;

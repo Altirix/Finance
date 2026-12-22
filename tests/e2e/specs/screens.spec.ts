@@ -15,6 +15,11 @@ const kindOf = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id
 
 /** What is wrong with the screen as it is now, one line each. */
 async function faultsOf(page: Page, screen: string): Promise<string[]> {
+  // The bar at the bottom covers whatever is behind it until the page is scrolled, and axe takes a
+  // field that is half covered for a small one. In a window as tall as the page nothing is covered.
+  const size = page.viewportSize() ?? { width: 0, height: 0 };
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ ...size, height: Math.max(size.height, tall) });
   // Halfway through a fade, text has less contrast than it ends with.
   await page.evaluate(() =>
     Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
@@ -32,6 +37,7 @@ async function faultsOf(page: Page, screen: string): Promise<string[]> {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   if (past > 0) faults.push(`${screen}: ${past}px wider than the window`);
+  await page.setViewportSize(size);
   return faults;
 }
 
