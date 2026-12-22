@@ -17,6 +17,7 @@ import { ImportFiles } from '../screens/ImportFiles';
 import { MoneyInOut } from '../screens/MoneyInOut';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
+import { Overlap } from '../screens/Overlap';
 import { Overview } from '../screens/Overview';
 import { Prices } from '../screens/Prices';
 import { RegularSavers } from '../screens/RegularSavers';
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
           { path: '/holdings', element: <Holdings /> },
           { path: '/holdings/gains', element: <Gains /> },
+          { path: '/holdings/overlap', element: <Overlap /> },
           { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
           { path: '/overview/benchmark', element: <Benchmark /> },

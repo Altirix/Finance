@@ -111,6 +111,10 @@ InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give 
 
 The Benchmark page compares your investments with the same payments in an index fund. Its prices need the same `EODHD_API_KEY`, and one request a day. The first read gives one year; the app keeps every price, so the comparison grows longer from there.
 
+## What is inside your funds
+
+The Overlap page under Holdings shows the companies, countries and sectors inside your funds. The lists come once a week from the public sites of iShares and Vanguard UK, with no key, so the server must reach `www.blackrock.com` and `www.vanguard.co.uk`. iShares may refuse a server at a hosting company; its funds then stay without a list. For a pension or another manager's fund, choose the fund most like it on the page.
+
 ## Check a change
 
 ```sh
@@ -152,6 +156,7 @@ The first command is needed once.
 - [docs/design](docs/design/README.md): the design board of every screen beside the built screen, and [how to change one](docs/design/design-map.md).
 - [docs/data-model.md](docs/data-model.md): what is stored, and the rules for money and dates.
 - [docs/gains.md](docs/gains.md): how gains and returns are worked out, with an example.
+- [docs/overlap.md](docs/overlap.md): what is inside the funds and where the lists come from, with an example.
 - [docs/benchmark.md](docs/benchmark.md): how the comparison with an index works, with an example.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.

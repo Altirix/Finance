@@ -711,6 +711,211 @@
    ],
    "otherDividends": []
   },
+  "/overlap": {
+   "total": 5283782,
+   "known": 4771782,
+   "companies": [
+    {
+     "name": "Alpine Software",
+     "country": "US",
+     "amount": 551904,
+     "parts": 2
+    },
+    {
+     "name": "Bright Chips",
+     "country": "US",
+     "amount": 493559,
+     "parts": 2
+    },
+    {
+     "name": "Garnet Bank",
+     "country": "GB",
+     "amount": 414605,
+     "parts": 3
+    },
+    {
+     "name": "Cedar Online",
+     "country": "US",
+     "amount": 376869,
+     "parts": 2
+    },
+    {
+     "name": "Delta Stores",
+     "country": "US",
+     "amount": 318524,
+     "parts": 2
+    },
+    {
+     "name": "Harbour Energy Example",
+     "country": "GB",
+     "amount": 309215,
+     "parts": 3
+    },
+    {
+     "name": "Eastern Foundry",
+     "country": "TW",
+     "amount": 275952,
+     "parts": 2
+    },
+    {
+     "name": "Ivory Consumer Goods",
+     "country": "GB",
+     "amount": 240916,
+     "parts": 3
+    },
+    {
+     "name": "Fjord Medicines",
+     "country": "DK",
+     "amount": 217607,
+     "parts": 2
+    },
+    {
+     "name": "Juniper Mining",
+     "country": "GB",
+     "amount": 167471,
+     "parts": 3
+    },
+    {
+     "name": "Kite Motors",
+     "country": "JP",
+     "amount": 164007,
+     "parts": 2
+    },
+    {
+     "name": "Linden Machines",
+     "country": "DE",
+     "amount": 121435,
+     "parts": 2
+    }
+   ],
+   "countries": [
+    {
+     "country": "US",
+     "amount": 2223257
+    },
+    {
+     "country": "GB",
+     "amount": 1507407
+    },
+    {
+     "country": "DE",
+     "amount": 335835
+    },
+    {
+     "country": "TW",
+     "amount": 275952
+    },
+    {
+     "country": "DK",
+     "amount": 217607
+    },
+    {
+     "country": "JP",
+     "amount": 164007
+    }
+   ],
+   "sectors": [
+    {
+     "sector": "technology",
+     "amount": 1321415
+    },
+    {
+     "sector": "bonds",
+     "amount": 1072000
+    },
+    {
+     "sector": "discretionary",
+     "amount": 482531
+    },
+    {
+     "sector": "financials",
+     "amount": 414605
+    },
+    {
+     "sector": "communication",
+     "amount": 376869
+    },
+    {
+     "sector": "energy",
+     "amount": 309215
+    },
+    {
+     "sector": "staples",
+     "amount": 240916
+    },
+    {
+     "sector": "health",
+     "amount": 217607
+    },
+    {
+     "sector": "materials",
+     "amount": 167471
+    },
+    {
+     "sector": "industrials",
+     "amount": 121435
+    },
+    {
+     "sector": "cash",
+     "amount": 47718
+    }
+   ],
+   "pairs": [
+    {
+     "a": "Work pension",
+     "b": "Example World ETF",
+     "percent": 58
+    },
+    {
+     "a": "Work pension",
+     "b": "Example UK Shares ETF",
+     "percent": 15
+    },
+    {
+     "a": "Example World ETF",
+     "b": "Example UK Shares ETF",
+     "percent": 14
+    }
+   ],
+   "parts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "of": "account",
+     "name": "Work pension",
+     "value": 2680000,
+     "standIn": "mix_60",
+     "asOf": "2026-11-30",
+     "waiting": false
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000009",
+     "of": "holding",
+     "name": "Example World ETF",
+     "value": 1577244,
+     "standIn": null,
+     "asOf": "2026-11-30",
+     "waiting": false
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000010",
+     "of": "holding",
+     "name": "Example UK Shares ETF",
+     "value": 514538,
+     "standIn": null,
+     "asOf": "2026-11-30",
+     "waiting": false
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "of": "account",
+     "name": "Lifetime ISA",
+     "value": 512000,
+     "standIn": null,
+     "asOf": null,
+     "waiting": false
+    }
+   ]
+  },
   "/paid": {
    "total": [
     {
@@ -2510,23 +2715,23 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000023",
-     "accountId": "00000000-0000-4000-8000-000000000007",
-     "accountName": "Rainy day savings",
-     "date": "2026-12-08",
-     "amount": 20000,
-     "payee": "Transfer",
-     "detail": "Everyday",
-     "category": "transfer",
-     "sortedBy": "pair"
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000024",
      "accountId": "00000000-0000-4000-8000-000000000008",
      "accountName": "Everyday",
      "date": "2026-12-08",
      "amount": -20000,
      "payee": "Transfer",
      "detail": "Rainy day savings",
+     "category": "transfer",
+     "sortedBy": "pair"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000024",
+     "accountId": "00000000-0000-4000-8000-000000000007",
+     "accountName": "Rainy day savings",
+     "date": "2026-12-08",
+     "amount": 20000,
+     "payee": "Transfer",
+     "detail": "Everyday",
      "category": "transfer",
      "sortedBy": "pair"
     },
@@ -2707,17 +2912,17 @@
    ],
    "found": [
     {
-     "accountId": "00000000-0000-4000-8000-000000000007",
+     "accountId": "00000000-0000-4000-8000-000000000008",
      "name": "Transfer",
-     "amount": 20000,
+     "amount": -20000,
      "every": "month",
      "startsOn": "2027-01-08",
      "text": "Transfer"
     },
     {
-     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountId": "00000000-0000-4000-8000-000000000007",
      "name": "Transfer",
-     "amount": -20000,
+     "amount": 20000,
      "every": "month",
      "startsOn": "2027-01-08",
      "text": "Transfer"
@@ -4042,9 +4247,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000058",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4052,9 +4257,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000059",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4072,9 +4277,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000061",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-01",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4082,9 +4287,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000062",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-01",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4182,6 +4387,16 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000072",
+     "kind": "employer_contribution",
+     "date": "2025-10-11",
+     "amount": 288000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000073",
      "kind": "contribution",
      "date": "2025-10-11",
      "amount": 192000,
@@ -4191,20 +4406,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000073",
+     "id": "00000000-0000-4000-8000-000000000074",
      "kind": "tax_relief",
      "date": "2025-10-11",
      "amount": 48000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000074",
-     "kind": "employer_contribution",
-     "date": "2025-10-11",
-     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4212,9 +4417,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000075",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2024-11-10",
-     "amount": 288000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4222,9 +4427,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000076",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2024-11-10",
-     "amount": 48000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,

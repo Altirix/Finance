@@ -30,6 +30,8 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `fx_rates`           | How much of a currency one pound bought on a day.                                                                                                            |
 | `benchmark_prices`   | A closing price of a fund that stands for an index ([benchmark.md](benchmark.md)).                                                                           |
 | `benchmark_choice`   | The index to compare with. No row until prices were read or one was picked.                                                                                  |
+| `fund_lists`         | What a fund holds, as its manager publishes it ([overlap.md](overlap.md)).                                                                                   |
+| `stand_ins`          | The fund whose list the person picked for a holding or account that has none.                                                                                |
 | `tax_years`          | What only the person knows about a tax year: their pension limit, pension total, tax band and earlier capital losses.                                        |
 | `saver_money`        | What there is to pay into regular savers, and the easy-access rate. A single row ([regular-savers.md](regular-savers.md)).                                   |
 | `forecast_plan`      | When the person stops work and what they spend then. A single row ([forecast.md](forecast.md)).                                                              |

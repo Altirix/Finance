@@ -147,6 +147,15 @@
       }
     },
     {
+      "id": "overlap",
+      "name": "Overlap",
+      "path": "/holdings/overlap",
+      "heights": {
+        "phone": 2560,
+        "desktop": 1500
+      }
+    },
+    {
       "id": "benchmark",
       "name": "Benchmark",
       "path": "/overview/benchmark",
@@ -268,7 +277,9 @@
       "name": "Category of a payment",
       "path": "/more/spending",
       "press": "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00",
-      "heights": { "desktop": 1800 }
+      "heights": {
+        "desktop": 1800
+      }
     },
     {
       "id": "spending-rules",

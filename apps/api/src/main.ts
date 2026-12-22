@@ -5,6 +5,7 @@ import { startDailyUpdate } from './connections/daily';
 import { createConnections } from './connections/service';
 import { createDbClient } from './db/client';
 import { runMigrations, startErrorLabel } from './db/migrate';
+import { fundJob } from './funds/update';
 import { makeLog } from './log';
 import { eodhd } from './prices/eodhd';
 import { priceJob } from './prices/timer';
@@ -25,7 +26,11 @@ async function main(): Promise<void> {
   const prices = config.eodhdKey === null ? null : eodhd(config.eodhdKey);
   const daily = startDailyUpdate({
     log,
-    jobs: [connections.readDue, priceJob({ db, log, now, prices })],
+    jobs: [
+      connections.readDue,
+      priceJob({ db, log, now, prices }),
+      fundJob({ db, log, now, fetch }),
+    ],
   });
   const app = createApp({
     db,

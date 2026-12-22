@@ -78,11 +78,21 @@ export const positionsQuery = queryOptions({
   queryKey: ['accounts', 'holdings'],
   queryFn: api.positions,
 });
+export const overlapQuery = queryOptions({
+  queryKey: ['accounts', 'overlap'],
+  queryFn: api.overlap,
+  // The server reads new lists in the background: look again until they are there.
+  refetchInterval: (query) =>
+    query.state.data?.parts.some((p) => p.waiting) === true ? LISTS_MS : false,
+});
+export const overlapChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: overlapQuery.queryKey });
 export const gainsQuery = queryOptions({ queryKey: ['accounts', 'gains'], queryFn: api.gains });
 export const instrumentQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', 'holdings', id], queryFn: () => api.instrument(id) });
 
 const READING_MS = 5000;
+const LISTS_MS = 30_000;
 const RETRIES = 2;
 
 function createClient(): QueryClient {

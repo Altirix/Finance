@@ -4,10 +4,12 @@ import type {
   BillPeriod,
   CashFlowKind,
   DataSource,
+  FundLine,
   InstrumentKind,
   OrderSide,
   PensionLimitKind,
   SpendingCategory,
+  StandInId,
   TaxBand,
 } from '@finance/core';
 import {
@@ -20,6 +22,7 @@ import {
   ORDER_SIDES,
   PENSION_LIMIT_KINDS,
   SPENDING_CATEGORIES,
+  STAND_IN_IDS,
   TAX_BANDS,
 } from '@finance/core';
 import { sql } from 'drizzle-orm';
@@ -346,6 +349,41 @@ export const benchmarkChoice = pgTable(
   (t) => [
     check('benchmark_choice_single_row', sql`${t.id} = 1`),
     check('benchmark_choice_benchmark', oneOf(t.benchmark, BENCHMARK_IDS)),
+  ],
+);
+
+/** What a fund holds, as its manager publishes it (src/funds). */
+export const fundLists = pgTable(
+  'fund_lists',
+  {
+    isin: text('isin').primaryKey(),
+    /** The day the manager says it held this. Null with `lines`: no list was found so far. */
+    asOf: day('as_of'),
+    lines: jsonb('lines').$type<FundLine[]>(),
+    /** The London day it was last asked for. */
+    checkedOn: day('checked_on').notNull(),
+    /** The last try did not get an answer, so it is tried again the next day. */
+    failed: boolean('failed').notNull(),
+  },
+  (t) => [check('fund_lists_whole', sql`(${t.asOf} is null) = (${t.lines} is null)`)],
+);
+
+/** The fund whose list the person picked for a holding or an account that has none (STAND_INS). */
+export const standIns = pgTable(
+  'stand_ins',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    instrumentId: uuid('instrument_id')
+      .unique()
+      .references(() => instruments.id, { onDelete: 'cascade' }),
+    accountId: uuid('account_id')
+      .unique()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    standIn: text('stand_in').$type<StandInId>().notNull(),
+  },
+  (t) => [
+    check('stand_ins_one_owner', sql`(${t.instrumentId} is null) <> (${t.accountId} is null)`),
+    check('stand_ins_stand_in', oneOf(t.standIn, STAND_IN_IDS)),
   ],
 );
 
