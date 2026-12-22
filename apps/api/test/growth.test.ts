@@ -92,8 +92,32 @@ describe('growth', () => {
   it('leaves out bank accounts and other currencies', async () => {
     const bank = await add({ type: 'current' });
     await add({ currency: 'USD' });
-    expect(await total()).toEqual({ growth: null, accounts: [] });
+    const { date, amount } = SAMPLE_ACCOUNT.value;
+    expect(await total()).toEqual({
+      growth: null,
+      accounts: [],
+      worth: [{ date, owned: amount, owed: 0 }],
+    });
     expect(await get(`/accounts/${bank}/growth`)).toEqual({ growth: null });
+  });
+
+  it('puts homes and debts in the net worth, and in no growth', async () => {
+    const at = (date: string, amount: number) => ({ value: { date, amount } });
+    await add(at('2026-12-01', 100_000));
+    const home = await add({ type: 'home', ...at('2026-12-01', 30_000_000) });
+    const mortgage = await add({ type: 'mortgage', ...at('2026-12-10', -20_000_000) });
+    const { growth, accounts, worth } = await total();
+    expect(growth?.summary.value).toBe(100_000);
+    expect(accounts.map((a) => a.id)).not.toContain(home);
+    expect(accounts).toHaveLength(1);
+    expect(worth).toEqual([
+      { date: '2026-12-01', owned: 30_100_000, owed: 0 },
+      { date: '2026-12-10', owned: 30_100_000, owed: 20_000_000 },
+    ]);
+    expect((await total('?from=2026-12-12')).worth).toEqual([
+      { date: '2026-12-12', owned: 30_100_000, owed: 20_000_000 },
+    ]);
+    expect(await get(`/accounts/${mortgage}/growth`)).toEqual({ growth: null });
   });
 
   it('counts orders as payments for values made from prices with no cash', async () => {

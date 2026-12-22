@@ -71,6 +71,13 @@
       "when": 1797917587486,
       "tag": "0009_spending",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797918650769,
+      "tag": "0010_net_worth",
+      "breakpoints": true
     }
   ]
 }

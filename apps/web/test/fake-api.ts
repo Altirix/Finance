@@ -8,6 +8,7 @@ import {
   findRegular,
   growthOf,
   lastPaid,
+  netWorthOf,
   NewAccount,
   NewConnection,
   NewCredentials,
@@ -550,6 +551,10 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
           const own = growth([s], from);
           return own === null ? [] : [{ id: s.account.id, summary: own.summary }];
         }),
+        worth: netWorthOf(
+          all.map((s) => s.values.map((v) => ({ date: v.date, value: v.amount }))),
+          from,
+        ),
       });
     }
     if (route === 'GET /benchmark') return Response.json(benchmark(from));

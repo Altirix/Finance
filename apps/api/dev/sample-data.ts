@@ -263,6 +263,17 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
   const savings = await add('Rainy day savings', 'other', 'savings', 1_450_000, 200);
   const everyday = await add('Everyday', 'other', 'current', 125_000, 12);
+  const home = await add('Home', 'other', 'home', 28_500_000, 400);
+  const mortgage = await add('Mortgage', 'other', 'mortgage', -19_840_000, 400);
+  await add('Credit card', 'other', 'credit_card', -64_250, 12);
+  await setManualValue(db, home, dayBefore(today, 40), 29_250_000);
+  for (const [days, owed] of [
+    [280, 19_610_000],
+    [160, 19_375_000],
+    [40, 19_140_000],
+  ] as const) {
+    await setManualValue(db, mortgage, dayBefore(today, days), -owed);
+  }
   await addIsaHistory(db, isa, today);
 
   // A pension typed in every three months, with a payment each month and an old one moved into it.

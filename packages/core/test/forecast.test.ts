@@ -68,6 +68,13 @@ describe('pots', () => {
       crypto: 'open',
       savings: 'cash',
       current: null,
+      home: null,
+      other_owned: null,
+      mortgage: null,
+      loan: null,
+      student_loan: null,
+      credit_card: null,
+      other_debt: null,
     });
   });
 

@@ -1,6 +1,5 @@
 import {
-  accountTypeLabel,
-  institutionName,
+  holdsMoney,
   type Account,
   type DailyValue,
   type EntryKind,
@@ -20,6 +19,7 @@ import { ActionRow, ButtonRow, Card, NavRow, RowGroup, Rows } from '../component
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
+import { HistoryChart } from '../components/HistoryChart';
 import {
   ChartIcon,
   EditIcon,
@@ -38,6 +38,7 @@ import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
+import { accountSub, ownAmount, placeOf, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
@@ -98,7 +99,9 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
   const connected = refresh.connections.length > 0;
   const typeValue = () => setSheet({ kind: 'value', value: null });
   const close = () => setSheet(null);
-  const actions = (
+  const money = holdsMoney(account.type);
+  const shown = (amount: number) => formatAmount(ownAmount(account.type, amount), account.currency);
+  const actions = money ? (
     <MainActions grow={!wide}>
       <button
         type="button"
@@ -109,12 +112,16 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         Add payment
       </button>
     </MainActions>
-  );
+  ) : null;
   return (
     <div className="stack">
       <AmountHero
-        label={account.latest === null ? 'No value yet' : `Value · ${dayText(account.latest.date)}`}
-        sub={`${institutionName(account.institution)} · ${accountTypeLabel(account.type)}`}
+        label={
+          account.latest === null
+            ? 'No value yet'
+            : `${valueWord(account.type)} · ${dayText(account.latest.date)}`
+        }
+        sub={accountSub(account)}
         action={
           <RefreshButton
             refresh={refresh}
@@ -123,13 +130,12 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           />
         }
       >
-        {account.latest === null ? undefined : (
-          <Money text={formatAmount(account.latest.amount, account.currency)} />
-        )}
+        {account.latest === null ? undefined : <Money text={shown(account.latest.amount)} />}
       </AmountHero>
       <RefreshProblems refresh={refresh} />
       {wide ? actions : null}
-      <AccountGrowth account={account} />
+      {money ? <AccountGrowth account={account} /> : null}
+      {money ? null : <ValueChart account={account} values={values} />}
       {wide ? null : actions}
       {holdings.length === 0 ? null : (
         <Card id="holdings" title="Holdings">
@@ -140,15 +146,19 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           </Rows>
         </Card>
       )}
-      <PaymentsCard
-        account={account}
-        onOpen={(payment) => setSheet({ kind: 'payment', payment })}
-      />
-      <InterestCard
-        account={account}
-        onOpen={(payment) => setSheet({ kind: 'payment', payment })}
-        onAdd={() => setSheet({ kind: 'payment', payment: null, newKind: 'interest' })}
-      />
+      {money ? (
+        <>
+          <PaymentsCard
+            account={account}
+            onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+          />
+          <InterestCard
+            account={account}
+            onOpen={(payment) => setSheet({ kind: 'payment', payment })}
+            onAdd={() => setSheet({ kind: 'payment', payment: null, newKind: 'interest' })}
+          />
+        </>
+      ) : null}
       <Beside>
         {values.length === 0 ? null : (
           <Card id="values" title="Values">
@@ -157,7 +167,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
                 <ButtonRow
                   key={value.date}
                   label={dayText(value.date)}
-                  value={formatAmount(value.amount, account.currency)}
+                  value={shown(value.amount)}
                   onClick={() => setSheet({ kind: 'value', value })}
                 />
               )}
@@ -184,22 +194,26 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
               </li>
             </>
           ) : null}
-          <li>
-            <NavRow
-              to={`/accounts/paid?account=${account.id}`}
-              Icon={HistoryIcon}
-              label="Money in and out"
-              sub="Paid in and taken out each tax year"
-            />
-          </li>
-          <li>
-            <NavRow
-              to={`/accounts/${account.id}/transfer/new`}
-              Icon={TransferIcon}
-              label="Record a transfer"
-              sub="A move from or to another provider"
-            />
-          </li>
+          {money ? (
+            <>
+              <li>
+                <NavRow
+                  to={`/accounts/paid?account=${account.id}`}
+                  Icon={HistoryIcon}
+                  label="Money in and out"
+                  sub="Paid in and taken out each tax year"
+                />
+              </li>
+              <li>
+                <NavRow
+                  to={`/accounts/${account.id}/transfer/new`}
+                  Icon={TransferIcon}
+                  label="Record a transfer"
+                  sub="A move from or to another provider"
+                />
+              </li>
+            </>
+          ) : null}
           <li>
             <ActionRow
               Icon={TrashIcon}
@@ -240,7 +254,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           title="Delete this account?"
           closeLabel="Keep the account"
           name={account.name}
-          meta={institutionName(account.institution)}
+          meta={placeOf(account)}
           yes="Delete account"
           failed="The account was not deleted. Try again."
           onClose={close}
@@ -254,10 +268,27 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
             await accountsChanged();
           }}
         >
-          <p>Its values, holdings, payments and history go too. This cannot be undone.</p>
+          <p>
+            {money
+              ? 'Its values, holdings, payments and history go too. This cannot be undone.'
+              : 'Its values go too. If you sold it or paid it off, add a value of 0 instead to keep its history.'}
+          </p>
         </ConfirmSheet>
       ) : null}
     </div>
+  );
+}
+
+/** What a home or a debt was at each value: there are no payments, so no growth to show. */
+function ValueChart({ account, values }: { account: Account; values: readonly DailyValue[] }) {
+  return (
+    <HistoryChart
+      label={`${valueWord(account.type)} over time`}
+      currency={account.currency}
+      points={[...values]
+        .reverse()
+        .map(({ date, amount }) => ({ date, value: ownAmount(account.type, amount) }))}
+    />
   );
 }
 
@@ -304,15 +335,17 @@ interface ValueSheetProps {
 
 /** Types in what the account was worth on a day, or changes or removes a stored value. */
 function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
-  const { currency } = account;
-  const [text, setText] = useState(value === null ? '' : amountToInputText(value.amount, currency));
+  const { currency, type } = account;
+  const [text, setText] = useState(
+    value === null ? '' : amountToInputText(ownAmount(type, value.amount), currency),
+  );
   const [date, setDate] = useState(value?.date ?? today());
   const amount = readAmount(text, currency);
   const badDay = dayError(date, today());
   const form = useSubmit(problemText, () => {
     if (amount.amount === null) return 'value-amount';
     if (badDay !== null) return 'value-date';
-    const minor = amount.amount;
+    const minor = ownAmount(type, amount.amount);
     return async () => {
       await api.setValue(account.id, date, minor);
       await accountsChanged();
@@ -329,7 +362,7 @@ function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
       <form noValidate className="stack" onSubmit={form.onSubmit}>
         <AmountInput
           id="value-amount"
-          label="Value"
+          label={valueWord(type)}
           currency={currency}
           value={text}
           error={form.attempted ? amount.error : null}

@@ -250,10 +250,16 @@ export type Growth = z.infer<typeof Growth>;
 /** The growth of one account; null when it has no value, or is a bank account. */
 export const AccountGrowth = z.object({ growth: Growth.nullable() });
 
+/** Everything owned and owed on a day, both above zero. */
+export const WorthPoint = z.object({ date: IsoDay, owned: MinorAmount, owed: MinorAmount });
+export type WorthPoint = z.infer<typeof WorthPoint>;
+
 export const TotalGrowth = z.object({
   /** Every investment account in pounds together. */
   growth: Growth.nullable(),
   accounts: z.array(z.object({ id: z.uuid(), summary: GrowthSummary })),
+  /** Every account in pounds, bank accounts, homes and debts too (net-worth.ts). */
+  worth: z.array(WorthPoint),
 });
 export type TotalGrowth = z.infer<typeof TotalGrowth>;
 

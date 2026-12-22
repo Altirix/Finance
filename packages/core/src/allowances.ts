@@ -1,4 +1,4 @@
-import { accountGroupOf, hasTaxableInterest, type AccountType } from './accounts';
+import { accountGroupOf, hasTaxableInterest, holdsMoney, type AccountType } from './accounts';
 import type { CashFlowKind, EntryKind } from './ledger';
 
 /*
@@ -384,5 +384,5 @@ export function canTransfer(from: AccountType, to: AccountType): boolean {
     const group = accountGroupOf(type);
     return group === 'isas' || group === 'pensions' ? group : 'none';
   };
-  return wrapper(from) === wrapper(to);
+  return holdsMoney(from) && holdsMoney(to) && wrapper(from) === wrapper(to);
 }

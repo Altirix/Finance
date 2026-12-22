@@ -1,4 +1,4 @@
-import { monthsBefore, type Growth, type GrowthSummary } from '@finance/core';
+import { monthsBefore, type Growth, type GrowthSummary, type WorthPoint } from '@finance/core';
 import { useState } from 'react';
 import { Card, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
@@ -17,7 +17,7 @@ const PERIODS = {
 type Period = keyof typeof PERIODS;
 const PERIOD_IDS = Object.keys(PERIODS) as Period[];
 
-const VIEWS = { growth: 'Growth', value: 'Value' } as const;
+const VIEWS = { growth: 'Growth', value: 'Value', worth: 'Net worth' } as const;
 type View = keyof typeof VIEWS;
 const VIEW_IDS = Object.keys(VIEWS) as View[];
 
@@ -57,16 +57,31 @@ export function PeriodPicker({ period, onPeriod }: PeriodPickerProps) {
   );
 }
 
+/** Net worth, with a dashed line of what is owned above it when something is owed. */
+function worthLines(worth: readonly WorthPoint[]) {
+  const owes = worth.some((p) => p.owed > 0);
+  return {
+    points: worth.map(({ date, owned, owed }) => ({
+      date,
+      value: owned - owed,
+      ...(owes ? { base: owned } : {}),
+    })),
+    ...(owes ? { baseName: 'You own', gapName: 'Debts' } : {}),
+  };
+}
+
 interface GrowthChartProps extends PeriodPickerProps {
   growth: Growth;
   currency: string;
+  /** Everything owned and owed, for one more view. */
+  worth?: readonly WorthPoint[] | undefined;
   /** The growth of another period is still on screen while this one loads. */
   stale: boolean;
 }
 
 /** The growth of the period as a sum and a chart, with the row that picks the period. */
 export function GrowthChart(props: GrowthChartProps) {
-  const { growth, currency, stale } = props;
+  const { growth, currency, stale, worth = [] } = props;
   const [view, setView] = useState<View>('growth');
   const { summary, points } = growth;
   return (
@@ -91,20 +106,22 @@ export function GrowthChart(props: GrowthChartProps) {
           <HistoryChart
             label={`${VIEWS[view]} over time`}
             currency={currency}
-            {...(view === 'growth'
-              ? {
-                  points: points.map((p) => ({ date: p.date, value: p.value - p.added })),
-                  signed: true,
-                }
-              : {
-                  points: points.map((p) => ({ date: p.date, value: p.value, base: p.added })),
-                  baseName: 'Without growth',
-                })}
+            {...(view === 'worth'
+              ? worthLines(worth)
+              : view === 'growth'
+                ? {
+                    points: points.map((p) => ({ date: p.date, value: p.value - p.added })),
+                    signed: true,
+                  }
+                : {
+                    points: points.map((p) => ({ date: p.date, value: p.value, base: p.added })),
+                    baseName: 'Without growth',
+                  })}
             action={
               <Segments
                 label="Shown in the chart"
                 value={view}
-                options={VIEW_IDS}
+                options={worth.length > 1 ? VIEW_IDS : VIEW_IDS.filter((id) => id !== 'worth')}
                 text={(option) => VIEWS[option]}
                 onChange={setView}
               />

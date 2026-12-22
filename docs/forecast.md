@@ -20,7 +20,7 @@ The Forecast page, under Overview, says how likely it is that the money lasts af
 | Pensions                        | age 57  | yes              |
 | State Pension, a yearly payment | its age | no               |
 
-- Current accounts and accounts in another currency are left out. Savings accounts and crypto can be. The page names what it leaves out.
+- Current accounts, homes, debts and accounts in another currency are left out. Savings accounts and crypto can be. The page names what it leaves out.
 - Cash keeps up with prices and no more.
 - Payments go in at the start of each month, until work stops.
 - Spending starts when work stops. The State Pension pays for it first, then cash, investments, the Lifetime ISA and pensions, in this order. A pot that is not open yet is not touched, so someone can run short with money in a pension. The page says so.

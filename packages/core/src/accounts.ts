@@ -11,11 +11,26 @@ export const ACCOUNT_TYPES = [
   'crypto',
   'savings',
   'current',
+  'home',
+  'other_owned',
+  'mortgage',
+  'loan',
+  'student_loan',
+  'credit_card',
+  'other_debt',
 ] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 /** The sections of the accounts screen, in the order shown. */
-export const ACCOUNT_GROUPS = ['isas', 'pensions', 'investments', 'crypto', 'cash'] as const;
+export const ACCOUNT_GROUPS = [
+  'isas',
+  'pensions',
+  'investments',
+  'crypto',
+  'cash',
+  'property',
+  'debts',
+] as const;
 export type AccountGroup = (typeof ACCOUNT_GROUPS)[number];
 
 const TYPE_FACTS: Record<AccountType, { label: string; group: AccountGroup }> = {
@@ -28,10 +43,27 @@ const TYPE_FACTS: Record<AccountType, { label: string; group: AccountGroup }> = 
   crypto: { label: 'Crypto', group: 'crypto' },
   savings: { label: 'Savings account', group: 'cash' },
   current: { label: 'Current account', group: 'cash' },
+  home: { label: 'Home or other property', group: 'property' },
+  other_owned: { label: 'Car or other thing you own', group: 'property' },
+  mortgage: { label: 'Mortgage', group: 'debts' },
+  loan: { label: 'Loan', group: 'debts' },
+  student_loan: { label: 'Student loan', group: 'debts' },
+  credit_card: { label: 'Credit card', group: 'debts' },
+  other_debt: { label: 'Other debt', group: 'debts' },
 };
 
 export const accountTypeLabel = (type: AccountType): string => TYPE_FACTS[type].label;
 export const accountGroupOf = (type: AccountType): AccountGroup => TYPE_FACTS[type].group;
+
+/** Money owed. Its values are stored below zero, so a sum of accounts takes them off. */
+export const isDebt = (type: AccountType): boolean => accountGroupOf(type) === 'debts';
+
+/**
+ * False for a home, a car or a debt. They have a value and nothing else: no provider, payments,
+ * growth or place in the forecast.
+ */
+export const holdsMoney = (type: AccountType): boolean =>
+  accountGroupOf(type) !== 'property' && !isDebt(type);
 
 /** Income and gains in ISAs and pensions are not taxed. */
 export const isSheltered = (type: AccountType): boolean =>

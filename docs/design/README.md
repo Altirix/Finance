@@ -168,6 +168,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/account-value.desktop.dark.board.webp" width="420" alt="Update value, desktop, dark: board"></td><td><img src="pictures/account-value.desktop.dark.app.webp" width="420" alt="Update value, desktop, dark: app"></td></tr>
 </table>
 
+## Account, a mortgage
+
+`/accounts/{Mortgage}`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/account-debt.phone.light.board.webp" width="240" alt="Account, a mortgage, phone, light: board"></td><td><img src="pictures/account-debt.phone.light.app.webp" width="240" alt="Account, a mortgage, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-debt.phone.dark.board.webp" width="240" alt="Account, a mortgage, phone, dark: board"></td><td><img src="pictures/account-debt.phone.dark.app.webp" width="240" alt="Account, a mortgage, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/account-debt.desktop.light.board.webp" width="420" alt="Account, a mortgage, desktop, light: board"></td><td><img src="pictures/account-debt.desktop.light.app.webp" width="420" alt="Account, a mortgage, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-debt.desktop.dark.board.webp" width="420" alt="Account, a mortgage, desktop, dark: board"></td><td><img src="pictures/account-debt.desktop.dark.app.webp" width="420" alt="Account, a mortgage, desktop, dark: app"></td></tr>
+</table>
+
 ## Edit account
 
 `/accounts/{Stocks ISA}/edit`
