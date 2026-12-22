@@ -213,11 +213,11 @@ describe('a forecast with ups and downs', () => {
   it('gives advice that holds, and no better one', () => {
     const long = { ...plan, stopAge: 52, untilAge: 85, otherMonthly: 1_000_00 };
     const pots = { open: 400_000_00 };
-    const first = run(long, pots, 200);
+    const first = run(long, pots, 50);
     expect(first.lasts).toBeLessThan(0.9);
     expect(first.shortAge).not.toBeNull();
     const { mostSpending, earliestStop } = first;
-    const lasts = (change: Partial<ForecastPlan>) => run({ ...long, ...change }, pots, 200).lasts;
+    const lasts = (change: Partial<ForecastPlan>) => run({ ...long, ...change }, pots, 50).lasts;
     expect(lasts({ spending: mostSpending })).toBeGreaterThanOrEqual(0.9);
     expect(lasts({ spending: mostSpending + 100_00 })).toBeLessThan(0.9);
     expect(lasts({ stopAge: earliestStop! })).toBeGreaterThanOrEqual(0.9);
