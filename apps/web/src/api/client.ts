@@ -162,9 +162,9 @@ const PROVIDER_PROBLEMS: Record<ConnectionProblem, string> = {
   key_lacks_access: 'This key may not read everything that is needed. Check its permissions.',
   key_unreadable: 'The stored key no longer opens. Enter it again.',
   sign_in_again:
-    'SnapTrade is no longer signed in to one of your brokers. Sign in to it again at dashboard.snaptrade.com, then press Update now.',
+    'The provider is no longer signed in to one of your banks or brokers. Sign in to it again at the provider, such as SnapTrade or Lunch Flow, then press Update now.',
   no_accounts:
-    'The key works, but it reads no accounts. Connect your broker at the provider first, then try again.',
+    'The key works, but it reads no accounts. Connect your bank or broker at the provider first, then try again.',
   busy: 'The provider asks to wait. Try again in a few minutes.',
   unreachable: 'The provider did not answer. Try again later.',
   region_blocked: 'The provider does not answer from where your server is.',

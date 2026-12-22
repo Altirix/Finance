@@ -84,6 +84,8 @@ export const INSTITUTIONS = {
   poloniex: { name: 'Poloniex', usualType: 'crypto' },
   bitcoin: { name: 'Bitcoin wallet', usualType: 'crypto' },
   ethereum: { name: 'Ethereum wallet', usualType: 'crypto' },
+  starling: { name: 'Starling', usualType: 'current' },
+  wise: { name: 'Wise', usualType: 'current' },
   other: { name: 'Bank or other', usualType: 'current' },
 } as const satisfies Record<string, { name: string; usualType: AccountType }>;
 export type InstitutionId = keyof typeof INSTITUTIONS;
