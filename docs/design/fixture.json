@@ -1511,6 +1511,7 @@
      "usualType": "isa_stocks",
      "manyAccounts": false,
      "untested": false,
+     "signIn": false,
      "credentials": [
       {
        "key": "key",
@@ -1536,6 +1537,7 @@
      "usualType": "general",
      "manyAccounts": true,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "clientId",
@@ -1562,6 +1564,7 @@
      "usualType": "general",
      "manyAccounts": true,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "queryId",
@@ -1588,6 +1591,7 @@
      "usualType": "general",
      "manyAccounts": false,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "apiKey",
@@ -1613,6 +1617,7 @@
      "usualType": "general",
      "manyAccounts": false,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "key",
@@ -1638,6 +1643,7 @@
      "usualType": "general",
      "manyAccounts": true,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "secret",
@@ -1663,6 +1669,7 @@
      "usualType": "crypto",
      "manyAccounts": false,
      "untested": false,
+     "signIn": false,
      "credentials": [
       {
        "key": "key",
@@ -1687,6 +1694,7 @@
      "usualType": "crypto",
      "manyAccounts": false,
      "untested": false,
+     "signIn": false,
      "credentials": [
       {
        "key": "key",
@@ -1711,6 +1719,7 @@
      "usualType": "current",
      "manyAccounts": true,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "token",
@@ -1726,11 +1735,67 @@
      ]
     },
     {
+     "id": "monzo",
+     "name": "Monzo",
+     "usualType": "current",
+     "manyAccounts": true,
+     "untested": true,
+     "signIn": true,
+     "credentials": [
+      {
+       "key": "clientId",
+       "label": "Client ID",
+       "secret": false
+      },
+      {
+       "key": "clientSecret",
+       "label": "Client secret",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Sign in at developers.monzo.com with your Monzo email, open Clients and make a new OAuth client.",
+      "Copy the redirect URL below into it, and choose Confidential.",
+      "Copy the client ID and the client secret, then press Continue and sign in at Monzo.",
+      "Allow the access in the Monzo app when it asks. Monzo cannot limit an app to reading, but Finance only reads.",
+      "Finance keeps your balance, with your pots in it. It does not read your payments."
+     ]
+    },
+    {
+     "id": "enablebanking",
+     "name": "Barclays, HSBC, NatWest (Enable Banking)",
+     "usualType": "current",
+     "manyAccounts": true,
+     "untested": true,
+     "signIn": true,
+     "credentials": [
+      {
+       "key": "appId",
+       "label": "Application ID",
+       "secret": false
+      },
+      {
+       "key": "privateKey",
+       "label": "Private key",
+       "secret": true
+      }
+     ],
+     "steps": [
+      "Make an account at enablebanking.com and open API applications. Look at enablebanking.com/open-banking-apis for your bank first.",
+      "Add a production application, let the browser make its private key, and give it the redirect URL below. The key is saved as a file on your computer.",
+      "Choose to activate it by linking accounts, and link each current and savings account that you want here. Only linked accounts can be read.",
+      "Copy the application ID, and the whole text of the key file. Then press Continue, choose your bank and sign in there.",
+      "One connection reads one bank: make another for each of the others. The bank asks you to sign in again after some months, at most 180 days.",
+      "Finance keeps each balance, and payments that your bank calls interest. It does not keep what you spend."
+     ]
+    },
+    {
      "id": "lunchflow",
      "name": "Other banks (Lunch Flow)",
      "usualType": "current",
      "manyAccounts": true,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "token",
@@ -1752,6 +1817,7 @@
      "usualType": "current",
      "manyAccounts": true,
      "untested": true,
+     "signIn": false,
      "credentials": [
       {
        "key": "token",
@@ -3082,9 +3148,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000034",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3102,9 +3168,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000036",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3125,9 +3191,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000038",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3145,18 +3211,8 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000040",
-     "kind": "tax_relief",
-     "date": "2026-10-31",
-     "amount": 4000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000041",
      "kind": "contribution",
-     "date": "2026-10-01",
+     "date": "2026-10-31",
      "amount": 16000,
      "note": null,
      "source": "manual",
@@ -3164,7 +3220,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000042",
+     "id": "00000000-0000-4000-8000-000000000041",
      "kind": "tax_relief",
      "date": "2026-10-01",
      "amount": 4000,
@@ -3174,10 +3230,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000043",
+     "id": "00000000-0000-4000-8000-000000000042",
      "kind": "employer_contribution",
      "date": "2026-10-01",
      "amount": 24000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000043",
+     "kind": "contribution",
+     "date": "2026-10-01",
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3265,9 +3331,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000052",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2025-10-11",
-     "amount": 288000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3275,9 +3341,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000053",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2025-10-11",
-     "amount": 48000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3295,9 +3361,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000055",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2024-11-10",
-     "amount": 192000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3315,9 +3381,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2024-11-10",
-     "amount": 48000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,

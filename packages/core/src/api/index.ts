@@ -125,7 +125,9 @@ export const AccountDetail = z.object({
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
 
-const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(500));
+/** A private key of 4096 bits takes most of it. */
+export const MAX_CREDENTIAL = 5000;
+const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(MAX_CREDENTIAL));
 
 export const NewConnection = z.strictObject({
   connector: z.string().max(40),
@@ -141,6 +143,27 @@ export type NewConnection = z.infer<typeof NewConnection>;
 export const NewCredentials = z.strictObject({ credentials: Credentials });
 export type NewCredentials = z.infer<typeof NewCredentials>;
 
+/** Starts a connection with a sign-in at the provider's own site. */
+export const NewSignIn = NewConnection.omit({ accountId: true }).extend({
+  /** One of the `choices` that the first answer gave, such as a bank. */
+  choice: z.string().max(200).nullable(),
+});
+export type NewSignIn = z.infer<typeof NewSignIn>;
+
+/** The page to go to, or what to choose from first. */
+export const SignInStep = z.union([
+  z.object({ url: z.url({ protocol: /^https$/ }) }),
+  z.object({ choices: z.array(z.string()).min(1) }),
+]);
+export type SignInStep = z.infer<typeof SignInStep>;
+
+/** What the provider put in the address when it sent the browser back. */
+export const SignInReturn = z.strictObject({
+  state: z.string().max(200),
+  code: z.string().min(1).max(4000),
+});
+export type SignInReturn = z.infer<typeof SignInReturn>;
+
 /** A provider that can be connected, and what to type in. */
 export const ConnectorInfo = z.object({
   id: z.string(),
@@ -150,6 +173,8 @@ export const ConnectorInfo = z.object({
   manyAccounts: z.boolean(),
   /** Written from the provider's documentation: nobody has read a real account with it yet. */
   untested: z.boolean(),
+  /** After typing these in, the person signs in at the provider's own site. */
+  signIn: z.boolean(),
   credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),
   /** How to make a view-only key, one step a line. */
   steps: z.array(z.string()),
@@ -668,6 +693,7 @@ export type SaversAnswer = z.infer<typeof SaversAnswer>;
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,
   'connections_off',
+  'sign_in_expired',
   'already_connected',
   'cannot_link',
   'other_account',

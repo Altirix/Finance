@@ -53,6 +53,12 @@ export function bankAccountType(words: string): AccountType {
   return /saver|saving|deposit|\bbond\b/i.test(words) ? 'savings' : 'current';
 }
 
+/** How banks write it: "INTEREST PAID", "GROSS INTEREST TO 31 MAR", "Credit interest". */
+const INTEREST =
+  /^((gross|net|credit|savings|monthly|annual|account) )?interest\b(?! (charge|free|rate))/i;
+export const isInterest = (words: readonly (string | null | undefined)[]): boolean =>
+  words.some((text) => INTEREST.test(text?.trim() ?? ''));
+
 /** Looks this far back again: banks add some payments days late. */
 const OVERLAP_MS = 30 * 86_400_000;
 

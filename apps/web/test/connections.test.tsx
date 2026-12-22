@@ -2,11 +2,15 @@ import type { Connection } from '@finance/core';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { goTo } from '../src/api/leave';
 import { queryClient } from '../src/api/queries';
 import { App } from '../src/app/App';
 import { createMemoryRouter } from '../src/app/router';
 import { routes } from '../src/app/routes';
 import { installFakeApi } from './fake-api';
+
+vi.mock('../src/api/leave', () => ({ goTo: vi.fn() }));
+const BANK_PAGE = 'https://bank.example.org/sign-in';
 
 function open(path: string) {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
@@ -24,7 +28,10 @@ const CONNECTION: Connection = {
 };
 const PAGE = `/more/connections/${CONNECTION.id}`;
 
-beforeEach(() => queryClient.clear());
+beforeEach(() => {
+  queryClient.clear();
+  vi.mocked(goTo).mockClear();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 it('connects a provider, and says what is wrong with a key', async () => {
@@ -144,4 +151,53 @@ it('looks for no accounts when a key opens only one', async () => {
   open(PAGE);
   expect(await screen.findByRole('button', { name: 'Disconnect' })).toBeVisible();
   expect(screen.queryByRole('button', { name: /Add new accounts/ })).toBeNull();
+});
+
+it('asks which bank, then goes to its sign-in page', async () => {
+  const { state } = installFakeApi();
+  const user = open('/more/connections/new');
+  await user.click(await screen.findByLabelText('Provider'));
+  await user.click(screen.getByRole('option', { name: 'Sign-in bank' }));
+  expect(screen.getByLabelText('Redirect URL')).toHaveValue(
+    `${window.location.origin}/more/connections/signed-in`,
+  );
+  await user.type(screen.getByLabelText('API key'), 'made-up-key');
+  await user.type(screen.getByLabelText('Secret key'), 'made-up-secret');
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(await screen.findByLabelText('Bank'));
+  await user.click(screen.getByRole('option', { name: 'Bank B' }));
+  expect(goTo).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(BANK_PAGE));
+  expect(state.signIns.map((s) => s.choice)).toEqual([null, 'Bank B']);
+  expect(state.connected).toBeNull();
+});
+
+it('finishes after the bank, also when its app was slower', async () => {
+  const { state } = installFakeApi();
+  state.connections = [{ ...CONNECTION, connector: 'monzo', problem: null }];
+  state.keyProblem = 'not_approved';
+  const user = open('/more/connections/signed-in?state=st&code=made-up');
+  await user.click(await screen.findByRole('button', { name: 'Finish' }));
+  expect(await screen.findByText(/has not let Finance in yet/)).toBeVisible();
+  state.keyProblem = null;
+  await user.click(screen.getByRole('button', { name: 'Finish' }));
+  expect(await screen.findByRole('heading', { name: 'My coins' })).toBeVisible();
+  expect(state.returned).toEqual({ state: 'st', code: 'made-up' });
+});
+
+it('says so when the sign-in at the bank was stopped', async () => {
+  installFakeApi();
+  open('/more/connections/signed-in?state=st&error=access_denied');
+  expect(await screen.findByText(/nothing was connected/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+});
+
+it('signs in again where there is no key to replace', async () => {
+  const { state } = installFakeApi();
+  state.connections = [{ ...CONNECTION, connector: 'monzo', problem: 'consent_ended' }];
+  const user = open(PAGE);
+  expect(screen.queryByRole('link', { name: 'Replace the key' })).toBeNull();
+  await user.click(await screen.findByRole('button', { name: 'Sign in again' }));
+  await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(BANK_PAGE));
 });

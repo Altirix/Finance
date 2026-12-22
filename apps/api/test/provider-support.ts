@@ -36,6 +36,7 @@ export function contextWith(
 ): HistoryContext {
   return {
     credentials: { key: 'made-up-key', secret: 'bWFkZS11cA==' },
+    keep: () => Promise.resolve(),
     now: new Date('2026-12-21T12:00:00Z'),
     fetch,
     signal: new AbortController().signal,

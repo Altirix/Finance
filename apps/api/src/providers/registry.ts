@@ -1,12 +1,14 @@
 import { ajBellCash, ajBellTransactions } from './ajbell';
 import { alpaca } from './alpaca';
 import { binance } from './binance';
+import { enableBanking } from './enablebanking';
 import { etoro } from './etoro';
 import { freetradeActivity } from './freetrade';
 import { interactiveBrokers } from './interactivebrokers';
 import { investEngineTrades } from './investengine';
 import { kraken } from './kraken';
 import { lunchFlow } from './lunchflow';
+import { monzo } from './monzo';
 import { snaptrade } from './snaptrade';
 import { starling } from './starling';
 import { tastytrade } from './tastytrade';
@@ -25,6 +27,8 @@ export const CONNECTORS: readonly Connector[] = [
   kraken,
   binance,
   starling,
+  monzo,
+  enableBanking,
   lunchFlow,
   wise,
 ];

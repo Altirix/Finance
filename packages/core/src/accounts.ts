@@ -68,6 +68,7 @@ export const INSTITUTIONS = {
   kraken: { name: 'Kraken', usualType: 'crypto' },
   binance: { name: 'Binance', usualType: 'crypto' },
   starling: { name: 'Starling', usualType: 'current' },
+  monzo: { name: 'Monzo', usualType: 'current' },
   wise: { name: 'Wise', usualType: 'current' },
   other: { name: 'Bank or other', usualType: 'current' },
 } as const satisfies Record<string, { name: string; usualType: AccountType }>;

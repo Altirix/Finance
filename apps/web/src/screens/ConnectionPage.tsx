@@ -1,6 +1,7 @@
 import type { Connection } from '@finance/core';
 import { useState } from 'react';
 import { api, connectionProblemText, problemText } from '../api/client';
+import { goTo } from '../api/leave';
 import { accountsChanged, connectionsChanged } from '../api/queries';
 import { useNavigate } from '../app/router';
 import { ActionRow, LinkRow, List, NavRow, RowGroup, Rows } from '../components/Card';
@@ -36,6 +37,7 @@ export function ConnectionPage() {
             <ConnectionView
               connection={connection}
               manyAccounts={connector?.manyAccounts === true}
+              signIn={connector?.signIn === true}
               say={toast.show}
             />
           )
@@ -48,13 +50,16 @@ export function ConnectionPage() {
 function ConnectionView(props: {
   connection: Connection;
   manyAccounts: boolean;
+  /** It was signed in at the provider, so there is no key to replace. */
+  signIn: boolean;
   say: (message: string) => void;
 }) {
-  const { connection, manyAccounts, say } = props;
+  const { connection, manyAccounts, signIn, say } = props;
   const { id, name, accounts, reading, problem, lastReadAt } = connection;
   const navigate = useNavigate();
   const update = useTask(problemText);
   const look = useTask(problemText);
+  const leave = useTask(problemText);
   const [removing, setRemoving] = useState(false);
 
   return (
@@ -84,7 +89,7 @@ function ConnectionView(props: {
         </button>
       </MainActions>
       <Notice tone="error" role="alert">
-        {update.problem ?? look.problem}
+        {update.problem ?? look.problem ?? leave.problem}
       </Notice>
       <List
         id="accounts"
@@ -117,7 +122,22 @@ function ConnectionView(props: {
           </li>
         ) : null}
         <li>
-          <NavRow to={`/more/connections/${id}/edit`} Icon={EditIcon} label="Replace the key" />
+          {signIn ? (
+            <ActionRow
+              Icon={EditIcon}
+              label="Sign in again"
+              disabled={leave.busy}
+              onClick={() =>
+                leave.run(async () => {
+                  const step = await api.signInAgain(id);
+                  if ('url' in step) goTo(step.url);
+                  else return 'The provider no longer lists this bank.';
+                })
+              }
+            />
+          ) : (
+            <NavRow to={`/more/connections/${id}/edit`} Icon={EditIcon} label="Replace the key" />
+          )}
         </li>
         <li>
           <ActionRow

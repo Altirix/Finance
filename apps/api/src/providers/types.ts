@@ -5,6 +5,7 @@ import type {
   InstrumentKind,
   InstitutionId,
   OrderSide,
+  SignInStep,
 } from '@finance/core';
 import type { CsvRow } from './csv';
 
@@ -101,6 +102,8 @@ export interface CredentialField {
 export interface ReadContext {
   credentials: Readonly<Record<string, string>>;
   now: Date;
+  /** Stores renewed credentials at once, for a provider whose old ones stop working then. */
+  keep: (credentials: Readonly<Record<string, string>>) => Promise<void>;
   /** Use this one, not the global: tests replace it. */
   fetch: typeof fetch;
   signal: AbortSignal;
@@ -123,6 +126,24 @@ export interface HistoryPart {
   more: boolean;
 }
 
+/**
+ * A sign-in at the provider's own site, for one that gives no key to paste. The person types in the
+ * `credentials` of an app that they registered there, goes to the provider, and comes back with a
+ * code.
+ */
+export interface ProviderSignIn {
+  /** The provider's page to go to, or what the person has to choose from first. */
+  start(
+    context: ReadContext,
+    options: { state: string; returnUrl: string; choice: string | null },
+  ): Promise<SignInStep>;
+  /** Turns the code into everything that `readNow` needs: it is stored in place of what was typed. */
+  finish(
+    context: ReadContext,
+    options: { code: string; returnUrl: string },
+  ): Promise<Record<string, string>>;
+}
+
 /** Reads accounts over the internet with a view-only key. */
 export interface Connector {
   id: string;
@@ -133,6 +154,7 @@ export interface Connector {
   /** Not tried with a real account yet: the form says so. Take it off after the first good read. */
   untested?: boolean;
   credentials: readonly CredentialField[];
+  signIn?: ProviderSignIn;
   /** How to make a view-only key, one step a line. The person reads them. */
   steps: readonly string[];
   /**
