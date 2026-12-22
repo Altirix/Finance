@@ -72,6 +72,17 @@ describe('benchmark', () => {
     expect(await screen.findByText('Level with the FTSE All-World')).toBeInTheDocument();
   });
 
+  it('lists the account that is furthest ahead first', async () => {
+    const api = start(115_000);
+    const id = api.add({ ...ISA, name: 'Better ISA' });
+    api.state.accounts.get(id)?.values.push({ date: ago(1), amount: 130_000, source: 'file' });
+    open();
+    const list = within(await screen.findByRole('region', { name: 'Ahead or behind' }));
+    const names = list.getAllByRole('link').map((row) => row.textContent);
+    expect(names[0]).toContain('Better ISA');
+    expect(names[1]).toContain('Sample ISA');
+  });
+
   it('compares with another index', async () => {
     const api = start(115_000);
     const user = open();

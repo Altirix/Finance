@@ -77,10 +77,7 @@ export async function startServer(): Promise<{ origin: string; stop: () => Promi
     throw new Error('The web app is not built. Run: pnpm build');
   }
   const folder = await mkdtemp(path.join(tmpdir(), 'finance-e2e-'));
-  const probe = createServer();
-  const apiPort = await listen(probe);
-  await close(probe);
-
+  let apiPort = 0;
   const site = createServer((from, to) => {
     const url = from.url ?? '/';
     if (url.startsWith('/v1/')) passOn(apiPort, from, to);
@@ -93,7 +90,8 @@ export async function startServer(): Promise<{ origin: string; stop: () => Promi
     env: {
       ...process.env,
       FINANCE_DEV_FOLDER: path.join(folder, 'db'),
-      FINANCE_DEV_PORT: String(apiPort),
+      // It takes a free port and names it: one picked here could be gone by the time it starts.
+      FINANCE_DEV_PORT: '0',
       FINANCE_DEV_ORIGIN: origin,
     },
   });
@@ -102,7 +100,10 @@ export async function startServer(): Promise<{ origin: string; stop: () => Promi
   const ready = new Promise<void>((resolve, reject) => {
     const read = (chunk: Buffer) => {
       output += chunk.toString();
-      if (output.includes('listening on')) resolve();
+      const port = /listening on [^:]+:(\d+)\D/.exec(output)?.[1];
+      if (port === undefined) return;
+      apiPort = Number(port);
+      resolve();
     };
     api.stdout.on('data', read);
     api.stderr.on('data', read);

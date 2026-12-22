@@ -11,6 +11,7 @@ import {
   NewPayments,
   NewTransfer,
   NewValues,
+  SignInStart,
   paidHistory,
   PaymentChange,
   summarizeAllowances,
@@ -41,7 +42,8 @@ import {
 import { vi } from 'vitest';
 import { today } from '../src/components/dates';
 
-export const PASSWORD = 'sample-password';
+/** Where signing in goes on. */
+export const SSO_PAGE = 'https://sso.example.org/authorize';
 
 interface Stored {
   account: Omit<AccountDetail['account'], 'latest'>;
@@ -87,10 +89,11 @@ export const CONNECTORS: ConnectorInfo[] = [
 ];
 
 /** Stands in for the API in memory. The screens reach it through `fetch`, as they do the real one. */
-export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } = {}) {
+export function installFakeApi(options: { signedIn?: boolean } = {}) {
   const state = {
     signedIn: options.signedIn ?? true,
-    ready: options.ready ?? true,
+    /** The path a sign-in started from. */
+    signInFrom: null as string | null,
     /** True: every request fails before it is answered. */
     offline: false,
     accounts: new Map<string, Stored>(),
@@ -328,13 +331,11 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     const from = url.searchParams.get('from');
     const all = [...state.accounts.values()];
     if (route === 'GET /session') {
-      return Response.json({ signedIn: state.signedIn, ready: state.ready });
+      return Response.json({ signedIn: state.signedIn, provider: 'Sample SSO' });
     }
     if (route === 'POST /session') {
-      if ((body as { password: string }).password !== PASSWORD)
-        return problem(401, 'wrong_password');
-      state.signedIn = true;
-      return done();
+      state.signInFrom = SignInStart.parse(body).from;
+      return Response.json({ url: SSO_PAGE });
     }
     if (!state.signedIn) return problem(401, 'signed_out');
     if (route === 'DELETE /session') {

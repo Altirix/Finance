@@ -194,11 +194,15 @@ function SideBySide({ total }: { total: ComparisonSummary }) {
 
 type ComparedAccount = BenchmarkAnswer['accounts'][number];
 
+const aheadOf = ({ summary }: ComparedAccount) => summary.value - summary.indexValue;
+
+/** The furthest ahead first. */
 function AccountList({ accounts }: { accounts: readonly ComparedAccount[] }) {
+  const sorted = [...accounts].sort((a, b) => aheadOf(b) - aheadOf(a));
   return (
     <List id="benchmark-accounts" title="Ahead or behind">
       <Rows>
-        {accounts.map(({ id, name, summary: a }) => (
+        {sorted.map(({ id, name, summary: a }) => (
           <LinkRow
             key={id}
             to={`/accounts/${id}`}

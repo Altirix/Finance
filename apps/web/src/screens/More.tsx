@@ -63,7 +63,10 @@ export function More() {
                   // Nothing of the accounts stays in this tab's memory.
                   queryClient.removeQueries({ queryKey: ['accounts'] });
                   queryClient.removeQueries({ queryKey: ['connections'] });
-                  queryClient.setQueryData(sessionQuery.queryKey, { signedIn: false, ready: true });
+                  queryClient.setQueryData(
+                    sessionQuery.queryKey,
+                    (session) => session && { ...session, signedIn: false },
+                  );
                 })
               }
             />

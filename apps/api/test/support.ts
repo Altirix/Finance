@@ -6,16 +6,28 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
-import { afterAll } from 'vitest';
+import { afterAll, expect } from 'vitest';
 import { createApp } from '../src/app';
+import { createSsoClient } from '../src/auth/sso-client';
+import type { SsoConfig } from '../src/auth/sso-config';
 import { createConnections, type Connections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { sessions } from '../src/db/schema/index';
 import { migrateConnection } from '../src/db/migrate';
-import { silentLog } from '../src/log';
+import { silentLog, type Log } from '../src/log';
 import type { PriceSource } from '../src/prices/source';
 
-const ORIGIN = 'https://finance.example.org';
+export const ORIGIN = 'https://finance.example.org';
+
+/** Settings that lead nowhere, for the tests that do not sign in through the provider. */
+const NO_SSO: SsoConfig = {
+  issuer: 'https://sso.example.org',
+  clientId: 'finance',
+  clientSecret: 'unused',
+  name: 'Sample SSO',
+  allowedGroups: ['finance_users@example.org'],
+  sessionDays: 30,
+};
 
 /** Set in CI's `postgres` job: the tests then run on a real server instead of PGlite. */
 const SERVER_URL = process.env.FINANCE_TEST_POSTGRES_URL;
@@ -60,46 +72,70 @@ export async function openTestDb(): Promise<Database> {
   shared ??= migrated();
   const db = await shared;
   await db.execute(
-    sql`truncate owner, sessions, connections, accounts, instruments, prices, fx_rates, tax_years, benchmark_prices, benchmark_choice cascade`,
+    sql`truncate sessions, connections, accounts, instruments, prices, fx_rates, tax_years, benchmark_prices, benchmark_choice cascade`,
   );
   return db;
 }
 
-/** A browser on the app: it keeps its cookie between requests. */
-export function openBrowser(
-  db: Database,
-  options: { now?: () => Date; connections?: Connections; prices?: PriceSource } = {},
-) {
-  const now = options.now ?? (() => new Date('2026-12-21T12:00:00Z'));
+interface BrowserOptions {
+  now?: () => Date;
+  connections?: Connections;
+  prices?: PriceSource;
+  sso?: SsoConfig;
+  log?: Log;
+}
+
+/** The provider sends the browser back: the path under /v1 that it then opens. */
+export async function approveAt(url: string): Promise<string> {
+  const back = (await fetch(url, { redirect: 'manual' })).headers.get('location') ?? '';
+  expect(back).toMatch(`${ORIGIN}/v1/session/callback?`);
+  return back.slice(`${ORIGIN}/v1`.length);
+}
+
+const TODAY = () => new Date('2026-12-21T12:00:00Z');
+
+/** A browser on the app: it keeps its cookies between requests. */
+export function openBrowser(db: Database, options: BrowserOptions = {}) {
+  const sso = options.sso ?? NO_SSO;
+  const now = options.now ?? TODAY;
+  const log = options.log ?? silentLog;
   const app = createApp({
     db,
-    connections:
-      options.connections ?? createConnections({ db, log: silentLog, now, sealKey: null }),
-    log: silentLog,
+    connections: options.connections ?? createConnections({ db, log, now, sealKey: null }),
+    log,
     now,
     prices: options.prices ?? null,
     publicOrigin: ORIGIN,
+    sso: { ...sso, client: createSsoClient(sso, ORIGIN) },
     trustedProxyHops: 1,
   });
-  let cookie: string | null = null;
+  const jar = new Map<string, string>();
+  const cookie = () =>
+    jar.size === 0 ? null : [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
+  const keep = (text: string) => {
+    const [pair = ''] = text.split(';');
+    const at = pair.indexOf('=');
+    if (text.includes('Max-Age=0')) jar.delete(pair.slice(0, at));
+    else jar.set(pair.slice(0, at), pair.slice(at + 1));
+  };
   const sendRaw = async (
     method: string,
     path: string,
     body: string | FormData | undefined,
     headers: Record<string, string>,
   ) => {
+    const sent = cookie();
     const response = await app.request(`${ORIGIN}/v1${path}`, {
       method,
       headers: {
         origin: ORIGIN,
         'x-forwarded-for': '192.0.2.1',
-        ...(cookie === null ? {} : { cookie }),
+        ...(sent === null ? {} : { cookie: sent }),
         ...headers,
       },
       ...(body === undefined ? {} : { body }),
     });
-    const set = response.headers.get('set-cookie');
-    if (set !== null) cookie = set.includes('Max-Age=0') ? null : (set.split(';')[0] ?? null);
+    response.headers.getSetCookie().forEach(keep);
     const text = await response.text();
     return {
       status: response.status,
@@ -126,18 +162,19 @@ export function openBrowser(
     app,
     send,
     upload,
-    cookie: () => cookie,
-    setCookie: (value: string) => (cookie = value),
+    cookie,
+    setCookie: keep,
   };
 }
 
 /** A browser that is already signed in. */
-export async function openSignedIn(db: Database) {
-  const browser = openBrowser(db);
+export async function openSignedIn(db: Database, options: BrowserOptions = {}) {
+  const browser = openBrowser(db, options);
+  const now = (options.now ?? TODAY)().getTime();
   await db.insert(sessions).values({
     tokenHash: createHash('sha256').update('test-token').digest('hex'),
-    createdAt: new Date('2026-12-21T00:00:00Z'),
-    expiresAt: new Date('2027-01-20T00:00:00Z'),
+    createdAt: new Date(now),
+    expiresAt: new Date(now + 30 * 86_400_000),
   });
   browser.setCookie('__Host-finance=test-token');
   return browser;

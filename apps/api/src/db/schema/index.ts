@@ -54,17 +54,7 @@ const oneOf = (column: AnyPgColumn, values: readonly string[]) =>
   sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(', '))})`;
 const currencyShape = (column: AnyPgColumn) => sql`${column} ~ '^[A-Z]{3}$'`;
 
-/** The one person who signs in: a single row. */
-export const owner = pgTable(
-  'owner',
-  {
-    id: smallint('id').primaryKey().default(1),
-    passwordHash: text('password_hash').notNull(),
-    passwordSetAt: instant('password_set_at').notNull(),
-  },
-  (t) => [check('owner_single_row', sql`${t.id} = 1`)],
-);
-
+/** A signed-in browser. Who may sign in is up to the SSO provider, so no person is stored. */
 export const sessions = pgTable('sessions', {
   /** SHA-256 of the cookie's token, so a copy of the database opens no session. */
   tokenHash: text('token_hash').primaryKey(),

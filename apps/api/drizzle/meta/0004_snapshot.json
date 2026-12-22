@@ -1,5 +1,5 @@
 {
-  "id": "3889f997-9b0b-4a38-84d0-4f25dab394c6",
+  "id": "44cabd3f-d4cf-476f-a985-4d09441f85cc",
   "prevId": "d94a2637-bf90-4e25-a235-81416f62ce86",
   "version": "7",
   "dialect": "postgresql",
@@ -108,95 +108,6 @@
         "accounts_currency": {
           "name": "accounts_currency",
           "value": "\"accounts\".\"currency\" ~ '^[A-Z]{3}$'"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.benchmark_choice": {
-      "name": "benchmark_choice",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "smallint",
-          "primaryKey": true,
-          "notNull": true,
-          "default": 1
-        },
-        "benchmark": {
-          "name": "benchmark",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "checked_on": {
-          "name": "checked_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "benchmark_choice_single_row": {
-          "name": "benchmark_choice_single_row",
-          "value": "\"benchmark_choice\".\"id\" = 1"
-        },
-        "benchmark_choice_benchmark": {
-          "name": "benchmark_choice_benchmark",
-          "value": "\"benchmark_choice\".\"benchmark\" in ('all_world', 'developed_world', 'sp500', 'ftse100')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.benchmark_prices": {
-      "name": "benchmark_prices",
-      "schema": "",
-      "columns": {
-        "benchmark": {
-          "name": "benchmark",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "date": {
-          "name": "date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "price": {
-          "name": "price",
-          "type": "numeric(38, 18)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "benchmark_prices_benchmark_date_pk": {
-          "name": "benchmark_prices_benchmark_date_pk",
-          "columns": [
-            "benchmark",
-            "date"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "benchmark_prices_benchmark": {
-          "name": "benchmark_prices_benchmark",
-          "value": "\"benchmark_prices\".\"benchmark\" in ('all_world', 'developed_world', 'sp500', 'ftse100')"
-        },
-        "benchmark_prices_positive": {
-          "name": "benchmark_prices_positive",
-          "value": "\"benchmark_prices\".\"price\" > 0"
         }
       },
       "isRLSEnabled": false
@@ -1114,43 +1025,6 @@
         "orders_amounts": {
           "name": "orders_amounts",
           "value": "\"orders\".\"quantity\" > 0 and \"orders\".\"total_minor\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.owner": {
-      "name": "owner",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "smallint",
-          "primaryKey": true,
-          "notNull": true,
-          "default": 1
-        },
-        "password_hash": {
-          "name": "password_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "password_set_at": {
-          "name": "password_set_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "owner_single_row": {
-          "name": "owner_single_row",
-          "value": "\"owner\".\"id\" = 1"
         }
       },
       "isRLSEnabled": false

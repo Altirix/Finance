@@ -24,13 +24,36 @@ export const HOME_CURRENCY = 'GBP';
 
 const AccountName = z.string().trim().min(1).max(MAX_ACCOUNT_NAME);
 
-export const SignIn = z.strictObject({ password: z.string().min(1).max(200) });
-export type SignIn = z.infer<typeof SignIn>;
+/** Signing in starts here and goes on at the SSO provider. */
+export const SignInStart = z.strictObject({
+  /** The path to open once signed in. */
+  from: z.string().startsWith('/').max(500),
+});
+export type SignInStart = z.infer<typeof SignInStart>;
+
+export const SignInStarted = z.object({
+  /** The provider's page. The browser goes there. */
+  url: z.url({ protocol: /^https?$/ }),
+});
+export type SignInStarted = z.infer<typeof SignInStarted>;
+
+/** Why the browser came back from the provider without being signed in. */
+export const SIGN_IN_PROBLEMS = [
+  'cancelled',
+  'not_allowed',
+  'expired',
+  'too_many',
+  'unavailable',
+  'failed',
+] as const;
+export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];
+/** The part of the address that holds it. */
+export const SIGN_IN_PROBLEM_PARAM = 'sign-in';
 
 export const SessionState = z.object({
   signedIn: z.boolean(),
-  /** False until a password is set on the server: nobody can sign in yet. */
-  ready: z.boolean(),
+  /** The name of the SSO provider, for the button. */
+  provider: z.string(),
 });
 export type SessionState = z.infer<typeof SessionState>;
 
@@ -562,9 +585,8 @@ export const ERROR_CODES = [
   'other_account',
   'invalid_request',
   'signed_out',
-  'wrong_password',
+  'sso_unavailable',
   'too_many_attempts',
-  'not_ready',
   'not_found',
   'date_in_future',
   'transfer_mismatch',
