@@ -56,6 +56,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/overview-empty.desktop.dark.board.webp" width="420" alt="Overview, no accounts yet, desktop, dark: board"></td><td><img src="pictures/overview-empty.desktop.dark.app.webp" width="420" alt="Overview, no accounts yet, desktop, dark: app"></td></tr>
 </table>
 
+## Overview, with reminders
+
+`/overview`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/overview-reminders.phone.light.board.webp" width="240" alt="Overview, with reminders, phone, light: board"></td><td><img src="pictures/overview-reminders.phone.light.app.webp" width="240" alt="Overview, with reminders, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/overview-reminders.phone.dark.board.webp" width="240" alt="Overview, with reminders, phone, dark: board"></td><td><img src="pictures/overview-reminders.phone.dark.app.webp" width="240" alt="Overview, with reminders, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/overview-reminders.desktop.light.board.webp" width="420" alt="Overview, with reminders, desktop, light: board"></td><td><img src="pictures/overview-reminders.desktop.light.app.webp" width="420" alt="Overview, with reminders, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/overview-reminders.desktop.dark.board.webp" width="420" alt="Overview, with reminders, desktop, dark: board"></td><td><img src="pictures/overview-reminders.desktop.dark.app.webp" width="420" alt="Overview, with reminders, desktop, dark: app"></td></tr>
+</table>
+
 ## Update values
 
 `/overview/values/new`

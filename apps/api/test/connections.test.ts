@@ -83,6 +83,7 @@ const manyConnector: Connector = {
 
 /** Signs in at the provider's own site, and renews its token at each read. */
 let bank: { problem: ConnectorError | null; hash: string; codes: string[]; tokens: string[] };
+const ACCESS_MS = 90 * 86_400_000;
 const bankConnector: Connector = {
   id: 'monzo',
   name: 'Sign-in bank',
@@ -102,6 +103,7 @@ const bankConnector: Connector = {
       if (code === 'bad') return Promise.reject(new ConnectorError('key_refused', 'x'));
       return Promise.resolve({ ...credentials, bank: 'Bank A', token: '0' });
     },
+    endsAt: () => new Date(clock.getTime() + ACCESS_MS),
   },
   readNow: async ({ credentials, keep, now }) => {
     bank.tokens.push(credentials.token ?? '');
@@ -516,9 +518,12 @@ describe('a provider that is signed in to on its own site', () => {
       await service.readDue();
       await service.idle();
     };
+    const accessEnd = async () => (await db.select().from(connections))[0]?.accessEndsAt;
+    const firstEnd = new Date(clock.getTime() + ACCESS_MS);
     await service.idle();
     await readNextDay();
     await readNextDay();
+    expect(await accessEnd()).toEqual(firstEnd);
     expect(bank.tokens).toEqual(['0', '1', '2']);
 
     bank.problem = new ConnectorError('consent_ended', 'x');
@@ -533,6 +538,7 @@ describe('a provider that is signed in to on its own site', () => {
     await service.idle();
     expect((await list()).connections).toMatchObject([{ id, problem: null }]);
     expect(await db.select().from(accounts)).toHaveLength(1);
+    expect(await accessEnd()).toEqual(new Date(clock.getTime() + ACCESS_MS));
   });
 
   it('keeps the two ways to connect apart', async () => {
