@@ -1,0 +1,239 @@
+import {
+  FORECAST_POTS,
+  FORECAST_RUNS,
+  ageInMonths,
+  forecast,
+  HOME_CURRENCY,
+  potOf,
+  potsOf,
+  type Account,
+  type Forecast as Futures,
+  type ForecastInput,
+  type ForecastPot,
+  type PotAmounts,
+} from '@finance/core';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { accountsQuery, forecastQuery } from '../api/queries';
+import { AmountHero } from '../components/AmountHero';
+import { Beside } from '../components/Beside';
+import { ButtonRow, Card, Row, Rows } from '../components/Card';
+import { today } from '../components/dates';
+import { EmptyState } from '../components/EmptyState';
+import { HistoryChart, type ChartPoint } from '../components/HistoryChart';
+import { HourglassIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
+import { formatAmount, formatRough } from '../components/money';
+import { Figure } from '../components/MoneyRow';
+import { Notice } from '../components/Notice';
+import { Screen } from '../components/Screen';
+import { useToast } from '../components/Toast';
+import { listNames } from '../components/words';
+import { ForecastSheet } from './ForecastForm';
+
+const rough = (amount: number) => formatRough(amount, HOME_CURRENCY);
+
+/** How long the money could last after work, over many futures with ups and downs. */
+export function Forecast() {
+  const accounts = useQuery(accountsQuery);
+  const answer = useQuery(forecastQuery);
+  const [editing, setEditing] = useState(false);
+  const toast = useToast();
+  const edit = () => setEditing(true);
+  return (
+    <Screen title="Forecast" backTo="/overview" toast={toast}>
+      <Loaded query={accounts}>
+        {(list) => (
+          <Loaded query={answer}>
+            {({ plan }) => (
+              <>
+                {plan === null ? (
+                  <EmptyState
+                    icon={<HourglassIcon />}
+                    title="See how long your money could last"
+                    text="Say when you want to stop work and what you would spend. Finance tries your plan on 1,000 made-up futures, good and bad."
+                    action={
+                      <button type="button" className="button" onClick={edit}>
+                        Make a plan
+                      </button>
+                    }
+                  />
+                ) : (
+                  <ForecastView accounts={list} plan={plan} onEdit={edit} />
+                )}
+                {editing ? (
+                  <ForecastSheet
+                    plan={plan}
+                    onClose={() => setEditing(false)}
+                    onDone={(message) => {
+                      setEditing(false);
+                      toast.show(message);
+                    }}
+                  />
+                ) : null}
+              </>
+            )}
+          </Loaded>
+        )}
+      </Loaded>
+    </Screen>
+  );
+}
+
+interface ForecastViewProps {
+  accounts: readonly Account[];
+  plan: ForecastInput;
+  onEdit: () => void;
+}
+
+function ForecastView({ accounts, plan, onEdit }: ForecastViewProps) {
+  const day = today();
+  const pots = useMemo(() => potsOf(accounts, plan), [accounts, plan]);
+  const futures = useMemo(() => forecast(plan, pots, day), [plan, pots, day]);
+  const working = ageInMonths(plan.bornOn, day) < plan.stopAge * 12;
+  const leftOut = accounts.filter((a) => potOf(a, plan) === null).map((a) => a.name);
+  return (
+    <div className="stack">
+      {futures === null ? (
+        <Notice tone="warning">
+          You have reached the last age of this plan. Give it a later one to see a forecast.
+        </Notice>
+      ) : (
+        <Lead futures={futures} plan={plan} />
+      )}
+      <Beside>
+        <Card id="forecast-plan" title="Your plan">
+          <Rows>
+            <ButtonRow
+              label="Spending a year"
+              sub={
+                working
+                  ? `Stop work at ${plan.stopAge}, money until ${plan.untilAge}. ${formatAmount(plan.pensionMonthly + plan.otherMonthly, HOME_CURRENCY)} paid in each month before you stop.`
+                  : `Money until ${plan.untilAge}. You have stopped work, so nothing more is paid in.`
+              }
+              value={formatAmount(plan.spending, HOME_CURRENCY)}
+              onClick={onEdit}
+            />
+          </Rows>
+        </Card>
+        {futures === null ? null : <Safer futures={futures} plan={plan} working={working} />}
+      </Beside>
+      {futures === null || !working ? null : (
+        <WhenYouStop futures={futures} plan={plan} pots={pots} />
+      )}
+      <p className="text-meta">
+        An estimate, not advice. All amounts are in today&apos;s money. Investments grow{' '}
+        {Number(plan.growth)}% a year above inflation in a usual future, with a swing of{' '}
+        {Number(plan.swing)}% in a year; cash only keeps up with prices. Spending includes the tax
+        on it.
+        {leftOut.length > 0 && ` Left out: ${listNames(leftOut)}.`}
+      </p>
+    </div>
+  );
+}
+
+/** A share of the futures. Never "100%" or "0%": made-up futures cannot promise that. */
+function chanceText(share: number): string {
+  if (share > 0.99) return 'Over 99%';
+  return share < 0.01 ? 'Under 1%' : `${Math.round(share * 100)}%`;
+}
+
+const byAge = {
+  column: 'Age and year',
+  caption: 'year by year',
+};
+
+function Lead({ futures, plan }: { futures: Futures; plan: ForecastInput }) {
+  const ages = new Map(futures.years.map((y) => [y.date, y.age]));
+  const pointName = ({ date }: ChartPoint) => `Age ${ages.get(date)}, ${date.slice(0, 4)}`;
+  return (
+    <>
+      <AmountHero
+        label={`Chance your money lasts to ${plan.untilAge}`}
+        sub={`It lasts in ${Math.round(futures.lasts * FORECAST_RUNS).toLocaleString('en-GB')} of ${FORECAST_RUNS.toLocaleString('en-GB')} made-up futures`}
+      >
+        {chanceText(futures.lasts)}
+      </AmountHero>
+      <Notice tone="warning">
+        {futures.locked >= 0.01 &&
+          `You run short in ${chanceText(futures.locked).toLowerCase()} of the futures while your pension or Lifetime ISA is still locked. More in other accounts, or stopping later, would help.`}
+      </Notice>
+      {futures.years.length < 2 ? null : (
+        <HistoryChart
+          label="What you could have"
+          currency={HOME_CURRENCY}
+          points={futures.years.map((y) => ({ date: y.date, value: y.middle, range: y }))}
+          rangeNames={{ low: 'Poor', high: 'Good' }}
+          naming={{ ...byAge, text: pointName }}
+          amountText={rough}
+        />
+      )}
+    </>
+  );
+}
+
+/** What to change for the money to last in nine futures out of ten. */
+function Safer(props: { futures: Futures; plan: ForecastInput; working: boolean }) {
+  const { futures, plan, working } = props;
+  const { shortAge, mostSpending, earliestStop } = futures;
+  return (
+    <Card id="forecast-safer" title="To last in 9 of 10 futures">
+      <Rows>
+        <Row
+          label="Spend up to"
+          sub={working ? `A year, stopping work at ${plan.stopAge}` : 'A year'}
+        >
+          <Figure>{rough(mostSpending)}</Figure>
+        </Row>
+        {working ? (
+          <Row label="Or stop work at" sub={`Spending ${rough(plan.spending)} a year`}>
+            <Figure>{earliestStop === null ? 'No age' : `Age ${earliestStop}`}</Figure>
+          </Row>
+        ) : null}
+        <Row label="With your plan now" sub="1 in 10 futures runs short by">
+          <Figure>{shortAge === null ? 'No age' : `Age ${shortAge}`}</Figure>
+        </Row>
+      </Rows>
+    </Card>
+  );
+}
+
+const POT_NAMES: Record<ForecastPot, string> = {
+  pension: 'Pensions',
+  open: 'ISAs and investments',
+  lifetime: 'Lifetime ISA',
+  cash: 'Cash',
+};
+
+function WhenYouStop(props: { futures: Futures; plan: ForecastInput; pots: PotAmounts }) {
+  const { futures, plan, pots } = props;
+  const { atStop, potsAtStop } = futures;
+  return (
+    <>
+      <Card id="forecast-stop" title={`When you stop work, at ${plan.stopAge}`}>
+        <Rows>
+          <Row label="Good" sub="1 in 10 futures has more">
+            <Figure>{rough(atStop.high)}</Figure>
+          </Row>
+          <Row label="Usual" sub="Half have more, half have less">
+            <Figure>{rough(atStop.middle)}</Figure>
+          </Row>
+          <Row label="Poor" sub="1 in 10 futures has less">
+            <Figure>{rough(atStop.low)}</Figure>
+          </Row>
+        </Rows>
+      </Card>
+      <Card id="forecast-pots" title={`Usual balances at ${plan.stopAge}`}>
+        <Rows>
+          {[...FORECAST_POTS].reverse().map((pot) =>
+            pots[pot] === 0 && potsAtStop[pot] === 0 ? null : (
+              <Row key={pot} label={POT_NAMES[pot]} sub={`${rough(pots[pot])} now`}>
+                <Figure>{rough(potsAtStop[pot])}</Figure>
+              </Row>
+            ),
+          )}
+        </Rows>
+      </Card>
+    </>
+  );
+}

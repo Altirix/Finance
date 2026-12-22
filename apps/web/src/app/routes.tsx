@@ -7,6 +7,7 @@ import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
 import { ConnectionPage } from '../screens/ConnectionPage';
 import { Connections } from '../screens/Connections';
 import { Allowances } from '../screens/Allowances';
+import { Forecast } from '../screens/Forecast';
 import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
 import { Holdings } from '../screens/Holdings';
@@ -35,6 +36,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <Navigate to="/overview" replace /> },
           { path: '/overview', element: <Overview /> },
+          { path: '/overview/forecast', element: <Forecast /> },
           { path: '/overview/values/new', element: <ValuesForm /> },
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },

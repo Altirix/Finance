@@ -7,6 +7,7 @@ export * from './connections';
 export * from './dates';
 export * from './decimal';
 export * from './dividends';
+export * from './forecast';
 export * from './gains';
 export * from './growth';
 export * from './holdings';

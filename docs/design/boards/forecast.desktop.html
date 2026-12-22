@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Forecast, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--wide">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/overview" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar">
+              <a
+                href="/overview"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Forecast</h1>
+            </div>
+            <nav class="header-tabs" aria-label="Main">
+              <ul class="header-tabs__list">
+                <li>
+                  <a href="/overview" class="header-tabs__link active" aria-current="page"
+                    >Overview</a
+                  >
+                </li>
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
+                <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
+                <li><a href="/more" class="header-tabs__link">More</a></li>
+              </ul>
+            </nav>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <div class="app-desk">
+            <div class="app-desk__main">
+              <section aria-labelledby="screen-title">
+                <div class="stack">
+                  <div class="amount-hero-text">
+                    <p class="amount-hero__label">Chance your money lasts to 95</p>
+                    <p class="amount-hero__amount">78%</p>
+                    <p class="amount-hero__sub">It lasts in 777 of 1,000 made-up futures</p>
+                  </div>
+                  <figure class="history-chart" aria-label="What you could have">
+                    <div class="history-chart__head">
+                      <dl class="history-chart__figures">
+                        <div>
+                          <dt class="text-meta">
+                            <span
+                              class="history-chart__key history-chart__key--value"
+                              aria-hidden="true"
+                            ></span
+                            >Age 94, 2079
+                          </dt>
+                          <dd class="text-amount">£ 617,000</dd>
+                        </div>
+                        <div>
+                          <dt class="text-meta">
+                            <span
+                              class="history-chart__key history-chart__key--range"
+                              aria-hidden="true"
+                            ></span
+                            >Poor
+                          </dt>
+                          <dd class="text-amount">£ 0</dd>
+                        </div>
+                        <div>
+                          <dt class="text-meta">
+                            <span
+                              class="history-chart__key history-chart__key--range"
+                              aria-hidden="true"
+                            ></span
+                            >Good
+                          </dt>
+                          <dd class="text-amount">£ 4,010,000</dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <div class="history-chart__frame">
+                      <div
+                        class="history-chart__plot"
+                        role="slider"
+                        tabindex="0"
+                        aria-label="What you could have: day"
+                        aria-valuemin="0"
+                        aria-valuemax="53"
+                        aria-valuenow="53"
+                        aria-valuetext="Age 94, 2079, value £ 617,000, poor £ 0, good £ 4,010,000"
+                      >
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                          <path class="history-chart__grid" d="M0 100H100"></path>
+                          <path class="history-chart__grid" d="M0 66.66666666666666H100"></path>
+                          <path class="history-chart__grid" d="M0 33.33333333333333H100"></path>
+                          <path class="history-chart__grid" d="M0 0H100"></path>
+                          <path
+                            class="history-chart__gap"
+                            d="M0.000 98.835L1.886 98.354L3.776 97.931L5.662 97.502L7.547 96.978L9.433 96.534L11.323 96.022L13.209 95.406L15.095 94.884L16.980 94.157L18.871 93.568L20.756 92.695L22.642 91.895L24.527 91.078L26.418 89.968L28.304 89.204L30.189 88.206L32.075 86.963L33.965 86.143L35.851 85.407L37.736 84.808L39.622 84.230L41.513 83.199L43.398 82.656L45.284 82.304L47.169 81.828L49.060 81.241L50.945 80.353L52.831 79.242L54.716 78.244L56.607 77.008L58.493 76.060L60.378 74.367L62.264 72.788L64.154 71.885L66.040 71.058L67.925 70.004L69.811 67.922L71.702 67.391L73.587 66.200L75.473 64.128L77.358 60.322L79.249 57.786L81.134 57.181L83.020 55.220L84.905 52.745L86.796 50.636L88.682 49.426L90.567 48.588L92.453 44.443L94.343 42.890L96.229 38.984L98.114 35.435L100.000 33.171L100.000 100.000L98.114 100.000L96.229 100.000L94.343 100.000L92.453 100.000L90.567 100.000L88.682 100.000L86.796 100.000L84.905 100.000L83.020 100.000L81.134 100.000L79.249 100.000L77.358 100.000L75.473 100.000L73.587 100.000L71.702 99.873L69.811 99.652L67.925 99.544L66.040 99.349L64.154 99.225L62.264 98.999L60.378 98.869L58.493 98.680L56.607 98.501L54.716 98.322L52.831 98.161L50.945 98.056L49.060 97.768L47.169 97.486L45.284 97.197L43.398 96.869L41.513 96.507L39.622 96.187L37.736 95.761L35.851 95.417L33.965 95.369L32.075 95.723L30.189 95.880L28.304 96.164L26.418 96.423L24.527 96.553L22.642 96.790L20.756 97.004L18.871 97.128L16.980 97.369L15.095 97.518L13.209 97.745L11.323 97.904L9.433 98.102L7.547 98.302L5.662 98.447L3.776 98.616L1.886 98.772L0.000 98.835Z"
+                          ></path>
+                          <path class="history-chart__base" d=""></path>
+                          <path
+                            class="history-chart__line"
+                            d="M0.000 98.835L1.886 98.582L3.776 98.320L5.662 98.045L7.547 97.761L9.433 97.461L11.323 97.148L13.209 96.836L15.095 96.494L16.980 96.150L18.871 95.773L20.756 95.384L22.642 94.983L24.527 94.557L26.418 94.122L28.304 93.685L30.189 93.246L32.075 92.707L33.965 92.208L35.851 91.951L37.736 92.120L39.622 92.147L41.513 92.263L43.398 92.380L45.284 92.449L47.169 92.666L49.060 92.631L50.945 92.765L52.831 92.683L54.716 92.518L56.607 92.547L58.493 92.417L60.378 92.458L62.264 92.367L64.154 92.124L66.040 92.105L67.925 92.098L69.811 91.875L71.702 91.790L73.587 91.621L75.473 91.573L77.358 91.460L79.249 91.406L81.134 91.168L83.020 91.226L84.905 91.195L86.796 90.814L88.682 90.595L90.567 90.498L92.453 90.561L94.343 90.414L96.229 90.366L98.114 89.903L100.000 89.712"
+                          ></path></svg
+                        ><span class="history-chart__dot" style="left: 100%; top: 89.7124%"></span>
+                      </div>
+                      <div class="history-chart__scale" aria-hidden="true">
+                        <span style="top: 100%">£0</span><span style="top: 66.6667%">£2M</span
+                        ><span style="top: 33.3333%">£4M</span><span style="top: 0%">£6M</span>
+                      </div>
+                      <div class="history-chart__days" aria-hidden="true">
+                        <span>Age 41, 2026</span><span>Age 94, 2079</span>
+                      </div>
+                    </div>
+                    <details class="history-chart__more">
+                      <summary>Show as a table</summary>
+                      <table aria-labelledby="_r_0_">
+                        <caption id="_r_0_">
+                          What you could have, year by year
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Age and year</th>
+                            <th scope="col">Value</th>
+                            <th scope="col">Poor</th>
+                            <th scope="col">Good</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">Age 94, 2079</th>
+                            <td>£ 617,000</td>
+                            <td>£ 0</td>
+                            <td>£ 4,010,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 93, 2078</th>
+                            <td>£ 606,000</td>
+                            <td>£ 0</td>
+                            <td>£ 3,870,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 92, 2077</th>
+                            <td>£ 578,000</td>
+                            <td>£ 0</td>
+                            <td>£ 3,660,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 91, 2076</th>
+                            <td>£ 575,000</td>
+                            <td>£ 0</td>
+                            <td>£ 3,430,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 90, 2075</th>
+                            <td>£ 566,000</td>
+                            <td>£ 0</td>
+                            <td>£ 3,330,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 89, 2074</th>
+                            <td>£ 570,000</td>
+                            <td>£ 0</td>
+                            <td>£ 3,080,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 88, 2073</th>
+                            <td>£ 564,000</td>
+                            <td>£ 0</td>
+                            <td>£ 3,030,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 87, 2072</th>
+                            <td>£ 551,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,960,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 86, 2071</th>
+                            <td>£ 528,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,840,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 85, 2070</th>
+                            <td>£ 526,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,690,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 84, 2069</th>
+                            <td>£ 530,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,570,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 83, 2068</th>
+                            <td>£ 516,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,530,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 82, 2067</th>
+                            <td>£ 512,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,380,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 81, 2066</th>
+                            <td>£ 506,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,150,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 80, 2065</th>
+                            <td>£ 503,000</td>
+                            <td>£ 0</td>
+                            <td>£ 2,030,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 79, 2064</th>
+                            <td>£ 493,000</td>
+                            <td>£ 7,650</td>
+                            <td>£ 1,960,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 78, 2063</th>
+                            <td>£ 488,000</td>
+                            <td>£ 20,900</td>
+                            <td>£ 1,920,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 77, 2062</th>
+                            <td>£ 474,000</td>
+                            <td>£ 27,400</td>
+                            <td>£ 1,800,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 76, 2061</th>
+                            <td>£ 474,000</td>
+                            <td>£ 39,000</td>
+                            <td>£ 1,740,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 75, 2060</th>
+                            <td>£ 473,000</td>
+                            <td>£ 46,500</td>
+                            <td>£ 1,690,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 74, 2059</th>
+                            <td>£ 458,000</td>
+                            <td>£ 60,100</td>
+                            <td>£ 1,630,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 73, 2058</th>
+                            <td>£ 453,000</td>
+                            <td>£ 67,900</td>
+                            <td>£ 1,540,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 72, 2057</th>
+                            <td>£ 455,000</td>
+                            <td>£ 79,200</td>
+                            <td>£ 1,440,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 71, 2056</th>
+                            <td>£ 447,000</td>
+                            <td>£ 89,900</td>
+                            <td>£ 1,380,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 70, 2055</th>
+                            <td>£ 449,000</td>
+                            <td>£ 101,000</td>
+                            <td>£ 1,310,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 69, 2054</th>
+                            <td>£ 439,000</td>
+                            <td>£ 110,000</td>
+                            <td>£ 1,250,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 68, 2053</th>
+                            <td>£ 434,000</td>
+                            <td>£ 117,000</td>
+                            <td>£ 1,180,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 67, 2052</th>
+                            <td>£ 442,000</td>
+                            <td>£ 134,000</td>
+                            <td>£ 1,130,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 66, 2051</th>
+                            <td>£ 440,000</td>
+                            <td>£ 151,000</td>
+                            <td>£ 1,090,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 65, 2050</th>
+                            <td>£ 453,000</td>
+                            <td>£ 168,000</td>
+                            <td>£ 1,060,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 64, 2049</th>
+                            <td>£ 457,000</td>
+                            <td>£ 188,000</td>
+                            <td>£ 1,040,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 63, 2048</th>
+                            <td>£ 464,000</td>
+                            <td>£ 210,000</td>
+                            <td>£ 1,010,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 62, 2047</th>
+                            <td>£ 471,000</td>
+                            <td>£ 229,000</td>
+                            <td>£ 946,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 61, 2046</th>
+                            <td>£ 473,000</td>
+                            <td>£ 254,000</td>
+                            <td>£ 912,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 60, 2045</th>
+                            <td>£ 483,000</td>
+                            <td>£ 275,000</td>
+                            <td>£ 876,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 59, 2044</th>
+                            <td>£ 468,000</td>
+                            <td>£ 278,000</td>
+                            <td>£ 831,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 58, 2043</th>
+                            <td>£ 438,000</td>
+                            <td>£ 257,000</td>
+                            <td>£ 782,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 57, 2042</th>
+                            <td>£ 405,000</td>
+                            <td>£ 247,000</td>
+                            <td>£ 708,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 56, 2041</th>
+                            <td>£ 379,000</td>
+                            <td>£ 230,000</td>
+                            <td>£ 648,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 55, 2040</th>
+                            <td>£ 353,000</td>
+                            <td>£ 215,000</td>
+                            <td>£ 602,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 54, 2039</th>
+                            <td>£ 327,000</td>
+                            <td>£ 207,000</td>
+                            <td>£ 535,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 53, 2038</th>
+                            <td>£ 301,000</td>
+                            <td>£ 193,000</td>
+                            <td>£ 486,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 52, 2037</th>
+                            <td>£ 277,000</td>
+                            <td>£ 180,000</td>
+                            <td>£ 438,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 51, 2036</th>
+                            <td>£ 254,000</td>
+                            <td>£ 172,000</td>
+                            <td>£ 386,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 50, 2035</th>
+                            <td>£ 231,000</td>
+                            <td>£ 158,000</td>
+                            <td>£ 351,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 49, 2034</th>
+                            <td>£ 210,000</td>
+                            <td>£ 149,000</td>
+                            <td>£ 307,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 48, 2033</th>
+                            <td>£ 190,000</td>
+                            <td>£ 135,000</td>
+                            <td>£ 276,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 47, 2032</th>
+                            <td>£ 171,000</td>
+                            <td>£ 126,000</td>
+                            <td>£ 239,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 46, 2031</th>
+                            <td>£ 152,000</td>
+                            <td>£ 114,000</td>
+                            <td>£ 208,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 45, 2030</th>
+                            <td>£ 134,000</td>
+                            <td>£ 102,000</td>
+                            <td>£ 181,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 44, 2029</th>
+                            <td>£ 117,000</td>
+                            <td>£ 93,200</td>
+                            <td>£ 150,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 43, 2028</th>
+                            <td>£ 101,000</td>
+                            <td>£ 83,000</td>
+                            <td>£ 124,000</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 42, 2027</th>
+                            <td>£ 85,100</td>
+                            <td>£ 73,700</td>
+                            <td>£ 98,800</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Age 41, 2026</th>
+                            <td>£ 69,900</td>
+                            <td>£ 69,900</td>
+                            <td>£ 69,900</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                  <section class="card-section" aria-labelledby="forecast-stop">
+                    <h2 id="forecast-stop" class="text-meta text-caps section-label">
+                      When you stop work, at 60
+                    </h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Good</span
+                            ><span class="split-line__sub">1 in 10 futures has more</span></span
+                          ><span class="text-amount split-line__amount">£ 859,000</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Usual</span
+                            ><span class="split-line__sub"
+                              >Half have more, half have less</span
+                            ></span
+                          ><span class="text-amount split-line__amount">£ 486,000</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Poor</span
+                            ><span class="split-line__sub">1 in 10 futures has less</span></span
+                          ><span class="text-amount split-line__amount">£ 287,000</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="forecast-pots">
+                    <h2 id="forecast-pots" class="text-meta text-caps section-label">
+                      Usual balances at 60
+                    </h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Pensions</span
+                            ><span class="split-line__sub">£ 26,800 now</span></span
+                          ><span class="text-amount split-line__amount">£ 260,000</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Lifetime ISA</span
+                            ><span class="split-line__sub">£ 5,120 now</span></span
+                          ><span class="text-amount split-line__amount">£ 10,600</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">ISAs and investments</span
+                            ><span class="split-line__sub">£ 23,500 now</span></span
+                          ><span class="text-amount split-line__amount">£ 202,000</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Cash</span
+                            ><span class="split-line__sub">£ 14,500 now</span></span
+                          ><span class="text-amount split-line__amount">£ 14,500</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <p class="text-meta">
+                    An estimate, not advice. All amounts are in today's money. Investments grow 4% a
+                    year above inflation in a usual future, with a swing of 15% in a year; cash only
+                    keeps up with prices. Spending includes the tax on it. Left out: Coins and
+                    Everyday.
+                  </p>
+                </div>
+                <div class="toast-region" role="status"></div>
+              </section>
+            </div>
+            <aside class="app-side">
+              <div class="app-side__block">
+                <section class="card-section" aria-labelledby="forecast-plan">
+                  <h2 id="forecast-plan" class="text-meta text-caps section-label">Your plan</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li>
+                        <button type="button" class="split-line link-row value-row">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Spending a year</span
+                            ><span class="split-line__sub"
+                              >Stop work at 60, money until 95. £ 1,050.00 paid in each month until
+                              then.</span
+                            ></span
+                          ><span class="text-amount">£ 24,000.00</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+                <section class="card-section" aria-labelledby="forecast-safer">
+                  <h2 id="forecast-safer" class="text-meta text-caps section-label">
+                    To last in 9 of 10 futures
+                  </h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Spend up to</span
+                          ><span class="split-line__sub">A year, stopping work at 60</span></span
+                        ><span class="text-amount split-line__amount">£ 20,200</span>
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Or stop work at</span
+                          ><span class="split-line__sub">Spending £ 24,000 a year</span></span
+                        ><span class="text-amount split-line__amount">Age 63</span>
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">With your plan now</span
+                          ><span class="split-line__sub">1 in 10 futures runs short by</span></span
+                        ><span class="text-amount split-line__amount">Age 79</span>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

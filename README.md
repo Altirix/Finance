@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Interactive Brokers, eToro, Alpaca, tastytrade, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell, InvestEngine and Freetrade fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. A forecast says how likely it is that the money lasts after you stop work. Trading 212, Interactive Brokers, eToro, Alpaca, tastytrade, Kraken and Binance are read for you every day with a view-only key. Files from AJ Bell, InvestEngine and Freetrade fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
 
 AJ Bell, Hargreaves Lansdown, Vanguard UK, Robinhood and [many other brokers](https://snaptrade.com/brokerage-integrations) can be read every day too, through [SnapTrade](https://snaptrade.com).
 
@@ -149,6 +149,7 @@ The first command is needed once.
 - [docs/benchmark.md](docs/benchmark.md): how the comparison with an index works, with an example.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
+- [docs/forecast.md](docs/forecast.md): how the retirement forecast works, and what it leaves out.
 - [docs/regular-savers.md](docs/regular-savers.md): how the plan for regular savers is worked out, with an example.
 - [docs/hosting.md](docs/hosting.md): the web server, backups and restoring one.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.

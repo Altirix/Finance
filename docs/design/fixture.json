@@ -1856,6 +1856,23 @@
     }
    ]
   },
+  "/forecast": {
+   "plan": {
+    "bornOn": "1985-05-20",
+    "stopAge": 60,
+    "untilAge": 95,
+    "spending": 2400000,
+    "pensionMonthly": 60000,
+    "otherMonthly": 45000,
+    "statePension": 1254760,
+    "statePensionAge": 68,
+    "pensionAge": 57,
+    "growth": "4",
+    "swing": "15",
+    "countSavings": true,
+    "countCrypto": false
+   }
+  },
   "/accounts/00000000-0000-4000-8000-000000000001": {
    "account": {
     "id": "00000000-0000-4000-8000-000000000001",

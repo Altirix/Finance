@@ -41,6 +41,7 @@ const PATHS = [
   '/allowances',
   '/connections',
   '/savers',
+  '/forecast',
   '/accounts/:account',
   '/accounts/:account/growth',
   '/accounts/:account/payments',

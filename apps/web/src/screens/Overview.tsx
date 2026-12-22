@@ -16,7 +16,7 @@ import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, NavRow, PlainRows, RowGroup } from '../components/Card';
-import { ChartIcon, GaugeIcon } from '../components/icons';
+import { ChartIcon, GaugeIcon, HourglassIcon } from '../components/icons';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
@@ -102,20 +102,28 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
       {chart}
       <Beside>
         {growth?.growth == null ? null : (
-          <>
-            <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
-            <PlainRows>
-              <li>
-                <NavRow
-                  to="/overview/benchmark"
-                  Icon={ChartIcon}
-                  label="Benchmark"
-                  sub="Your investments beside an index"
-                />
-              </li>
-            </PlainRows>
-          </>
+          <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
         )}
+        <PlainRows>
+          {growth?.growth == null ? null : (
+            <li>
+              <NavRow
+                to="/overview/benchmark"
+                Icon={ChartIcon}
+                label="Benchmark"
+                sub="Your investments beside an index"
+              />
+            </li>
+          )}
+          <li>
+            <NavRow
+              to="/overview/forecast"
+              Icon={HourglassIcon}
+              label="Forecast"
+              sub="How long your money could last"
+            />
+          </li>
+        </PlainRows>
       </Beside>
       <LeftToPayIn accounts={accounts} />
       {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (

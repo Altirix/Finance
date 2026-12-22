@@ -13,6 +13,10 @@ export const connectionsQuery = queryOptions({
   refetchInterval: (query) =>
     query.state.data?.connections.some((c) => c.reading) === true ? READING_MS : false,
 });
+/** Kept apart from `accounts`, like the savers: nothing the server says here depends on them. */
+export const forecastQuery = queryOptions({ queryKey: ['forecast'], queryFn: api.forecast });
+export const forecastChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: forecastQuery.queryKey });
 /** Kept apart from `accounts`: nothing here is worked out from them. */
 export const saversQuery = queryOptions({ queryKey: ['savers'], queryFn: api.savers });
 export const saversChanged = (): Promise<void> =>

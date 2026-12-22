@@ -32,6 +32,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `benchmark_choice`   | The index to compare with. No row until prices were read or one was picked.                                                |
 | `tax_years`          | What only the person knows about a tax year: their pension limit, pension total, tax band and earlier capital losses.      |
 | `saver_money`        | What there is to pay into regular savers, and the easy-access rate. A single row ([regular-savers.md](regular-savers.md)). |
+| `forecast_plan`      | When the person stops work and what they spend then. A single row ([forecast.md](forecast.md)).                            |
 | `regular_savers`     | A regular saver that is open or could be opened. It is not an account: its balance is in no total.                         |
 
 ## What counts as growth
