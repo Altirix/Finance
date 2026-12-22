@@ -2,9 +2,11 @@ import {
   ACCOUNT_TYPES,
   accountTypeLabel,
   canBeFlexible,
+  holdsMoney,
   INSTITUTION_IDS,
   INSTITUTIONS,
   institutionName,
+  isDebt,
   MAX_ACCOUNT_NAME,
   type Account,
   type AccountType,
@@ -25,10 +27,15 @@ import { amountToInputText } from '../components/money';
 import { SaveBar } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
+import { ownAmount, typeGroups, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 
 const CURRENCIES = ['GBP', 'USD', 'EUR'] as const;
 type Currency = (typeof CURRENCIES)[number];
+
+/** An account stays what it is: money, a thing you own, or a debt, whose values are below zero. */
+const sameSide = (a: AccountType) => (b: AccountType) =>
+  holdsMoney(a) === holdsMoney(b) && isDebt(a) === isDebt(b);
 
 const isInstitution = (id: string): id is InstitutionId => Object.hasOwn(INSTITUTIONS, id);
 
@@ -75,7 +82,7 @@ export function AccountForm({ account }: { account?: Account }) {
     return async () => {
       const fields = {
         name: name.trim(),
-        institution,
+        institution: holdsMoney(type) ? institution : ('other' as const),
         type,
         flexible: flexible && canBeFlexible(type),
       };
@@ -89,13 +96,15 @@ export function AccountForm({ account }: { account?: Account }) {
       const id = await api.addAccount({
         ...fields,
         currency,
-        value: { date, amount: amount.amount },
+        value: { date, amount: ownAmount(type, amount.amount) },
       });
       await accountsChanged();
       // The new account takes the form's place, so Back goes to the list.
       await navigate(`/accounts/${id}`, { replace: true, state: { notice: 'Account added.' } });
     };
   });
+  const types =
+    account === undefined ? ACCOUNT_TYPES : ACCOUNT_TYPES.filter(sameSide(account.type));
   const shown = <T,>(error: T) => (form.attempted ? error : null);
 
   return (
@@ -104,7 +113,7 @@ export function AccountForm({ account }: { account?: Account }) {
         {account === undefined ? (
           <AmountInput
             id="amount"
-            label="Value"
+            label={valueWord(type)}
             currency={currency}
             value={amountText}
             error={shown(errors.amount)}
@@ -116,22 +125,25 @@ export function AccountForm({ account }: { account?: Account }) {
         ) : null}
         <Card id="details" title="Details">
           <Rows>
-            <SelectRow
-              id="institution"
-              label="Provider"
-              value={institution}
-              options={INSTITUTION_IDS}
-              name={institutionName}
-              onChange={(next) => {
-                setInstitution(next);
-                if (!typePicked) setType(INSTITUTIONS[next].usualType);
-              }}
-            />
+            {holdsMoney(type) ? (
+              <SelectRow
+                id="institution"
+                label="Provider"
+                value={institution}
+                options={INSTITUTION_IDS}
+                name={institutionName}
+                onChange={(next) => {
+                  setInstitution(next);
+                  if (!typePicked) setType(INSTITUTIONS[next].usualType);
+                }}
+              />
+            ) : null}
             <SelectRow
               id="type"
               label="Type"
               value={type}
-              options={ACCOUNT_TYPES}
+              options={types}
+              groups={typeGroups(types)}
               name={accountTypeLabel}
               onChange={(next) => {
                 setType(next);
@@ -153,7 +165,7 @@ export function AccountForm({ account }: { account?: Account }) {
               id="name"
               name="name"
               label="Name"
-              placeholder="For example: Stocks ISA"
+              placeholder={`For example: ${holdsMoney(type) ? 'Stocks ISA' : accountTypeLabel(type)}`}
               autoComplete="off"
               maxLength={MAX_ACCOUNT_NAME}
               value={name}

@@ -642,6 +642,7 @@ li:first-child > .value-row {
   justify-content: space-between;
 }
 .details-card__input {
+  min-height: 24px;
   min-width: 0px;
   padding: 0px;
   border: 0px;
@@ -1154,6 +1155,7 @@ div.delete-sheet__body > p {
   border-radius: var(--radius-pill);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  white-space: nowrap;
   cursor: pointer;
 }
 .segments__option:has(:checked) {
@@ -1530,6 +1532,7 @@ div.delete-sheet__body > p {
   --color-group-investments: #2fa492;
   --color-group-crypto: #931e5a;
   --color-group-cash: #0e5794;
+  --color-group-property: #218321;
   --color-paid-own: #7058b8;
   --color-paid-added: #2fa492;
   --color-paid-out: #c8641e;
@@ -1696,6 +1699,7 @@ div.delete-sheet__body > p {
   --color-group-investments: #1eb39e;
   --color-group-crypto: #b3485f;
   --color-group-cash: #2266a4;
+  --color-group-property: #476b24;
   --color-paid-own: #9f8be4;
   --color-paid-added: #1eb39e;
   --color-paid-out: #cd6d28;

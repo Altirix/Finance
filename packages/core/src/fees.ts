@@ -2,6 +2,7 @@ import { accountGroupOf, type AccountType } from './accounts';
 import { ALLOWANCE_CURRENCY } from './allowances';
 import { decimalToScaled } from './decimal';
 import { potOf, type ForecastPlan } from './forecast';
+import { tracksGrowth } from './growth';
 import type { InstrumentKind } from './ledger';
 import { divRound } from './money/index';
 
@@ -160,11 +161,10 @@ const dearestFirst = (a: number | null, b: number | null) => (b ?? -1) - (a ?? -
 const total = (amounts: readonly (number | null)[]) =>
   amounts.reduce<number>((sum, amount) => sum + (amount ?? 0), 0);
 
-/** What everything costs in a year at today's values. Empty, bank and cash accounts are left out. */
+/** What everything costs in a year at today's values. Homes, debts, empty, bank and cash accounts are left out. */
 export function summarizeFees(all: readonly FeeAccount[]): FeeSummary {
   const invested = all.filter(
-    (a) =>
-      accountGroupOf(a.type) !== 'cash' && a.type !== 'isa_cash' && (a.latest?.amount ?? 0) > 0,
+    (a) => tracksGrowth(a.type) && a.type !== 'isa_cash' && (a.latest?.amount ?? 0) > 0,
   );
   const counted = invested.filter((a) => a.currency === ALLOWANCE_CURRENCY);
   const funds = new Map<string, FundCost>();

@@ -142,6 +142,11 @@ it('adds up a fund over accounts, and keeps an unknown charge apart', () => {
   ).toEqual([true, true, false, false, false, false]);
 });
 
+it('leaves out a home and a debt', () => {
+  const fees = summarizeFees([account({ type: 'home' }), account({ type: 'mortgage' })]);
+  expect(fees).toMatchObject({ accounts: [], notCounted: 0 });
+});
+
 it('leaves out cash, empty accounts and other currencies', () => {
   const fees = summarizeFees([
     account({ type: 'savings' }),

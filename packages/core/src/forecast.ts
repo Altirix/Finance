@@ -1,4 +1,4 @@
-import { accountGroupOf, type AccountType } from './accounts';
+import { accountGroupOf, holdsMoney, type AccountType } from './accounts';
 import { ALLOWANCE_CURRENCY } from './allowances';
 import { monthsBefore } from './dates';
 import {
@@ -108,6 +108,7 @@ export function potOf(
   plan: Pick<ForecastPlan, 'countSavings' | 'countCrypto'>,
 ): ForecastPot | null {
   if (currency !== ALLOWANCE_CURRENCY || type === 'current') return null;
+  if (!holdsMoney(type)) return null;
   if (type === 'isa_cash') return 'cash';
   if (type === 'savings') return plan.countSavings ? 'cash' : null;
   if (type === 'crypto') return plan.countCrypto ? 'open' : null;

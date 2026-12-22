@@ -1,4 +1,4 @@
-import { ACCOUNT_GROUPS, accountGroupOf, institutionName, type Account } from '@finance/core';
+import { ACCOUNT_GROUPS, accountGroupOf, isDebt, type Account } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
@@ -13,6 +13,7 @@ import { Notice } from '../components/Notice';
 import { SaveBar } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
+import { ownAmount, placeOf, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 import { keptByHand } from './payment-text';
 
@@ -56,7 +57,9 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
       await api.setValues({
         date,
         values: typed.flatMap((t) =>
-          t.amount === null ? [] : [{ accountId: t.account.id, amount: t.amount }],
+          t.amount === null
+            ? []
+            : [{ accountId: t.account.id, amount: ownAmount(t.account.type, t.amount) }],
         ),
       });
       await accountsChanged();
@@ -92,13 +95,13 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
               id={`value-${account.id}`}
               label={account.name}
               sub={
-                institutionName(account.institution) +
+                (isDebt(account.type) ? valueWord(account.type) : placeOf(account)) +
                 (account.latest === null ? '' : ` · ${dayText(account.latest.date)}`)
               }
               placeholder={
                 account.latest === null
                   ? undefined
-                  : formatAmount(account.latest.amount, account.currency)
+                  : formatAmount(ownAmount(account.type, account.latest.amount), account.currency)
               }
               value={texts[account.id] ?? ''}
               error={shown(errorOf(account.id))}

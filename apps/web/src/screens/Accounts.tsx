@@ -1,9 +1,7 @@
 import {
   ACCOUNT_GROUPS,
   accountGroupOf,
-  accountTypeLabel,
   HOME_CURRENCY,
-  institutionName,
   type Account,
   type AccountGroup,
   type GrowthSummary,
@@ -22,7 +20,7 @@ import { RowFigures } from '../components/RowFigures';
 import { shareText } from '../components/ShareBar';
 import { Screen } from '../components/Screen';
 import { useToast } from '../components/Toast';
-import { accountShares, GROUP_NAMES, totalOf } from './account-groups';
+import { accountShares, accountSub, GROUP_NAMES, totalOf } from './account-groups';
 import { Change } from './GrowthParts';
 import { AddAccountLink, NoAccounts } from './NoAccounts';
 
@@ -99,7 +97,7 @@ function GroupList({ group, accounts, shares, grown }: GroupListProps) {
             key={account.id}
             to={`/accounts/${account.id}`}
             label={account.name}
-            sub={`${institutionName(account.institution)} · ${accountTypeLabel(account.type)}`}
+            sub={accountSub(account)}
             value={
               <LatestValue
                 account={account}

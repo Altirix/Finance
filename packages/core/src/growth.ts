@@ -1,4 +1,4 @@
-import { accountGroupOf, type AccountType } from './accounts';
+import { accountGroupOf, holdsMoney, type AccountType } from './accounts';
 import type { Growth, GrowthPoint } from './api/index';
 import { daysBetween } from './dates';
 import { isExternalFlow, type CashFlowKind, type OrderSide } from './ledger';
@@ -11,7 +11,8 @@ import { isExternalFlow, type CashFlowKind, type OrderSide } from './ledger';
  */
 
 /** The balance of a bank account changes by spending, which is no loss: it has no growth. */
-export const tracksGrowth = (type: AccountType): boolean => accountGroupOf(type) !== 'cash';
+export const tracksGrowth = (type: AccountType): boolean =>
+  holdsMoney(type) && accountGroupOf(type) !== 'cash';
 
 export interface ValueOnDay {
   date: string;

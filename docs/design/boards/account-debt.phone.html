@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Account, a mortgage, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <a
+                href="/accounts"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Mortgage</h1>
+              <div class="page-header__action">
+                <a
+                  href="/accounts/00000000-0000-4000-8000-000000000010/edit"
+                  class="icon-button icon-button--framed"
+                  aria-label="Edit account"
+                  ><svg
+                    class="icon icon-button__icon"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path>
+                    <path d="m15 5 4 4"></path></svg
+                ></a>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <div class="stack">
+              <div class="amount-hero-text">
+                <p class="amount-hero__label">You owe · 5 Nov 2026</p>
+                <div class="amount-hero__line">
+                  <p class="amount-hero__amount">
+                    <span class="amount-hero__sign">£ </span>191,400.00
+                  </p>
+                  <button
+                    type="button"
+                    class="icon-button icon-button--framed"
+                    aria-label="Update value"
+                  >
+                    <svg
+                      class="icon icon-button__icon"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M20 11a8 8 0 0 0-14.3-4L4 9"></path>
+                      <path d="M4 4v5h5"></path>
+                      <path d="M4 13a8 8 0 0 0 14.3 4L20 15"></path>
+                      <path d="M20 20v-5h-5"></path>
+                    </svg>
+                  </button>
+                </div>
+                <p class="amount-hero__sub">Mortgage</p>
+              </div>
+              <figure class="history-chart" aria-label="You owe over time">
+                <div class="history-chart__head">
+                  <dl class="history-chart__figures">
+                    <div>
+                      <dt class="text-meta">
+                        <span
+                          class="history-chart__key history-chart__key--value"
+                          aria-hidden="true"
+                        ></span
+                        >5 Nov 2026
+                      </dt>
+                      <dd class="text-amount">£ 191,400.00</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="history-chart__frame">
+                  <div
+                    class="history-chart__plot"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="You owe over time: day"
+                    aria-valuemin="0"
+                    aria-valuemax="3"
+                    aria-valuenow="3"
+                    aria-valuetext="5 Nov 2026, value £ 191,400.00"
+                  >
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="history-chart__grid" d="M0 100H100"></path>
+                      <path class="history-chart__grid" d="M0 50H100"></path>
+                      <path class="history-chart__grid" d="M0 0H100"></path>
+                      <path class="history-chart__base" d=""></path>
+                      <path
+                        class="history-chart__line"
+                        d="M0.000 16.000L33.333 39.000L66.667 62.500L100.000 86.000"
+                      ></path></svg
+                    ><span class="history-chart__dot" style="left: 100%; top: 86%"></span>
+                  </div>
+                  <div class="history-chart__scale" aria-hidden="true">
+                    <span style="top: 100%">£190K</span><span style="top: 50%">£195K</span
+                    ><span style="top: 0%">£200K</span>
+                  </div>
+                  <div class="history-chart__days" aria-hidden="true">
+                    <span>10 Nov 2025</span><span>5 Nov 2026</span>
+                  </div>
+                </div>
+                <details class="history-chart__more">
+                  <summary>Show as a table</summary>
+                  <table aria-labelledby="_r_0_">
+                    <caption id="_r_0_">
+                      You owe over time, the last value of each month
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Day</th>
+                        <th scope="col">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">5 Nov 2026</th>
+                        <td>£ 191,400.00</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">8 Jul 2026</th>
+                        <td>£ 193,750.00</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">10 Mar 2026</th>
+                        <td>£ 196,100.00</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">10 Nov 2025</th>
+                        <td>£ 198,400.00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </details>
+              </figure>
+              <section class="card-section" aria-labelledby="values">
+                <h2 id="values" class="text-meta text-caps section-label">Values</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">5 Nov 2026</span></span
+                        ><span class="text-amount">£ 191,400.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">8 Jul 2026</span></span
+                        ><span class="text-amount">£ 193,750.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">10 Mar 2026</span></span
+                        ><span class="text-amount">£ 196,100.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">10 Nov 2025</span></span
+                        ><span class="text-amount">£ 198,400.00</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="manage">
+                <h2 id="manage" class="text-meta text-caps section-label">Manage</h2>
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <button type="button" class="more__row more__row--button more__row--danger">
+                        <svg
+                          class="icon more__row-icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path
+                            d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                          ></path>
+                          <path d="M10 11v6M14 11v6"></path></svg
+                        ><span class="more__row-text"
+                          ><span class="more__row-label">Delete account</span></span
+                        >
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+            <div class="toast-region" role="status"></div>
+          </section>
+        </main>
+        <nav class="bottom-nav" aria-label="Main">
+          <ul class="bottom-nav__list">
+            <li class="bottom-nav__item">
+              <a href="/overview" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"
+                  ></path>
+                  <path
+                    d="M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"
+                  ></path></svg
+                ><span class="bottom-nav__label">Overview</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/accounts" class="bottom-nav__link active" aria-current="page"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                  ></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg
+                ><span class="bottom-nav__label">Accounts</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/holdings" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z"
+                  ></path>
+                  <path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path></svg
+                ><span class="bottom-nav__label">Holdings</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/allowances" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m12 14 4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                ><span class="bottom-nav__label">Allowances</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/more" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg
+                ><span class="bottom-nav__label">More</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>

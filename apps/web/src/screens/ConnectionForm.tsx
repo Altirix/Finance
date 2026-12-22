@@ -1,6 +1,7 @@
 import {
   ACCOUNT_TYPES,
   accountTypeLabel,
+  holdsMoney,
   MAX_ACCOUNT_NAME,
   MAX_CREDENTIAL,
   SIGNED_IN_PATH,
@@ -236,7 +237,7 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
               id="type"
               label="Type"
               value={type}
-              options={ACCOUNT_TYPES}
+              options={ACCOUNT_TYPES.filter(holdsMoney)}
               name={accountTypeLabel}
               onChange={setPickedType}
             />

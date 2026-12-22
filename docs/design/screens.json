@@ -35,7 +35,7 @@
       "name": "Overview",
       "path": "/overview",
       "heights": {
-        "phone": 1700
+        "phone": 1800
       }
     },
     {
@@ -48,7 +48,8 @@
         },
         "/growth": {
           "growth": null,
-          "accounts": []
+          "accounts": [],
+          "worth": []
         }
       }
     },
@@ -99,7 +100,7 @@
       "name": "Accounts",
       "path": "/accounts",
       "heights": {
-        "phone": 1500
+        "phone": 1800
       }
     },
     {
@@ -112,7 +113,8 @@
         },
         "/growth": {
           "growth": null,
-          "accounts": []
+          "accounts": [],
+          "worth": []
         }
       }
     },
@@ -140,6 +142,11 @@
       "name": "Update value",
       "path": "/accounts/{Stocks ISA}",
       "press": "Type in a value"
+    },
+    {
+      "id": "account-debt",
+      "name": "Account, a mortgage",
+      "path": "/accounts/{Mortgage}"
     },
     {
       "id": "account-edit",
