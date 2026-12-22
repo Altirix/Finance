@@ -1,5 +1,5 @@
 {
-  "id": "837ab8d2-32e1-4b51-92e6-9af1bd09dadf",
+  "id": "239d7217-fc3a-45fc-a0de-437d2648b9ad",
   "prevId": "c89896da-8605-4f11-962c-a38ad7faa376",
   "version": "7",
   "dialect": "postgresql",
@@ -757,6 +757,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "access_ends_at": {
+          "name": "access_ends_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -931,13 +937,6 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true
-        },
-        "scottish_tax": {
-          "name": "scottish_tax",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {},

@@ -27,6 +27,7 @@ import { accountShares, groupParts, totalOf } from './account-groups';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
+import { Reminders } from './Reminders';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
 /** Everything at a glance: the total, its split, how it grew and what can still be paid in. */
@@ -98,6 +99,7 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
       <RefreshProblems refresh={refresh} />
+      <Reminders />
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}
       <Beside>

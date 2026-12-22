@@ -2756,6 +2756,9 @@
     }
    ]
   },
+  "/reminders": {
+   "reminders": []
+  },
   "/forecast": {
    "plan": {
     "bornOn": "1985-05-20",

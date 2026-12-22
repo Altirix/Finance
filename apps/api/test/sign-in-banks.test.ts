@@ -288,6 +288,7 @@ describe('Enable Banking', () => {
     const { fetch } = fakeInternet({
       [`${HOST}/sessions`]: () => ({
         session_id: 's',
+        access: { valid_until: '2027-03-21T12:00:00+00:00' },
         aspsp: { name: 'Made-up Bank' },
         accounts: [
           account('a', 'CACC', { details: 'Everyday' }),
@@ -302,6 +303,7 @@ describe('Enable Banking', () => {
     const context = contextWith(fetch, { credentials: app });
     const stored = await enableBanking.signIn?.finish(context, { code: 'c', returnUrl });
     expect(stored).toMatchObject({ ...app, bank: 'Made-up Bank' });
+    expect(enableBanking.signIn?.endsAt?.(stored ?? {})).toEqual(new Date('2027-03-21T12:00:00Z'));
     expect(JSON.parse(stored?.accounts ?? '')).toEqual([
       { uid: 'a', hash: 'hash-a', name: 'Everyday', savings: false },
       { uid: 'b', hash: 'hash-b', name: 'Reserve', savings: true },
