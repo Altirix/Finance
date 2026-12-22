@@ -42,7 +42,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  color: var(--color-primary, #7a68a6);
+  color: var(--color-primary, #2b62ad);
 }
 
 .boot__name {
@@ -94,7 +94,7 @@
 }
 
 :root[data-theme='dark'] .boot__mark {
-  color: var(--color-primary, #b3a5d9);
+  color: var(--color-primary, #93b9ea);
 }
 
 :root[data-theme='dark'] .boot__row {
