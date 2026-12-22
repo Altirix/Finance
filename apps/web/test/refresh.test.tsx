@@ -107,6 +107,7 @@ it('only opens the form while the server cannot read connections', async () => {
 
 it('refreshes one account: a connected one is read, the other opens its form', async () => {
   const { state, user } = start({ pension: true });
+  await user.click(await screen.findByRole('link', { name: 'Accounts' }));
   await user.click(await screen.findByRole('link', { name: /Coins/ }));
   await user.click(await screen.findByRole('button', { name: 'Update value' }));
   expect(await screen.findByRole('button', { name: 'Reading now' })).toBeDisabled();
