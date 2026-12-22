@@ -1,16 +1,36 @@
 import {
   AccountChange,
+  accountHistory,
+  growthOf,
   NewAccount,
+  NewConnection,
+  NewCredentials,
+  tracksGrowth,
+  NewPayments,
+  NewTransfer,
+  NewValues,
+  PaymentChange,
+  summarizeAllowances,
+  TaxYearChange,
+  taxYearOf,
   ValueChange,
+  type AllowanceAnswer,
   type AccountDetail,
+  type Connection,
+  type ConnectorInfo,
   type DailyValue,
   type ErrorCode,
+  type GainsAnswer,
+  type Growth,
   type Holding,
   type ImportReport,
   type AccountPrices,
   type PriceListing,
+  type InstrumentDetail,
+  type Payment,
 } from '@finance/core';
 import { vi } from 'vitest';
+import { today } from '../src/components/dates';
 
 export const PASSWORD = 'sample-password';
 
@@ -19,11 +39,27 @@ interface Stored {
   values: DailyValue[];
   holdings: Holding[];
   prices: AccountPrices;
+  payments: Payment[];
 }
 
 const problem = (status: number, code: ErrorCode, message: string = code) =>
   Response.json({ error: { code, message } }, { status });
 const done = () => new Response(null, { status: 204 });
+
+const KEYS = [
+  { key: 'key', label: 'API key', secret: false },
+  { key: 'secret', label: 'Secret key', secret: true },
+];
+export const CONNECTORS: ConnectorInfo[] = [
+  {
+    id: 'trading212',
+    name: 'Trading 212',
+    usualType: 'isa_stocks',
+    credentials: KEYS,
+    steps: ['Make a made-up key.'],
+  },
+  { id: 'kraken', name: 'Kraken', usualType: 'crypto', credentials: KEYS, steps: ['Make one.'] },
+];
 
 /** Stands in for the API in memory. The screens reach it through `fetch`, as they do the real one. */
 export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } = {}) {
@@ -41,6 +77,15 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     same: null as { instrumentId: string; name: string } | null,
     chosen: [] as { instrumentId: string; code: string }[],
     joined: [] as string[],
+    connectionsReady: true,
+    connections: [] as Connection[],
+    /** What the last form sent, keys included. */
+    connected: null as NewConnection | null,
+    /** The next key is refused with this problem. */
+    keyProblem: null as ErrorCode | null,
+    instruments: new Map<string, InstrumentDetail>(),
+    gains: { holdings: [], otherDividends: [] } as GainsAnswer,
+    taxYears: new Map<number, TaxYearChange>(),
   };
 
   const detail = ({ account, values, holdings }: Stored): AccountDetail => {
@@ -52,20 +97,157 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     };
   };
 
-  function add(input: NewAccount, holdings: Holding[] = []): string {
+  const growth = (stored: readonly Stored[], from: string | null): Growth | null =>
+    growthOf(
+      stored
+        .filter((s) => tracksGrowth(s.account.type))
+        .flatMap(
+          (s) =>
+            accountHistory(
+              s.values.map((v) => ({ date: v.date, value: v.amount })),
+              s.payments,
+            ) ?? [],
+        ),
+      from,
+    );
+
+  function add(
+    input: NewAccount,
+    holdings: Holding[] = [],
+    payments: Partial<Payment>[] = [],
+  ): string {
     const { value, ...fields } = NewAccount.parse(input);
     const id = crypto.randomUUID();
     state.accounts.set(id, {
-      account: { id, ...fields },
+      account: { id, flexible: false, ...fields },
       values: [{ ...value, source: 'manual' }],
       holdings,
+      payments: [],
       prices: { ready: true, items: [] },
     });
+    for (const flow of payments) pay(id, flow);
     return id;
   }
 
+  function answerConnections(route: string, body: unknown): Response {
+    if (route === 'GET /connections') {
+      const { connectionsReady: ready, connections } = state;
+      return Response.json({ ready, connectors: CONNECTORS, connections });
+    }
+    const id = /connections\/([^/]+)/.exec(route)?.[1];
+    if (route.startsWith('DELETE ')) {
+      state.connections = state.connections.filter((c) => c.id !== id);
+      return done();
+    }
+    if (route.endsWith('/read')) {
+      state.connections = state.connections.map((c) => (c.id === id ? { ...c, reading: true } : c));
+      return done();
+    }
+    if (state.keyProblem !== null) return problem(422, state.keyProblem);
+    if (route.startsWith('PUT ')) {
+      NewCredentials.parse(body);
+      state.connections = state.connections.map((c) => ({ ...c, problem: null }));
+      return done();
+    }
+    const input = NewConnection.parse(body);
+    state.connected = input;
+    const made: Connection = {
+      id: crypto.randomUUID(),
+      connector: input.connector,
+      name: input.name,
+      accounts: [],
+      lastReadAt: '2026-01-05T23:30:00.000Z',
+      problem: null,
+      reading: false,
+    };
+    state.connections.push(made);
+    return Response.json({ id: made.id }, { status: 201 });
+  }
+
+  /** The newest first, as the API gives them. */
+  function pay(id: string, payment: Partial<Payment>): void {
+    const stored = state.accounts.get(id);
+    if (stored === undefined) throw new Error('No such account');
+    stored.payments.push({
+      id: crypto.randomUUID(),
+      kind: 'contribution',
+      date: today(),
+      amount: 1,
+      note: null,
+      source: 'manual',
+      removable: true,
+      counterpart: null,
+      ...payment,
+    });
+    stored.payments.sort((a, b) => (a.date < b.date ? 1 : -1));
+  }
+
+  function allowances(year: number): AllowanceAnswer {
+    const current = taxYearOf(today());
+    const accounts = [...state.accounts.values()];
+    return {
+      years: [0, 1, 2, 3].map((back) => current - back),
+      facts: state.taxYears.get(year) ?? {
+        pensionLimit: 'standard',
+        taperedLimit: null,
+        pensionTotal: null,
+      },
+      summary: summarizeAllowances(
+        year,
+        accounts.map((a) => a.account),
+        accounts.flatMap((a) =>
+          a.payments.map((p) => ({
+            ...p,
+            accountId: a.account.id,
+            counterpartAccountId: p.counterpart?.accountId ?? null,
+          })),
+        ),
+        state.taxYears,
+      ),
+    };
+  }
+
+  function transfer({ from, to, amount, note, emptied }: NewTransfer): Response {
+    const nameOf = (id: string) => state.accounts.get(id)?.account.name ?? '';
+    const counterpart = (side: NewTransfer['from']) =>
+      side === null ? null : { accountId: side.accountId, name: nameOf(side.accountId) };
+    if (from !== null) {
+      const { accountId, date } = from;
+      pay(accountId, {
+        kind: 'transfer_out',
+        date,
+        amount: -amount,
+        note,
+        counterpart: counterpart(to),
+      });
+      if (emptied)
+        state.accounts.get(accountId)?.values.push({ date, amount: 0, source: 'manual' });
+    }
+    if (to !== null) {
+      const { accountId, date } = to;
+      pay(accountId, { kind: 'transfer_in', date, amount, note, counterpart: counterpart(from) });
+    }
+    return done();
+  }
+
+  function payments(method: string, stored: Stored, paymentId: string, body: unknown): Response {
+    const { id } = stored.account;
+    if (method === 'GET') return Response.json({ payments: stored.payments });
+    if (method === 'POST') {
+      const { date, payments } = NewPayments.parse(body);
+      for (const p of payments) pay(id, { ...p, date });
+      return done();
+    }
+    stored.payments = stored.payments.filter((p) => p.id !== paymentId);
+    if (method === 'PUT') pay(id, { id: paymentId, ...PaymentChange.parse(body) });
+    return done();
+  }
+
   function answer(method: string, path: string, body: unknown): Response {
-    const route = `${method} ${path.replace(/^\/v1/, '')}`;
+    const url = new URL(path, 'https://finance.example.org');
+    const route = `${method} ${url.pathname.replace(/^\/v1/, '')}`;
+    const from = url.searchParams.get('from');
+    const all = [...state.accounts.values()];
     if (route === 'GET /session') {
       return Response.json({ signedIn: state.signedIn, ready: state.ready });
     }
@@ -88,18 +270,17 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     if (route === 'POST /accounts') {
       return Response.json({ id: add(NewAccount.parse(body)) }, { status: 201 });
     }
-    const upload = /^POST \/accounts\/[^/]+\/import(\?preview=1)?$/.exec(route);
-    if (upload !== null && body instanceof FormData) {
+    if (/^POST \/accounts\/[^/]+\/import$/.test(route) && body instanceof FormData) {
       if (typeof state.report === 'string') return problem(422, 'file_problem', state.report);
       const names = body.getAll('file').map((file) => (file as File).name);
-      if (upload[1] === undefined) state.imported.push(names);
+      if (!url.searchParams.has('preview')) state.imported.push(names);
       return Response.json(state.report);
     }
-    if (route.startsWith('GET /listings?q=')) return Response.json({ listings: state.listings });
-    const instrument = /^(PUT|POST) \/instruments\/([^/]+)\/(listing|join)$/.exec(route);
-    if (instrument !== null) {
-      const instrumentId = instrument[2] ?? '';
-      if (instrument[3] === 'join') {
+    if (route === 'GET /listings') return Response.json({ listings: state.listings });
+    const chosen = /^(PUT|POST) \/instruments\/([^/]+)\/(listing|join)$/.exec(route);
+    if (chosen !== null) {
+      const instrumentId = chosen[2] ?? '';
+      if (chosen[3] === 'join') {
         state.joined.push(instrumentId, (body as { into: string }).into);
         return done();
       }
@@ -110,6 +291,54 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     if (pricesOf !== undefined) {
       const account = state.accounts.get(pricesOf);
       return account === undefined ? problem(404, 'not_found') : Response.json(account.prices);
+    }
+    if (route.includes(' /connections')) return answerConnections(route, body);
+    if (route === 'GET /growth') {
+      return Response.json({
+        growth: growth(all, from),
+        accounts: all.flatMap((s) => {
+          const own = growth([s], from);
+          return own === null ? [] : [{ id: s.account.id, summary: own.summary }];
+        }),
+      });
+    }
+    if (route === 'GET /gains') return Response.json(state.gains);
+    if (route === 'GET /holdings') {
+      return Response.json({
+        positions: all.flatMap(({ account, holdings }) =>
+          holdings.map((h) => ({
+            ...h,
+            accountId: account.id,
+            accountName: account.name,
+            currency: account.currency,
+          })),
+        ),
+      });
+    }
+    const instrument = state.instruments.get(/^GET \/holdings\/(.+)$/.exec(route)?.[1] ?? '');
+    if (instrument !== undefined) return Response.json(instrument);
+    const grown = state.accounts.get(/^GET \/accounts\/(.+)\/growth$/.exec(route)?.[1] ?? '');
+    if (grown !== undefined) return Response.json({ growth: growth([grown], from) });
+    if (route === 'POST /accounts/values') {
+      const { date, values } = NewValues.parse(body);
+      for (const { accountId, amount } of values) {
+        state.accounts.get(accountId)?.values.push({ date, amount, source: 'manual' });
+      }
+      return done();
+    }
+    if (route === 'POST /transfers') return transfer(NewTransfer.parse(body));
+    const taxYear = /^(\w+) \/allowances(?:\/(\d+))?$/.exec(route);
+    if (taxYear !== null) {
+      const year = Number(taxYear[2] ?? taxYearOf(today()));
+      if (taxYear[1] === 'GET') return Response.json(allowances(year));
+      state.taxYears.set(year, TaxYearChange.parse(body));
+      return done();
+    }
+    const paid = /^\w+ \/accounts\/([^/]+)\/payments(?:\/(.+))?$/.exec(route);
+    if (paid !== null) {
+      const stored = state.accounts.get(paid[1] ?? '');
+      if (stored === undefined) return problem(404, 'not_found');
+      return payments(method, stored, paid[2] ?? '', body);
     }
     const match = /^\w+ \/accounts\/([^/]+)(?:\/values\/(.+))?$/.exec(route);
     const id = match?.[1] ?? '';
@@ -135,5 +364,5 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       typeof init?.body === 'string' ? JSON.parse(init.body) : (init?.body ?? undefined);
     return Promise.resolve(answer(init?.method ?? 'GET', path, body));
   });
-  return { state, add };
+  return { state, add, pay };
 }

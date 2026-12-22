@@ -12,3 +12,9 @@ coverage
 *.xlsx
 !**/test/fixtures/*.csv
 !**/test/fixtures/*.xlsx
+
+# Reports of the checks
+reports/
+.stryker-tmp/
+test-results/
+playwright-report/

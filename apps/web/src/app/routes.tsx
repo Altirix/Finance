@@ -1,10 +1,19 @@
 import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
+import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
+import { ConnectionPage } from '../screens/ConnectionPage';
+import { Connections } from '../screens/Connections';
+import { Allowances } from '../screens/Allowances';
+import { Gains } from '../screens/Gains';
+import { HoldingPage } from '../screens/HoldingPage';
+import { Holdings } from '../screens/Holdings';
 import { ImportFiles } from '../screens/ImportFiles';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
 import { Prices } from '../screens/Prices';
+import { TransferForm } from '../screens/TransferForm';
+import { ValuesForm } from '../screens/ValuesForm';
 import { SignedInOnly } from './App';
 import { AppShell } from './AppShell';
 import { CrashScreen } from './ErrorBoundary';
@@ -22,11 +31,21 @@ export const routes: RouteObject[] = [
           { path: '/', element: <Navigate to="/accounts" replace /> },
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },
+          { path: '/accounts/values/new', element: <ValuesForm /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/import', element: <ImportFiles /> },
           { path: '/accounts/:accountId/prices', element: <Prices /> },
           { path: '/accounts/:accountId/edit', element: <EditAccount /> },
+          { path: '/holdings', element: <Holdings /> },
+          { path: '/holdings/gains', element: <Gains /> },
+          { path: '/holdings/:instrumentId', element: <HoldingPage /> },
+          { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
+          { path: '/allowances', element: <Allowances /> },
           { path: '/more', element: <More /> },
+          { path: '/more/connections', element: <Connections /> },
+          { path: '/more/connections/new', element: <ConnectionForm /> },
+          { path: '/more/connections/:connectionId', element: <ConnectionPage /> },
+          { path: '/more/connections/:connectionId/edit', element: <ReplaceKey /> },
           { path: '*', element: <NotFound /> },
         ],
       },

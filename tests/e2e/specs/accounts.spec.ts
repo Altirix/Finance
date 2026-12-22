@@ -1,0 +1,63 @@
+import { expect, PASSWORD, test } from '../support/fixtures.ts';
+
+test('signs in and out, and a refused password says so', async ({ page }) => {
+  await page.goto('/accounts');
+  await page.getByLabel('Password').fill('not the password');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('That is not the password.')).toBeVisible();
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('link', { name: /Stocks ISA/ })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('link', { name: /Stocks ISA/ })).toBeVisible();
+  await page.goto('/more');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await page.goto('/accounts');
+  await expect(page.getByLabel('Password')).toBeVisible();
+});
+
+test('adds an account, updates its value, renames it and deletes it', async ({
+  signedIn: page,
+}) => {
+  await page.getByRole('link', { name: 'Add account' }).click();
+  // By its role: the chart on the screen before has a "Value" choice, which can still be there.
+  await page.getByRole('textbox', { name: 'Value', exact: true }).fill('1500.5');
+  await page.getByRole('combobox', { name: 'Provider' }).click();
+  await page.getByRole('option', { name: 'AJ Bell' }).click();
+  await page.getByLabel('Name').fill('My ISA');
+  await page.getByRole('button', { name: 'Add account' }).click();
+  await expect(page.getByRole('heading', { name: 'My ISA' })).toBeVisible();
+  await expect(page.getByText('1,500.50').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Update value' }).click();
+  await page.getByRole('dialog').getByLabel('Value', { exact: true }).fill('1600');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('1,600.00').first()).toBeVisible();
+
+  await page.getByRole('link', { name: 'Edit account' }).click();
+  await page.getByLabel('Name').fill('Renamed ISA');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('heading', { name: 'Renamed ISA' })).toBeVisible();
+
+  // Read again from the server, not from the page's memory.
+  await page.reload();
+  await expect(page.getByText('1,600.00').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete account' }).click();
+  await expect(page.getByText('Renamed ISA was deleted.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Renamed ISA/ })).toHaveCount(0);
+});
+
+test('keeps the picked theme after a reload', async ({ signedIn: page }) => {
+  const html = page.locator('html');
+  const before = await html.getAttribute('data-theme');
+  await page.goto('/more');
+  await page.getByRole('button', { name: /Use the (light|dark) theme/ }).click();
+  await expect(html).not.toHaveAttribute('data-theme', before ?? '');
+  const picked = (await html.getAttribute('data-theme')) ?? '';
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', picked);
+});

@@ -11,10 +11,6 @@ export class Series<T extends { date: string }> {
   /** `entries` oldest first. */
   constructor(private readonly entries: readonly T[]) {}
 
-  get first(): string | undefined {
-    return this.entries[0]?.date;
-  }
-
   on(day: string, maxAgeDays = Number.POSITIVE_INFINITY): T | null {
     while ((this.entries[this.at + 1]?.date ?? '9') <= day) this.at += 1;
     const entry = this.entries[this.at];

@@ -1,6 +1,7 @@
 import {
   ACCOUNT_TYPES,
   accountTypeLabel,
+  canBeFlexible,
   INSTITUTION_IDS,
   INSTITUTIONS,
   institutionName,
@@ -60,6 +61,7 @@ export function AccountForm({ account }: { account?: Account }) {
   );
   const [typePicked, setTypePicked] = useState(account !== undefined);
   const [name, setName] = useState(account?.name ?? '');
+  const [flexible, setFlexible] = useState(account?.flexible ?? false);
   const [currency, setCurrency] = useState<Currency>('GBP');
   const [amountText, setAmountText] = useState('');
   const [date, setDate] = useState(today);
@@ -77,7 +79,12 @@ export function AccountForm({ account }: { account?: Account }) {
     if (errors.name !== null) return 'name';
     if (errors.date !== null) return 'date';
     return async () => {
-      const fields = { name: name.trim(), institution, type };
+      const fields = {
+        name: name.trim(),
+        institution,
+        type,
+        flexible: flexible && canBeFlexible(type),
+      };
       if (account !== undefined) {
         await api.changeAccount(account.id, fields);
         await accountsChanged();
@@ -138,6 +145,17 @@ export function AccountForm({ account }: { account?: Account }) {
                 setTypePicked(true);
               }}
             />
+            {canBeFlexible(type) ? (
+              <SelectRow
+                id="flexible"
+                label="Flexible ISA"
+                sub="Money you take out can go back in the same tax year. Your provider can tell you."
+                value={flexible ? 'yes' : 'no'}
+                options={['no', 'yes']}
+                name={(option) => (option === 'yes' ? 'Yes' : 'No')}
+                onChange={(option) => setFlexible(option === 'yes')}
+              />
+            ) : null}
             <FieldRow
               id="name"
               name="name"

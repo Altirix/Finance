@@ -1,22 +1,14 @@
 import { AccountDetail, AccountList } from '@finance/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Database } from '../src/db/client';
-import { sessions } from '../src/db/schema/index';
-import { openBrowser, openTestDb, SAMPLE_ACCOUNT } from './support';
-import { createHash } from 'node:crypto';
+import { openSignedIn, openTestDb, type openBrowser, SAMPLE_ACCOUNT } from './support';
 
 let db: Database;
 let browser: ReturnType<typeof openBrowser>;
 
 beforeEach(async () => {
   db = await openTestDb();
-  browser = openBrowser(db);
-  await db.insert(sessions).values({
-    tokenHash: createHash('sha256').update('test-token').digest('hex'),
-    createdAt: new Date('2026-12-21T00:00:00Z'),
-    expiresAt: new Date('2027-01-20T00:00:00Z'),
-  });
-  browser.setCookie('__Host-finance=test-token');
+  browser = await openSignedIn(db);
 });
 
 async function add(change: object = {}): Promise<string> {
@@ -66,6 +58,23 @@ describe('accounts', () => {
     await browser.send('PATCH', `/accounts/${id}`, { name: 'Renamed', type: 'isa_cash' });
     expect((await read(id)).account).toMatchObject({ name: 'Renamed', type: 'isa_cash' });
     expect((await browser.send('PATCH', `/accounts/${id}`, { currency: 'USD' })).status).toBe(400);
+  });
+
+  it('saves the values of several accounts at once, or none of them', async () => {
+    const first = await add();
+    const second = await add({ name: 'Second' });
+    const save = (ids: string[], date = '2026-12-20') =>
+      browser.send('POST', '/accounts/values', {
+        date,
+        values: ids.map((accountId, i) => ({ accountId, amount: i + 1 })),
+      });
+    expect((await save([first, second])).status).toBe(204);
+    expect((await list()).map((a) => a.latest?.amount)).toEqual([1, 2]);
+    const none = '00000000-0000-4000-8000-000000000000';
+    expect((await save([second, none])).status).toBe(404);
+    expect((await save([first, first])).status).toBe(400);
+    expect((await save([first], '2026-12-22')).status).toBe(422);
+    expect((await list()).map((a) => a.latest?.amount)).toEqual([1, 2]);
   });
 
   it('removes an account with its values', async () => {

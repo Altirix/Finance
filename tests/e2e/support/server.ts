@@ -1,0 +1,126 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import {
+  createServer,
+  request,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/*
+ * What a host does (README, "Run it on a server"): the built app and the API on one address, `/v1`
+ * passed on, index.html for every other path. The API is the one of `pnpm dev`, with its made-up
+ * accounts, in a folder and on a port of its own.
+ */
+
+const API = fileURLToPath(new URL('../../../apps/api', import.meta.url));
+const DIST = fileURLToPath(new URL('../../../apps/web/dist', import.meta.url));
+
+/** The strict headers Balance is served with: the app must work when nothing else is allowed. */
+const HEADERS = {
+  'content-security-policy':
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+    "connect-src 'self'; manifest-src 'self'; font-src 'self'; base-uri 'none'; " +
+    "form-action 'self'; frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+};
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+};
+
+function sendFile(url: string, response: ServerResponse): void {
+  const wanted = path.join(DIST, path.normalize(new URL(url, 'http://localhost').pathname));
+  const file =
+    existsSync(wanted) && statSync(wanted).isFile() ? wanted : path.join(DIST, 'index.html');
+  const type = TYPES[path.extname(file)] ?? 'application/octet-stream';
+  response.writeHead(200, { ...HEADERS, 'content-type': type });
+  createReadStream(file).pipe(response);
+}
+
+function passOn(port: number, from: IncomingMessage, to: ServerResponse): void {
+  const { method, url: target, headers } = from;
+  const onward = request({ host: '127.0.0.1', port, method, path: target, headers }, (answer) => {
+    to.writeHead(answer.statusCode ?? 502, answer.headers);
+    answer.pipe(to);
+  });
+  onward.on('error', () => to.destroy());
+  from.pipe(onward);
+}
+
+async function listen(server: Server): Promise<number> {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('No port');
+  return address.port;
+}
+
+async function close(server: Server): Promise<void> {
+  server.closeAllConnections();
+  server.close();
+  await once(server, 'close');
+}
+
+/** A new server with the sample accounts. */
+export async function startServer(): Promise<{ origin: string; stop: () => Promise<void> }> {
+  if (!existsSync(path.join(DIST, 'index.html'))) {
+    throw new Error('The web app is not built. Run: pnpm build');
+  }
+  const folder = await mkdtemp(path.join(tmpdir(), 'finance-e2e-'));
+  const probe = createServer();
+  const apiPort = await listen(probe);
+  await close(probe);
+
+  const site = createServer((from, to) => {
+    const url = from.url ?? '/';
+    if (url.startsWith('/v1/')) passOn(apiPort, from, to);
+    else sendFile(url, to);
+  });
+  const origin = `http://localhost:${await listen(site)}`;
+
+  const api = spawn(process.execPath, ['--import', 'tsx', 'dev/main.ts'], {
+    cwd: API,
+    env: {
+      ...process.env,
+      FINANCE_DEV_FOLDER: path.join(folder, 'db'),
+      FINANCE_DEV_PORT: String(apiPort),
+      FINANCE_DEV_ORIGIN: origin,
+    },
+  });
+  let output = '';
+  const ended = once(api, 'exit');
+  const ready = new Promise<void>((resolve, reject) => {
+    const read = (chunk: Buffer) => {
+      output += chunk.toString();
+      if (output.includes('listening on')) resolve();
+    };
+    api.stdout.on('data', read);
+    api.stderr.on('data', read);
+    api.on('exit', () => reject(new Error(`The API stopped:\n${output}`)));
+  });
+  const stop = async () => {
+    await close(site);
+    api.kill('SIGTERM');
+    await ended;
+    await rm(folder, { recursive: true, force: true });
+  };
+  try {
+    await ready;
+  } catch (err) {
+    await stop();
+    throw err;
+  }
+  return { origin, stop };
+}

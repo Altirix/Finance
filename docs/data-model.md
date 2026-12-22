@@ -16,7 +16,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | -------------------- | ---------------------------------------------------------------------------------------- |
 | `owner`              | The one person who signs in. There is only ever one row.                                 |
 | `sessions`           | A signed-in browser. Only a hash of its cookie is kept.                                  |
-| `connections`        | A key or login that reads accounts. The key must be encrypted before it is stored.       |
+| `connections`        | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).           |
 | `accounts`           | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...). |
 | `instruments`        | A fund, share or coin, shared by all accounts that hold it.                              |
 | `holdings`           | What an account holds now.                                                               |
@@ -29,6 +29,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `cash_balances`      | The cash in an account at the end of a day, as a file says.                              |
 | `instrument_aliases` | Another key of an instrument, after two names turned out to be one fund.                 |
 | `fx_rates`           | How much of a currency one pound bought on a day.                                        |
+| `tax_years`          | What only the person knows about a tax year: their pension limit and pension total.      |
 
 ## What counts as growth
 
@@ -43,9 +44,14 @@ Three cases need care:
 - A move between providers is a transfer, not a withdrawal and a new payment. It uses no ISA allowance. When both accounts are here, `counterpart_id` links the two sides.
 - Amounts are signed: above zero is into the account, below zero is out of it.
 
+[gains.md](gains.md) shows how the sums use this.
+How payments use up the ISA and pension allowances is in [allowances.md](allowances.md).
+
 ## Which value wins
 
 `daily_values.source` says where a value came from. A value typed in by hand is never replaced by a connection, a file or a price. Otherwise the newest read of a day replaces the older one.
+
+`cash_flows.source` works the same way. A payment that a connection or file gave can be corrected on screen, such as a transfer that it called a payment. It keeps its `ref` and becomes `manual`, so the next read finds it and leaves it alone.
 
 ## Accounts kept from files
 
