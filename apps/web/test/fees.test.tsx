@@ -118,6 +118,7 @@ it('shows in the forecast what fees take', async () => {
     swing: '0',
     countSavings: true,
     countCrypto: false,
+    scottishTax: false,
   };
   state.forecast = plan;
   state.accountFees.set(isa, { rate: '10', most: null, fixed: 0 });

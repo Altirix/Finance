@@ -1,65 +1,9 @@
 {
-  "id": "3d2ee690-26f1-458e-ad10-a741e1cd96f7",
+  "id": "46cf044b-4c8a-4baf-a3be-c9f697c03543",
   "prevId": "239d7217-fc3a-45fc-a0de-437d2648b9ad",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.account_fees": {
-      "name": "account_fees",
-      "schema": "",
-      "columns": {
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "rate": {
-          "name": "rate",
-          "type": "numeric(38, 18)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "most_minor": {
-          "name": "most_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fixed_minor": {
-          "name": "fixed_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "account_fees_account_id_accounts_id_fk": {
-          "name": "account_fees_account_id_accounts_id_fk",
-          "tableFrom": "account_fees",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "account_fees_amounts": {
-          "name": "account_fees_amounts",
-          "value": "\"account_fees\".\"rate\" >= 0 and \"account_fees\".\"most_minor\" >= 0 and \"account_fees\".\"fixed_minor\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.accounts": {
       "name": "accounts",
       "schema": "",
@@ -993,6 +937,13 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true
+        },
+        "scottish_tax": {
+          "name": "scottish_tax",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {},
@@ -1012,50 +963,6 @@
         "forecast_plan_amounts": {
           "name": "forecast_plan_amounts",
           "value": "\"forecast_plan\".\"spending_minor\" >= 0 and \"forecast_plan\".\"pension_monthly_minor\" >= 0 and \"forecast_plan\".\"other_monthly_minor\" >= 0 and \"forecast_plan\".\"state_pension_minor\" >= 0 and \"forecast_plan\".\"growth\" >= 0 and \"forecast_plan\".\"swing\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.fund_charges": {
-      "name": "fund_charges",
-      "schema": "",
-      "columns": {
-        "instrument_id": {
-          "name": "instrument_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "charge": {
-          "name": "charge",
-          "type": "numeric(38, 18)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "fund_charges_instrument_id_instruments_id_fk": {
-          "name": "fund_charges_instrument_id_instruments_id_fk",
-          "tableFrom": "fund_charges",
-          "tableTo": "instruments",
-          "columnsFrom": [
-            "instrument_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "fund_charges_charge": {
-          "name": "fund_charges_charge",
-          "value": "\"fund_charges\".\"charge\" >= 0"
         }
       },
       "isRLSEnabled": false

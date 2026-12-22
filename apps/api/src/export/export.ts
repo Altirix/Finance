@@ -328,7 +328,7 @@ async function forecastFile(tx: Transaction): Promise<string> {
       'Born on',
       'Stop work at',
       'Last until',
-      'Spending a year',
+      'Spending a year after tax',
       'Into pensions a month',
       'Into other accounts a month',
       'State Pension a year',
@@ -338,6 +338,7 @@ async function forecastFile(tx: Transaction): Promise<string> {
       'Swing %',
       'Savings counted',
       'Crypto counted',
+      'Scottish tax',
       'Currency',
     ],
     rows.map((r) => [
@@ -354,6 +355,7 @@ async function forecastFile(tx: Transaction): Promise<string> {
       quantity(r.swing),
       r.countSavings ? 'yes' : 'no',
       r.countCrypto ? 'yes' : 'no',
+      r.scottishTax ? 'yes' : 'no',
       HOME_CURRENCY,
     ]),
   );

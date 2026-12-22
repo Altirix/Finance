@@ -395,6 +395,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     swing: '15',
     countSavings: true,
     countCrypto: false,
+    scottishTax: false,
   });
   // A year of a made-up index: the price service needs a key, which a sample has not.
   await db.insert(benchmarkPrices).values(
