@@ -35,8 +35,11 @@ describe('Monzo', () => {
     'api.monzo.com/accounts': ({ query }: Asked) => ({
       accounts:
         query.get('account_type') === 'uk_retail'
-          ? [{ id: 'acc_1' }, { id: 'acc_old', closed: true }]
-          : [{ id: 'acc_2', closed: false }],
+          ? [
+              { id: 'acc_1', created: '2025-09-01T09:00:00Z' },
+              { id: 'acc_old', closed: true, created: '2020-01-01T09:00:00Z' },
+            ]
+          : [{ id: 'acc_2', closed: false, created: '2026-12-01T09:00:00Z' }],
     }),
     'api.monzo.com/balance': ({ query }: Asked) => ({
       balance: 1,
@@ -129,6 +132,89 @@ describe('Monzo', () => {
     const expiresAt = path.endsWith('token') ? '0' : signedIn.expiresAt;
     const { context } = withKeep(fetch, { ...signedIn, expiresAt });
     await expect(monzo.readNow(context)).rejects.toMatchObject({ problem });
+  });
+
+  describe('payments', () => {
+    const TRANSACTIONS = 'api.monzo.com/transactions';
+    const payment = (id: string, more: object = {}) => ({
+      id,
+      amount: -450,
+      currency: 'GBP',
+      created: '2026-12-01T23:30:00Z',
+      settled: '2026-12-02T08:00:00Z',
+      description: 'CORNER CAFE LONDON',
+      category: 'eating_out',
+      merchant: { name: 'Corner Cafe' },
+      ...more,
+    });
+    const read = async (answer: (asked: Asked) => unknown, ids = ['acc_1']) => {
+      const { fetch, asked } = fakeInternet(routes({ [TRANSACTIONS]: answer }));
+      const { context } = withKeep(fetch, signedIn);
+      const accounts = ids.map((externalId) => ({ externalId, currency: 'GBP' }));
+      const { bankPayments, cashFlows } = await readAllHistory(monzo, { ...context, accounts });
+      const asks = asked.filter((a) => a.path === TRANSACTIONS).map((a) => a.query);
+      return { bankPayments, cashFlows, asks };
+    };
+
+    it('are read a year at a time and a page at a time', async () => {
+      const full = Array.from({ length: 100 }, (_, i) => payment(`t${i}`));
+      const { bankPayments, cashFlows, asks } = await read(({ query }) => ({
+        transactions:
+          query.get('since') === '2025-09-01T09:00:00.000Z'
+            ? full
+            : query.get('since') === 't99'
+              ? []
+              : [
+                  payment('interest', {
+                    amount: 12,
+                    description: 'Interest',
+                    merchant: null,
+                    category: 'general',
+                  }),
+                  payment('person', {
+                    description: 'dinner',
+                    merchant: null,
+                    counterparty: { name: 'A Friend' },
+                  }),
+                  payment('declined', { decline_reason: 'INSUFFICIENT_FUNDS' }),
+                  payment('pending', { settled: '' }),
+                  payment('pot', { scheme: 'uk_retail_pot' }),
+                  payment('euros', { currency: 'EUR' }),
+                ],
+      }));
+      expect(asks.map((q) => q.get('since'))).toEqual([
+        '2025-09-01T09:00:00.000Z',
+        't99',
+        '2026-08-27T09:00:00.000Z',
+      ]);
+      expect(asks[0]?.get('before')).toBe('2026-08-27T09:00:00.000Z');
+      expect(bankPayments).toHaveLength(102);
+      expect(bankPayments[0]).toEqual({
+        ref: 'transaction:t0',
+        date: '2026-12-01',
+        amount: -450,
+        payee: 'Corner Cafe',
+        detail: 'CORNER CAFE LONDON',
+        category: 'eating_out',
+      });
+      expect(bankPayments[101]).toMatchObject({ payee: 'A Friend', detail: 'dinner' });
+      expect(cashFlows).toMatchObject([{ ref: 'transaction:interest', amount: 12 }]);
+    });
+
+    it('go back three months once Monzo gives no more', async () => {
+      const { bankPayments, asks } = await read(
+        ({ query }) =>
+          query.get('since')?.startsWith('2025') ? status(403) : { transactions: [payment('t1')] },
+        ['acc_1', 'gone'],
+      );
+      expect(bankPayments).toHaveLength(1);
+      expect(asks[1]?.get('since')).toBe('2026-09-23T12:00:00.000Z');
+      // A new account has nothing older to leave out.
+      await expect(read(() => status(403), ['acc_2'])).rejects.toMatchObject({
+        problem: 'not_approved',
+      });
+      await expect(read(() => status(400))).rejects.toMatchObject({ problem: 'unexpected' });
+    });
   });
 });
 
@@ -271,7 +357,7 @@ describe('Enable Banking', () => {
     await expect(enableBanking.readNow(context)).rejects.toMatchObject({ problem: 'key_refused' });
   });
 
-  it('reads interest from every page', async () => {
+  it('reads payments and interest from every page', async () => {
     const item = (ref: string | null, more: object = {}) => ({
       entry_reference: ref,
       transaction_amount: money('1.50'),
@@ -291,7 +377,12 @@ describe('Enable Banking', () => {
                 item('out', { credit_debit_indicator: 'DBIT' }),
                 item('pending', { status: 'PDNG' }),
                 item('euros', { transaction_amount: money('1', 'EUR') }),
-                item('shop', { remittance_information: ['A SHOP'] }),
+                item('shop', {
+                  credit_debit_indicator: 'DBIT',
+                  remittance_information: ['CARD 1'],
+                  creditor: { name: 'A Shop' },
+                  merchant_category_code: '5411',
+                }),
                 item('silent', { remittance_information: null }),
                 item('undated', { booking_date: null }),
                 item('zero', { transaction_amount: money('0') }),
@@ -304,11 +395,21 @@ describe('Enable Banking', () => {
       credentials: signedIn,
       accounts: ['h1', 'gone'].map((externalId) => ({ externalId, currency: 'GBP' })),
     });
-    const { cashFlows, cursor } = await readAllHistory(enableBanking, context);
+    const { cashFlows, bankPayments, cursor } = await readAllHistory(enableBanking, context);
     expect(cashFlows).toMatchObject([
       { ref: 'entry:t1', kind: 'interest', date: '2026-12-01', amount: 150 },
+      { ref: 'made:2026-12-01:150:GROSS INTEREST:1' },
       { ref: 'entry:t2' },
     ]);
+    expect(bankPayments.map((p) => [p.ref, p.payee, p.amount])).toEqual([
+      ['entry:t1', 'GROSS INTEREST', 150],
+      ['entry:out', 'GROSS INTEREST', -150],
+      ['entry:shop', 'A Shop', -150],
+      ['entry:silent', 'No name', 150],
+      ['made:2026-12-01:150:GROSS INTEREST:1', 'GROSS INTEREST', 150],
+      ['entry:t2', 'GROSS INTEREST', 150],
+    ]);
+    expect(bankPayments[2]).toMatchObject({ detail: 'CARD 1', category: 'groceries' });
     expect(asked[0]?.query.get('strategy')).toBe('longest');
     await readAllHistory(enableBanking, { ...context, cursor });
     expect(asked[2]?.query.get('date_from')).toBe('2026-11-21');

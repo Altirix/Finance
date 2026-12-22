@@ -4,11 +4,13 @@ import {
   accountName,
   balanceData,
   bankAccountType,
+  bankHistory,
   bearer,
   getWithToken,
-  interest,
-  interestHistory,
+  namesOf,
+  type BankRow,
 } from './bank';
+import { categoryOfWord } from './bank-categories';
 import { readAnswer, send } from './http';
 import {
   ConnectorError,
@@ -16,7 +18,6 @@ import {
   type HistoryContext,
   type HistoryPart,
   type ProviderAccount,
-  type ProviderCashFlow,
   type ReadContext,
 } from './types';
 
@@ -55,7 +56,6 @@ const Accounts = z.object({
     z.object({
       accountUid: z.string(),
       accountType: z.string().nullish(),
-      defaultCategory: z.string(),
       currency: z.string(),
       createdAt: z.iso.datetime({ offset: true }),
       name: z.string().nullish(),
@@ -100,16 +100,19 @@ const Feed = z.object({
       status: z.string(),
       transactionTime: z.iso.datetime({ offset: true }),
       settlementTime: z.iso.datetime({ offset: true }).nullish(),
+      counterPartyName: z.string().nullish(),
+      reference: z.string().nullish(),
+      spendingCategory: z.string().nullish(),
     }),
   ),
 });
 
 async function readHistory(context: HistoryContext): Promise<HistoryPart> {
   const listed = await listAccounts(context);
-  return interestHistory(context, async ({ externalId, currency }, since) => {
+  return bankHistory(context, async ({ externalId, currency }, since) => {
     const account = listed.find((a) => a.accountUid === externalId);
     if (account === undefined) return null;
-    const found: ProviderCashFlow[] = [];
+    const found: BankRow[] = [];
     const end = context.now.getTime();
     for (let from = since?.getTime() ?? Date.parse(account.createdAt); from < end;) {
       const to = Math.min(from + WINDOW_MS, end);
@@ -117,17 +120,22 @@ async function readHistory(context: HistoryContext): Promise<HistoryPart> {
         minTransactionTimestamp: new Date(from).toISOString(),
         maxTransactionTimestamp: new Date(to).toISOString(),
       });
-      const path = [externalId, 'category', account.defaultCategory].map(encodeURIComponent);
-      const answer = await get(
-        context,
-        `/api/v2/feed/account/${path.join('/')}/transactions-between?${query}`,
-      );
+      const path = `/api/v2/feed/account/${encodeURIComponent(externalId)}/settled-transactions-between`;
+      const answer = await get(context, `${path}?${query}`);
       for (const item of readAnswer(Feed, answer, 'payments').feedItems) {
         const { amount, direction, source, status } = item;
-        if (source !== 'INTEREST_PAYMENT' || direction !== 'IN' || status !== 'SETTLED') continue;
-        if (amount.currency !== currency || amount.minorUnits === 0) continue;
-        const date = londonDay(new Date(item.settlementTime ?? item.transactionTime));
-        found.push(interest(`feed:${item.feedItemUid}`, date, amount.minorUnits));
+        // A move into a Space stays in the account: its balance has the Spaces in it.
+        if (status !== 'SETTLED' || source === 'INTERNAL_TRANSFER') continue;
+        if (amount.currency !== currency) continue;
+        const signed = direction === 'IN' ? amount.minorUnits : -amount.minorUnits;
+        found.push({
+          ref: `feed:${item.feedItemUid}`,
+          date: londonDay(new Date(item.settlementTime ?? item.transactionTime)),
+          amount: signed,
+          ...namesOf(item.counterPartyName, item.reference),
+          category: categoryOfWord(item.spendingCategory, signed),
+          interest: source === 'INTEREST_PAYMENT',
+        });
       }
       from = to;
       await context.wait(PAUSE_MS);
@@ -147,7 +155,7 @@ export const starling: Connector = {
     'Sign in at developer.starlingbank.com and link your Starling account.',
     'Open Personal Access and create a token.',
     'Tick only account:read, balance:read and transaction:read. Finance refuses a token that can do more than read.',
-    'Copy the token. Finance keeps each balance, with your Spaces in it, and the interest you were paid. It does not keep what you spend.',
+    'Copy the token. Finance keeps each balance, with your Spaces in it, and your payments, for Spending and Bills.',
   ],
   readNow,
   readHistory,

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Category of a payment, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <a
+                href="/more"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Spending</h1>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <div class="stack">
+              <div class="amount-hero-text">
+                <p class="amount-hero__label">Spent in Dec 2026</p>
+                <p class="amount-hero__amount"><span class="amount-hero__sign">£ </span>1,271.75</p>
+                <p class="amount-hero__sub">£ 11.35 more than by this day in Nov 2026</p>
+              </div>
+              <section class="card-section" aria-labelledby="spending-month">
+                <h2 id="spending-month" class="text-meta text-caps section-label">Month</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line pick-row">
+                      <span class="split-line__who"
+                        ><span class="split-line__name"
+                          ><label for="month">Month</label></span
+                        ></span
+                      ><span class="pick-row__value" aria-hidden="true">Dec 2026 ▾</span
+                      ><button
+                        id="month"
+                        type="button"
+                        role="combobox"
+                        class="pick-row__input"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        Dec 2026
+                      </button>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Income</span></span
+                      ><span class="text-amount split-line__amount">£ 0.00</span>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="categories">
+                <h2 id="categories" class="text-meta text-caps section-label">By category</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Home</span
+                          ><span class="split-line__sub">1 payment</span></span
+                        ><span class="text-amount">£ 780.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Bills</span
+                          ><span class="split-line__sub">2 payments</span></span
+                        ><span class="text-amount">£ 228.40</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Groceries</span
+                          ><span class="split-line__sub">2 payments</span></span
+                        ><span class="text-amount">£ 113.46</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Shopping</span
+                          ><span class="split-line__sub">2 payments</span></span
+                        ><span class="text-amount">£ 36.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Transport</span
+                          ><span class="split-line__sub">1 payment</span></span
+                        ><span class="text-amount">£ 28.60</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Not sorted</span
+                          ><span class="split-line__sub">1 payment</span></span
+                        ><span class="text-amount">£ 25.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Health and beauty</span
+                          ><span class="split-line__sub">1 payment</span></span
+                        ><span class="text-amount">£ 24.99</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Leisure</span
+                          ><span class="split-line__sub">1 payment</span></span
+                        ><span class="text-amount">£ 23.50</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Eating out</span
+                          ><span class="split-line__sub">1 payment</span></span
+                        ><span class="text-amount">£ 11.80</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <div class="plain-list">
+                <ul class="split-card__rows">
+                  <li>
+                    <a href="/more/spending/rules" class="more__row"
+                      ><svg
+                        class="icon more__row-icon"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path>
+                        <path d="m15 5 4 4"></path></svg
+                      ><span class="more__row-text"
+                        ><span class="more__row-label">Rules</span
+                        ><span class="more__row-sub">Sort payments by their name</span></span
+                      ><svg
+                        class="icon more__row-chevron"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="m9 6 6 6-6 6"></path></svg
+                    ></a>
+                  </li>
+                </ul>
+              </div>
+              <section class="card-section" aria-labelledby="payments">
+                <h2 id="payments" class="text-meta text-caps section-label">Payments · 14</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Sample Cinema</span
+                          ><span class="split-line__sub"
+                            >14 Dec 2026 · Leisure · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 23.50</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">High Street Clothes</span
+                          ><span class="split-line__sub"
+                            >13 Dec 2026 · Shopping · Everyday</span
+                          ></span
+                        ><span class="text-amount">£ 18.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">A Friend</span
+                          ><span class="split-line__sub"
+                            >12 Dec 2026 · Not sorted · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 25.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">High Street Clothes</span
+                          ><span class="split-line__sub"
+                            >11 Dec 2026 · Shopping · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 54.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Made-up Council</span
+                          ><span class="split-line__sub">10 Dec 2026 · Bills · Everyday</span></span
+                        ><span class="text-amount">−£ 142.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Example Market</span
+                          ><span class="split-line__sub"
+                            >9 Dec 2026 · Groceries · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 61.32</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Transfer</span
+                          ><span class="split-line__sub"
+                            >8 Dec 2026 · Savings and transfers · Rainy day savings</span
+                          ></span
+                        ><span class="text-amount">£ 200.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Transfer</span
+                          ><span class="split-line__sub"
+                            >8 Dec 2026 · Savings and transfers · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 200.00</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Example Fitness</span
+                          ><span class="split-line__sub"
+                            >7 Dec 2026 · Health and beauty · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 24.99</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row value-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">The Corner Cafe</span
+                          ><span class="split-line__sub"
+                            >6 Dec 2026 · Eating out · Everyday</span
+                          ></span
+                        ><span class="text-amount">−£ 11.80</span>
+                      </button>
+                    </li>
+                  </ul>
+                  <button type="button" class="button button--ghost">Show all 14</button>
+                </div>
+              </section>
+              <p class="text-meta">
+                Money moved between your own accounts, or into savings, is not spending. A refund
+                comes off its category.
+              </p>
+            </div>
+            <div class="toast-region" role="status"></div>
+          </section>
+        </main>
+        <nav class="bottom-nav" aria-label="Main">
+          <ul class="bottom-nav__list">
+            <li class="bottom-nav__item">
+              <a href="/overview" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"
+                  ></path>
+                  <path
+                    d="M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"
+                  ></path></svg
+                ><span class="bottom-nav__label">Overview</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/accounts" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                  ></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg
+                ><span class="bottom-nav__label">Accounts</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/holdings" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z"
+                  ></path>
+                  <path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path></svg
+                ><span class="bottom-nav__label">Holdings</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/allowances" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m12 14 4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                ><span class="bottom-nav__label">Allowances</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/more" class="bottom-nav__link active" aria-current="page"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg
+                ><span class="bottom-nav__label">More</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop">
+      <div role="dialog" aria-modal="true" aria-labelledby="_r_1_" class="sheet">
+        <span class="sheet__grab" aria-hidden="true"></span>
+        <div class="sheet__head">
+          <h2 id="_r_1_" class="sheet__title">A Friend</h2>
+          <button type="button" class="sheet__close" aria-label="Close">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </div>
+        <form novalidate="" class="stack">
+          <section class="card-section" aria-labelledby="payment-facts">
+            <h2 id="payment-facts" class="text-meta text-caps section-label">Payment</h2>
+            <div class="split-card">
+              <ul class="split-card__rows">
+                <li class="split-line">
+                  <span class="split-line__who"
+                    ><span class="split-line__name">Everyday</span
+                    ><span class="split-line__sub">12 Dec 2026</span></span
+                  ><span class="text-amount split-line__amount">−£ 25.00</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+          <section class="card-section" aria-labelledby="payment-category-card">
+            <h2 id="payment-category-card" class="text-meta text-caps section-label">Category</h2>
+            <div class="split-card">
+              <ul class="split-card__rows">
+                <li class="split-line pick-row">
+                  <span class="split-line__who"
+                    ><span class="split-line__name"
+                      ><label for="payment-category">Category</label></span
+                    ></span
+                  ><span class="pick-row__value" aria-hidden="true">Not sorted ▾</span
+                  ><button
+                    id="payment-category"
+                    type="button"
+                    role="combobox"
+                    class="pick-row__input"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    Not sorted
+                  </button>
+                </li>
+                <li class="split-line pick-row">
+                  <span class="split-line__who"
+                    ><span class="split-line__name"
+                      ><label for="payment-every">Use it for</label></span
+                    ></span
+                  ><span class="pick-row__value" aria-hidden="true">This payment ▾</span
+                  ><button
+                    id="payment-every"
+                    type="button"
+                    role="combobox"
+                    class="pick-row__input"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    This payment
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </section>
+          <button type="submit" class="button button--block">Save</button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

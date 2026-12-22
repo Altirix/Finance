@@ -131,3 +131,9 @@ export const LinkIcon = lineIcon(
   'M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4',
   'M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4',
 );
+
+/** Lucide "receipt-text" (ISC). */
+export const ReceiptIcon = lineIcon(
+  'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z',
+  'M8 8h8M8 12h8M8 16h5',
+);

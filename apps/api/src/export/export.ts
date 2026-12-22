@@ -1,8 +1,11 @@
 import {
   accountTypeLabel,
   ALLOWANCE_CURRENCY,
+  billPeriodLabel,
   HOME_CURRENCY,
   institutionName,
+  sortPayments,
+  spendingCategoryLabel,
   taxYearName,
 } from '@finance/core';
 import { asc, eq } from 'drizzle-orm';
@@ -11,6 +14,7 @@ import { strToU8, zipSync } from 'fflate';
 import type { Database, Transaction } from '../db/client';
 import {
   accounts,
+  bills,
   cashBalances,
   cashFlows,
   connections,
@@ -25,6 +29,7 @@ import {
   saverMoney,
   taxYears,
 } from '../db/schema/index';
+import { readBankPayments, readRules } from '../db/spending';
 import { amount, csvFile, quantity } from './csv';
 
 /*
@@ -328,6 +333,52 @@ async function saverMoneyFile(tx: Transaction): Promise<string> {
   );
 }
 
+async function spendingFile(tx: Transaction): Promise<string> {
+  const sorted = sortPayments(await readBankPayments(tx), await readRules(tx));
+  return csvFile(
+    ['Date', 'Account ID', 'Account', 'Payee', 'Detail', 'Category', 'Amount', 'Currency'],
+    sorted.map((p) => [
+      p.date,
+      p.accountId,
+      p.accountName,
+      p.payee,
+      p.detail,
+      spendingCategoryLabel(p.category),
+      amount(p.amount, p.currency),
+      p.currency,
+    ]),
+  );
+}
+
+async function rulesFile(tx: Transaction): Promise<string> {
+  const rules = await readRules(tx);
+  return csvFile(
+    ['Payments with', 'Category'],
+    rules.map((r) => [r.text, spendingCategoryLabel(r.category)]),
+  );
+}
+
+async function billsFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, bill: bills })
+    .from(bills)
+    .innerJoin(accounts, eq(accounts.id, bills.accountId))
+    .orderBy(asc(bills.name), asc(bills.id));
+  return csvFile(
+    ['Bill', 'Account ID', 'Account', 'Amount', 'Currency', 'Due', 'From', 'Name at the bank'],
+    rows.map(({ bill: b, ...r }) => [
+      b.name,
+      r.accountId,
+      r.account,
+      amount(b.amountMinor, r.currency),
+      r.currency,
+      billPeriodLabel(b.every),
+      b.startsOn,
+      b.text,
+    ]),
+  );
+}
+
 const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'accounts.csv': accountsFile,
   'values.csv': valuesFile,
@@ -341,6 +392,9 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'tax-years.csv': taxYearsFile,
   'regular-savers.csv': saversFile,
   'regular-saver-money.csv': saverMoneyFile,
+  'spending.csv': spendingFile,
+  'spending-rules.csv': rulesFile,
+  'bills.csv': billsFile,
 };
 
 /** A zip of CSV files, all read at one moment, so an update halfway through cannot split them. */

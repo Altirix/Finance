@@ -84,7 +84,8 @@ Give the connector `signIn` when the provider gives no key to paste. The person 
 
 [`bank.ts`](../apps/api/src/providers/bank.ts) has what banks share. Each one gives its accounts under one token (`manyAccounts`).
 
-- **Balance and interest only.** Interest counts against the savings allowance. Spending is read past and never stored, because nothing in the app uses it.
+- **Balance and payments.** `bankHistory` stores every payment as a bank payment ([spending.md](spending.md)), and interest as a cash flow too, because it counts against the savings allowance. Leave out what is pending, and moves into a pot or Space whose money is in the balance.
+- **Categories.** What a bank calls a payment becomes one of ours in [`bank-categories.ts`](../apps/api/src/providers/bank-categories.ts). A word that is not there says nothing.
 - **Starling** has a token of its own for each customer. It says what a token may do, so one that can pay is refused. Spaces are in the balance.
 - **Lunch Flow** reads most other UK banks, and costs money. It does not say which accounts are credit cards, or what a payment is: interest is a payment into the account that starts with a bank's words for it. A broker that it reads through SnapTrade is left out.
 - **Wise** gives personal tokens no statements in the UK, so there are only balances. Each currency and jar is an account.

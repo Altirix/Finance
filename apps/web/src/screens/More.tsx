@@ -6,8 +6,10 @@ import {
   DownloadIcon,
   LinkIcon,
   MoonIcon,
+  ReceiptIcon,
   SignOutIcon,
   SunIcon,
+  WalletIcon,
 } from '../components/icons';
 import { today } from '../components/dates';
 import { downloadFile } from '../components/download';
@@ -24,6 +26,22 @@ export function More() {
     <Screen title="More">
       <div className="stack">
         <RowGroup id="tools" heading="Tools">
+          <li>
+            <NavRow
+              to="/more/spending"
+              Icon={WalletIcon}
+              label="Spending"
+              sub="What your bank accounts paid, by category"
+            />
+          </li>
+          <li>
+            <NavRow
+              to="/more/bills"
+              Icon={ReceiptIcon}
+              label="Bills"
+              sub="What is due, and what is left after it"
+            />
+          </li>
           <li>
             <NavRow
               to="/more/savers"

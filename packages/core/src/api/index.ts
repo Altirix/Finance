@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
 import { BENCHMARK_IDS } from '../benchmark';
+import { BILL_PERIODS } from '../bills';
 import { CONNECTION_PROBLEMS } from '../connections';
 import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
@@ -8,6 +9,7 @@ import { TAX_BANDS } from '../interest';
 import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
 import { MAX_MINOR_AMOUNT } from '../money/limits';
+import { SORTED_BY, SPENDING_CATEGORIES } from '../spending';
 
 /*
  * The JSON of the HTTP API, read by both sides: the API checks requests with these schemas and
@@ -691,6 +693,100 @@ export const SaversAnswer = z.object({
   savers: z.array(SaverInput.safeExtend({ id: z.uuid() })),
 });
 export type SaversAnswer = z.infer<typeof SaversAnswer>;
+
+/** A calendar month, such as "2026-12". */
+export const IsoMonth = z.string().regex(/^(19|20|21)\d{2}-(0[1-9]|1[0-2])$/);
+
+const Category = z.enum(SPENDING_CATEGORIES);
+/** Part of a bank's text for a payment. */
+export const MAX_MATCH_TEXT = 80;
+const MatchText = z.string().trim().min(2).max(MAX_MATCH_TEXT);
+
+/** Null: sort it by the rules again. */
+export const PaymentCategoryChange = z.strictObject({ category: Category.nullable() });
+export type PaymentCategoryChange = z.infer<typeof PaymentCategoryChange>;
+
+export const CategoryRuleInput = z.strictObject({ text: MatchText, category: Category });
+export type CategoryRuleInput = z.infer<typeof CategoryRuleInput>;
+export const CategoryRuleList = z.object({
+  rules: z.array(CategoryRuleInput.extend({ id: z.uuid() })),
+});
+export type CategoryRuleList = z.infer<typeof CategoryRuleList>;
+
+/** One month of the bank accounts in pounds (spending.ts). */
+export const SpendingAnswer = z.object({
+  /** The months that can be opened, newest first. Empty: no payment was read yet. */
+  months: z.array(IsoMonth),
+  month: IsoMonth,
+  spent: MinorAmount,
+  income: MinorAmount,
+  categories: z.array(
+    z.object({ category: Category.nullable(), amount: MinorAmount, count: z.int() }),
+  ),
+  /**
+   * The month before, up to the same day when `month` is still running. Null: the payments do not
+   * go back to its start.
+   */
+  before: z.object({ month: IsoMonth, spent: MinorAmount }).nullable(),
+  /** Newest first. */
+  payments: z.array(
+    z.object({
+      id: z.uuid(),
+      accountId: z.uuid(),
+      accountName: z.string(),
+      date: IsoDay,
+      amount: MinorAmount,
+      payee: z.string(),
+      detail: z.string().nullable(),
+      category: Category.nullable(),
+      sortedBy: z.enum(SORTED_BY).nullable(),
+    }),
+  ),
+  /** Accounts in another currency with payments, which are left out. */
+  notCounted: z.int(),
+});
+export type SpendingAnswer = z.infer<typeof SpendingAnswer>;
+
+export const BillInput = z.strictObject({
+  accountId: z.uuid(),
+  name: AccountName,
+  /** Below zero for a bill, above zero for money that comes in. */
+  amount: MinorAmount.refine((amount) => amount !== 0, 'Give an amount'),
+  every: z.enum(BILL_PERIODS),
+  startsOn: IsoDay,
+  text: MatchText,
+});
+export type BillInput = z.infer<typeof BillInput>;
+
+/** Bills and what the accounts should hold after them (bills.ts). */
+export const BillsAnswer = z.object({
+  /** The accounts that pay a bill. */
+  accounts: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      currency: Currency,
+      balance: z.object({ date: IsoDay, amount: MinorAmount }).nullable(),
+      upcoming: z.array(
+        z.object({
+          billId: z.uuid(),
+          date: IsoDay,
+          amount: MinorAmount,
+          after: MinorAmount.nullable(),
+        }),
+      ),
+    }),
+  ),
+  bills: z.array(
+    BillInput.extend({
+      id: z.uuid(),
+      last: z.object({ date: IsoDay, amount: MinorAmount }).nullable(),
+    }),
+  ),
+  /** Found in the payments, and not a bill yet. */
+  found: z.array(BillInput),
+});
+export type BillsAnswer = z.infer<typeof BillsAnswer>;
 
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,

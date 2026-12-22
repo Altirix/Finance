@@ -57,6 +57,13 @@
       "when": 1797910921950,
       "tag": "0007_regular_savers",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797916020936,
+      "tag": "0008_spending",
+      "breakpoints": true
     }
   ]
 }

@@ -392,6 +392,102 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/saver-new.desktop.dark.board.webp" width="420" alt="Add a regular saver, desktop, dark: board"></td><td><img src="pictures/saver-new.desktop.dark.app.webp" width="420" alt="Add a regular saver, desktop, dark: app"></td></tr>
 </table>
 
+## Spending
+
+`/more/spending`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/spending.phone.light.board.webp" width="240" alt="Spending, phone, light: board"></td><td><img src="pictures/spending.phone.light.app.webp" width="240" alt="Spending, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending.phone.dark.board.webp" width="240" alt="Spending, phone, dark: board"></td><td><img src="pictures/spending.phone.dark.app.webp" width="240" alt="Spending, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/spending.desktop.light.board.webp" width="420" alt="Spending, desktop, light: board"></td><td><img src="pictures/spending.desktop.light.app.webp" width="420" alt="Spending, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending.desktop.dark.board.webp" width="420" alt="Spending, desktop, dark: board"></td><td><img src="pictures/spending.desktop.dark.app.webp" width="420" alt="Spending, desktop, dark: app"></td></tr>
+</table>
+
+## Spending, no payments yet
+
+`/more/spending`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/spending-empty.phone.light.board.webp" width="240" alt="Spending, no payments yet, phone, light: board"></td><td><img src="pictures/spending-empty.phone.light.app.webp" width="240" alt="Spending, no payments yet, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending-empty.phone.dark.board.webp" width="240" alt="Spending, no payments yet, phone, dark: board"></td><td><img src="pictures/spending-empty.phone.dark.app.webp" width="240" alt="Spending, no payments yet, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/spending-empty.desktop.light.board.webp" width="420" alt="Spending, no payments yet, desktop, light: board"></td><td><img src="pictures/spending-empty.desktop.light.app.webp" width="420" alt="Spending, no payments yet, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending-empty.desktop.dark.board.webp" width="420" alt="Spending, no payments yet, desktop, dark: board"></td><td><img src="pictures/spending-empty.desktop.dark.app.webp" width="420" alt="Spending, no payments yet, desktop, dark: app"></td></tr>
+</table>
+
+## Category of a payment
+
+`/more/spending`, after pressing "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/spending-payment.phone.light.board.webp" width="240" alt="Category of a payment, phone, light: board"></td><td><img src="pictures/spending-payment.phone.light.app.webp" width="240" alt="Category of a payment, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending-payment.phone.dark.board.webp" width="240" alt="Category of a payment, phone, dark: board"></td><td><img src="pictures/spending-payment.phone.dark.app.webp" width="240" alt="Category of a payment, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/spending-payment.desktop.light.board.webp" width="420" alt="Category of a payment, desktop, light: board"></td><td><img src="pictures/spending-payment.desktop.light.app.webp" width="420" alt="Category of a payment, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending-payment.desktop.dark.board.webp" width="420" alt="Category of a payment, desktop, dark: board"></td><td><img src="pictures/spending-payment.desktop.dark.app.webp" width="420" alt="Category of a payment, desktop, dark: app"></td></tr>
+</table>
+
+## Spending rules
+
+`/more/spending/rules`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/spending-rules.phone.light.board.webp" width="240" alt="Spending rules, phone, light: board"></td><td><img src="pictures/spending-rules.phone.light.app.webp" width="240" alt="Spending rules, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending-rules.phone.dark.board.webp" width="240" alt="Spending rules, phone, dark: board"></td><td><img src="pictures/spending-rules.phone.dark.app.webp" width="240" alt="Spending rules, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/spending-rules.desktop.light.board.webp" width="420" alt="Spending rules, desktop, light: board"></td><td><img src="pictures/spending-rules.desktop.light.app.webp" width="420" alt="Spending rules, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/spending-rules.desktop.dark.board.webp" width="420" alt="Spending rules, desktop, dark: board"></td><td><img src="pictures/spending-rules.desktop.dark.app.webp" width="420" alt="Spending rules, desktop, dark: app"></td></tr>
+</table>
+
+## Bills
+
+`/more/bills`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/bills.phone.light.board.webp" width="240" alt="Bills, phone, light: board"></td><td><img src="pictures/bills.phone.light.app.webp" width="240" alt="Bills, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/bills.phone.dark.board.webp" width="240" alt="Bills, phone, dark: board"></td><td><img src="pictures/bills.phone.dark.app.webp" width="240" alt="Bills, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/bills.desktop.light.board.webp" width="420" alt="Bills, desktop, light: board"></td><td><img src="pictures/bills.desktop.light.app.webp" width="420" alt="Bills, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/bills.desktop.dark.board.webp" width="420" alt="Bills, desktop, dark: board"></td><td><img src="pictures/bills.desktop.dark.app.webp" width="420" alt="Bills, desktop, dark: app"></td></tr>
+</table>
+
+## Add a bill
+
+`/more/bills`, after pressing "Add bill"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/bill-new.phone.light.board.webp" width="240" alt="Add a bill, phone, light: board"></td><td><img src="pictures/bill-new.phone.light.app.webp" width="240" alt="Add a bill, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/bill-new.phone.dark.board.webp" width="240" alt="Add a bill, phone, dark: board"></td><td><img src="pictures/bill-new.phone.dark.app.webp" width="240" alt="Add a bill, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/bill-new.desktop.light.board.webp" width="420" alt="Add a bill, desktop, light: board"></td><td><img src="pictures/bill-new.desktop.light.app.webp" width="420" alt="Add a bill, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/bill-new.desktop.dark.board.webp" width="420" alt="Add a bill, desktop, dark: board"></td><td><img src="pictures/bill-new.desktop.dark.app.webp" width="420" alt="Add a bill, desktop, dark: app"></td></tr>
+</table>
+
 ## Connections
 
 `/more/connections`

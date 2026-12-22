@@ -2,8 +2,12 @@ import {
   AccountChange,
   accountHistory,
   BenchmarkChange,
+  BillInput,
+  CategoryRuleInput,
   compareWithIndex,
+  findRegular,
   growthOf,
+  lastPaid,
   NewAccount,
   NewConnection,
   NewCredentials,
@@ -15,7 +19,11 @@ import {
   NewValues,
   SignInStart,
   paidHistory,
+  PaymentCategoryChange,
   PaymentChange,
+  sortPayments,
+  summarizeSpending,
+  upcomingBills,
   summarizeAllowances,
   summarizeCapitalGains,
   summarizeDividends,
@@ -29,7 +37,12 @@ import {
   ValueChange,
   type AllowanceAnswer,
   type AccountDetail,
+  type BankPayment,
   type BenchmarkAnswer,
+  type Bill,
+  type BillsAnswer,
+  type CategoryRuleList,
+  type SpendingAnswer,
   type IndexPrice,
   type Connection,
   type ConnectorInfo,
@@ -168,6 +181,9 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     sales: [] as SalesOfHolding[],
     earlierLosses: new Map<number, number>(),
     savers: { money: null, savers: [] } as SaversAnswer,
+    bankPayments: [] as BankPayment[],
+    rules: [] as CategoryRuleList['rules'],
+    bills: [] as Bill[],
     /** Accounts in another currency that sold something. */
     otherSellers: 0,
   };
@@ -227,6 +243,72 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     });
     for (const flow of payments) pay(id, flow);
     return id;
+  }
+
+  /** The newest month, or the one asked for, with the one before it. */
+  function spending(asked: string | undefined): SpendingAnswer {
+    const sorted = sortPayments(state.bankPayments, state.rules);
+    const months = [...new Set(sorted.map((p) => p.date.slice(0, 7)))].sort().reverse();
+    const month = asked ?? months[0] ?? today().slice(0, 7);
+    const of = (one: string) => sorted.filter((p) => p.date.startsWith(one));
+    const before = months[months.indexOf(month) + 1];
+    return {
+      months,
+      month,
+      ...summarizeSpending(of(month)),
+      before:
+        before === undefined ? null : { month: before, spent: summarizeSpending(of(before)).spent },
+      payments: of(month).map(({ chosen: _, bankCategory: __, ...payment }) => ({
+        ...payment,
+        accountName: state.accounts.get(payment.accountId)?.account.name ?? '',
+      })),
+      notCounted: 0,
+    };
+  }
+
+  function answerSpending(method: string, route: string, body: unknown): Response {
+    if (route === 'GET /spending/rules') return Response.json({ rules: state.rules });
+    if (route === 'POST /spending/rules') {
+      const rule = CategoryRuleInput.parse(body);
+      const others = state.rules.filter((r) => r.text.toLowerCase() !== rule.text.toLowerCase());
+      state.rules = [...others, { id: crypto.randomUUID(), ...rule }];
+      return done();
+    }
+    const id = route.split('/').at(-1);
+    if (method === 'DELETE') state.rules = state.rules.filter((r) => r.id !== id);
+    if (method === 'PUT') {
+      const { category } = PaymentCategoryChange.parse(body);
+      state.bankPayments = state.bankPayments.map((p) =>
+        p.id === id ? { ...p, chosen: category } : p,
+      );
+    }
+    if (method !== 'GET') return done();
+    return Response.json(spending(/\/spending\/(.+)$/.exec(route)?.[1]));
+  }
+
+  function answerBills(method: string, route: string, body: unknown): Response {
+    const { bills, bankPayments } = state;
+    if (method === 'GET') {
+      const answer: BillsAnswer = {
+        accounts: [...state.accounts.values()]
+          .filter((s) => bills.some((b) => b.accountId === s.account.id))
+          .map((stored) => {
+            const { id, name, currency } = stored.account;
+            const balance = detail(stored).account.latest;
+            const own = bills.filter((b) => b.accountId === id);
+            const paid = bankPayments.filter((p) => p.accountId === id);
+            const upcoming = upcomingBills(own, paid, balance, today());
+            return { id, name, currency, balance, upcoming };
+          }),
+        bills: bills.map((bill) => ({ ...bill, last: lastPaid(bill, bankPayments) })),
+        found: findRegular(bankPayments, bills, today()),
+      };
+      return Response.json(answer);
+    }
+    const id = /\/bills\/(.+)$/.exec(route)?.[1] ?? crypto.randomUUID();
+    const others = bills.filter((b) => b.id !== id);
+    state.bills = method === 'DELETE' ? others : [...others, { id, ...BillInput.parse(body) }];
+    return done();
   }
 
   function answerConnections(route: string, body: unknown): Response {
@@ -452,6 +534,8 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     }
     if (route.includes(' /connections')) return answerConnections(route, body);
     if (route.includes(' /savers')) return answerSavers(route, body);
+    if (route.includes(' /spending')) return answerSpending(method, route, body);
+    if (route.includes(' /bills')) return answerBills(method, route, body);
     if (route === 'GET /growth') {
       return Response.json({
         growth: growth(all, from),

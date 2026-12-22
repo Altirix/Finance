@@ -2185,7 +2185,7 @@
       "Sign in at developer.starlingbank.com and link your Starling account.",
       "Open Personal Access and create a token.",
       "Tick only account:read, balance:read and transaction:read. Finance refuses a token that can do more than read.",
-      "Copy the token. Finance keeps each balance, with your Spaces in it, and the interest you were paid. It does not keep what you spend."
+      "Copy the token. Finance keeps each balance, with your Spaces in it, and your payments, for Spending and Bills."
      ]
     },
     {
@@ -2213,7 +2213,7 @@
       "Copy the redirect URL below into it, and choose Confidential.",
       "Copy the client ID and the client secret, then press Continue and sign in at Monzo.",
       "Allow the access in the Monzo app when it asks. Monzo cannot limit an app to reading, but Finance only reads.",
-      "Finance keeps your balance, with your pots in it. It does not read your payments."
+      "Finance keeps your balance, with your pots in it, and your payments, for Spending and Bills. Allow the access within five minutes: Monzo gives only the last 90 days after that."
      ]
     },
     {
@@ -2242,7 +2242,7 @@
       "Choose to activate it by linking accounts, and link each current and savings account that you want here. Only linked accounts can be read.",
       "Copy the application ID, and the whole text of the key file. Then press Continue, choose your bank and sign in there.",
       "One connection reads one bank: make another for each of the others. The bank asks you to sign in again after some months, at most 180 days.",
-      "Finance keeps each balance, and payments that your bank calls interest. It does not keep what you spend."
+      "Finance keeps each balance and your payments, for Spending and Bills."
      ]
     },
     {
@@ -2265,7 +2265,7 @@
       "Make an account there and connect your current and savings accounts. You sign in to the bank itself, and Lunch Flow then sees your balances and payments. Finance never gets those sign-ins.",
       "Leave credit cards out: Lunch Flow does not say which accounts are cards, so what you owe could show as money you have.",
       "Leave out banks that you connect to Finance directly, or they count twice.",
-      "Add an API destination and copy its key, which is shown once. The key can only read. Finance keeps each balance, and payments that your bank calls interest. It does not keep what you spend."
+      "Add an API destination and copy its key, which is shown once. The key can only read. Finance keeps each balance and your payments, for Spending and Bills."
      ]
     },
     {
@@ -2292,7 +2292,7 @@
    ],
    "connections": [
     {
-     "id": "00000000-0000-4000-8000-000000000106",
+     "id": "00000000-0000-4000-8000-000000000126",
      "connector": "trading212",
      "name": "Trading 212",
      "accounts": [
@@ -2306,7 +2306,7 @@
      "reading": false
     },
     {
-     "id": "00000000-0000-4000-8000-000000000107",
+     "id": "00000000-0000-4000-8000-000000000127",
      "connector": "kraken",
      "name": "Kraken",
      "accounts": [
@@ -2377,6 +2377,382 @@
      "withdrawals": true,
      "termMonths": 12,
      "opened": null
+    }
+   ]
+  },
+  "/spending": {
+   "months": [
+    "2026-12",
+    "2026-11",
+    "2026-10",
+    "2026-09"
+   ],
+   "month": "2026-12",
+   "spent": 127175,
+   "income": 0,
+   "categories": [
+    {
+     "category": "home",
+     "amount": 78000,
+     "count": 1
+    },
+    {
+     "category": "bills",
+     "amount": 22840,
+     "count": 2
+    },
+    {
+     "category": "groceries",
+     "amount": 11346,
+     "count": 2
+    },
+    {
+     "category": "shopping",
+     "amount": 3600,
+     "count": 2
+    },
+    {
+     "category": "transport",
+     "amount": 2860,
+     "count": 1
+    },
+    {
+     "category": null,
+     "amount": 2500,
+     "count": 1
+    },
+    {
+     "category": "health",
+     "amount": 2499,
+     "count": 1
+    },
+    {
+     "category": "leisure",
+     "amount": 2350,
+     "count": 1
+    },
+    {
+     "category": "eating_out",
+     "amount": 1180,
+     "count": 1
+    }
+   ],
+   "before": {
+    "month": "2026-11",
+    "spent": 126040
+   },
+   "payments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000017",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-14",
+     "amount": -2350,
+     "payee": "Sample Cinema",
+     "detail": null,
+     "category": "leisure",
+     "sortedBy": "rule"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000018",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-13",
+     "amount": 1800,
+     "payee": "High Street Clothes",
+     "detail": null,
+     "category": "shopping",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000019",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-12",
+     "amount": -2500,
+     "payee": "A Friend",
+     "detail": null,
+     "category": null,
+     "sortedBy": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000020",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-11",
+     "amount": -5400,
+     "payee": "High Street Clothes",
+     "detail": null,
+     "category": "shopping",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000021",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-10",
+     "amount": -14200,
+     "payee": "Made-up Council",
+     "detail": null,
+     "category": "bills",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000022",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-09",
+     "amount": -6132,
+     "payee": "Example Market",
+     "detail": null,
+     "category": "groceries",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000023",
+     "accountId": "00000000-0000-4000-8000-000000000007",
+     "accountName": "Rainy day savings",
+     "date": "2026-12-08",
+     "amount": 20000,
+     "payee": "Transfer",
+     "detail": "Everyday",
+     "category": "transfer",
+     "sortedBy": "pair"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000024",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-08",
+     "amount": -20000,
+     "payee": "Transfer",
+     "detail": "Rainy day savings",
+     "category": "transfer",
+     "sortedBy": "pair"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000025",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-07",
+     "amount": -2499,
+     "payee": "Example Fitness",
+     "detail": null,
+     "category": "health",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000026",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-06",
+     "amount": -1180,
+     "payee": "The Corner Cafe",
+     "detail": null,
+     "category": "eating_out",
+     "sortedBy": "rule"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-05",
+     "amount": -8640,
+     "payee": "Example Energy",
+     "detail": null,
+     "category": "bills",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000028",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-04",
+     "amount": -2860,
+     "payee": "City Rail",
+     "detail": null,
+     "category": "transport",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000029",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-02",
+     "amount": -5214,
+     "payee": "Example Market",
+     "detail": null,
+     "category": "groceries",
+     "sortedBy": "bank"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-01",
+     "amount": -78000,
+     "payee": "Sample Lettings",
+     "detail": null,
+     "category": "home",
+     "sortedBy": "bank"
+    }
+   ],
+   "notCounted": 0
+  },
+  "/spending/rules": {
+   "rules": [
+    {
+     "id": "00000000-0000-4000-8000-000000000031",
+     "text": "Corner Cafe",
+     "category": "eating_out"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000032",
+     "text": "Sample Cinema",
+     "category": "leisure"
+    }
+   ]
+  },
+  "/bills": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000008",
+     "name": "Everyday",
+     "currency": "GBP",
+     "balance": {
+      "date": "2026-12-03",
+      "amount": 125000
+     },
+     "upcoming": [
+      {
+       "billId": "00000000-0000-4000-8000-000000000033",
+       "date": "2026-12-28",
+       "amount": 215000,
+       "after": 340000
+      },
+      {
+       "billId": "00000000-0000-4000-8000-000000000034",
+       "date": "2027-01-01",
+       "amount": -78000,
+       "after": 262000
+      },
+      {
+       "billId": "00000000-0000-4000-8000-000000000035",
+       "date": "2027-01-05",
+       "amount": -8500,
+       "after": 253500
+      },
+      {
+       "billId": "00000000-0000-4000-8000-000000000036",
+       "date": "2027-01-10",
+       "amount": -14200,
+       "after": 239300
+      }
+     ]
+    }
+   ],
+   "bills": [
+    {
+     "id": "00000000-0000-4000-8000-000000000036",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Council tax",
+     "every": "month",
+     "startsOn": "2026-09-10",
+     "text": "Made-up Council",
+     "amount": -14200,
+     "last": {
+      "date": "2026-12-10",
+      "amount": -14200
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000035",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Energy",
+     "every": "month",
+     "startsOn": "2026-09-05",
+     "text": "Example Energy",
+     "amount": -8500,
+     "last": {
+      "date": "2026-12-05",
+      "amount": -8640
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000034",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Rent",
+     "every": "month",
+     "startsOn": "2026-09-01",
+     "text": "Sample Lettings",
+     "amount": -78000,
+     "last": {
+      "date": "2026-12-01",
+      "amount": -78000
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000033",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Wages",
+     "every": "month",
+     "startsOn": "2026-09-28",
+     "text": "Example Employer",
+     "amount": 215000,
+     "last": {
+      "date": "2026-11-28",
+      "amount": 215000
+     }
+    }
+   ],
+   "found": [
+    {
+     "accountId": "00000000-0000-4000-8000-000000000007",
+     "name": "Transfer",
+     "amount": 20000,
+     "every": "month",
+     "startsOn": "2027-01-08",
+     "text": "Transfer"
+    },
+    {
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Transfer",
+     "amount": -20000,
+     "every": "month",
+     "startsOn": "2027-01-08",
+     "text": "Transfer"
+    },
+    {
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "City Rail",
+     "amount": -2860,
+     "every": "month",
+     "startsOn": "2027-01-04",
+     "text": "City Rail"
+    },
+    {
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Example Fitness",
+     "amount": -2499,
+     "every": "month",
+     "startsOn": "2027-01-07",
+     "text": "Example Fitness"
+    },
+    {
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Sample Cinema",
+     "amount": -2350,
+     "every": "month",
+     "startsOn": "2027-01-14",
+     "text": "Sample Cinema"
+    },
+    {
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "name": "Sample Mobile",
+     "amount": -1200,
+     "every": "month",
+     "startsOn": "2026-12-18",
+     "text": "Sample Mobile"
     }
    ]
   },
@@ -3431,7 +3807,7 @@
   "/accounts/00000000-0000-4000-8000-000000000001/payments": {
    "payments": [
     {
-     "id": "00000000-0000-4000-8000-000000000017",
+     "id": "00000000-0000-4000-8000-000000000037",
      "kind": "contribution",
      "date": "2026-12-15",
      "amount": 40000,
@@ -3441,7 +3817,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000018",
+     "id": "00000000-0000-4000-8000-000000000038",
      "kind": "contribution",
      "date": "2026-11-17",
      "amount": 40000,
@@ -3451,7 +3827,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000019",
+     "id": "00000000-0000-4000-8000-000000000039",
      "kind": "contribution",
      "date": "2026-10-20",
      "amount": 40000,
@@ -3461,7 +3837,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000020",
+     "id": "00000000-0000-4000-8000-000000000040",
      "kind": "contribution",
      "date": "2026-09-22",
      "amount": 40000,
@@ -3471,7 +3847,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000021",
+     "id": "00000000-0000-4000-8000-000000000041",
      "kind": "contribution",
      "date": "2026-08-25",
      "amount": 40000,
@@ -3481,7 +3857,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000022",
+     "id": "00000000-0000-4000-8000-000000000042",
      "kind": "contribution",
      "date": "2026-07-28",
      "amount": 40000,
@@ -3491,7 +3867,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000023",
+     "id": "00000000-0000-4000-8000-000000000043",
      "kind": "contribution",
      "date": "2026-06-30",
      "amount": 40000,
@@ -3501,7 +3877,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000024",
+     "id": "00000000-0000-4000-8000-000000000044",
      "kind": "contribution",
      "date": "2026-06-02",
      "amount": 40000,
@@ -3511,7 +3887,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000025",
+     "id": "00000000-0000-4000-8000-000000000045",
      "kind": "contribution",
      "date": "2026-05-05",
      "amount": 40000,
@@ -3521,7 +3897,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000026",
+     "id": "00000000-0000-4000-8000-000000000046",
      "kind": "contribution",
      "date": "2026-04-07",
      "amount": 40000,
@@ -3531,7 +3907,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000027",
+     "id": "00000000-0000-4000-8000-000000000047",
      "kind": "contribution",
      "date": "2026-03-10",
      "amount": 40000,
@@ -3541,7 +3917,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000028",
+     "id": "00000000-0000-4000-8000-000000000048",
      "kind": "contribution",
      "date": "2026-02-10",
      "amount": 40000,
@@ -3551,7 +3927,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000029",
+     "id": "00000000-0000-4000-8000-000000000049",
      "kind": "contribution",
      "date": "2026-01-13",
      "amount": 40000,
@@ -3561,7 +3937,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000030",
+     "id": "00000000-0000-4000-8000-000000000050",
      "kind": "contribution",
      "date": "2025-12-16",
      "amount": 40000,
@@ -3571,7 +3947,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000031",
+     "id": "00000000-0000-4000-8000-000000000051",
      "kind": "contribution",
      "date": "2025-11-18",
      "amount": 40000,
@@ -3581,7 +3957,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000032",
+     "id": "00000000-0000-4000-8000-000000000052",
      "kind": "contribution",
      "date": "2025-10-11",
      "amount": 480000,
@@ -3591,7 +3967,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000033",
+     "id": "00000000-0000-4000-8000-000000000053",
      "kind": "contribution",
      "date": "2024-11-10",
      "amount": 300000,
@@ -3605,7 +3981,7 @@
   "/accounts/00000000-0000-4000-8000-000000000002/payments": {
    "payments": [
     {
-     "id": "00000000-0000-4000-8000-000000000034",
+     "id": "00000000-0000-4000-8000-000000000054",
      "kind": "contribution",
      "date": "2026-11-30",
      "amount": 16000,
@@ -3615,17 +3991,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000035",
-     "kind": "employer_contribution",
-     "date": "2026-11-30",
-     "amount": 24000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000036",
+     "id": "00000000-0000-4000-8000-000000000055",
      "kind": "tax_relief",
      "date": "2026-11-30",
      "amount": 4000,
@@ -3635,7 +4001,17 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000037",
+     "id": "00000000-0000-4000-8000-000000000056",
+     "kind": "employer_contribution",
+     "date": "2026-11-30",
+     "amount": 24000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000057",
      "kind": "transfer_in",
      "date": "2026-11-12",
      "amount": 410000,
@@ -3648,17 +4024,7 @@
      }
     },
     {
-     "id": "00000000-0000-4000-8000-000000000038",
-     "kind": "employer_contribution",
-     "date": "2026-10-31",
-     "amount": 24000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000039",
+     "id": "00000000-0000-4000-8000-000000000058",
      "kind": "contribution",
      "date": "2026-10-31",
      "amount": 16000,
@@ -3668,7 +4034,17 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000040",
+     "id": "00000000-0000-4000-8000-000000000059",
+     "kind": "employer_contribution",
+     "date": "2026-10-31",
+     "amount": 24000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000060",
      "kind": "tax_relief",
      "date": "2026-10-31",
      "amount": 4000,
@@ -3678,7 +4054,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000041",
+     "id": "00000000-0000-4000-8000-000000000061",
      "kind": "employer_contribution",
      "date": "2026-10-01",
      "amount": 24000,
@@ -3688,17 +4064,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000042",
-     "kind": "contribution",
-     "date": "2026-10-01",
-     "amount": 16000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000043",
+     "id": "00000000-0000-4000-8000-000000000062",
      "kind": "tax_relief",
      "date": "2026-10-01",
      "amount": 4000,
@@ -3708,7 +4074,17 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000044",
+     "id": "00000000-0000-4000-8000-000000000063",
+     "kind": "contribution",
+     "date": "2026-10-01",
+     "amount": 16000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000064",
      "kind": "employer_contribution",
      "date": "2026-08-27",
      "amount": 32000,
@@ -3718,7 +4094,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000045",
+     "id": "00000000-0000-4000-8000-000000000065",
      "kind": "contribution",
      "date": "2026-07-28",
      "amount": 32000,
@@ -3728,7 +4104,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000046",
+     "id": "00000000-0000-4000-8000-000000000066",
      "kind": "employer_contribution",
      "date": "2026-06-28",
      "amount": 32000,
@@ -3738,7 +4114,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000047",
+     "id": "00000000-0000-4000-8000-000000000067",
      "kind": "contribution",
      "date": "2026-05-29",
      "amount": 32000,
@@ -3748,7 +4124,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000048",
+     "id": "00000000-0000-4000-8000-000000000068",
      "kind": "employer_contribution",
      "date": "2026-04-29",
      "amount": 32000,
@@ -3758,7 +4134,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000049",
+     "id": "00000000-0000-4000-8000-000000000069",
      "kind": "contribution",
      "date": "2026-03-30",
      "amount": 32000,
@@ -3768,7 +4144,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000050",
+     "id": "00000000-0000-4000-8000-000000000070",
      "kind": "employer_contribution",
      "date": "2026-02-28",
      "amount": 32000,
@@ -3778,7 +4154,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000051",
+     "id": "00000000-0000-4000-8000-000000000071",
      "kind": "contribution",
      "date": "2026-01-29",
      "amount": 32000,
@@ -3788,27 +4164,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000052",
-     "kind": "employer_contribution",
-     "date": "2025-10-11",
-     "amount": 288000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000053",
-     "kind": "tax_relief",
-     "date": "2025-10-11",
-     "amount": 48000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000054",
+     "id": "00000000-0000-4000-8000-000000000072",
      "kind": "contribution",
      "date": "2025-10-11",
      "amount": 192000,
@@ -3818,7 +4174,37 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000055",
+     "id": "00000000-0000-4000-8000-000000000073",
+     "kind": "tax_relief",
+     "date": "2025-10-11",
+     "amount": 48000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000074",
+     "kind": "employer_contribution",
+     "date": "2025-10-11",
+     "amount": 288000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000075",
+     "kind": "contribution",
+     "date": "2024-11-10",
+     "amount": 192000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000076",
      "kind": "tax_relief",
      "date": "2024-11-10",
      "amount": 48000,
@@ -3828,20 +4214,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000056",
+     "id": "00000000-0000-4000-8000-000000000077",
      "kind": "employer_contribution",
      "date": "2024-11-10",
      "amount": 288000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "contribution",
-     "date": "2024-11-10",
-     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3852,7 +4228,7 @@
   "/accounts/00000000-0000-4000-8000-000000000003/payments": {
    "payments": [
     {
-     "id": "00000000-0000-4000-8000-000000000058",
+     "id": "00000000-0000-4000-8000-000000000078",
      "kind": "transfer_out",
      "date": "2026-11-10",
      "amount": -410000,
@@ -3869,7 +4245,7 @@
   "/accounts/00000000-0000-4000-8000-000000000004/payments": {
    "payments": [
     {
-     "id": "00000000-0000-4000-8000-000000000059",
+     "id": "00000000-0000-4000-8000-000000000079",
      "kind": "government_bonus",
      "date": "2026-12-05",
      "amount": 25000,
@@ -3879,7 +4255,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000060",
+     "id": "00000000-0000-4000-8000-000000000080",
      "kind": "contribution",
      "date": "2026-10-26",
      "amount": 100000,
@@ -3893,7 +4269,7 @@
   "/accounts/00000000-0000-4000-8000-000000000005/payments": {
    "payments": [
     {
-     "id": "00000000-0000-4000-8000-000000000061",
+     "id": "00000000-0000-4000-8000-000000000081",
      "kind": "interest",
      "date": "2026-11-25",
      "amount": 1264,
@@ -3903,7 +4279,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000062",
+     "id": "00000000-0000-4000-8000-000000000082",
      "kind": "withdrawal",
      "date": "2025-11-10",
      "amount": -150000,
@@ -3913,7 +4289,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000063",
+     "id": "00000000-0000-4000-8000-000000000083",
      "kind": "contribution",
      "date": "2024-11-10",
      "amount": 600000,
@@ -3930,7 +4306,7 @@
   "/accounts/00000000-0000-4000-8000-000000000007/payments": {
    "payments": [
     {
-     "id": "00000000-0000-4000-8000-000000000064",
+     "id": "00000000-0000-4000-8000-000000000084",
      "kind": "interest",
      "date": "2026-12-05",
      "amount": 5431,
@@ -3940,7 +4316,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000065",
+     "id": "00000000-0000-4000-8000-000000000085",
      "kind": "interest",
      "date": "2026-11-05",
      "amount": 5407,
@@ -3950,7 +4326,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000066",
+     "id": "00000000-0000-4000-8000-000000000086",
      "kind": "interest",
      "date": "2026-10-06",
      "amount": 5382,
@@ -3960,7 +4336,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000067",
+     "id": "00000000-0000-4000-8000-000000000087",
      "kind": "interest",
      "date": "2026-09-06",
      "amount": 5358,
@@ -3970,7 +4346,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000068",
+     "id": "00000000-0000-4000-8000-000000000088",
      "kind": "interest",
      "date": "2026-08-07",
      "amount": 5335,
@@ -3980,7 +4356,7 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000069",
+     "id": "00000000-0000-4000-8000-000000000089",
      "kind": "interest",
      "date": "2026-07-08",
      "amount": 5310,
@@ -4394,7 +4770,7 @@
    ],
    "orders": [
     {
-     "id": "00000000-0000-4000-8000-000000000070",
+     "id": "00000000-0000-4000-8000-000000000090",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-12-15",
@@ -4404,7 +4780,7 @@
      "total": 10891
     },
     {
-     "id": "00000000-0000-4000-8000-000000000071",
+     "id": "00000000-0000-4000-8000-000000000091",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-11-17",
@@ -4414,7 +4790,7 @@
      "total": 10957
     },
     {
-     "id": "00000000-0000-4000-8000-000000000072",
+     "id": "00000000-0000-4000-8000-000000000092",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-10-20",
@@ -4424,7 +4800,7 @@
      "total": 10569
     },
     {
-     "id": "00000000-0000-4000-8000-000000000073",
+     "id": "00000000-0000-4000-8000-000000000093",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-09-22",
@@ -4434,7 +4810,7 @@
      "total": 10156
     },
     {
-     "id": "00000000-0000-4000-8000-000000000074",
+     "id": "00000000-0000-4000-8000-000000000094",
      "accountName": "Fund account",
      "side": "buy",
      "date": "2026-09-21",
@@ -4444,7 +4820,7 @@
      "total": 194000
     },
     {
-     "id": "00000000-0000-4000-8000-000000000075",
+     "id": "00000000-0000-4000-8000-000000000095",
      "accountName": "Fund account",
      "side": "sell",
      "date": "2026-09-06",
@@ -4454,7 +4830,7 @@
      "total": 247500
     },
     {
-     "id": "00000000-0000-4000-8000-000000000076",
+     "id": "00000000-0000-4000-8000-000000000096",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-08-25",
@@ -4464,7 +4840,7 @@
      "total": 10109
     },
     {
-     "id": "00000000-0000-4000-8000-000000000077",
+     "id": "00000000-0000-4000-8000-000000000097",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-07-28",
@@ -4474,7 +4850,7 @@
      "total": 10145
     },
     {
-     "id": "00000000-0000-4000-8000-000000000078",
+     "id": "00000000-0000-4000-8000-000000000098",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-06-30",
@@ -4484,7 +4860,7 @@
      "total": 19702
     },
     {
-     "id": "00000000-0000-4000-8000-000000000079",
+     "id": "00000000-0000-4000-8000-000000000099",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-06-02",
@@ -4494,7 +4870,7 @@
      "total": 18912
     },
     {
-     "id": "00000000-0000-4000-8000-000000000080",
+     "id": "00000000-0000-4000-8000-000000000100",
      "accountName": "Fund account",
      "side": "buy",
      "date": "2026-05-14",
@@ -4504,7 +4880,7 @@
      "total": 637000
     },
     {
-     "id": "00000000-0000-4000-8000-000000000081",
+     "id": "00000000-0000-4000-8000-000000000101",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-05-05",
@@ -4514,7 +4890,7 @@
      "total": 18920
     },
     {
-     "id": "00000000-0000-4000-8000-000000000082",
+     "id": "00000000-0000-4000-8000-000000000102",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-04-07",
@@ -4524,7 +4900,7 @@
      "total": 19520
     },
     {
-     "id": "00000000-0000-4000-8000-000000000083",
+     "id": "00000000-0000-4000-8000-000000000103",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-03-10",
@@ -4534,7 +4910,7 @@
      "total": 19604
     },
     {
-     "id": "00000000-0000-4000-8000-000000000084",
+     "id": "00000000-0000-4000-8000-000000000104",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-02-10",
@@ -4544,7 +4920,7 @@
      "total": 19004
     },
     {
-     "id": "00000000-0000-4000-8000-000000000085",
+     "id": "00000000-0000-4000-8000-000000000105",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-01-13",
@@ -4554,7 +4930,7 @@
      "total": 18678
     },
     {
-     "id": "00000000-0000-4000-8000-000000000086",
+     "id": "00000000-0000-4000-8000-000000000106",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2025-12-16",
@@ -4564,7 +4940,7 @@
      "total": 18948
     },
     {
-     "id": "00000000-0000-4000-8000-000000000087",
+     "id": "00000000-0000-4000-8000-000000000107",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2025-11-18",
@@ -4574,7 +4950,7 @@
      "total": 18900
     },
     {
-     "id": "00000000-0000-4000-8000-000000000088",
+     "id": "00000000-0000-4000-8000-000000000108",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2025-09-21",
@@ -4929,7 +5305,7 @@
    ],
    "orders": [
     {
-     "id": "00000000-0000-4000-8000-000000000089",
+     "id": "00000000-0000-4000-8000-000000000109",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-12-15",
@@ -4939,7 +5315,7 @@
      "total": 19995
     },
     {
-     "id": "00000000-0000-4000-8000-000000000090",
+     "id": "00000000-0000-4000-8000-000000000110",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-11-17",
@@ -4949,7 +5325,7 @@
      "total": 19026
     },
     {
-     "id": "00000000-0000-4000-8000-000000000091",
+     "id": "00000000-0000-4000-8000-000000000111",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-10-20",
@@ -4959,7 +5335,7 @@
      "total": 19650
     },
     {
-     "id": "00000000-0000-4000-8000-000000000092",
+     "id": "00000000-0000-4000-8000-000000000112",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-09-22",
@@ -4969,7 +5345,7 @@
      "total": 18855
     },
     {
-     "id": "00000000-0000-4000-8000-000000000093",
+     "id": "00000000-0000-4000-8000-000000000113",
      "accountName": "Stocks ISA",
      "side": "sell",
      "date": "2026-09-08",
@@ -4979,7 +5355,7 @@
      "total": 150360
     },
     {
-     "id": "00000000-0000-4000-8000-000000000094",
+     "id": "00000000-0000-4000-8000-000000000114",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-08-25",
@@ -4989,7 +5365,7 @@
      "total": 18960
     },
     {
-     "id": "00000000-0000-4000-8000-000000000095",
+     "id": "00000000-0000-4000-8000-000000000115",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-07-28",
@@ -4999,7 +5375,7 @@
      "total": 19290
     },
     {
-     "id": "00000000-0000-4000-8000-000000000096",
+     "id": "00000000-0000-4000-8000-000000000116",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-06-30",
@@ -5009,7 +5385,7 @@
      "total": 18780
     },
     {
-     "id": "00000000-0000-4000-8000-000000000097",
+     "id": "00000000-0000-4000-8000-000000000117",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-06-02",
@@ -5019,7 +5395,7 @@
      "total": 19232
     },
     {
-     "id": "00000000-0000-4000-8000-000000000098",
+     "id": "00000000-0000-4000-8000-000000000118",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-05-05",
@@ -5029,7 +5405,7 @@
      "total": 19488
     },
     {
-     "id": "00000000-0000-4000-8000-000000000099",
+     "id": "00000000-0000-4000-8000-000000000119",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-04-07",
@@ -5039,7 +5415,7 @@
      "total": 19260
     },
     {
-     "id": "00000000-0000-4000-8000-000000000100",
+     "id": "00000000-0000-4000-8000-000000000120",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-03-10",
@@ -5049,7 +5425,7 @@
      "total": 19590
     },
     {
-     "id": "00000000-0000-4000-8000-000000000101",
+     "id": "00000000-0000-4000-8000-000000000121",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-02-10",
@@ -5059,7 +5435,7 @@
      "total": 19080
     },
     {
-     "id": "00000000-0000-4000-8000-000000000102",
+     "id": "00000000-0000-4000-8000-000000000122",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2026-01-13",
@@ -5069,7 +5445,7 @@
      "total": 18900
     },
     {
-     "id": "00000000-0000-4000-8000-000000000103",
+     "id": "00000000-0000-4000-8000-000000000123",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2025-12-16",
@@ -5079,7 +5455,7 @@
      "total": 19470
     },
     {
-     "id": "00000000-0000-4000-8000-000000000104",
+     "id": "00000000-0000-4000-8000-000000000124",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2025-11-18",
@@ -5089,7 +5465,7 @@
      "total": 19635
     },
     {
-     "id": "00000000-0000-4000-8000-000000000105",
+     "id": "00000000-0000-4000-8000-000000000125",
      "accountName": "Stocks ISA",
      "side": "buy",
      "date": "2025-09-21",

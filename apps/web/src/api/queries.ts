@@ -17,6 +17,22 @@ export const connectionsQuery = queryOptions({
 export const saversQuery = queryOptions({ queryKey: ['savers'], queryFn: api.savers });
 export const saversChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: saversQuery.queryKey });
+/** Under `accounts`, like the bills: a read of an account brings new payments and a new balance. */
+export const spendingQuery = (month: string | null) =>
+  queryOptions({
+    queryKey: ['accounts', 'spending', month],
+    queryFn: () => api.spending(month),
+    placeholderData: keepPreviousData,
+  });
+export const spendingRulesQuery = queryOptions({
+  queryKey: ['accounts', 'spending', 'rules'],
+  queryFn: api.spendingRules,
+});
+export const spendingChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: ['accounts', 'spending'] });
+export const billsQuery = queryOptions({ queryKey: ['accounts', 'bills'], queryFn: api.bills });
+export const billsChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: billsQuery.queryKey });
 export const paymentsQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
 /** Under `accounts` for the same reason as the allowances below. */
