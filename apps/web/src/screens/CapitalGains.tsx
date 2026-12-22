@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
 import { useShownYear } from '../app/shown-year';
+import { About } from '../components/About';
 import { Beside } from '../components/Beside';
 import { Card, List, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
@@ -17,10 +18,17 @@ import { Loaded } from '../components/Loaded';
 import { Meter } from '../components/Meter';
 import { amountToInputText } from '../components/money';
 import { SaveRow } from '../components/SaveRow';
+import { Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
-import { OtherCurrency, pounds, TaxBandRow, taxPartsText } from '../components/TaxParts';
-import { TaxYearCard } from '../components/TaxYearCard';
+import {
+  OtherCurrency,
+  pounds,
+  TAX_BAND_TEXT,
+  TaxBandPicker,
+  taxPartsText,
+} from '../components/TaxParts';
+import { TaxYearPicker, taxYearDays } from '../components/TaxYearPicker';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { readAmount } from './amount-text';
@@ -56,10 +64,11 @@ function ReportView({ answer, onYear, onSaved }: ReportViewProps) {
   const [editing, setEditing] = useState(false);
   return (
     <div className="stack">
+      <Pickers>
+        <TaxYearPicker year={year} years={years} onChange={onYear} />
+        <TaxBandPicker key={year} year={year} band={answer.interest.band} />
+      </Pickers>
       <Beside>
-        <TaxYearCard year={year} years={years} onChange={onYear}>
-          <TaxBandRow key={year} year={year} band={answer.interest.band} />
-        </TaxYearCard>
         <TaxCard report={report} onEdit={() => setEditing(true)} />
       </Beside>
       <MustReport reason={report.mustReport} />
@@ -83,15 +92,20 @@ function ReportView({ answer, onYear, onSaved }: ReportViewProps) {
         </Rows>
       </Card>
       <Sales report={report} year={year} />
-      <p className="text-meta">
-        Sales outside ISAs and pensions in the accounts here, matched with purchases by HMRC’s
-        rules. Fees are already taken off. UK government bonds and most sterling company bonds are
-        free of this tax: leave them out if you sold any.
-      </p>
-      <p className="text-meta">
-        The tax is an estimate, not tax advice. A gain can lift part of itself into a higher band. A
-        loss counts only once you have reported it to HMRC, at most 4 years after its tax year.
-      </p>
+      <About>
+        <p>
+          {taxYearDays(year)}. {TAX_BAND_TEXT}
+        </p>
+        <p>
+          Sales outside ISAs and pensions in the accounts here, matched with purchases by HMRC’s
+          rules. Fees are already taken off. UK government bonds and most sterling company bonds are
+          free of this tax: leave them out if you sold any.
+        </p>
+        <p>
+          The tax is an estimate, not tax advice. A gain can lift part of itself into a higher band.
+          A loss counts only once you have reported it to HMRC, at most 4 years after its tax year.
+        </p>
+      </About>
       {editing ? (
         <LossesSheet
           year={year}

@@ -10,14 +10,16 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, benchmarkQuery } from '../api/queries';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, List, Row, Rows, SelectRow } from '../components/Card';
+import { Card, List, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { Loaded } from '../components/Loaded';
 import { formatAmount, formatPercent } from '../components/money';
 import { Notice } from '../components/Notice';
+import { Picker, Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
 import { listNames } from '../components/words';
@@ -43,20 +45,17 @@ export function Benchmark() {
             stale={answer.isPlaceholderData || change.busy}
             periods={<PeriodPicker period={period} onPeriod={setPeriod} />}
             choice={
-              <Card id="benchmark-choice" title="Compare with">
-                <Rows>
-                  <SelectRow
-                    id="benchmark"
-                    label="Index"
-                    sub={fundText(data.benchmark)}
-                    value={data.benchmark}
-                    options={BENCHMARK_IDS}
-                    name={(id) => BENCHMARKS[id].index}
-                    disabled={change.busy}
-                    onChange={choose}
-                  />
-                </Rows>
-              </Card>
+              <Pickers>
+                <Picker
+                  id="benchmark"
+                  label="Index"
+                  value={data.benchmark}
+                  options={BENCHMARK_IDS}
+                  name={(id) => BENCHMARKS[id].index}
+                  disabled={change.busy}
+                  onChange={choose}
+                />
+              </Pickers>
             }
             problem={change.problem}
           />
@@ -85,6 +84,7 @@ function BenchmarkView(props: BenchmarkViewProps) {
   const { total, pricesFrom } = answer;
   return (
     <div className="stack">
+      {props.choice}
       {total === null ? null : <Lead total={total.summary} index={index} />}
       {answer.ready ? null : (
         <Notice tone="warning">
@@ -119,18 +119,18 @@ function BenchmarkView(props: BenchmarkViewProps) {
           </div>
         </>
       )}
-      <Beside>
-        {props.choice}
-        {total === null ? null : <SideBySide total={total.summary} />}
-      </Beside>
+      <Beside>{total === null ? null : <SideBySide total={total.summary} />}</Beside>
       {answer.accounts.length === 0 ? null : <AccountList accounts={answer.accounts} />}
-      {pricesFrom !== null && (from === null || from < pricesFrom) ? (
-        <p className="empty-line">
-          Prices of the index are known from {dayText(pricesFrom)}, so nothing before that day is
-          compared.
-        </p>
-      ) : null}
-      <UnpaidNote accounts={answer.accounts} />
+      <About>
+        <p>The index is the price of one fund that follows it: {fundText(answer.benchmark)}.</p>
+        {pricesFrom !== null && (from === null || from < pricesFrom) ? (
+          <p>
+            Prices of the index are known from {dayText(pricesFrom)}, so nothing before that day is
+            compared.
+          </p>
+        ) : null}
+        <UnpaidNote accounts={answer.accounts} />
+      </About>
     </div>
   );
 }
@@ -224,7 +224,7 @@ function UnpaidNote({ accounts }: { accounts: readonly ComparedAccount[] }) {
     .map((a) => a.name);
   if (names.length === 0) return null;
   return (
-    <p className="empty-line">
+    <p>
       No payments are recorded for {listNames(names)}, so money paid in there counts as doing better
       than the index.
     </p>

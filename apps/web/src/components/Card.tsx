@@ -3,6 +3,7 @@ import { useLocation } from '../app/router';
 import { ChildLink } from './ChildLink';
 import { Dropdown } from './Dropdown';
 import { ChevronRightIcon } from './icons';
+import { Meter, type MeterProps } from './Meter';
 import '../styles/split-card.css';
 
 /*
@@ -108,6 +109,8 @@ interface RowProps {
   sub?: ReactNode;
   /** The figure or word on the right. */
   value?: ReactNode;
+  /** A bar under the row: how much of a limit is used, or this one beside the largest. */
+  meter?: MeterProps;
   /** The page that the row opens. Back returns here. */
   to?: string;
   /** What a press does, most often opening a sheet. */
@@ -123,7 +126,7 @@ interface RowProps {
  * The one row of the app: the label and its second line on the left, the value on the right. An
  * arrow means that it opens something. No arrow and no icon means that it only shows.
  */
-export function Row({ Icon, label, sub, value, to, onClick, ...how }: RowProps) {
+export function Row({ Icon, label, sub, value, meter, to, onClick, ...how }: RowProps) {
   const { here = false, danger = false, disabled } = how;
   // On a wide window the page opens in a panel beside this list: its row stays marked.
   const { pathname } = useLocation();
@@ -135,6 +138,7 @@ export function Row({ Icon, label, sub, value, to, onClick, ...how }: RowProps) 
       {here || (to ?? onClick) === undefined ? null : (
         <ChevronRightIcon className="icon split-line__arrow" />
       )}
+      {meter === undefined ? null : <Meter {...meter} />}
     </>
   );
   const look = danger ? 'split-line link-row link-row--danger' : 'split-line link-row';

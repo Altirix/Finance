@@ -179,6 +179,17 @@
   line-height: var(--leading-snug);
 }
 
+/* A row with a bar under it: the bar takes a line of its own. */
+.split-line > .allowance-bar {
+  flex: 0 0 100%;
+  margin: 0 0 var(--space-3);
+}
+
+.split-line:has(> .allowance-bar) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
 /* Divider rule: rows that lead with an icon have no lines, and neither does the
    add row under them. Text-only rows keep theirs. */
 .split-line:has(> .split-line__icon) {

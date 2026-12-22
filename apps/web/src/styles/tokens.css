@@ -140,11 +140,8 @@
   --color-group-crypto: #931e5a;
   --color-group-cash: #0e5794;
   --color-group-property: #218321;
-  /* Money in and out: yours, added for you, taken out. Checked like the groups, on a card. */
-  --color-paid-own: #2b62ad;
-  --color-paid-added: #2fa492;
-  --color-paid-out: #c8641e;
-  /* Bands of a forecast: good, usual, poor. The same three as above, and checked with them. */
+
+  /* Bands of a forecast: good, usual, poor. Checked like the groups, on a card. */
   --color-band-high: #2fa492;
   --color-band-middle: #2b62ad;
   --color-band-low: #c8641e;
@@ -345,9 +342,6 @@
   --color-group-crypto: #b3485f;
   --color-group-cash: #2266a4;
   --color-group-property: #476b24;
-  --color-paid-own: #5288d8;
-  --color-paid-added: #1eb39e;
-  --color-paid-out: #cd6d28;
   --color-band-high: #1eb39e;
   --color-band-middle: #5288d8;
   --color-band-low: #cd6d28;

@@ -274,13 +274,13 @@ describe('dividends and capital gains', () => {
     const { state } = installFakeApi();
     state.sales = [holding([sale(900_000, 400_000, taxYearStart(thisYear - 1))])];
     const user = open('/allowances');
-    await user.click(await screen.findByLabelText('Year'));
+    await user.click(await screen.findByLabelText('Tax year'));
     await user.click(screen.getByRole('option', { name: taxYearName(thisYear - 1) }));
     await user.click(await screen.findByRole('link', { name: /report.*1 sale/ }));
     expect(await screen.findByRole('region', { name: /Sales/ })).toHaveTextContent(
       /10 sold for £.9,000\.00, cost £.4,000\.00/,
     );
-    expect(screen.getByLabelText('Year')).toHaveTextContent(taxYearName(thisYear - 1));
+    expect(screen.getByLabelText('Tax year')).toHaveTextContent(taxYearName(thisYear - 1));
     await user.click(screen.getByRole('link', { name: 'Back' }));
     expect(await screen.findByRole('region', { name: 'Capital gains' })).toHaveTextContent(
       /£.2,000\.00 may be taxed/,
@@ -366,7 +366,7 @@ describe('dividends and capital gains', () => {
 
     await user.click(screen.getByRole('link', { name: /Capital gains report/ }));
     expect(await screen.findByRole('region', { name: /Sales/ })).toBeVisible();
-    expect(screen.getByLabelText('Year')).toHaveTextContent(taxYearName(thisYear - 1));
+    expect(screen.getByLabelText('Tax year')).toHaveTextContent(taxYearName(thisYear - 1));
   });
 
   it('gives noughts for a year with nothing in it, and says when it is not over', async () => {

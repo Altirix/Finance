@@ -9,6 +9,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { saversQuery } from '../api/queries';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Card, Row, Rows } from '../components/Card';
 import { monthText, today } from '../components/dates';
@@ -142,11 +143,13 @@ function Planner({ answer, onEdit }: { answer: SaversAnswer; onEdit: (what: Edit
           )}
         </LongRows>
       </Card>
-      <p className="text-meta">
-        An estimate with today&apos;s rates. Each saver shows the interest on what the plan pays in,
-        before tax. Money stays in a saver until it ends. Interest counts in the tax year it is paid
-        in, and other savings count towards the allowance too.
-      </p>
+      <About>
+        <p>
+          An estimate with today&apos;s rates. Each saver shows the interest on what the plan pays
+          in, before tax. Money stays in a saver until it ends. Interest counts in the tax year it
+          is paid in, and other savings count towards the allowance too.
+        </p>
+      </About>
     </div>
   );
 }

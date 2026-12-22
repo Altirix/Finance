@@ -109,28 +109,15 @@ describe('on a wide window', () => {
 });
 
 describe('the tax screens on a wide window', () => {
-  it('puts the tax year and the interest beside the allowances', async () => {
+  it('puts the interest, dividends and gains beside the allowances', async () => {
     installFakeApi();
     widen();
     open('/allowances');
     const side = await screen.findByRole('complementary');
-    await within(side).findByRole('heading', { name: 'Tax year' });
-    expect(names(side)).toEqual([
-      'Tax year',
-      'Taxable interest',
-      'Taxable dividends',
-      'Capital gains',
-    ]);
+    await within(side).findByRole('heading', { name: 'Taxable interest' });
+    expect(names(side)).toEqual(['Taxable interest', 'Taxable dividends', 'Capital gains']);
     expect(screen.getByRole('heading', { name: 'All ISAs' })).toBeInTheDocument();
     expect(within(side).queryByRole('heading', { name: 'All ISAs' })).toBeNull();
-  });
-
-  it('puts the choice of account beside the money in and out', async () => {
-    addAccounts(installFakeApi());
-    widen();
-    open('/accounts/paid');
-    const side = await screen.findByRole('complementary');
-    expect(await within(side).findByRole('combobox', { name: /Account/ })).toBeInTheDocument();
   });
 });
 

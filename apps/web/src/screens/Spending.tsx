@@ -8,14 +8,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { spendingQuery } from '../api/queries';
 import { Link } from '../app/router';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
-import { Card, PlainRows, Row, Rows, SelectRow } from '../components/Card';
+import { Card, PlainRows, Row, Rows } from '../components/Card';
 import { dayText, monthText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { EditIcon, PlusIcon, WalletIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { formatAmount } from '../components/money';
+import { Picker, Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
@@ -102,22 +104,24 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
   const { month, months, payments, categories, income, notCounted } = answer;
   return (
     <div className="stack">
-      <AmountHero label={`Spent in ${monthText(month)}`} sub={beforeText(answer)}>
+      <Pickers>
+        <Picker
+          id="month"
+          label="Month"
+          value={month}
+          options={months}
+          name={monthText}
+          onChange={onMonth}
+        />
+      </Pickers>
+      <AmountHero
+        label={`Spent in ${monthText(month)}`}
+        sub={[beforeText(answer), `${formatAmount(income, HOME_CURRENCY)} came in`]
+          .filter((line) => line !== undefined)
+          .join('. ')}
+      >
         <Money text={amountText(answer.spent)} />
       </AmountHero>
-      <Card id="spending-month" title="Month">
-        <Rows>
-          <SelectRow
-            id="month"
-            label="Month"
-            value={month}
-            options={months}
-            name={monthText}
-            onChange={onMonth}
-          />
-          <Row label="Income" value={formatAmount(income, HOME_CURRENCY)} />
-        </Rows>
-      </Card>
       <Card id="categories" title="By category">
         {categories.length === 0 ? (
           <p className="empty-line">Nothing was spent in this month.</p>
@@ -150,13 +154,15 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
           </LongRows>
         </Card>
       )}
-      <p className="text-meta">
-        Money moved between your own accounts, or into savings, is not spending. A refund comes off
-        its category.
-        {notCounted === 0
-          ? null
-          : ` ${plural(notCounted, 'account')} in another currency ${notCounted === 1 ? 'is' : 'are'} left out.`}
-      </p>
+      <About>
+        <p>
+          Money moved between your own accounts, or into savings, is not spending. A refund comes
+          off its category.
+          {notCounted === 0
+            ? null
+            : ` ${plural(notCounted, 'account')} in another currency ${notCounted === 1 ? 'is' : 'are'} left out.`}
+        </p>
+      </About>
     </div>
   );
 }

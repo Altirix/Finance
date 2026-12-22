@@ -20,6 +20,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { accountsQuery, feesQuery, forecastQuery } from '../api/queries';
+import { About } from '../components/About';
 import { AmountHero } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, Row, Rows } from '../components/Card';
@@ -142,16 +143,23 @@ function ForecastView({ accounts, costs, plan, onEdit }: ForecastViewProps) {
       {futures === null || !working ? null : (
         <WhenYouStop futures={futures} plan={plan} pots={pots} />
       )}
-      <p className="text-meta">
-        An estimate, not advice. All amounts are in today&apos;s money. Investments grow{' '}
-        {Number(plan.growth)}% a year above inflation in a usual future, before fees, with a swing
-        of {Number(plan.swing)}% in a year; cash only keeps up with prices. Spending is after tax:
-        Income Tax on your pensions and State Pension is worked out, tax on other savings and
-        investments is not. In the chart, the usual band holds the middle 4 in 10 futures, the poor
-        band the 2 in 10 below them and the good band the 2 in 10 above; the best and the worst 1 in
-        10 are not drawn.
-        {leftOut.length > 0 && ` Left out: ${listNames(leftOut)}.`}
-      </p>
+      <About>
+        <p>
+          An estimate, not advice. All amounts are in today&apos;s money. Investments grow{' '}
+          {Number(plan.growth)}% a year above inflation in a usual future, before fees, with a swing
+          of {Number(plan.swing)}% in a year; cash only keeps up with prices.
+        </p>
+        <p>
+          Spending is after tax: Income Tax on your pensions and State Pension is worked out, tax on
+          other savings and investments is not.
+        </p>
+        <p>
+          In the chart, the usual band holds the middle 4 in 10 futures, the poor band the 2 in 10
+          below them and the good band the 2 in 10 above; the best and the worst 1 in 10 are not
+          drawn.
+        </p>
+        {leftOut.length === 0 ? null : <p>Left out: {listNames(leftOut)}.</p>}
+      </About>
     </div>
   );
 }

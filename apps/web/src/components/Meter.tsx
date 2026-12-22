@@ -1,6 +1,6 @@
 import '../styles/allowance-bar.css';
 
-interface MeterProps {
+export interface MeterProps {
   limit: number;
   used: number;
   /** A colour token, such as `var(--color-group-isas)`. */
@@ -14,8 +14,8 @@ interface MeterProps {
 export function Meter({ limit, used, color }: MeterProps) {
   const percent = limit === 0 ? 0 : Math.min(100, (used / limit) * 100);
   return (
-    <div className="allowance-bar" aria-hidden="true">
+    <span className="allowance-bar" aria-hidden="true">
       <span className="allowance-bar__used" style={{ width: `${percent}%`, color }} />
-    </div>
+    </span>
   );
 }

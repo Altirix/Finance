@@ -13,18 +13,18 @@ import { paidQuery } from '../api/queries';
 import { inBackground } from '../app/background';
 import { useLocation, useNavigate, useSearchParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
-import { Beside } from '../components/Beside';
-import { Card, Row, Rows, SelectRow } from '../components/Card';
+import { About } from '../components/About';
+import { Card, List, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
+import { Picker, Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
-import { taxYearDays } from '../components/TaxYearCard';
+import { taxYearDays } from '../components/TaxYearPicker';
 import { listNames } from '../components/words';
-import '../styles/paid-years.css';
 
 const ALL = 'all';
 
@@ -62,6 +62,16 @@ function History({ history }: { history: PaidHistory }) {
     );
   return (
     <div className="stack">
+      <Pickers>
+        <Picker
+          id="paid-account"
+          label="Account"
+          value={account?.id ?? ALL}
+          options={[ALL, ...history.accounts.map((a) => a.id)]}
+          name={nameOf}
+          onChange={show}
+        />
+      </Pickers>
       {years.length === 0 ? null : (
         <AmountHero
           label="Your money in, less money out"
@@ -70,20 +80,6 @@ function History({ history }: { history: PaidHistory }) {
           <Money text={formatAmount(own - out, currency)} />
         </AmountHero>
       )}
-      <Beside>
-        <Card id="paid-shown" title="Show">
-          <Rows>
-            <SelectRow
-              id="paid-account"
-              label="Account"
-              value={account?.id ?? ALL}
-              options={[ALL, ...history.accounts.map((a) => a.id)]}
-              name={nameOf}
-              onChange={show}
-            />
-          </Rows>
-        </Card>
-      </Beside>
       {years.length === 0 ? (
         <EmptyState
           icon={<HistoryIcon />}
@@ -91,11 +87,15 @@ function History({ history }: { history: PaidHistory }) {
           text="Open an account and choose Add payment to record money paid in or taken out."
         />
       ) : (
-        <Card id="paid-years" title="Tax years">
-          <Years years={years} currency={currency} onOpen={setOpenYear} />
-        </Card>
+        <Years years={years} currency={currency} onOpen={setOpenYear} />
       )}
-      <Beside>{account === undefined ? <LeftOut accounts={history.accounts} /> : null}</Beside>
+      <About>
+        <p>
+          A tax year runs from 6 April to 5 April. Added for you is what an employer paid, tax
+          relief and the government bonus.
+        </p>
+        {account === undefined ? <LeftOut accounts={history.accounts} /> : null}
+      </About>
       {open === undefined ? null : (
         <YearSheet
           year={open}
@@ -108,69 +108,41 @@ function History({ history }: { history: PaidHistory }) {
   );
 }
 
-const SERIES = [
-  { id: 'own', name: 'You paid in', amountOf: (y: PaidYear) => y.own },
-  { id: 'added', name: 'Added for you', amountOf: addedFor },
-  { id: 'out', name: 'Taken out', amountOf: (y: PaidYear) => y.out },
-] as const;
-
-/** Each year's money in as one bar and its money out as another, all on one scale. The marks name the colours. */
+/** What each year brought in from the person, as bars on one scale. A year opens in full. */
 function Years(props: {
   years: readonly PaidYear[];
   currency: string;
   onOpen: (year: number) => void;
 }) {
   const { years, currency } = props;
-  const most = Math.max(1, ...years.map((y) => Math.max(y.own + addedFor(y), y.out)));
-  const part = (id: (typeof SERIES)[number]['id'], amount: number) =>
-    amount <= 0 ? null : (
-      <span
-        className={`paid-bar__part paid-bar__part--${id}`}
-        style={{ width: `${(amount / most) * 100}%` }}
-      />
-    );
+  const most = Math.max(1, ...years.map((y) => y.own));
   return (
-    <Rows>
-      {years.map((y) => (
-        <li key={y.year}>
-          <button
-            type="button"
-            className="split-line link-row paid-year"
+    <List id="paid-years" title="You paid in">
+      <Rows>
+        {years.map((y) => (
+          <Row
+            key={y.year}
+            label={taxYearName(y.year)}
+            sub={besideText(y, currency)}
+            value={formatAmount(y.own, currency)}
+            meter={{ limit: most, used: y.own, color: 'var(--color-primary)' }}
             onClick={() => props.onOpen(y.year)}
-          >
-            <span className="paid-year__name">
-              {taxYearName(y.year)}
-              {y.year === taxYearOf(today()) ? (
-                <span className="split-line__sub">So far</span>
-              ) : null}
-            </span>
-            <span className="paid-year__amounts">
-              {SERIES.filter((s) => s.id === 'own' || s.amountOf(y) !== 0).map((s) => (
-                <span key={s.id} className="paid-year__amount">
-                  <span className="text-meta">
-                    <span
-                      className={`paid-year__mark paid-bar__part--${s.id}`}
-                      aria-hidden="true"
-                    />
-                    {s.name}
-                  </span>{' '}
-                  <span className="text-amount">{formatAmount(s.amountOf(y), currency)}</span>
-                </span>
-              ))}
-            </span>
-            <span className="paid-year__bars" aria-hidden="true">
-              <span className="paid-bar">
-                {part('own', y.own)}
-                {part('added', addedFor(y))}
-              </span>
-              {y.out > 0 ? <span className="paid-bar">{part('out', y.out)}</span> : null}
-            </span>
-          </button>
-        </li>
-      ))}
-    </Rows>
+          />
+        ))}
+      </Rows>
+    </List>
   );
 }
+
+/** "So far · £ 2,050.00 added for you · £ 1,500.00 taken out" */
+const besideText = (y: PaidYear, currency: string): string | undefined =>
+  [
+    y.year === taxYearOf(today()) ? 'So far' : '',
+    addedFor(y) === 0 ? '' : `${formatAmount(addedFor(y), currency)} added for you`,
+    y.out === 0 ? '' : `${formatAmount(y.out, currency)} taken out`,
+  ]
+    .filter((part) => part !== '')
+    .join(' · ') || undefined;
 
 const DETAILS = [
   { label: 'You paid in', key: 'own' },
@@ -237,15 +209,13 @@ function LeftOut({ accounts }: { accounts: readonly PaidAccount[] }) {
   return (
     <>
       {silent.length === 0 ? null : (
-        <p className="text-meta">
+        <p>
           No payments are recorded for {listNames(silent.map((a) => a.name))}, so this may not be
           everything you put in.
         </p>
       )}
-      {bank ? <p className="text-meta">Bank and savings accounts are not in the total.</p> : null}
-      {foreign ? (
-        <p className="text-meta">Accounts in another currency are not in the total.</p>
-      ) : null}
+      {bank ? <p>Bank and savings accounts are not in the total.</p> : null}
+      {foreign ? <p>Accounts in another currency are not in the total.</p> : null}
     </>
   );
 }

@@ -1,5 +1,6 @@
-/* How much of an allowance is used (screens/Allowances). */
+/* How much of a limit is used (components/Meter). */
 .allowance-bar {
+  display: block;
   height: 8px;
   margin-block: var(--space-2) var(--space-3);
   overflow: hidden;

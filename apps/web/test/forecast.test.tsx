@@ -90,7 +90,7 @@ it('shows the chance, the balances and what would last', async () => {
   add(account('Sample ISA', 'isa_stocks', 30_000_00));
   add(account('Sample savings', 'savings', 6_000_00));
   add(account('Sample coins', 'crypto', 5_000_00));
-  open();
+  const user = open();
   // 96,000 at 55 lasts 8 of the 10 years.
   expect(await screen.findByText('Under 1%')).toBeVisible();
   expect(screen.getByText('It lasts in 0 of 1,000 made-up futures')).toBeVisible();
@@ -101,7 +101,9 @@ it('shows the chance, the balances and what would last', async () => {
   expect(pots).toHaveTextContent(/ISAs and investments£.30,000 now£.90,000/);
   expect(pots).toHaveTextContent(/Cash£.6,000 now£.6,000/);
   expect(within(pots).queryByText('Pensions')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'About these figures' }));
   expect(screen.getByText(/Left out: Sample coins\./)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Close' }));
 
   const chart = screen.getByRole('slider');
   fireEvent.keyDown(chart, { key: 'Home' });

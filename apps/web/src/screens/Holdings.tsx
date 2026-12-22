@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { gainsQuery, positionsQuery } from '../api/queries';
 import { useWide } from '../app/wide';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { List, PlainRows, Row, Rows } from '../components/Card';
@@ -178,9 +179,9 @@ function HoldingList({ positions, mix }: HoldingListProps) {
       })}
       {mix}
       {foreign ? (
-        <p className="empty-line">
-          Accounts in another currency show their holdings on their own page.
-        </p>
+        <About>
+          <p>Accounts in another currency show their holdings on their own page.</p>
+        </About>
       ) : null}
     </div>
   );

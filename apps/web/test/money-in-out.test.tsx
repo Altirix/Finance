@@ -40,12 +40,14 @@ it('shows each tax year of all accounts, then of one', async () => {
   const user = open('/accounts');
   await user.click(await screen.findByRole('link', { name: /Money in and out/ }));
   expect(await screen.findByText(/3,000\.00 paid in · £.300\.00 taken out/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'About these figures' }));
   expect(screen.getByText(/No payments are recorded for Coins/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Close' }));
 
   const year = screen.getByRole('button', { name: new RegExp(taxYearName(thisYear)) });
-  expect(year).toHaveTextContent(/You paid in £.1,000\.00/);
-  expect(year).toHaveTextContent(/Added for you £.500\.00/);
-  expect(year).toHaveTextContent(/Taken out £.300\.00/);
+  expect(year).toHaveTextContent(/£.1,000\.00$/);
+  expect(year).toHaveTextContent(/£.500\.00 added for you/);
+  expect(year).toHaveTextContent(/£.300\.00 taken out/);
   await user.click(year);
   const sheet = within(screen.getByRole('dialog'));
   expect(sheet.getByRole('region', { name: 'Work pension' })).toHaveTextContent(
@@ -56,6 +58,7 @@ it('shows each tax year of all accounts, then of one', async () => {
   await user.click(screen.getByLabelText('Account'));
   await user.click(screen.getByRole('option', { name: 'Work pension' }));
   expect(await screen.findByText(/£.0\.00 paid in/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'About these figures' }));
   expect(screen.queryByText(/No payments are recorded/)).toBeNull();
 });
 
