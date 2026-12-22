@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dev": "tsx watch dev/main.ts",
+    "design-fixture": "tsx dev/design-fixture.ts",
     "start": "tsx src/main.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",

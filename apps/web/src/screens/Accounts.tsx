@@ -17,14 +17,17 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { accountsQuery, growthQuery } from '../api/queries';
 import { Link } from '../app/router';
+import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
-import { LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
+import { Beside } from '../components/Beside';
+import { Card, LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
+import { RowFigures } from '../components/RowFigures';
 import { ShareBar, shareText, type SharePart } from '../components/ShareBar';
 import { Toast, useToast } from '../components/Toast';
 import { Change, GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
@@ -133,6 +136,7 @@ interface AccountSectionsProps {
 }
 
 function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
+  const wide = useWide();
   if (accounts.length === 0) {
     return (
       <EmptyState
@@ -146,6 +150,19 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
   const shares = accountShares(accounts);
   const parts = groupParts(accounts, shares);
+  const actions = <MainActions grow={!wide}>{addAccount}</MainActions>;
+  const paid = (
+    <PlainRows>
+      <li>
+        <NavRow
+          to="/accounts/paid"
+          Icon={HistoryIcon}
+          label="Money in and out"
+          sub="Paid in and taken out each tax year"
+        />
+      </li>
+    </PlainRows>
+  );
   const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
@@ -170,19 +187,11 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
       >
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
-      {parts.length < 2 ? null : <ShareBar label="Share of the total" parts={parts} />}
+      {wide ? actions : null}
+      <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}
-      <MainActions grow>{addAccount}</MainActions>
-      <PlainRows>
-        <li>
-          <NavRow
-            to="/accounts/paid"
-            Icon={HistoryIcon}
-            label="Money in and out"
-            sub="Paid in and taken out each tax year"
-          />
-        </li>
-      </PlainRows>
+      {wide ? null : actions}
+      {wide ? null : paid}
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}
@@ -192,14 +201,28 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
           accounts={accounts.filter((a) => accountGroupOf(a.type) === group)}
         />
       ))}
-      {growth?.growth == null ? null : (
-        <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
-      )}
+      <Beside>
+        {growth?.growth == null ? null : (
+          <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
+        )}
+        {wide ? paid : null}
+      </Beside>
       {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
         <p className="empty-line">Growth leaves out bank and savings accounts.</p>
       )}
       <UnpaidNote names={accounts.filter((a) => paymentsMissing(grown.get(a.id))).map(nameOf)} />
     </div>
+  );
+}
+
+/** The split of the total: a bar on a phone, a card with the amounts beside a wide page. */
+function Shares({ parts }: { parts: readonly SharePart[] }) {
+  const label = 'Share of the total';
+  if (!useWide()) return <ShareBar label={label} parts={parts} />;
+  return (
+    <Card id="shares" title={label}>
+      <ShareBar label={label} parts={parts} amounts />
+    </Card>
   );
 }
 
@@ -268,17 +291,19 @@ interface LatestValueProps {
 function LatestValue({ account, share, growth }: LatestValueProps) {
   if (account.latest === null) return 'No value';
   return (
-    <span className="split-line__part">
-      <span className="text-amount">{formatAmount(account.latest.amount, account.currency)}</span>
-      {growth === undefined || growth.gain === 0 ? null : (
-        <span className="text-meta">
+    <RowFigures
+      value={formatAmount(account.latest.amount, account.currency)}
+      change={
+        growth === undefined || growth.gain === 0 ? undefined : (
           <Change amount={growth.gain} currency={account.currency} returned={growth.returned} />
-        </span>
-      )}
-      <span className="text-meta">
-        {share === undefined ? null : `${shareText(share)} · `}
-        {dayText(account.latest.date)}
-      </span>
-    </span>
+        )
+      }
+      note={
+        <>
+          {share === undefined ? null : `${shareText(share)} · `}
+          {dayText(account.latest.date)}
+        </>
+      }
+    />
   );
 }

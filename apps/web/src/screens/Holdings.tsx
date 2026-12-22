@@ -8,8 +8,10 @@ import {
   type Position,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { positionsQuery } from '../api/queries';
+import { gainsQuery, positionsQuery } from '../api/queries';
+import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
+import { Beside } from '../components/Beside';
 import { LinkRow, List, PlainRows, Rows } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
@@ -17,6 +19,7 @@ import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
 import { shareText } from '../components/ShareBar';
 import { Change } from './GrowthParts';
+import { AllGains } from './Gains';
 import { HoldingRow } from './HoldingRow';
 import { LoadProblem, Skeleton } from './parts';
 
@@ -61,6 +64,34 @@ export function Holdings() {
   );
 }
 
+/** The way to the gains: a row on a phone; beside a wide page, the gains so far and the row. */
+function GainsLink() {
+  const wide = useWide();
+  const gains = useQuery({ ...gainsQuery, enabled: wide });
+  if (!wide || gains.isError) {
+    return (
+      <Beside>
+        <PlainRows>
+          <LinkRow
+            to="/holdings/gains"
+            label="Gains"
+            sub="Realised, unrealised and dividends, by tax year"
+          />
+        </PlainRows>
+      </Beside>
+    );
+  }
+  return (
+    <Beside>
+      {gains.data === undefined ? null : (
+        <AllGains {...gains.data} title="Gains">
+          <LinkRow to="/holdings/gains" label="By tax year" />
+        </AllGains>
+      )}
+    </Beside>
+  );
+}
+
 function HoldingList({ positions }: { positions: readonly Position[] }) {
   const held = byInstrument(positions.filter((p) => p.currency === HOME_CURRENCY));
   if (held.length === 0) {
@@ -98,13 +129,7 @@ function HoldingList({ positions }: { positions: readonly Position[] }) {
       >
         <Money text={formatAmount(total, HOME_CURRENCY)} />
       </AmountHero>
-      <PlainRows>
-        <LinkRow
-          to="/holdings/gains"
-          label="Gains"
-          sub="Realised, unrealised and dividends, by tax year"
-        />
-      </PlainRows>
+      <GainsLink />
       {KIND_GROUPS.map(({ id, name, kinds }) => {
         const rows = held.filter((h) => kinds.includes(h.kind));
         if (rows.length === 0) return null;

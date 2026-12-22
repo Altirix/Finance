@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Holding, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--wide">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/accounts" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar">
+              <a
+                href="/holdings"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Example World ETF</h1>
+            </div>
+            <nav class="header-tabs" aria-label="Main">
+              <ul class="header-tabs__list">
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
+                <li>
+                  <a href="/holdings" class="header-tabs__link active" aria-current="page"
+                    >Holdings</a
+                  >
+                </li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
+                <li><a href="/more" class="header-tabs__link">More</a></li>
+              </ul>
+            </nav>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <div class="app-desk">
+            <div class="app-desk__main">
+              <section aria-labelledby="screen-title">
+                <div class="stack">
+                  <div class="amount-hero-text">
+                    <p class="amount-hero__label">Value</p>
+                    <p class="amount-hero__amount">
+                      <span class="amount-hero__sign">£ </span>15,772.44
+                    </p>
+                    <p class="amount-hero__sub">
+                      <span class="change" data-change="gain">+£ 1,987.29 +14.4%</span> on what you
+                      paid
+                    </p>
+                  </div>
+                  <figure class="history-chart" aria-label="Value over time">
+                    <div class="history-chart__head">
+                      <dl class="history-chart__figures">
+                        <div>
+                          <dt class="text-meta">
+                            <span
+                              class="history-chart__key history-chart__key--value"
+                              aria-hidden="true"
+                            ></span
+                            >Today
+                          </dt>
+                          <dd class="text-amount">£ 15,772.44</dd>
+                        </div>
+                        <div>
+                          <dt class="text-meta">
+                            <span
+                              class="history-chart__key history-chart__key--base"
+                              aria-hidden="true"
+                            ></span
+                            >Cost
+                          </dt>
+                          <dd class="text-amount">£ 13,785.15</dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <div class="history-chart__frame">
+                      <div
+                        class="history-chart__plot"
+                        role="slider"
+                        tabindex="0"
+                        aria-label="Value over time: day"
+                        aria-valuemin="0"
+                        aria-valuemax="61"
+                        aria-valuenow="61"
+                        aria-valuetext="Today, value £ 15,772.44, cost £ 13,785.15, growth +£ 1,987.29"
+                      >
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                          <path class="history-chart__grid" d="M0 100H100"></path>
+                          <path class="history-chart__grid" d="M0 66.66666666666666H100"></path>
+                          <path class="history-chart__grid" d="M0 33.33333333333333H100"></path>
+                          <path class="history-chart__grid" d="M0 0H100"></path>
+                          <path
+                            class="history-chart__gap"
+                            d="M0.000 97.333L1.667 96.781L3.333 96.277L5.000 95.849L6.667 94.273L8.333 94.075L10.000 94.005L11.667 94.050L13.333 92.911L15.000 93.090L16.667 93.274L18.333 93.414L20.000 92.242L21.667 92.215L23.333 92.079L25.000 91.841L26.667 90.258L28.333 89.881L30.000 89.501L31.667 89.161L33.333 87.591L35.000 87.441L36.667 87.427L38.333 87.544L40.000 86.485L41.667 86.826L43.333 87.215L45.000 87.594L46.667 86.664L48.333 86.891L50.000 86.980L51.667 86.911L53.333 85.423L55.000 85.038L56.667 84.546L58.333 83.989L60.000 82.108L61.667 81.567L63.333 81.115L65.000 80.782L66.667 79.903L68.333 79.829L70.000 79.866L71.667 79.971L73.333 79.419L75.000 79.515L76.667 79.525L78.333 79.419L80.000 78.491L81.667 78.097L83.333 77.562L85.000 76.936L85.714 32.776L86.667 31.396L88.333 30.718L90.000 30.106L91.667 29.609L93.333 28.545L95.000 28.384L96.667 28.412L98.333 28.594L100.000 28.184L100.000 41.432L98.333 42.158L96.667 42.158L95.000 42.158L93.333 42.158L91.667 42.889L90.000 42.889L88.333 42.889L86.667 42.889L85.714 43.593L85.000 83.827L83.333 83.827L81.667 83.827L80.000 83.827L78.333 84.504L76.667 84.504L75.000 84.504L73.333 84.504L71.667 85.178L70.000 85.178L68.333 85.178L66.667 85.178L65.000 85.854L63.333 85.854L61.667 85.854L60.000 85.854L58.333 87.168L56.667 87.168L55.000 87.168L53.333 87.168L51.667 88.428L50.000 88.428L48.333 88.428L46.667 88.428L45.000 89.690L43.333 89.690L41.667 89.690L40.000 89.690L38.333 90.991L36.667 90.991L35.000 90.991L33.333 90.991L31.667 92.298L30.000 92.298L28.333 92.298L26.667 92.298L25.000 93.565L23.333 93.565L21.667 93.565L20.000 93.565L18.333 94.810L16.667 94.810L15.000 94.810L13.333 94.810L11.667 96.073L10.000 96.073L8.333 96.073L6.667 96.073L5.000 97.333L3.333 97.333L1.667 97.333L0.000 97.333Z"
+                          ></path>
+                          <path
+                            class="history-chart__base"
+                            d="M0.000 97.333L1.667 97.333L3.333 97.333L5.000 97.333L6.667 96.073L8.333 96.073L10.000 96.073L11.667 96.073L13.333 94.810L15.000 94.810L16.667 94.810L18.333 94.810L20.000 93.565L21.667 93.565L23.333 93.565L25.000 93.565L26.667 92.298L28.333 92.298L30.000 92.298L31.667 92.298L33.333 90.991L35.000 90.991L36.667 90.991L38.333 90.991L40.000 89.690L41.667 89.690L43.333 89.690L45.000 89.690L46.667 88.428L48.333 88.428L50.000 88.428L51.667 88.428L53.333 87.168L55.000 87.168L56.667 87.168L58.333 87.168L60.000 85.854L61.667 85.854L63.333 85.854L65.000 85.854L66.667 85.178L68.333 85.178L70.000 85.178L71.667 85.178L73.333 84.504L75.000 84.504L76.667 84.504L78.333 84.504L80.000 83.827L81.667 83.827L83.333 83.827L85.000 83.827L85.714 43.593L86.667 42.889L88.333 42.889L90.000 42.889L91.667 42.889L93.333 42.158L95.000 42.158L96.667 42.158L98.333 42.158L100.000 41.432"
+                          ></path>
+                          <path
+                            class="history-chart__line"
+                            d="M0.000 97.333L1.667 96.781L3.333 96.277L5.000 95.849L6.667 94.273L8.333 94.075L10.000 94.005L11.667 94.050L13.333 92.911L15.000 93.090L16.667 93.274L18.333 93.414L20.000 92.242L21.667 92.215L23.333 92.079L25.000 91.841L26.667 90.258L28.333 89.881L30.000 89.501L31.667 89.161L33.333 87.591L35.000 87.441L36.667 87.427L38.333 87.544L40.000 86.485L41.667 86.826L43.333 87.215L45.000 87.594L46.667 86.664L48.333 86.891L50.000 86.980L51.667 86.911L53.333 85.423L55.000 85.038L56.667 84.546L58.333 83.989L60.000 82.108L61.667 81.567L63.333 81.115L65.000 80.782L66.667 79.903L68.333 79.829L70.000 79.866L71.667 79.971L73.333 79.419L75.000 79.515L76.667 79.525L78.333 79.419L80.000 78.491L81.667 78.097L83.333 77.562L85.000 76.936L85.714 32.776L86.667 31.396L88.333 30.718L90.000 30.106L91.667 29.609L93.333 28.545L95.000 28.384L96.667 28.412L98.333 28.594L100.000 28.184"
+                          ></path></svg
+                        ><span class="history-chart__dot" style="left: 100%; top: 28.1837%"></span>
+                      </div>
+                      <div class="history-chart__scale" aria-hidden="true">
+                        <span style="top: 100%">£5K</span><span style="top: 66.6667%">£10K</span
+                        ><span style="top: 33.3333%">£15K</span><span style="top: 0%">£20K</span>
+                      </div>
+                      <div class="history-chart__days" aria-hidden="true">
+                        <span>21 Oct 2025</span><span>Today</span>
+                      </div>
+                    </div>
+                    <details class="history-chart__more">
+                      <summary>Show as a table</summary>
+                      <table aria-labelledby="_r_0_">
+                        <caption id="_r_0_">
+                          Value over time, the last value of each month
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Day</th>
+                            <th scope="col">Value</th>
+                            <th scope="col">Cost</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">Today</th>
+                            <td>£ 15,772.44</td>
+                            <td>£ 13,785.15</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">24 Nov 2026</th>
+                            <td>£ 15,742.38</td>
+                            <td>£ 13,676.24</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">27 Oct 2026</th>
+                            <td>£ 15,392.26</td>
+                            <td>£ 13,566.67</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">29 Sept 2026</th>
+                            <td>£ 8,285.49</td>
+                            <td>£ 7,425.98</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">25 Aug 2026</th>
+                            <td>£ 8,087.20</td>
+                            <td>£ 7,324.42</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">28 Jul 2026</th>
+                            <td>£ 8,014.55</td>
+                            <td>£ 7,223.33</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">30 Jun 2026</th>
+                            <td>£ 7,683.78</td>
+                            <td>£ 7,121.88</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">26 May 2026</th>
+                            <td>£ 6,963.40</td>
+                            <td>£ 6,735.74</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">28 Apr 2026</th>
+                            <td>£ 6,860.88</td>
+                            <td>£ 6,546.54</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">31 Mar 2026</th>
+                            <td>£ 6,868.40</td>
+                            <td>£ 6,351.34</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">24 Feb 2026</th>
+                            <td>£ 6,574.92</td>
+                            <td>£ 6,155.30</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">27 Jan 2026</th>
+                            <td>£ 6,188.16</td>
+                            <td>£ 5,965.26</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">30 Dec 2025</th>
+                            <td>£ 6,008.96</td>
+                            <td>£ 5,778.48</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">25 Nov 2025</th>
+                            <td>£ 5,888.76</td>
+                            <td>£ 5,589.00</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">28 Oct 2025</th>
+                            <td>£ 5,482.80</td>
+                            <td>£ 5,400.00</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                  <section class="card-section" aria-labelledby="orders">
+                    <h2 id="orders" class="text-meta text-caps section-label">Orders</h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 1</span
+                            ><span class="split-line__sub">Today · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 108.91</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 1</span
+                            ><span class="split-line__sub">17 Nov 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 109.57</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 1</span
+                            ><span class="split-line__sub">20 Oct 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 105.69</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 1</span
+                            ><span class="split-line__sub">22 Sept 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 101.56</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 20</span
+                            ><span class="split-line__sub">21 Sept 2026 · Fund account</span></span
+                          ><span class="text-amount split-line__amount">£ 1,940.00</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Sold 25</span
+                            ><span class="split-line__sub">6 Sept 2026 · Fund account</span></span
+                          ><span class="text-amount split-line__amount">£ 2,475.00</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 1</span
+                            ><span class="split-line__sub">25 Aug 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 101.09</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 1</span
+                            ><span class="split-line__sub">28 Jul 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 101.45</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 2</span
+                            ><span class="split-line__sub">30 Jun 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 197.02</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Bought 2</span
+                            ><span class="split-line__sub">2 Jun 2026 · Stocks ISA</span></span
+                          ><span class="text-amount split-line__amount">£ 189.12</span>
+                        </li>
+                      </ul>
+                      <button type="button" class="button button--ghost">Show all 19</button>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </div>
+            <aside class="app-side">
+              <div class="app-side__block">
+                <section class="card-section" aria-labelledby="facts">
+                  <h2 id="facts" class="text-meta text-caps section-label">Your holding</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Quantity</span></span
+                        ><span class="split-line__amount">149 EXWD</span>
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Cost</span></span
+                        ><span class="text-amount split-line__amount">£ 13,785.15</span>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+                <section class="card-section" aria-labelledby="gains">
+                  <h2 id="gains" class="text-meta text-caps section-label">Gains</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Realised</span
+                          ><span class="split-line__sub">From what you sold</span></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 80.00</span></span
+                        >
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Unrealised</span
+                          ><span class="split-line__sub">After HMRC’s share matching</span></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 2,107.29</span></span
+                        >
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Dividends</span></span
+                        ><span class="text-amount split-line__amount">£ 0.00</span>
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Total</span></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 2,187.29</span></span
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+                <section class="card-section" aria-labelledby="gain-years">
+                  <h2 id="gain-years" class="text-meta text-caps section-label">By tax year</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">2026-27</span
+                          ><span class="split-line__sub"
+                            >+£ 80.00 realised · £ 0.00 dividends</span
+                          ></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 80.00</span></span
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+                <section class="card-section" aria-labelledby="held-in">
+                  <h2 id="held-in" class="text-meta text-caps section-label">Held in</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li>
+                        <a
+                          href="/accounts/00000000-0000-4000-8000-000000000001"
+                          class="split-line link-row"
+                          ><span class="split-line__who"
+                            ><span class="split-line__name">Stocks ISA</span
+                            ><span class="split-line__sub">84</span></span
+                          ><span class="link-row__value"
+                            ><span class="text-amount split-line__amount">£ 9,148.44</span></span
+                          ><svg
+                            class="icon link-row__chevron"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path></svg
+                        ></a>
+                      </li>
+                      <li>
+                        <a
+                          href="/accounts/00000000-0000-4000-8000-000000000005"
+                          class="split-line link-row"
+                          ><span class="split-line__who"
+                            ><span class="split-line__name">Fund account</span
+                            ><span class="split-line__sub">65</span></span
+                          ><span class="link-row__value"
+                            ><span class="text-amount split-line__amount">£ 6,624.00</span></span
+                          ><svg
+                            class="icon link-row__chevron"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path></svg
+                        ></a>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

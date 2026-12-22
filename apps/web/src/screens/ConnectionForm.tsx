@@ -16,6 +16,7 @@ import { navigateUp } from '../app/up';
 import { Card, Rows, SelectRow } from '../components/Card';
 import { FieldRow } from '../components/FieldRow';
 import { Notice } from '../components/Notice';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { useSubmit, type Submit } from '../components/useSubmit';
 import { NotReady } from './Connections';
@@ -28,11 +29,12 @@ const LIST = '/more/connections';
 
 /** Connects a provider with a key. */
 export function ConnectionForm() {
+  const titleId = useTitleId();
   const list = useQuery(connectionsQuery);
   const accounts = useQuery(accountsQuery);
   const failed = list.isError ? list : accounts.isError ? accounts : null;
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="New connection" backTo={LIST} />
       {list.data !== undefined && accounts.data !== undefined ? (
         list.data.ready ? (
@@ -51,12 +53,13 @@ export function ConnectionForm() {
 
 /** Puts a new key in place of the one a connection has. */
 export function ReplaceKey() {
+  const titleId = useTitleId();
   const { connectionId = '' } = useParams<'connectionId'>();
   const list = useQuery(connectionsQuery);
   const connection = list.data?.connections.find((c) => c.id === connectionId);
   const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Replace the key" backTo={`${LIST}/${connectionId}`} />
       {connector !== undefined ? (
         list.data?.ready === true ? (

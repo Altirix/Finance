@@ -40,6 +40,8 @@ test('adds an account, updates its value, renames it and deletes it', async ({
   await page.getByRole('link', { name: 'Edit account' }).click();
   await page.getByLabel('Name').fill('Renamed ISA');
   await page.getByRole('button', { name: 'Save' }).click();
+  // On a desktop window the account is in view beside its form: wait until the form has closed.
+  await expect(page.getByRole('heading', { name: 'Edit account' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Renamed ISA' })).toBeVisible();
 
   // Read again from the server, not from the page's memory.

@@ -37,6 +37,8 @@ async function faultsOf(page: Page, screen: string): Promise<string[]> {
 
 const settled = async (page: Page) => {
   await expect(page.locator('#screen-title')).toBeVisible();
+  // A form on a desktop window is a panel beside its page, with a title of its own.
+  await expect(page.locator('.desk-panel:not(:has(#panel-title))')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
 };
 

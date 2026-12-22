@@ -8,4 +8,7 @@ One person's investments over time. README.md says how to run it; docs/ holds th
 - Everything under `/v1` after the session middleware in `apps/api/src/app.ts` needs a sign-in. Keep new routes below it.
 - The look is Balance's (github.com/Altirix/balance, `apps/web`). Use the parts in `apps/web/src/components` and the tokens in `styles/tokens.css`. When a part is missing, copy it from Balance and leave out what Finance does not use.
 - Screens are designed for a phone first, in both themes. Check a new one at 390px and 1280px, light and dark.
+- From 960px a screen has a side column. Put its facts and actions in `components/Beside.tsx`, and leave the chart and lists in the main column. A phone shows the same parts in one column.
+- Every screen has a design board in `docs/design`. Change the board first, then the app, and run `pnpm design:compare`: see docs/design/design-map.md. Never redraw a board to hide a difference.
+- On a wide window, forms and the pages under More open as a panel beside their page. List a new one in `apps/web/src/app/panels.ts`.
 - `pnpm check` before a pull request, and `pnpm e2e` when a screen changes. New code needs tests: CI fails under 80% of the changed lines (README.md, "Check a change"). A schema change needs a migration, and only one branch can own the next number: see the end of docs/data-model.md.

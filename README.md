@@ -101,11 +101,21 @@ CI runs that and more on every pull request, and every night on `main`. `CI resu
 
 The browser tests need Chromium once: `pnpm --filter @finance/e2e exec playwright install chromium`.
 
+After a change to how a screen looks, compare the screens with their design boards:
+
+```sh
+pnpm --filter @finance/design exec playwright install chromium
+pnpm design:compare
+```
+
+The first command is needed once.
+
 ## Where things are
 
 - `packages/core`: money, dates, account types, and the shape of every API request and answer.
 - `apps/api`: the API, the database and the providers.
 - `apps/web`: the screens.
+- [docs/design](docs/design/README.md): the design board of every screen beside the built screen, and [how to change one](docs/design/design-map.md).
 - [docs/data-model.md](docs/data-model.md): what is stored, and the rules for money and dates.
 - [docs/gains.md](docs/gains.md): how gains and returns are worked out, with an example.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.

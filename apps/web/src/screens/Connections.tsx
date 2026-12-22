@@ -9,15 +9,17 @@ import { EmptyState } from '../components/EmptyState';
 import { LinkIcon, PlusIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { Notice } from '../components/Notice';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { Toast, useToast } from '../components/Toast';
 import { LoadProblem, Skeleton } from './parts';
 
 export function Connections() {
+  const titleId = useTitleId();
   const list = useQuery(connectionsQuery);
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title="Connections" backTo="/more" />
       {list.data !== undefined ? (
         <ConnectionRows ready={list.data.ready} connections={list.data.connections} />

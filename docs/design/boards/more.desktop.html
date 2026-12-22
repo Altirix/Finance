@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>More, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--wide">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/accounts" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar"><h1 id="screen-title" class="page-header__title">More</h1></div>
+            <nav class="header-tabs" aria-label="Main">
+              <ul class="header-tabs__list">
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
+                <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
+                <li>
+                  <a href="/more" class="header-tabs__link active" aria-current="page">More</a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <div class="app-desk">
+            <div class="app-desk__main">
+              <section aria-labelledby="screen-title" class="stack">
+                <section class="card-section" aria-labelledby="data">
+                  <h2 id="data" class="text-meta text-caps section-label">Data</h2>
+                  <div class="plain-list">
+                    <ul class="split-card__rows">
+                      <li>
+                        <a href="/more/connections" class="more__row"
+                          ><svg
+                            class="icon more__row-icon"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4"></path>
+                            <path
+                              d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"
+                            ></path></svg
+                          ><span class="more__row-text"
+                            ><span class="more__row-label">Connections</span
+                            ><span class="more__row-sub"
+                              >Trading 212, Kraken and Binance, read every day</span
+                            ></span
+                          ><svg
+                            class="icon more__row-chevron"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path></svg
+                        ></a>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+                <section class="card-section" aria-labelledby="app">
+                  <h2 id="app" class="text-meta text-caps section-label">App</h2>
+                  <div class="plain-list">
+                    <ul class="split-card__rows">
+                      <li>
+                        <button type="button" class="more__row more__row--button">
+                          <svg
+                            class="icon more__row-icon"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg
+                          ><span class="more__row-text"
+                            ><span class="more__row-label">Use the dark theme</span></span
+                          >
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" class="more__row more__row--button">
+                          <svg
+                            class="icon more__row-icon"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <path d="m16 17 5-5-5-5M21 12H9"></path></svg
+                          ><span class="more__row-text"
+                            ><span class="more__row-label">Sign out</span></span
+                          >
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </section>
+            </div>
+            <aside class="app-side" hidden=""></aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
