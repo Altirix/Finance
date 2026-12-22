@@ -71,7 +71,7 @@ const PROBLEM_TEXTS: Record<ConnectionProblem, string> = {
   key_too_powerful: 'The key can do more than read.',
   key_lacks_access: 'The key may not read everything that is needed.',
   key_unreadable: 'The stored key cannot be read.',
-  sign_in_again: 'The provider is no longer signed in to a broker.',
+  sign_in_again: 'The provider is no longer signed in to a bank or broker.',
   no_accounts: 'The key reads no accounts.',
   busy: 'The provider asks to wait.',
   unreachable: 'The provider did not answer.',
@@ -163,16 +163,16 @@ export function createConnections(options: ConnectionsOptions) {
     running.set(id, { stop, done });
   }
 
-  /** Stores what was read. An account that is not here (it was deleted) is left out. */
+  /** Stores what was read. One that is not here (it was deleted) or was not read is left out. */
   async function store(
     connectionId: string,
     provider: string,
-    read: readonly Pick<ProviderAccount, 'externalId' | 'data'>[],
+    read: readonly Pick<ProviderAccount, 'externalId' | 'data' | 'problem'>[],
   ): Promise<void> {
     const known = await connectedAccounts(db, connectionId);
-    for (const { externalId, data } of read) {
+    for (const { externalId, data, problem } of read) {
       const account = known.find((a) => a.externalId === externalId);
-      if (account === undefined) continue;
+      if (account === undefined || problem !== undefined) continue;
       await recordAccountData(db, { accountId: account.id, provider, source: 'connection' }, data);
     }
   }

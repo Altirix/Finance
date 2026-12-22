@@ -58,6 +58,8 @@ export const INSTITUTIONS = {
   mercer: { name: 'Mercer (Aviva)', usualType: 'pension_workplace' },
   kraken: { name: 'Kraken', usualType: 'crypto' },
   binance: { name: 'Binance', usualType: 'crypto' },
+  starling: { name: 'Starling', usualType: 'current' },
+  wise: { name: 'Wise', usualType: 'current' },
   other: { name: 'Bank or other', usualType: 'current' },
 } as const satisfies Record<string, { name: string; usualType: AccountType }>;
 export type InstitutionId = keyof typeof INSTITUTIONS;

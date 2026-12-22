@@ -73,11 +73,11 @@ openssl rand -base64 32
 
 Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
 
-Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212 does not tell what a key can do, so leave everything about placing orders off there.
+Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken, Binance or Starling key that can trade or move money. Trading 212 and Wise do not tell what a key can do, so leave everything about placing orders off, and choose Read only at Wise.
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
-- The server must reach `live.trading212.com`, `api.snaptrade.com`, `api.kraken.com` and `api.binance.com`. Binance and Robinhood also need Kraken's public prices, to turn dollars into pounds.
+- The server must reach `live.trading212.com`, `api.snaptrade.com`, `api.kraken.com`, `api.binance.com`, `api.starlingbank.com`, `lunchflow.app` and `api.wise.com`, each only when you connect it. Binance and Robinhood also need Kraken's public prices, to turn dollars into pounds.
 - AJ Bell and Robinhood have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 
 ## Import files
