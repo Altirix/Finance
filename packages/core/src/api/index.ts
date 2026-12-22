@@ -617,6 +617,52 @@ export const PaidHistoryAnswer = z.object({
   ),
 });
 
+const SAVER_RATE = /^\d{1,2}(\.\d{1,2})?$/;
+const SaverRate = z.string().regex(SAVER_RATE, 'Use a percentage such as 6.25');
+const PoundsIn = MinorAmount.min(0);
+export const MAX_TERM_MONTHS = 60;
+/** More than anyone has open, and few enough to plan in a moment. */
+export const MAX_SAVERS = 30;
+
+/** Where the money for regular savers is, and how its interest is taxed (savers.ts). */
+export const SaverMoneyInput = z.strictObject({
+  available: PoundsIn,
+  monthly: PoundsIn,
+  easyRate: SaverRate,
+  easyTaxFree: z.boolean(),
+  taxBand: z.enum(TAX_BANDS).nullable(),
+});
+export type SaverMoneyInput = z.infer<typeof SaverMoneyInput>;
+
+export const SaverInput = z
+  .strictObject({
+    name: AccountName,
+    rate: SaverRate,
+    monthlyMax: MinorAmount.min(1),
+    monthlyMin: PoundsIn,
+    withdrawals: z.boolean(),
+    termMonths: z.int().min(1).max(MAX_TERM_MONTHS),
+    opened: z
+      .strictObject({
+        endsOn: IsoDay,
+        balance: PoundsIn,
+        paidMonth: z
+          .string()
+          .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+          .nullable(),
+      })
+      .nullable(),
+  })
+  .refine((s) => s.monthlyMin <= s.monthlyMax, { path: ['monthlyMin'] });
+export type SaverInput = z.infer<typeof SaverInput>;
+
+export const SaversAnswer = z.object({
+  /** Null: not given yet. */
+  money: SaverMoneyInput.nullable(),
+  savers: z.array(SaverInput.safeExtend({ id: z.uuid() })),
+});
+export type SaversAnswer = z.infer<typeof SaversAnswer>;
+
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,
   'connections_off',
@@ -631,6 +677,7 @@ export const ERROR_CODES = [
   'date_in_future',
   'transfer_mismatch',
   'tapered_limit_range',
+  'too_many_savers',
   'file_problem',
   'account_connected',
   'prices_unavailable',

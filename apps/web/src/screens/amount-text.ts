@@ -21,3 +21,15 @@ export function dayError(day: string, today: string): string | null {
   if (day === '') return 'Enter a date';
   return day > today ? 'The date is in the future' : null;
 }
+
+/** A typed yearly rate as decimal text ("6.25"), or what is wrong with it. */
+export function readRate(
+  text: string,
+): { rate: string; error: null } | { rate: null; error: string } {
+  if (text.trim() === '') return { rate: null, error: 'Enter a rate' };
+  const read = readDecimal(text, 2, { loose: true, extraZeros: true });
+  if (!read.ok || read.value < 0 || read.value >= 100_00) {
+    return { rate: null, error: 'Enter a rate such as 6.25' };
+  }
+  return { rate: (read.value / 100).toFixed(2), error: null };
+}

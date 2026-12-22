@@ -344,6 +344,54 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/more.desktop.dark.board.webp" width="420" alt="More, desktop, dark: board"></td><td><img src="pictures/more.desktop.dark.app.webp" width="420" alt="More, desktop, dark: app"></td></tr>
 </table>
 
+## Regular savers
+
+`/more/savers`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/savers.phone.light.board.webp" width="240" alt="Regular savers, phone, light: board"></td><td><img src="pictures/savers.phone.light.app.webp" width="240" alt="Regular savers, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/savers.phone.dark.board.webp" width="240" alt="Regular savers, phone, dark: board"></td><td><img src="pictures/savers.phone.dark.app.webp" width="240" alt="Regular savers, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/savers.desktop.light.board.webp" width="420" alt="Regular savers, desktop, light: board"></td><td><img src="pictures/savers.desktop.light.app.webp" width="420" alt="Regular savers, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/savers.desktop.dark.board.webp" width="420" alt="Regular savers, desktop, dark: board"></td><td><img src="pictures/savers.desktop.dark.app.webp" width="420" alt="Regular savers, desktop, dark: app"></td></tr>
+</table>
+
+## Regular savers, nothing given yet
+
+`/more/savers`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/savers-empty.phone.light.board.webp" width="240" alt="Regular savers, nothing given yet, phone, light: board"></td><td><img src="pictures/savers-empty.phone.light.app.webp" width="240" alt="Regular savers, nothing given yet, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/savers-empty.phone.dark.board.webp" width="240" alt="Regular savers, nothing given yet, phone, dark: board"></td><td><img src="pictures/savers-empty.phone.dark.app.webp" width="240" alt="Regular savers, nothing given yet, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/savers-empty.desktop.light.board.webp" width="420" alt="Regular savers, nothing given yet, desktop, light: board"></td><td><img src="pictures/savers-empty.desktop.light.app.webp" width="420" alt="Regular savers, nothing given yet, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/savers-empty.desktop.dark.board.webp" width="420" alt="Regular savers, nothing given yet, desktop, dark: board"></td><td><img src="pictures/savers-empty.desktop.dark.app.webp" width="420" alt="Regular savers, nothing given yet, desktop, dark: app"></td></tr>
+</table>
+
+## Add a regular saver
+
+`/more/savers`, after pressing "Add saver"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/saver-new.phone.light.board.webp" width="240" alt="Add a regular saver, phone, light: board"></td><td><img src="pictures/saver-new.phone.light.app.webp" width="240" alt="Add a regular saver, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/saver-new.phone.dark.board.webp" width="240" alt="Add a regular saver, phone, dark: board"></td><td><img src="pictures/saver-new.phone.dark.app.webp" width="240" alt="Add a regular saver, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/saver-new.desktop.light.board.webp" width="420" alt="Add a regular saver, desktop, light: board"></td><td><img src="pictures/saver-new.desktop.light.app.webp" width="420" alt="Add a regular saver, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/saver-new.desktop.dark.board.webp" width="420" alt="Add a regular saver, desktop, dark: board"></td><td><img src="pictures/saver-new.desktop.dark.app.webp" width="420" alt="Add a regular saver, desktop, dark: app"></td></tr>
+</table>
+
 ## Connections
 
 `/more/connections`

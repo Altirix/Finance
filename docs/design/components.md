@@ -42,16 +42,16 @@ Ask whether it is one thing or several things of one kind, as in Balance.
 
 `useSubmit` runs the save and `useTask` any other step. Neither can run twice at once.
 
-| Need                                | Part                                              |
-| ----------------------------------- | ------------------------------------------------- |
-| The one big amount                  | `AmountInput`                                     |
-| A smaller amount, a day, or text    | `AmountRow`, `DateRow`, `FieldRow`                |
-| A choice                            | `SelectRow`; a few short ones in view, `Segments` |
-| Files                               | `FileRow`                                         |
-| What is wrong with the typed values | `FieldProblems` with `problemsOf`, under the card |
-| The end of the form                 | `SaveBar` on a screen, `SaveRow` in a sheet       |
+| Need                                | Part                                                           |
+| ----------------------------------- | -------------------------------------------------------------- |
+| The one big amount                  | `AmountInput`                                                  |
+| A smaller amount, a day, or text    | `AmountRow`, `DateRow` (`ahead` for a day to come), `FieldRow` |
+| A choice                            | `SelectRow`; a few short ones in view, `Segments`              |
+| Files                               | `FileRow`                                                      |
+| What is wrong with the typed values | `FieldProblems` with `problemsOf`, under the card              |
+| The end of the form                 | `SaveBar` on a screen, `SaveRow` in a sheet                    |
 
 ## Words and figures
 
-- `money.ts`: every amount, change and percentage. `dates.ts`: every day and time.
+- `money.ts`: every amount, change and percentage. `dates.ts`: every day, month and time.
 - `words.ts`: `plural` ("1 account", "2 accounts") and `listNames` ("A, B and C").

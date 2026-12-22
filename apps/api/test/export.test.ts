@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { recordAccountData } from '../src/db/record';
+import { addSaver, setSaverMoney } from '../src/db/savers';
 import * as schema from '../src/db/schema/index';
 import { amount, csvFile, quantity } from '../src/export/csv';
 import type { ProviderInstrument } from '../src/providers/types';
@@ -39,6 +40,8 @@ const EXPORTED = [
   'prices',
   'fx_rates',
   'tax_years',
+  'regular_savers',
+  'saver_money',
 ];
 
 async function fill(db: Database): Promise<{ isa: string; saver: string }> {
@@ -92,6 +95,22 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
     pensionTotalMinor: 100,
     taxBand: 'basic',
     earlierLossesMinor: 250,
+  });
+  await setSaverMoney(db, {
+    available: 50_000,
+    monthly: 25_000,
+    easyRate: '4.5',
+    easyTaxFree: false,
+    taxBand: null,
+  });
+  await addSaver(db, {
+    name: 'Sample saver',
+    rate: '6.25',
+    monthlyMax: 20_000,
+    monthlyMin: 0,
+    withdrawals: true,
+    termMonths: 12,
+    opened: { endsOn: '2027-06-01', balance: 40_000, paidMonth: '2026-12' },
   });
   const [connection] = await db
     .insert(schema.connections)
@@ -152,6 +171,11 @@ it('gives everything in CSV files, and no secret', async () => {
   expect(files['prices.csv']?.[1]).toBe(`2026-12-10,${fund},95.25,GBP`);
   expect(files['exchange-rates.csv']?.[1]).toBe('2026-12-10,USD,1.25');
   expect(files['tax-years.csv']?.[1]).toBe('2026-27,standard,,1.00,basic,2.50,GBP');
+
+  expect(files['regular-savers.csv']?.[1]).toBe(
+    'Sample saver,6.25,200.00,0.00,yes,12,2027-06-01,400.00,2026-12,GBP',
+  );
+  expect(files['regular-saver-money.csv']?.[1]).toBe('500.00,250.00,4.5,no,,GBP');
 
   const everything = JSON.stringify(files);
   expect(everything).not.toContain('sealed-key');

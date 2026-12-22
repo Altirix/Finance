@@ -178,6 +178,32 @@
       "path": "/more"
     },
     {
+      "id": "savers",
+      "name": "Regular savers",
+      "path": "/more/savers",
+      "heights": {
+        "phone": 2150,
+        "desktop": 1800
+      }
+    },
+    {
+      "id": "savers-empty",
+      "name": "Regular savers, nothing given yet",
+      "path": "/more/savers",
+      "answers": {
+        "/savers": {
+          "money": null,
+          "savers": []
+        }
+      }
+    },
+    {
+      "id": "saver-new",
+      "name": "Add a regular saver",
+      "path": "/more/savers",
+      "press": "Add saver"
+    },
+    {
       "id": "connections",
       "name": "Connections",
       "path": "/more/connections"

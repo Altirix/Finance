@@ -11,6 +11,7 @@ import { setTaxBand } from '../src/db/allowances';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
+import { addSaver, setSaverMoney } from '../src/db/savers';
 import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
 
 /* Made-up accounts for local development. Nothing here is anyone's real money. */
@@ -129,6 +130,39 @@ async function addIsaHistory(db: Database, accountId: string, today: string): Pr
       ],
     });
   }
+}
+
+/** Two open savers, one of them due every month, and two that could be opened. */
+async function addSampleSavers(db: Database, today: string): Promise<void> {
+  await setSaverMoney(db, {
+    available: 120_000,
+    monthly: 40_000,
+    easyRate: '4.2',
+    easyTaxFree: false,
+    taxBand: 'basic',
+  });
+  const saver = { monthlyMin: 0, withdrawals: true, termMonths: 12, opened: null };
+  const open = (days: number, balance: number) => ({
+    opened: { endsOn: dayBefore(today, -days), balance, paidMonth: null },
+  });
+  await addSaver(db, {
+    ...saver,
+    name: 'Example Bank',
+    rate: '7.5',
+    monthlyMax: 20_000,
+    ...open(140, 140_000),
+  });
+  await addSaver(db, {
+    ...saver,
+    name: 'Sample Building Society',
+    rate: '6.5',
+    monthlyMax: 25_000,
+    monthlyMin: 2_500,
+    withdrawals: false,
+    ...open(260, 100_000),
+  });
+  await addSaver(db, { ...saver, name: 'Made-up Mutual', rate: '6', monthlyMax: 30_000 });
+  await addSaver(db, { ...saver, name: 'Pretend Savings', rate: '4', monthlyMax: 50_000 });
 }
 
 export async function addSampleData(db: Database, today: string): Promise<void> {
@@ -265,6 +299,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   );
   await setTaxBand(db, taxYearOf(today), 'higher');
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
+  await addSampleSavers(db, today);
   // A year of a made-up index: the price service needs a key, which a sample has not.
   await db.insert(benchmarkPrices).values(
     Array.from({ length: 366 }, (_, day) => ({

@@ -145,6 +145,7 @@ The first command is needed once.
 - [docs/benchmark.md](docs/benchmark.md): how the comparison with an index works, with an example.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
+- [docs/regular-savers.md](docs/regular-savers.md): how the plan for regular savers is worked out, with an example.
 - [docs/hosting.md](docs/hosting.md): the web server, backups and restoring one.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 

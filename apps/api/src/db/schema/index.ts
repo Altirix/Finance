@@ -370,3 +370,57 @@ export const taxYears = pgTable(
     check('tax_years_earlier_losses', sql`${t.earlierLossesMinor} >= 0`),
   ],
 );
+
+/** What there is to pay into regular savers: a single row, and none until it is given. */
+export const saverMoney = pgTable(
+  'saver_money',
+  {
+    id: smallint('id').primaryKey().default(1),
+    availableMinor: minor('available_minor').notNull(),
+    monthlyMinor: minor('monthly_minor').notNull(),
+    /** The yearly rate of the easy-access account, in percent. */
+    easyRate: decimal('easy_rate').notNull(),
+    /** It is a cash ISA. */
+    easyTaxFree: boolean('easy_tax_free').notNull(),
+    /** The tax on more interest. Null: none, as it stays within the savings allowance. */
+    taxBand: text('tax_band').$type<TaxBand>(),
+  },
+  (t) => [
+    check('saver_money_single_row', sql`${t.id} = 1`),
+    check('saver_money_tax_band', oneOf(t.taxBand, TAX_BANDS)),
+    check(
+      'saver_money_amounts',
+      sql`${t.availableMinor} >= 0 and ${t.monthlyMinor} >= 0 and ${t.easyRate} >= 0`,
+    ),
+  ],
+);
+
+/** A regular saver that is open, or that the person could open. In pounds. */
+export const regularSavers = pgTable(
+  'regular_savers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    /** Yearly (AER), in percent. */
+    rate: decimal('rate').notNull(),
+    monthlyMaxMinor: minor('monthly_max_minor').notNull(),
+    /** Due every month. 0: a month can be skipped. */
+    monthlyMinMinor: minor('monthly_min_minor').notNull(),
+    withdrawals: boolean('withdrawals').notNull(),
+    termMonths: smallint('term_months').notNull(),
+    /** Null, like the balance: not opened yet. */
+    endsOn: day('ends_on'),
+    balanceMinor: minor('balance_minor'),
+    /** The last month whose payment is in the balance, such as "2026-12". */
+    paidMonth: text('paid_month'),
+    createdAt: instant('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('regular_savers_opened', sql`(${t.endsOn} is null) = (${t.balanceMinor} is null)`),
+    check('regular_savers_paid_month', sql`${t.paidMonth} is null or ${t.endsOn} is not null`),
+    check(
+      'regular_savers_amounts',
+      sql`${t.rate} >= 0 and ${t.monthlyMinMinor} >= 0 and ${t.monthlyMaxMinor} >= ${t.monthlyMinMinor} and ${t.monthlyMaxMinor} > 0 and ${t.balanceMinor} >= 0 and ${t.termMonths} > 0`,
+    ),
+  ],
+);

@@ -50,6 +50,13 @@
       "when": 1797908715445,
       "tag": "0006_earlier_losses",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797910921950,
+      "tag": "0007_regular_savers",
+      "breakpoints": true
     }
   ]
 }
