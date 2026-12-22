@@ -17,6 +17,7 @@ import { createAccount, setManualValue } from '../src/db/accounts';
 import { setTaxBand } from '../src/db/allowances';
 import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
+import { setMixTarget } from '../src/db/mix';
 import { setStandIn } from '../src/db/overlap';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
@@ -450,6 +451,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await setTaxBand(db, taxYearOf(today), 'higher');
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
   await addSampleLists(db, pension, today);
+  await setMixTarget(db, { shares: 70, bonds: 15, cash: 15, crypto: 0 });
   await addSampleSavers(db, today);
   await addSampleSpending(db, everyday, savings, today);
   // The fee of the AJ Bell account is the published one, and the charge of the UK fund is not known.
