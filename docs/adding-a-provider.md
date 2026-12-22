@@ -53,6 +53,16 @@ There are two kinds:
 - **InvestEngine, Lightyear, Freetrade:** no public API. Freetrade and InvestEngine have files.
 - **Hargreaves Lansdown, Vanguard UK:** through SnapTrade. Their files do not name an investment by an id, so they are not read.
 
+## Banks
+
+[`bank.ts`](../apps/api/src/providers/bank.ts) has what banks share. Each one gives its accounts under one token (`manyAccounts`).
+
+- **Balance and interest only.** Interest counts against the savings allowance. Spending is read past and never stored, because nothing in the app uses it.
+- **Starling** has a token of its own for each customer. It says what a token may do, so one that can pay is refused. Spaces are in the balance.
+- **Lunch Flow** reads most other UK banks, and costs money. It does not say which accounts are credit cards, or what a payment is: interest is a payment into the account that starts with a bank's words for it. A broker that it reads through SnapTrade is left out.
+- **Wise** gives personal tokens no statements in the UK, so there are only balances. Each currency and jar is an account.
+- **No API for one person:** Plaid's free plan has only US and Canadian banks, GoCardless takes no new customers, and TrueLayer gives individuals no live access.
+
 ## When it fails
 
 - A connector throws `ConnectorError` with one of the problems in `packages/core/src/connections.ts`. After `busy` in the history, the app waits and asks again. The message is logged, so it must hold no key and nothing from the answer.
