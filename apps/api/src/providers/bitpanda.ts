@@ -9,8 +9,6 @@ import { pastPrices } from './pound-price';
 import {
   ConnectorError,
   type Connector,
-  type HistoryContext,
-  type HistoryPart,
   type ProviderAccount,
   type ProviderCashFlow,
   type ProviderHolding,
@@ -18,6 +16,7 @@ import {
   type ProviderOrder,
   type ReadContext,
 } from './types';
+import { readInParts } from './walk';
 
 /* Bitpanda: coins, metals, shares and funds, all kept in pounds. https://docs.public.bitpanda.com */
 
@@ -181,13 +180,6 @@ const Operations = z.object({
   has_next_page: z.boolean(),
 });
 
-/** `readTo`: all was read to this moment. `walk` is a read under way, from new to old. */
-const Cursor = z.object({
-  readTo: z.number().nullable(),
-  walk: z.object({ top: z.number(), after: z.string() }).nullable(),
-});
-type Cursor = z.infer<typeof Cursor>;
-
 interface Books {
   currencies: ReadonlyMap<string, string>;
   instruments: ReadonlyMap<string, ProviderInstrument>;
@@ -247,9 +239,10 @@ async function addOperation(books: Books, operation: Operation): Promise<void> {
   if (first === undefined) return;
   const at = new Date(first.credited_at);
   const isFee = kindOf(type, POUNDS, '-1') === 'fee';
-  const trades = Map.groupBy(isFee ? [] : transactions, (tx) => tx.trade?.trade_id);
-  for (const [trade, parts] of trades) {
-    if (trade !== undefined) await addTrade(books, `trade:${trade}`, at, parts);
+  const trades = new Set(isFee ? [] : transactions.flatMap((tx) => tx.trade?.trade_id ?? []));
+  for (const trade of trades) {
+    const parts = transactions.filter((tx) => tx.trade?.trade_id === trade);
+    await addTrade(books, `trade:${trade}`, at, parts);
   }
   const others = transactions.filter((tx) => isFee || tx.trade == null);
   for (const [what, quantity] of netOf(others)) {
@@ -270,18 +263,14 @@ async function addOperation(books: Books, operation: Operation): Promise<void> {
   }
 }
 
-async function readHistory(context: HistoryContext): Promise<HistoryPart> {
-  const [account] = context.accounts;
-  if (account === undefined) return { accounts: [], cursor: context.cursor, more: false };
-  const { readTo, walk } = Cursor.safeParse(context.cursor).data ?? { readTo: null, walk: null };
-  const top = walk?.top ?? context.now.getTime();
+const readHistory = readInParts(z.string(), OVERLAP, async (context, place, { from, top }) => {
   const operations: Operation[] = [];
-  let after: string | null = walk?.after ?? null;
+  let after = place;
   for (let asked = 0; asked < PART; asked += 1) {
     const page: z.infer<typeof Operations> = await call(context, 'operations', Operations, {
       page_size: String(PAGE),
       to: new Date(top).toISOString(),
-      ...(readTo === null ? {} : { from: new Date(readTo - OVERLAP).toISOString() }),
+      ...(from === 0 ? {} : { from: new Date(from).toISOString() }),
       ...(after === null ? {} : { cursor: after }),
     });
     operations.push(...page.data);
@@ -300,15 +289,8 @@ async function readHistory(context: HistoryContext): Promise<HistoryPart> {
   };
   for (const operation of operations) await addOperation(books, operation);
   const { orders, cashFlows } = books;
-  return {
-    accounts: [{ externalId: account.externalId, data: { currency: POUNDS, orders, cashFlows } }],
-    cursor: {
-      readTo: after === null ? top : readTo,
-      walk: after === null ? null : { top, after },
-    } satisfies Cursor,
-    more: after !== null,
-  };
-}
+  return { orders, cashFlows, next: after };
+});
 
 export const bitpanda: Connector = {
   id: ID,

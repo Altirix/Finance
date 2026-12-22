@@ -1,3 +1,4 @@
+import type { ConnectorInfo } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { connectionsQuery } from '../api/queries';
 import { useParams } from '../app/router';
@@ -10,3 +11,7 @@ export function useConnection() {
   const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
   return { connectionId, list, connection, connector };
 }
+
+/** The name of the page and the row that change what was typed in. */
+export const replaceText = (connector: ConnectorInfo | undefined): string =>
+  connector?.keyless === true ? 'Change the addresses' : 'Replace the key';

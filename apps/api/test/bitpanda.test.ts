@@ -183,7 +183,7 @@ describe('Bitpanda', () => {
     const context = contextFor(net);
     expect(await bitpanda.readHistory?.(context)).toMatchObject({
       more: true,
-      cursor: { readTo: null, walk: { after: '20' } },
+      cursor: { readTo: null, walk: { place: '20' } },
     });
     const { cashFlows, cursor } = await readAllHistory(bitpanda, context);
     expect(cashFlows).toHaveLength(30);

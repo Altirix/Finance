@@ -125,7 +125,9 @@ export const AccountDetail = z.object({
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
 
-const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(500));
+/** The longest key, or list of addresses, that can be typed in. */
+export const MAX_CREDENTIAL = 2000;
+const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(MAX_CREDENTIAL));
 
 export const NewConnection = z.strictObject({
   connector: z.string().max(40),
@@ -148,6 +150,8 @@ export const ConnectorInfo = z.object({
   usualType: z.enum(ACCOUNT_TYPES),
   /** One key reads several accounts, and can find more later. */
   manyAccounts: z.boolean(),
+  /** What is typed in is public, such as an address: there is no key to make. */
+  keyless: z.boolean(),
   /** Written from the provider's documentation: nobody has read a real account with it yet. */
   untested: z.boolean(),
   credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),

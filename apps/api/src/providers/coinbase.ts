@@ -3,17 +3,16 @@ import { z } from 'zod';
 import { asking, marketNow, marketThen, openExchange } from './ccxt-client';
 import { cryptoAccount, isCurrency, movedFlow, tradeOrders, valuedFlow } from './crypto';
 import { readAnswer } from './http';
-import { absolute, Decimal, isNegative, isZero, POUNDS } from './numbers';
+import { absolute, Decimal, isNegative, isZero } from './numbers';
 import {
   ConnectorError,
   type Connector,
-  type HistoryContext,
-  type HistoryPart,
   type ProviderAccount,
   type ProviderCashFlow,
   type ProviderOrder,
   type ReadContext,
 } from './types';
+import { readInParts } from './walk';
 
 /*
  * Coinbase. ccxt signs the requests. The history is read here, from the list of transactions of each
@@ -168,32 +167,24 @@ async function addTransaction(found: Found, tx: Transaction, poundsAt: PoundsAt)
   }
 }
 
-/** `readTo`: all was read to this moment. `walk` is a read under way: its wallet and last row. */
-const Cursor = z.object({
-  readTo: z.number().nullable(),
-  walk: z.object({ top: z.number(), wallet: z.string(), after: z.string().nullable() }).nullable(),
-});
-type Cursor = z.infer<typeof Cursor>;
+/** A wallet and the last row read there. */
+const Place = z.object({ wallet: z.string(), after: z.string().nullable() });
+type Place = z.infer<typeof Place>;
 
-async function readHistory(context: HistoryContext): Promise<HistoryPart> {
-  const [account] = context.accounts;
-  if (account === undefined) return { accounts: [], cursor: context.cursor, more: false };
-  const { readTo, walk } = Cursor.safeParse(context.cursor).data ?? { readTo: null, walk: null };
+const readHistory = readInParts(Place, OVERLAP, async (context, place, { from }) => {
   const exchange = await openExchange(ID, NAME, context);
   const poundsAt = marketThen(exchange, context);
   const found: Found = { orders: [], cashFlows: [] };
-  const top = walk?.top ?? context.now.getTime();
-  const from = readTo === null ? 0 : readTo - OVERLAP;
 
   /** Goes on for about `PART` requests. Null when every wallet is done. */
-  const goOn = async (): Promise<Cursor['walk']> => {
+  const goOn = async (): Promise<Place | null> => {
     await exchange.loadMarkets();
     let asked = 0;
     for (const { id: wallet } of await walletsOf(exchange)) {
-      if (walk !== null && wallet < walk.wallet) continue;
-      let after = walk?.wallet === wallet ? walk.after : null;
+      if (place !== null && wallet < place.wallet) continue;
+      let after = place?.wallet === wallet ? place.after : null;
       for (let more = true; more; asked += 1) {
-        if (asked >= PART) return { top, wallet, after };
+        if (asked >= PART) return { wallet, after };
         const query = {
           account_id: wallet,
           limit: 100,
@@ -212,13 +203,8 @@ async function readHistory(context: HistoryContext): Promise<HistoryPart> {
     return null;
   };
 
-  const next = await asking(exchange, goOn);
-  return {
-    accounts: [{ externalId: account.externalId, data: { currency: POUNDS, ...found } }],
-    cursor: { readTo: next === null ? top : readTo, walk: next } satisfies Cursor,
-    more: next !== null,
-  };
-}
+  return { ...found, next: await asking(exchange, goOn) };
+});
 
 export const coinbase: Connector = {
   id: ID,

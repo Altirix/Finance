@@ -2,11 +2,11 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Interactive Brokers, eToro, Alpaca, tastytrade, Kraken, Binance and 13 more crypto exchanges are read for you every day with a view-only key. Files from AJ Bell, InvestEngine and Freetrade fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year, and how much interest was earned against the tax-free savings allowance, and what you put in and took out in each tax year. Trading 212, Interactive Brokers, eToro, Alpaca, tastytrade, Kraken, Binance, Coinbase, Bitpanda and 13 more crypto exchanges are read for you every day with a view-only key, and so are Bitcoin and Ethereum wallets by their public address. Files from AJ Bell, InvestEngine and Freetrade fill in orders, payments and holdings, and a price service values those each day. Everything can be exported as CSV files, under More.
 
 AJ Bell, Hargreaves Lansdown, Vanguard UK, Robinhood and [many other brokers](https://snaptrade.com/brokerage-integrations) can be read every day too, through [SnapTrade](https://snaptrade.com).
 
-The connections to Interactive Brokers, eToro, Alpaca, tastytrade and the 13 crypto exchanges follow the providers' documents and are tested with made-up answers only: nobody has tried them on a real account yet.
+The connections to Interactive Brokers, eToro, Alpaca, tastytrade, the crypto exchanges other than Kraken and Binance, and the wallets follow the providers' documents and are tested with made-up answers only: nobody has tried them on a real account yet.
 
 ## Run it on your computer
 
@@ -75,12 +75,14 @@ openssl rand -base64 32
 
 Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
 
-Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212, Alpaca, eToro and most of the other crypto exchanges do not tell what a key can do, so allow only reading there.
+Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken, Binance, Coinbase or Bitpanda key that can trade or move money. Trading 212, Alpaca, eToro and most of the other crypto exchanges do not tell what a key can do, so allow only reading there.
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
 - The server must reach the providers you connect: `live.trading212.com`, `api.snaptrade.com`, `ndcdyn.interactivebrokers.com`, `public-api.etoro.com`, `api.alpaca.markets`, `api.tastyworks.com`, `api.kraken.com` and `api.binance.com`. Those with accounts in dollars also need Kraken's public prices, to turn dollars into pounds.
 - **Other crypto exchanges:** Revolut X, Bitstamp, OKX, Bybit, Crypto.com Exchange, Blockchain.com Exchange, Bitvavo, Bitfinex, Gate, Bitget, MEXC, CoinMate and Poloniex are read through [ccxt](https://docs.ccxt.com), at the exchange's own API address. Coins in earn products, loans and futures are not counted.
+- **Coinbase and Bitpanda** are read at `api.coinbase.com` and `api.public.bitpanda.com`. A Bitpanda key lasts a year at most, so replace it before then.
+- **Wallets:** bitcoin addresses are looked up at `blockstream.info`, and an Ethereum address at `api.blockscout.com` with a free key. Both companies see which addresses you ask for. An Ethereum wallet counts ether and nine well-known tokens on Ethereum itself, no other network.
 - eToro does not list deposits. Add what you paid in and took out by hand, or it counts as growth.
 - AJ Bell, Robinhood and many other brokers have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 
