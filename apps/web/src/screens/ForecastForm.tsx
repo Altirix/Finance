@@ -23,7 +23,7 @@ import { amountToInputText, formatAmount } from '../components/money';
 import { SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
-import { dayError, readPounds, readRate } from './amount-text';
+import { dayError, readPounds, readPercent } from './amount-text';
 
 const toText = (amount: number) => amountToInputText(amount, HOME_CURRENCY);
 
@@ -66,13 +66,6 @@ function readAge(text: string): { age: number | null; error: string | null } {
   return read?.success === true
     ? { age: read.data, error: null }
     : { age: null, error: 'Enter an age from 18 to 110' };
-}
-
-function readPercent(text: string, max: number) {
-  const read = readRate(text);
-  return read.rate !== null && Number(read.rate) > max
-    ? { rate: null, error: `Enter ${max}% or less` }
-    : read;
 }
 
 /** What was paid in each month of the last whole tax year, by where it went. */

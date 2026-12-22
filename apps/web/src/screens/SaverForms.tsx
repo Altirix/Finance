@@ -16,7 +16,7 @@ import { Card, Rows, SelectRow } from '../components/Card';
 import { monthText, today } from '../components/dates';
 import { AmountRow, DateRow, FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
 import { amountToInputText } from '../components/money';
-import { SaveRow } from '../components/SaveRow';
+import { RemoveButton, SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
 import { readPounds, readRate } from './amount-text';
@@ -335,20 +335,16 @@ export function SaverSheet({
         <FieldProblems problems={problemsOf(problems)} />
         <SaveRow form={form} />
         {saver === null ? null : (
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={form.busy}
-            onClick={() =>
-              form.run(async () => {
-                await api.deleteSaver(saver.id);
-                await saversChanged();
-                onDone('Saver removed.');
-              })
-            }
+          <RemoveButton
+            form={form}
+            run={async () => {
+              await api.deleteSaver(saver.id);
+              await saversChanged();
+              onDone('Saver removed.');
+            }}
           >
             Remove this saver
-          </button>
+          </RemoveButton>
         )}
       </form>
     </Sheet>

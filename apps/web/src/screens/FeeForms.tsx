@@ -12,7 +12,7 @@ import { feesChanged } from '../api/queries';
 import { Card, Rows } from '../components/Card';
 import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import { amountToInputText } from '../components/money';
-import { SaveRow } from '../components/SaveRow';
+import { RemoveButton, SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
 import { readPounds, readRate } from './amount-text';
@@ -70,14 +70,9 @@ function FeeSheet({ title, heading, fields, save, clear, children, ...sheet }: F
         <p className="text-meta">{children}</p>
         <SaveRow form={form} />
         {clear === null ? null : (
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={form.busy}
-            onClick={() => form.run(() => finish(clear.run()))}
-          >
+          <RemoveButton form={form} run={() => finish(clear.run())}>
             {clear.words}
-          </button>
+          </RemoveButton>
         )}
       </form>
     </Sheet>

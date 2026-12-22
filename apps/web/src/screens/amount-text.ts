@@ -44,3 +44,11 @@ export function readRate(
   }
   return { rate: (read.value / one).toFixed(places), error: null };
 }
+
+/** A yearly rate of at most `max` percent. */
+export function readPercent(text: string, max: number) {
+  const read = readRate(text);
+  return read.rate !== null && Number(read.rate) > max
+    ? { rate: null, error: `Enter ${max}% or less` }
+    : read;
+}

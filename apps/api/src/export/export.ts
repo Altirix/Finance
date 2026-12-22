@@ -23,6 +23,7 @@ import {
   forecastPlan,
   fundCharges,
   fxRates,
+  goals,
   holdings,
   holdingValues,
   instruments,
@@ -380,6 +381,26 @@ async function feesFile(tx: Transaction): Promise<string> {
   );
 }
 
+async function goalsFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, goal: goals })
+    .from(goals)
+    .innerJoin(accounts, eq(accounts.id, goals.accountId))
+    .orderBy(asc(goals.date), asc(accounts.id));
+  return csvFile(
+    ['Goal', 'Account ID', 'Account', 'Target', 'Currency', 'By', 'Growth % a year'],
+    rows.map(({ goal, ...r }) => [
+      goal.name,
+      r.accountId,
+      r.account,
+      amount(goal.targetMinor, r.currency),
+      r.currency,
+      goal.date,
+      quantity(goal.growth),
+    ]),
+  );
+}
+
 async function fundChargesFile(tx: Transaction): Promise<string> {
   const rows = await tx
     .select({ ...INSTRUMENT, charge: fundCharges.charge })
@@ -472,6 +493,7 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'forecast.csv': forecastFile,
   'fees.csv': feesFile,
   'fund-charges.csv': fundChargesFile,
+  'goals.csv': goalsFile,
 };
 
 /** A zip of CSV files, all read at one moment, so an update halfway through cannot split them. */

@@ -25,6 +25,7 @@ import {
   EditIcon,
   HistoryIcon,
   PlusIcon,
+  TargetIcon,
   TransferIcon,
   TrashIcon,
   UploadIcon,
@@ -33,13 +34,14 @@ import { Loaded, LoadProblem } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { MainActions } from '../components/MainActions';
 import { amountToInputText, formatAmount } from '../components/money';
-import { SaveRow } from '../components/SaveRow';
+import { RemoveButton, SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { accountSub, ownAmount, placeOf, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
+import { GoalCard, GoalSheet, useGoal } from './GoalParts';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
 import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
@@ -82,6 +84,7 @@ export function AccountPage() {
 type OpenSheet =
   | { kind: 'value'; value: DailyValue | null }
   | { kind: 'payment'; payment: Payment | null; newKind?: EntryKind }
+  | { kind: 'goal' }
   | { kind: 'delete' };
 
 interface AccountViewProps {
@@ -96,6 +99,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
   const wide = useWide();
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const refresh = useRefresh(notify, account.id);
+  const goal = useGoal(account.id);
   const connected = refresh.connections.length > 0;
   const typeValue = () => setSheet({ kind: 'value', value: null });
   const close = () => setSheet(null);
@@ -137,6 +141,9 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       {money ? <AccountGrowth account={account} /> : null}
       {money ? null : <ValueChart account={account} values={values} />}
       {wide ? null : actions}
+      <Beside>
+        {goal === undefined || !money ? null : <GoalCard goal={goal} type={account.type} />}
+      </Beside>
       {holdings.length === 0 ? null : (
         <Card id="holdings" title="Holdings">
           <Rows>
@@ -197,6 +204,14 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           {money ? (
             <>
               <li>
+                <ActionRow
+                  Icon={TargetIcon}
+                  label={goal === undefined ? 'Set a goal' : 'Change the goal'}
+                  sub="An amount to reach by a day"
+                  onClick={() => setSheet({ kind: 'goal' })}
+                />
+              </li>
+              <li>
                 <NavRow
                   to={`/accounts/paid?account=${account.id}`}
                   Icon={HistoryIcon}
@@ -229,6 +244,17 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <ValueSheet
           account={account}
           value={sheet.value}
+          onClose={close}
+          onDone={(message) => {
+            close();
+            notify(message);
+          }}
+        />
+      ) : null}
+      {sheet?.kind === 'goal' ? (
+        <GoalSheet
+          account={account}
+          goal={goal}
           onClose={close}
           onDone={(message) => {
             close();
@@ -389,20 +415,16 @@ function ValueSheet({ account, value, onClose, onDone }: ValueSheetProps) {
         ) : null}
         <SaveRow form={form} />
         {value === null ? null : (
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={form.busy}
-            onClick={() =>
-              form.run(async () => {
-                await api.deleteValue(account.id, value.date);
-                await accountsChanged();
-                onDone('Value removed.');
-              })
-            }
+          <RemoveButton
+            form={form}
+            run={async () => {
+              await api.deleteValue(account.id, value.date);
+              await accountsChanged();
+              onDone('Value removed.');
+            }}
           >
             Remove this value
-          </button>
+          </RemoveButton>
         )}
       </form>
     </Sheet>

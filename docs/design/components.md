@@ -52,6 +52,7 @@ Ask whether it is one thing or several things of one kind, as in Balance.
 | Files                               | `FileRow`                                                      |
 | What is wrong with the typed values | `FieldProblems` with `problemsOf`, under the card              |
 | The end of the form                 | `SaveBar` on a screen, `SaveRow` in a sheet                    |
+| Take away what the sheet changes    | `RemoveButton`, under `SaveRow`                                |
 
 ## Words and figures
 

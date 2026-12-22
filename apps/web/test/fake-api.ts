@@ -32,6 +32,8 @@ import {
   summarizeInterest,
   EarlierLossesChange,
   ForecastInput,
+  GoalChange,
+  goalProgress,
   FundChargeChange,
   SaverInput,
   SaverMoneyInput,
@@ -53,6 +55,7 @@ import {
   type DailyValue,
   type ErrorCode,
   type GainsAnswer,
+  type GoalInput,
   type Growth,
   type Holding,
   type ImportReport,
@@ -192,6 +195,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     reminders: [] as Reminder[],
     forecast: null as ForecastInput | null,
     accountFees: new Map<string, AccountFeeChange['fee']>(),
+    goals: new Map<string, GoalInput>(),
     fundCharges: new Map<string, string | null>(),
     /** What each account paid in fees in the last 12 months. */
     feesPaid: new Map<string, { charged: number; dealing: number }>(),
@@ -514,6 +518,26 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     });
   }
 
+  function answerGoals(route: string, body: unknown): Response {
+    const id = /^PUT \/goals\/(.+)$/.exec(route)?.[1];
+    if (id !== undefined) {
+      const { goal } = GoalChange.parse(body);
+      if (goal === null) state.goals.delete(id);
+      else state.goals.set(id, goal);
+      return done();
+    }
+    return Response.json({
+      goals: [...state.goals].flatMap(([accountId, goal]) => {
+        const stored = state.accounts.get(accountId);
+        if (stored === undefined) return [];
+        const { type, currency } = stored.account;
+        const values = stored.values.map((v) => ({ date: v.date, value: v.amount }));
+        const records = { values, flows: stored.payments, orders: [] };
+        return { ...goal, accountId, currency, ...goalProgress(goal, type, records, today()) };
+      }),
+    });
+  }
+
   function answer(method: string, path: string, body: unknown): Response {
     const url = new URL(path, 'https://finance.example.org');
     const route = `${method} ${url.pathname.replace(/^\/v1/, '')}`;
@@ -568,6 +592,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       state.forecast = ForecastInput.parse(body);
       return done();
     }
+    if (route.includes(' /goals')) return answerGoals(route, body);
     if (route.includes(' /fees')) return answerFees(route, body);
     if (route.includes(' /savers')) return answerSavers(route, body);
     if (route.includes(' /spending')) return answerSpending(method, route, body);
