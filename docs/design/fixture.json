@@ -2756,6 +2756,23 @@
     }
    ]
   },
+  "/forecast": {
+   "plan": {
+    "bornOn": "1985-05-20",
+    "stopAge": 60,
+    "untilAge": 95,
+    "spending": 2400000,
+    "pensionMonthly": 60000,
+    "otherMonthly": 45000,
+    "statePension": 1254760,
+    "statePensionAge": 68,
+    "pensionAge": 57,
+    "growth": "4",
+    "swing": "15",
+    "countSavings": true,
+    "countCrypto": false
+   }
+  },
   "/accounts/00000000-0000-4000-8000-000000000001": {
    "account": {
     "id": "00000000-0000-4000-8000-000000000001",
@@ -3982,9 +3999,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000054",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -3992,9 +4009,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000055",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4025,16 +4042,6 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000058",
-     "kind": "contribution",
-     "date": "2026-10-31",
-     "amount": 16000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000059",
      "kind": "employer_contribution",
      "date": "2026-10-31",
      "amount": 24000,
@@ -4044,10 +4051,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000060",
+     "id": "00000000-0000-4000-8000-000000000059",
      "kind": "tax_relief",
      "date": "2026-10-31",
      "amount": 4000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000060",
+     "kind": "contribution",
+     "date": "2026-10-31",
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4195,9 +4212,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000075",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2024-11-10",
-     "amount": 192000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4215,9 +4232,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000077",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2024-11-10",
-     "amount": 288000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,

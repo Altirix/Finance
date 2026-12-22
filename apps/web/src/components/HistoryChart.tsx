@@ -8,6 +8,8 @@ export interface ChartPoint {
   value: number;
   /** What the value is compared with, such as the money paid in; null when it is not known. */
   base?: number | null;
+  /** What the value could be instead, shaded around the line. With `rangeNames`, not with a base. */
+  range?: { low: number; high: number };
 }
 
 interface HistoryChartProps {
@@ -20,6 +22,12 @@ interface HistoryChartProps {
   baseName?: string;
   /** What the gap between the two lines is, for a screen reader: growth, unless it is said here. */
   gapName?: string;
+  /** The names of the two ends of each point's `range`. */
+  rangeNames?: { low: string; high: string };
+  /** How points are named when a day says too little, such as by age. */
+  naming?: { text: (point: ChartPoint) => string; column: string; caption: string };
+  /** How an amount is written, when not to the penny. */
+  amountText?: (amount: number) => string;
   /** The values are changes, written with their sign. */
   signed?: boolean;
   /** A control at the end of the line of figures. */
@@ -58,6 +66,18 @@ function pathOf(points: readonly { x: number; y: number | null }[]): string {
     .join('');
 }
 
+/** The area between two lines. */
+const areaOf = (top: Parameters<typeof pathOf>[0], bottom: Parameters<typeof pathOf>[0]) =>
+  `${pathOf(top)}${pathOf([...bottom].reverse()).replace('M', 'L')}Z`;
+
+const ends = (range: ChartPoint['range']) => (range === undefined ? [] : [range.low, range.high]);
+
+const BY_DAY = {
+  text: (point: ChartPoint) => dayText(point.date),
+  column: 'Day',
+  caption: 'the last value of each month',
+};
+
 /** The last point of each month, newest first: the chart as a table that stays short. */
 const monthEnds = (points: readonly ChartPoint[]): ChartPoint[] =>
   points.filter((p, i) => points[i + 1]?.date.slice(0, 7) !== p.date.slice(0, 7)).reverse();
@@ -67,8 +87,10 @@ const monthEnds = (points: readonly ChartPoint[]): ChartPoint[] =>
  * chart, or the arrow keys, picks a day, and the figures above it change to that day.
  */
 export function HistoryChart(props: HistoryChartProps) {
-  const { label, points, currency, baseName, gapName = 'Growth', action } = props;
-  const text = props.signed === true ? formatChange : formatAmount;
+  const { label, points, currency, baseName, gapName = 'Growth', rangeNames, action } = props;
+  const { naming = BY_DAY } = props;
+  const write = props.signed === true ? formatChange : formatAmount;
+  const text = props.amountText ?? ((amount: number) => write(amount, currency));
   const [picked, setPicked] = useState<number | null>(null);
   const tableId = useId();
   const last = points.length - 1;
@@ -79,7 +101,7 @@ export function HistoryChart(props: HistoryChartProps) {
   if (point === undefined || first === undefined || final === undefined || last === 0) return null;
 
   const { low, high, step } = niceScale(
-    points.flatMap((p) => (p.base == null ? [p.value] : [p.value, p.base])),
+    points.flatMap((p) => [p.value, p.base ?? p.value, ...ends(p.range)]),
   );
   const time = (date: string) => Date.parse(date);
   const [begin, length] = [time(first.date), time(final.date) - time(first.date)];
@@ -88,6 +110,8 @@ export function HistoryChart(props: HistoryChartProps) {
   const line = points.map((p) => ({ x: xOf(p.date), y: yOf(p.value) }));
   const base = points.map((p) => ({ x: xOf(p.date), y: p.base == null ? null : yOf(p.base) }));
   const whole = base.every((p) => p.y !== null);
+  const edge = (end: 'low' | 'high') =>
+    points.map((p) => ({ x: xOf(p.date), y: yOf(p.range?.[end] ?? p.value) }));
   const ticks = Array.from(
     { length: Math.round((high - low) / step) + 1 },
     (_, i) => low + i * step,
@@ -110,19 +134,30 @@ export function HistoryChart(props: HistoryChartProps) {
   };
 
   const gap = point.base == null ? null : formatChange(point.value - point.base, currency);
-  const value = text(point.value, currency);
+  const value = text(point.value);
   const baseText = point.base == null ? 'Not known' : formatAmount(point.base, currency);
+  const { range } = point;
   return (
     <figure className="history-chart" aria-label={label}>
       <div className="history-chart__head">
         <dl className="history-chart__figures">
-          <Figure name={dayText(point.date)} mark="value">
+          <Figure name={naming.text(point)} mark="value">
             {value}
           </Figure>
           {baseName === undefined ? null : (
             <Figure name={baseName} mark="base">
               {baseText}
             </Figure>
+          )}
+          {rangeNames === undefined || range === undefined ? null : (
+            <>
+              <Figure name={rangeNames.low} mark="range">
+                {text(range.low)}
+              </Figure>
+              <Figure name={rangeNames.high} mark="range">
+                {text(range.high)}
+              </Figure>
+            </>
           )}
         </dl>
         {action}
@@ -137,9 +172,15 @@ export function HistoryChart(props: HistoryChartProps) {
           aria-valuemax={last}
           aria-valuenow={at}
           aria-valuetext={[
-            dayText(point.date),
+            naming.text(point),
             `${props.signed === true ? 'growth' : 'value'} ${value}`,
             ...(baseName === undefined ? [] : [`${baseName.toLowerCase()} ${baseText}`]),
+            ...(rangeNames === undefined || range === undefined
+              ? []
+              : [
+                  `${rangeNames.low.toLowerCase()} ${text(range.low)}`,
+                  `${rangeNames.high.toLowerCase()} ${text(range.high)}`,
+                ]),
             ...(gap === null ? [] : [`${gapName.toLowerCase()} ${gap}`]),
           ].join(', ')}
           onPointerMove={pick}
@@ -152,11 +193,10 @@ export function HistoryChart(props: HistoryChartProps) {
             {ticks.map((tick) => (
               <path key={tick} className="history-chart__grid" d={`M0 ${yOf(tick)}H${SIZE}`} />
             ))}
-            {whole ? (
-              <path
-                className="history-chart__gap"
-                d={`${pathOf(line)}${pathOf([...base].reverse()).replace('M', 'L')}Z`}
-              />
+            {rangeNames !== undefined ? (
+              <path className="history-chart__gap" d={areaOf(edge('high'), edge('low'))} />
+            ) : whole ? (
+              <path className="history-chart__gap" d={areaOf(line, base)} />
             ) : null}
             <path className="history-chart__base" d={pathOf(base)} />
             <path className="history-chart__line" d={pathOf(line)} />
@@ -177,29 +217,40 @@ export function HistoryChart(props: HistoryChartProps) {
           ))}
         </div>
         <div className="history-chart__days" aria-hidden="true">
-          <span>{dayText(first.date)}</span>
-          <span>{dayText(final.date)}</span>
+          <span>{naming.text(first)}</span>
+          <span>{naming.text(final)}</span>
         </div>
       </div>
       <details className="history-chart__more">
         <summary>Show as a table</summary>
         <table aria-labelledby={tableId}>
-          <caption id={tableId}>{label}, the last value of each month</caption>
+          <caption id={tableId}>
+            {label}, {naming.caption}
+          </caption>
           <thead>
             <tr>
-              <th scope="col">Day</th>
+              <th scope="col">{naming.column}</th>
               <th scope="col">{props.signed === true ? 'Growth' : 'Value'}</th>
               {baseName === undefined ? null : <th scope="col">{baseName}</th>}
+              {rangeNames === undefined ? null : (
+                <>
+                  <th scope="col">{rangeNames.low}</th>
+                  <th scope="col">{rangeNames.high}</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
             {monthEnds(points).map((p) => (
               <tr key={p.date}>
-                <th scope="row">{dayText(p.date)}</th>
-                <td>{text(p.value, currency)}</td>
+                <th scope="row">{naming.text(p)}</th>
+                <td>{text(p.value)}</td>
                 {baseName === undefined ? null : (
                   <td>{p.base == null ? 'Not known' : formatAmount(p.base, currency)}</td>
                 )}
+                {ends(p.range).map((amount, i) => (
+                  <td key={i}>{text(amount)}</td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -210,7 +261,7 @@ export function HistoryChart(props: HistoryChartProps) {
 }
 
 /** One figure above the chart. Its mark is drawn like its line, so this is the legend as well. */
-function Figure(props: { name: string; mark: 'value' | 'base'; children: ReactNode }) {
+function Figure(props: { name: string; mark: 'value' | 'base' | 'range'; children: ReactNode }) {
   return (
     <div>
       <dt className="text-meta">

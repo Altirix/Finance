@@ -29,6 +29,7 @@ import {
   summarizeDividends,
   summarizeInterest,
   EarlierLossesChange,
+  ForecastInput,
   SaverInput,
   SaverMoneyInput,
   TaxBandChange,
@@ -184,6 +185,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     bankPayments: [] as BankPayment[],
     rules: [] as CategoryRuleList['rules'],
     bills: [] as Bill[],
+    forecast: null as ForecastInput | null,
     /** Accounts in another currency that sold something. */
     otherSellers: 0,
   };
@@ -533,6 +535,11 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       return account === undefined ? problem(404, 'not_found') : Response.json(account.prices);
     }
     if (route.includes(' /connections')) return answerConnections(route, body);
+    if (route === 'GET /forecast') return Response.json({ plan: state.forecast });
+    if (route === 'PUT /forecast') {
+      state.forecast = ForecastInput.parse(body);
+      return done();
+    }
     if (route.includes(' /savers')) return answerSavers(route, body);
     if (route.includes(' /spending')) return answerSpending(method, route, body);
     if (route.includes(' /bills')) return answerBills(method, route, body);

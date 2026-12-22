@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1797916020936,
-      "tag": "0008_spending",
+      "when": 1797915943924,
+      "tag": "0008_forecast",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797917587486,
+      "tag": "0009_spending",
       "breakpoints": true
     }
   ]

@@ -156,6 +156,40 @@
       }
     },
     {
+      "id": "forecast",
+      "name": "Forecast",
+      "path": "/overview/forecast",
+      "heights": {
+        "phone": 1800,
+        "desktop": 1200
+      }
+    },
+    {
+      "id": "forecast-empty",
+      "name": "Forecast, no plan yet",
+      "path": "/overview/forecast",
+      "answers": {
+        "/forecast": {
+          "plan": null
+        }
+      }
+    },
+    {
+      "id": "forecast-plan",
+      "name": "Forecast, making a plan",
+      "path": "/overview/forecast",
+      "press": "Make a plan",
+      "answers": {
+        "/forecast": {
+          "plan": null
+        }
+      },
+      "heights": {
+        "phone": 1400,
+        "desktop": 1400
+      }
+    },
+    {
       "id": "allowances",
       "name": "Allowances",
       "path": "/allowances",

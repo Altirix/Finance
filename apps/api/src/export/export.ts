@@ -19,6 +19,7 @@ import {
   cashFlows,
   connections,
   dailyValues,
+  forecastPlan,
   fxRates,
   holdings,
   holdingValues,
@@ -318,6 +319,44 @@ async function saversFile(tx: Transaction): Promise<string> {
   );
 }
 
+async function forecastFile(tx: Transaction): Promise<string> {
+  const rows = await tx.select().from(forecastPlan);
+  return csvFile(
+    [
+      'Born on',
+      'Stop work at',
+      'Last until',
+      'Spending a year',
+      'Into pensions a month',
+      'Into other accounts a month',
+      'State Pension a year',
+      'State Pension from',
+      'Pensions open at',
+      'Growth %',
+      'Swing %',
+      'Savings counted',
+      'Crypto counted',
+      'Currency',
+    ],
+    rows.map((r) => [
+      r.bornOn,
+      String(r.stopAge),
+      String(r.untilAge),
+      amount(r.spendingMinor, HOME_CURRENCY),
+      amount(r.pensionMonthlyMinor, HOME_CURRENCY),
+      amount(r.otherMonthlyMinor, HOME_CURRENCY),
+      amount(r.statePensionMinor, HOME_CURRENCY),
+      String(r.statePensionAge),
+      String(r.pensionAge),
+      quantity(r.growth),
+      quantity(r.swing),
+      r.countSavings ? 'yes' : 'no',
+      r.countCrypto ? 'yes' : 'no',
+      HOME_CURRENCY,
+    ]),
+  );
+}
+
 async function saverMoneyFile(tx: Transaction): Promise<string> {
   const rows = await tx.select().from(saverMoney);
   return csvFile(
@@ -395,6 +434,7 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'spending.csv': spendingFile,
   'spending-rules.csv': rulesFile,
   'bills.csv': billsFile,
+  'forecast.csv': forecastFile,
 };
 
 /** A zip of CSV files, all read at one moment, so an update halfway through cannot split them. */

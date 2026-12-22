@@ -1,5 +1,5 @@
 {
-  "id": "55e50644-cb28-417b-9774-8d4c788579c1",
+  "id": "683a8f4c-1764-4345-b07a-459a7a2a5bfc",
   "prevId": "58ba7c84-7540-4e4b-8d3d-6c3bff73468a",
   "version": "7",
   "dialect": "postgresql",
@@ -112,126 +112,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.bank_payments": {
-      "name": "bank_payments",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ref": {
-          "name": "ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "date": {
-          "name": "date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "amount_minor": {
-          "name": "amount_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "payee": {
-          "name": "payee",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "detail": {
-          "name": "detail",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bank_category": {
-          "name": "bank_category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "chosen_category": {
-          "name": "chosen_category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "bank_payments_date": {
-          "name": "bank_payments_date",
-          "columns": [
-            {
-              "expression": "date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "bank_payments_account_id_accounts_id_fk": {
-          "name": "bank_payments_account_id_accounts_id_fk",
-          "tableFrom": "bank_payments",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "bank_payments_account_ref": {
-          "name": "bank_payments_account_ref",
-          "nullsNotDistinct": false,
-          "columns": [
-            "account_id",
-            "ref"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "bank_payments_amount": {
-          "name": "bank_payments_amount",
-          "value": "\"bank_payments\".\"amount_minor\" <> 0"
-        },
-        "bank_payments_bank_category": {
-          "name": "bank_payments_bank_category",
-          "value": "\"bank_payments\".\"bank_category\" in ('home', 'bills', 'groceries', 'eating_out', 'transport', 'shopping', 'leisure', 'holidays', 'health', 'family', 'giving', 'cash', 'other', 'income', 'transfer')"
-        },
-        "bank_payments_chosen_category": {
-          "name": "bank_payments_chosen_category",
-          "value": "\"bank_payments\".\"chosen_category\" in ('home', 'bills', 'groceries', 'eating_out', 'transport', 'shopping', 'leisure', 'holidays', 'health', 'family', 'giving', 'cash', 'other', 'income', 'transfer')"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.benchmark_choice": {
       "name": "benchmark_choice",
       "schema": "",
@@ -317,101 +197,6 @@
         "benchmark_prices_positive": {
           "name": "benchmark_prices_positive",
           "value": "\"benchmark_prices\".\"price\" > 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.bills": {
-      "name": "bills",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "amount_minor": {
-          "name": "amount_minor",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "every": {
-          "name": "every",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "starts_on": {
-          "name": "starts_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "bills_account": {
-          "name": "bills_account",
-          "columns": [
-            {
-              "expression": "account_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "bills_account_id_accounts_id_fk": {
-          "name": "bills_account_id_accounts_id_fk",
-          "tableFrom": "bills",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "bills_every": {
-          "name": "bills_every",
-          "value": "\"bills\".\"every\" in ('week', 'two_weeks', 'four_weeks', 'month', 'quarter', 'half_year', 'year')"
-        },
-        "bills_amount": {
-          "name": "bills_amount",
-          "value": "\"bills\".\"amount_minor\" <> 0"
         }
       },
       "isRLSEnabled": false
@@ -657,59 +442,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.category_rules": {
-      "name": "category_rules",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "category_rules_text": {
-          "name": "category_rules_text",
-          "columns": [
-            {
-              "expression": "lower(\"text\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "category_rules_category": {
-          "name": "category_rules_category",
-          "value": "\"category_rules\".\"category\" in ('home', 'bills', 'groceries', 'eating_out', 'transport', 'shopping', 'leisure', 'holidays', 'health', 'family', 'giving', 'cash', 'other', 'income', 'transfer')"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.connections": {
       "name": "connections",
       "schema": "",
@@ -839,6 +571,117 @@
         "daily_values_source": {
           "name": "daily_values_source",
           "value": "\"daily_values\".\"source\" in ('manual', 'connection', 'file', 'prices')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.forecast_plan": {
+      "name": "forecast_plan",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "born_on": {
+          "name": "born_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stop_age": {
+          "name": "stop_age",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "until_age": {
+          "name": "until_age",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spending_minor": {
+          "name": "spending_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pension_monthly_minor": {
+          "name": "pension_monthly_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "other_monthly_minor": {
+          "name": "other_monthly_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state_pension_minor": {
+          "name": "state_pension_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state_pension_age": {
+          "name": "state_pension_age",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pension_age": {
+          "name": "pension_age",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "growth": {
+          "name": "growth",
+          "type": "numeric(38, 18)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "swing": {
+          "name": "swing",
+          "type": "numeric(38, 18)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count_savings": {
+          "name": "count_savings",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count_crypto": {
+          "name": "count_crypto",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "forecast_plan_single_row": {
+          "name": "forecast_plan_single_row",
+          "value": "\"forecast_plan\".\"id\" = 1"
+        },
+        "forecast_plan_ages": {
+          "name": "forecast_plan_ages",
+          "value": "\"forecast_plan\".\"stop_age\" < \"forecast_plan\".\"until_age\""
+        },
+        "forecast_plan_amounts": {
+          "name": "forecast_plan_amounts",
+          "value": "\"forecast_plan\".\"spending_minor\" >= 0 and \"forecast_plan\".\"pension_monthly_minor\" >= 0 and \"forecast_plan\".\"other_monthly_minor\" >= 0 and \"forecast_plan\".\"state_pension_minor\" >= 0 and \"forecast_plan\".\"growth\" >= 0 and \"forecast_plan\".\"swing\" >= 0"
         }
       },
       "isRLSEnabled": false

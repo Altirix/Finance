@@ -400,6 +400,39 @@ export const saverMoney = pgTable(
   ],
 );
 
+/** What the person said for the forecast (core forecast.ts). A single row, in pounds. */
+export const forecastPlan = pgTable(
+  'forecast_plan',
+  {
+    id: smallint('id').primaryKey().default(1),
+    bornOn: day('born_on').notNull(),
+    stopAge: smallint('stop_age').notNull(),
+    untilAge: smallint('until_age').notNull(),
+    /** A year, in today's money, with the tax on it. */
+    spendingMinor: minor('spending_minor').notNull(),
+    pensionMonthlyMinor: minor('pension_monthly_minor').notNull(),
+    otherMonthlyMinor: minor('other_monthly_minor').notNull(),
+    /** A year. */
+    statePensionMinor: minor('state_pension_minor').notNull(),
+    statePensionAge: smallint('state_pension_age').notNull(),
+    /** When the person's own pensions open. */
+    pensionAge: smallint('pension_age').notNull(),
+    /** Yearly, above inflation, in percent, like the swing. */
+    growth: decimal('growth').notNull(),
+    swing: decimal('swing').notNull(),
+    countSavings: boolean('count_savings').notNull(),
+    countCrypto: boolean('count_crypto').notNull(),
+  },
+  (t) => [
+    check('forecast_plan_single_row', sql`${t.id} = 1`),
+    check('forecast_plan_ages', sql`${t.stopAge} < ${t.untilAge}`),
+    check(
+      'forecast_plan_amounts',
+      sql`${t.spendingMinor} >= 0 and ${t.pensionMonthlyMinor} >= 0 and ${t.otherMonthlyMinor} >= 0 and ${t.statePensionMinor} >= 0 and ${t.growth} >= 0 and ${t.swing} >= 0`,
+    ),
+  ],
+);
+
 /** A regular saver that is open, or that the person could open. In pounds. */
 export const regularSavers = pgTable(
   'regular_savers',

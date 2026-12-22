@@ -44,6 +44,15 @@ export function cleanSumText(raw: string): string {
   return sign + marked.replace(/^[+−×÷]+/, '').replace(/[+−×÷]+(?=[+−×÷])/g, '');
 }
 
+const WHOLE_MONEY = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+
+/** For an estimate, to three figures and never under a pound: "£ 1,250,000", "£ 83,400". */
+export function formatRough(amount: number, currency: string): string {
+  const major = Number(formatMoney({ amount: Math.abs(amount), currency }));
+  const rough = WHOLE_MONEY.format(Number(major.toPrecision(3)));
+  return `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${MONEY_GAP}${rough}`;
+}
+
 /** A change with its sign: "+£ 5.00", "−£ 5.00", and no sign for zero. */
 export const formatChange = (amount: number, currency: string): string =>
   `${amount > 0 ? '+' : ''}${formatAmount(amount, currency)}`;
