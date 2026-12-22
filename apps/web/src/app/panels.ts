@@ -5,7 +5,8 @@
  * figures (an account, a holding, money in and out) keeps the whole window.
  */
 export function pageBehind(pathname: string): string | null {
-  if (pathname === '/accounts/new' || pathname === '/accounts/values/new') return '/accounts';
+  if (pathname === '/accounts/new') return '/accounts';
+  if (pathname === '/overview/values/new') return '/overview';
   const [, account] =
     /^(\/accounts\/[^/]+)\/(?:edit|import|prices|transfer\/new)$/.exec(pathname) ?? [];
   if (account !== undefined) return account;

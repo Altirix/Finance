@@ -2326,6 +2326,16 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000028",
+     "kind": "employer_contribution",
+     "date": "2026-11-30",
+     "amount": 24000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000029",
      "kind": "contribution",
      "date": "2026-11-30",
      "amount": 16000,
@@ -2335,20 +2345,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000029",
+     "id": "00000000-0000-4000-8000-000000000030",
      "kind": "tax_relief",
      "date": "2026-11-30",
      "amount": 4000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000030",
-     "kind": "employer_contribution",
-     "date": "2026-11-30",
-     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2369,9 +2369,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000032",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2379,9 +2379,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000033",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2409,9 +2409,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000036",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-01",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2419,9 +2419,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000037",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-01",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2509,9 +2509,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000046",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2025-10-11",
-     "amount": 48000,
+     "amount": 288000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2519,9 +2519,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000047",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2025-10-11",
-     "amount": 288000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,

@@ -130,11 +130,12 @@ describe('accounts', () => {
       type: 'current',
       value: { date: '2026-01-05', amount: -900 },
     });
-    open();
+    const user = open();
     const legend = await screen.findByRole('list', { name: 'Share of the total' });
     const items = within(legend).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual(['ISAs 75%', 'Cash 25%']);
-    expect(screen.getByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
+    await user.click(screen.getByRole('link', { name: 'Accounts' }));
+    expect(await screen.findByRole('link', { name: /First ISA/ })).toHaveTextContent('50% ·');
     expect(screen.getByRole('link', { name: /Overdrawn/ })).not.toHaveTextContent('%');
   });
 

@@ -31,7 +31,7 @@ test('adds an account, updates its value, renames it and deletes it', async ({
   await expect(page.getByRole('heading', { name: 'My ISA' })).toBeVisible();
   await expect(page.getByText('1,500.50').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Update value' }).click();
+  await page.getByRole('button', { name: 'Update value', exact: true }).click();
   await page.getByRole('dialog').getByLabel('Value', { exact: true }).fill('1600');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('1,600.00').first()).toBeVisible();

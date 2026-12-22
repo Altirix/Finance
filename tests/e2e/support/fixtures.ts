@@ -44,6 +44,7 @@ export const test = base.extend<{ faults: string[]; signedIn: Page }>({
   signedIn: async ({ page }, use) => {
     await page.goto('/');
     await signIn(page);
+    await page.getByRole('link', { name: 'Accounts', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Add account' })).toBeVisible();
     await use(page);
   },

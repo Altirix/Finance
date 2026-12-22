@@ -26,7 +26,7 @@ const order = (account: Account) => {
 export function ValuesForm() {
   const accounts = useQuery(accountsQuery);
   return (
-    <Screen title="Update values" backTo="/accounts">
+    <Screen title="Update values" backTo="/overview">
       <Loaded query={accounts}>
         {(data) => <Form accounts={data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />}
       </Loaded>
@@ -60,7 +60,7 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
         ),
       });
       await accountsChanged();
-      await navigate('/accounts', { replace: true, state: { notice: 'Values saved.' } });
+      await navigate('/overview', { replace: true, state: { notice: 'Values saved.' } });
     };
   });
   const shown = (error: string | null) => (form.attempted ? error : null);
