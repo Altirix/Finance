@@ -100,7 +100,7 @@ it('saves the values of the accounts that were typed, in one go', async () => {
   const isa = add(LIFETIME);
   const pension = add(PENSION);
   const user = open('/accounts');
-  await user.click(await screen.findByRole('link', { name: 'Update values' }));
+  await user.click(await screen.findByRole('button', { name: 'Update values' }));
   await user.click(await screen.findByRole('button', { name: 'Save values' }));
   expect(screen.getByText('Enter at least one value.')).toBeVisible();
   await user.type(screen.getByLabelText(/Work pension/), '10500');

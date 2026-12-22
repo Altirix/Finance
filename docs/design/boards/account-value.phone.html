@@ -63,9 +63,35 @@
             <div class="stack">
               <div class="amount-hero-text">
                 <p class="amount-hero__label">Value · Today</p>
-                <p class="amount-hero__amount">
-                  <span class="amount-hero__sign">£ </span>16,881.16
-                </p>
+                <div class="amount-hero__line">
+                  <p class="amount-hero__amount">
+                    <span class="amount-hero__sign">£ </span>16,881.16
+                  </p>
+                  <button
+                    type="button"
+                    class="icon-button icon-button--framed"
+                    aria-label="Update value"
+                  >
+                    <svg
+                      class="icon icon-button__icon"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M20 11a8 8 0 0 0-14.3-4L4 9"></path>
+                      <path d="M4 4v5h5"></path>
+                      <path d="M4 13a8 8 0 0 0 14.3 4L20 15"></path>
+                      <path d="M20 20v-5h-5"></path>
+                    </svg>
+                  </button>
+                </div>
                 <p class="amount-hero__sub">Trading 212 · Stocks and shares ISA</p>
               </div>
               <section class="growth" aria-labelledby="growth-title">
@@ -315,8 +341,8 @@
                     focusable="false"
                   >
                     <path d="M12 5v14M5 12h14"></path></svg
-                  >Update value</button
-                ><button type="button" class="button button--secondary">Add payment</button>
+                  >Add payment
+                </button>
               </div>
               <section class="card-section" aria-labelledby="holdings">
                 <h2 id="holdings" class="text-meta text-caps section-label">Holdings</h2>
@@ -515,6 +541,28 @@
                 <h2 id="manage" class="text-meta text-caps section-label">Manage</h2>
                 <div class="plain-list">
                   <ul class="split-card__rows">
+                    <li>
+                      <button type="button" class="more__row more__row--button">
+                        <svg
+                          class="icon more__row-icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path>
+                          <path d="m15 5 4 4"></path></svg
+                        ><span class="more__row-text"
+                          ><span class="more__row-label">Type in a value</span></span
+                        >
+                      </button>
+                    </li>
                     <li>
                       <a
                         href="/accounts/paid?account=00000000-0000-4000-8000-000000000001"

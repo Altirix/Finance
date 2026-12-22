@@ -361,6 +361,21 @@ a.app-brand:hover {
   stroke-width: 1.8;
 }
 
+.icon-button__icon--busy {
+  animation: icon-turn 1.2s linear infinite;
+}
+
+@keyframes icon-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.icon-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 /* The screen's bar in the header pill (components/HeaderSlot.tsx): back button, title in Maple
    Mono 500 16, optional action. A title that is the first thing in the pill sits 18px from its
    edge (5 of pill padding + 13). */
