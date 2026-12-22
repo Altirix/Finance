@@ -2,6 +2,7 @@ import {
   AccountDetail,
   AccountGrowth,
   AccountList,
+  ConnectionList,
   AllowanceAnswer,
   ErrorAnswer,
   GainsAnswer,
@@ -11,8 +12,10 @@ import {
   SessionState,
   TotalGrowth,
   type AccountChange,
+  type ConnectionProblem,
   type ErrorCode,
   type NewAccount,
+  type NewConnection,
   type NewPayments,
   type NewTransfer,
   type NewValues,
@@ -49,9 +52,12 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
 const read = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
   schema.parse(await (await send('GET', path)).json());
 
+const readId = async (response: Response): Promise<string> =>
+  z.object({ id: z.string() }).parse(await response.json()).id;
 const since = (from: string | null) => (from === null ? '' : `?from=${from}`);
 
 const accountPath = (id: string) => `/accounts/${encodeURIComponent(id)}`;
+const connectionPath = (id: string) => `/connections/${encodeURIComponent(id)}`;
 
 export const api = {
   session: () => read('/session', SessionState),
@@ -65,13 +71,19 @@ export const api = {
   positions: async () => (await read('/holdings', PositionList)).positions,
   gains: () => read('/gains', GainsAnswer),
   instrument: (id: string) => read(`/holdings/${encodeURIComponent(id)}`, InstrumentDetail),
-  addAccount: async (account: NewAccount) =>
-    z.object({ id: z.string() }).parse(await (await send('POST', '/accounts', account)).json()).id,
+  addAccount: async (account: NewAccount) => readId(await send('POST', '/accounts', account)),
   changeAccount: (id: string, change: AccountChange) => send('PATCH', accountPath(id), change),
   deleteAccount: (id: string) => send('DELETE', accountPath(id)),
   setValue: (id: string, date: string, amount: number) =>
     send('PUT', `${accountPath(id)}/values/${date}`, { amount }),
   deleteValue: (id: string, date: string) => send('DELETE', `${accountPath(id)}/values/${date}`),
+  connections: () => read('/connections', ConnectionList),
+  connect: async (connection: NewConnection) =>
+    readId(await send('POST', '/connections', connection)),
+  replaceKey: (id: string, credentials: Record<string, string>) =>
+    send('PUT', `${connectionPath(id)}/credentials`, { credentials }),
+  readConnection: (id: string) => send('POST', `${connectionPath(id)}/read`),
+  disconnect: (id: string) => send('DELETE', connectionPath(id)),
   setValues: (input: NewValues) => send('POST', '/accounts/values', input),
   payments: async (id: string) => (await read(`${accountPath(id)}/payments`, PaymentList)).payments,
   addPayments: (id: string, input: NewPayments) =>
@@ -87,9 +99,29 @@ export const api = {
   setTaxYear: (year: number, change: TaxYearChange) => send('PUT', `/allowances/${year}`, change),
 };
 
+/** Why a provider could not be read, and what to do about it. */
+const PROVIDER_PROBLEMS: Record<ConnectionProblem, string> = {
+  key_refused: 'The provider did not accept this key. Check it, or make a new one.',
+  key_too_powerful:
+    'This key can trade or move money. Make one that can only read, and delete this one.',
+  key_lacks_access: 'This key may not read everything that is needed. Check its permissions.',
+  key_unreadable: 'The stored key no longer opens. Enter it again.',
+  busy: 'The provider asks to wait. Try again in a few minutes.',
+  unreachable: 'The provider did not answer. Try again later.',
+  region_blocked: 'The provider does not answer from where your server is.',
+  unexpected: 'The provider gave an answer that Finance cannot read.',
+};
+
+export const connectionProblemText = (problem: ConnectionProblem): string =>
+  PROVIDER_PROBLEMS[problem];
+
+const isProviderProblem = (code: ErrorCode | 'offline' | null): code is ConnectionProblem =>
+  code !== null && Object.hasOwn(PROVIDER_PROBLEMS, code);
+
 /** What to tell the person when a step failed. */
 export function problemText(error: unknown): string {
   const code = error instanceof ApiError ? error.code : null;
+  if (isProviderProblem(code)) return connectionProblemText(code);
   switch (code) {
     case 'offline':
       return 'The server cannot be reached. Check your connection and try again.';
@@ -105,6 +137,14 @@ export function problemText(error: unknown): string {
       return 'That is not a possible lower limit for this tax year.';
     case 'not_found':
       return 'This no longer exists.';
+    case 'connections_off':
+      return 'Connections are not set up on the server yet.';
+    case 'already_connected':
+      return 'This account is connected already.';
+    case 'cannot_link':
+      return 'That account cannot be used for this key. Choose another, or a new account.';
+    case 'other_account':
+      return 'This key belongs to another account. Add it as a new connection.';
     default:
       return 'That did not work. Try again.';
   }

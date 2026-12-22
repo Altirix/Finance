@@ -7,6 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll } from 'vitest';
 import { createApp } from '../src/app';
+import { createConnections, type Connections } from '../src/connections/service';
 import { dbSchema, type Database } from '../src/db/client';
 import { sessions } from '../src/db/schema/index';
 import { migrateConnection } from '../src/db/migrate';
@@ -63,11 +64,17 @@ export async function openTestDb(): Promise<Database> {
 }
 
 /** A browser on the app: it keeps its cookie between requests. */
-export function openBrowser(db: Database, options: { now?: () => Date } = {}) {
+export function openBrowser(
+  db: Database,
+  options: { now?: () => Date; connections?: Connections } = {},
+) {
+  const now = options.now ?? (() => new Date('2026-12-21T12:00:00Z'));
   const app = createApp({
     db,
+    connections:
+      options.connections ?? createConnections({ db, log: silentLog, now, sealKey: null }),
     log: silentLog,
-    now: options.now ?? (() => new Date('2026-12-21T12:00:00Z')),
+    now,
     publicOrigin: ORIGIN,
     trustedProxyHops: 1,
   });

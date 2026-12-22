@@ -9,6 +9,7 @@ import {
   type Env,
   type Get,
 } from './env';
+import { readSealKey } from './security/seal';
 
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error', 'silent'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
@@ -47,6 +48,17 @@ function readOrigin(get: Get, issues: string[]): string {
   return url.origin;
 }
 
+/** Null while it is not set: the app then runs without connections. */
+function readCredentialsKey(get: Get, issues: string[]): Buffer | null {
+  const text = get('CREDENTIALS_KEY');
+  if (text === undefined) return null;
+  const key = readSealKey(text);
+  if (key === null) {
+    issues.push('CREDENTIALS_KEY must be 32 bytes in base64, from: openssl rand -base64 32');
+  }
+  return key;
+}
+
 export interface ApiConfig {
   databaseUrl: string;
   host: string;
@@ -56,6 +68,8 @@ export interface ApiConfig {
   publicOrigin: string;
   /** Reverse proxies in front that each add their peer to X-Forwarded-For; 0: direct. */
   trustedProxyHops: number;
+  /** Encrypts the keys of connections before they are stored. */
+  credentialsKey: Buffer | null;
 }
 
 /** Reads and checks the settings. Throws ConfigError that lists every problem. */
@@ -69,6 +83,7 @@ export function loadConfig(env: Env): ApiConfig {
     logLevel: readChoice(get, issues, 'LOG_LEVEL', LOG_LEVELS, 'info') ?? 'info',
     publicOrigin: readOrigin(get, issues),
     trustedProxyHops: readInt(get, issues, 'TRUSTED_PROXY_HOPS', 1, 0, 5) ?? 0,
+    credentialsKey: readCredentialsKey(get, issues),
   };
   if (issues.length > 0) throw new ConfigError(issues);
   return config;

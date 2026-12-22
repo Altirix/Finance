@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { hasSession } from './auth/sessions';
+import type { Connections } from './connections/service';
 import type { Database } from './db/client';
 import { readTotalGrowth } from './db/growth';
 import { errorBody, Refusal } from './http/errors';
@@ -10,6 +11,7 @@ import { readGains } from './db/holdings';
 import { readQuery } from './http/request';
 import type { Log } from './log';
 import { accountRoutes } from './routes/accounts';
+import { connectionRoutes } from './routes/connections';
 import { holdingRoutes } from './routes/holdings';
 import { allowanceRoutes } from './routes/allowances';
 import { paymentRoutes, transferRoutes } from './routes/payments';
@@ -19,6 +21,7 @@ import { safeErrorLabel } from './security/safe-error';
 
 export interface AppDeps {
   db: Database;
+  connections: Connections;
   log: Log;
   now: () => Date;
   publicOrigin: string;
@@ -53,6 +56,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
     await next();
   });
   app.route('/v1/accounts', accountRoutes(deps));
+  app.route('/v1/connections', connectionRoutes(deps));
   app.route('/v1/holdings', holdingRoutes(deps));
   app.get('/v1/gains', async (c) => c.json(await readGains(deps.db, HOME_CURRENCY)));
   app.get('/v1/growth', async (c) =>

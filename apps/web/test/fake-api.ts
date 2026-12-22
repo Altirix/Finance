@@ -3,6 +3,8 @@ import {
   accountHistory,
   growthOf,
   NewAccount,
+  NewConnection,
+  NewCredentials,
   tracksGrowth,
   NewPayments,
   NewTransfer,
@@ -14,6 +16,8 @@ import {
   ValueChange,
   type AllowanceAnswer,
   type AccountDetail,
+  type Connection,
+  type ConnectorInfo,
   type DailyValue,
   type ErrorCode,
   type GainsAnswer,
@@ -38,6 +42,21 @@ const problem = (status: number, code: ErrorCode) =>
   Response.json({ error: { code, message: code } }, { status });
 const done = () => new Response(null, { status: 204 });
 
+const KEYS = [
+  { key: 'key', label: 'API key', secret: false },
+  { key: 'secret', label: 'Secret key', secret: true },
+];
+export const CONNECTORS: ConnectorInfo[] = [
+  {
+    id: 'trading212',
+    name: 'Trading 212',
+    usualType: 'isa_stocks',
+    credentials: KEYS,
+    steps: ['Make a made-up key.'],
+  },
+  { id: 'kraken', name: 'Kraken', usualType: 'crypto', credentials: KEYS, steps: ['Make one.'] },
+];
+
 /** Stands in for the API in memory. The screens reach it through `fetch`, as they do the real one. */
 export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } = {}) {
   const state = {
@@ -46,6 +65,12 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     /** True: every request fails before it is answered. */
     offline: false,
     accounts: new Map<string, Stored>(),
+    connectionsReady: true,
+    connections: [] as Connection[],
+    /** What the last form sent, keys included. */
+    connected: null as NewConnection | null,
+    /** The next key is refused with this problem. */
+    keyProblem: null as ErrorCode | null,
     instruments: new Map<string, InstrumentDetail>(),
     gains: { holdings: [], otherDividends: [] } as GainsAnswer,
     taxYears: new Map<number, TaxYearChange>(),
@@ -89,6 +114,41 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     });
     for (const flow of payments) pay(id, flow);
     return id;
+  }
+
+  function answerConnections(route: string, body: unknown): Response {
+    if (route === 'GET /connections') {
+      const { connectionsReady: ready, connections } = state;
+      return Response.json({ ready, connectors: CONNECTORS, connections });
+    }
+    const id = /connections\/([^/]+)/.exec(route)?.[1];
+    if (route.startsWith('DELETE ')) {
+      state.connections = state.connections.filter((c) => c.id !== id);
+      return done();
+    }
+    if (route.endsWith('/read')) {
+      state.connections = state.connections.map((c) => (c.id === id ? { ...c, reading: true } : c));
+      return done();
+    }
+    if (state.keyProblem !== null) return problem(422, state.keyProblem);
+    if (route.startsWith('PUT ')) {
+      NewCredentials.parse(body);
+      state.connections = state.connections.map((c) => ({ ...c, problem: null }));
+      return done();
+    }
+    const input = NewConnection.parse(body);
+    state.connected = input;
+    const made: Connection = {
+      id: crypto.randomUUID(),
+      connector: input.connector,
+      name: input.name,
+      accounts: [],
+      lastReadAt: '2026-01-05T23:30:00.000Z',
+      problem: null,
+      reading: false,
+    };
+    state.connections.push(made);
+    return Response.json({ id: made.id }, { status: 201 });
   }
 
   /** The newest first, as the API gives them. */
@@ -197,6 +257,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     if (route === 'POST /accounts') {
       return Response.json({ id: add(NewAccount.parse(body)) }, { status: 201 });
     }
+    if (route.includes(' /connections')) return answerConnections(route, body);
     if (route === 'GET /growth') {
       return Response.json({
         growth: growth(all, from),

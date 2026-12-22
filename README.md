@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Reading accounts from providers and files comes next.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Reading files comes next.
 
 ## Run it on your computer
 
@@ -24,6 +24,7 @@ The API needs Postgres and these settings, as environment variables:
 | -------------------- | ------ | ----------------------------------------------------------------------------------------- |
 | `DATABASE_URL`       | yes    | `postgres://user:password@host/database`                                                  |
 | `PUBLIC_ORIGIN`      | yes    | Where the browser opens the app, such as `https://finance.example.org`. It must be https. |
+| `CREDENTIALS_KEY`    | no     | Encrypts the keys of your connections. Without it, no provider can be connected.          |
 | `API_HOST`           | no     | The address to listen on. `127.0.0.1` by default.                                         |
 | `API_PORT`           | no     | `8788` by default.                                                                        |
 | `TRUSTED_PROXY_HOPS` | no     | How many reverse proxies are in front of the API. `1` by default; `0` when there is none. |
@@ -39,6 +40,22 @@ pnpm --filter @finance/api start
 - `set-password` asks for the one password of the app. There is no sign-up page. Run it again to change the password; that signs out every browser.
 - `start` applies new database migrations, then serves the API under `/v1`.
 - A web server has to serve `apps/web/dist` at the same address, send `/v1` to the API, and answer every other path with `index.html`.
+
+### Connect a provider
+
+Finance encrypts the keys you type in before it stores them. The key that does this stays in the server's settings, so a copy of the database alone opens nothing. Make one, and set it as `CREDENTIALS_KEY`:
+
+```sh
+openssl rand -base64 32
+```
+
+Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
+
+Then open More, Connections. The page says how to make a view-only key at each provider. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212 does not tell what a key can do, so leave everything about placing orders off there.
+
+- Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
+- The first read of a long history takes up to an hour, because the providers limit how fast it goes.
+- The server must reach `live.trading212.com`, `api.kraken.com` and `api.binance.com`. Binance also needs Kraken's public prices, to turn dollars into pounds.
 
 ## Check a change
 

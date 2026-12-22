@@ -101,3 +101,9 @@ export const SignOutIcon = lineIcon(
   'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4',
   'm16 17 5-5-5-5M21 12H9',
 );
+
+/** A chain link: a provider that is read for you. */
+export const LinkIcon = lineIcon(
+  'M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4',
+  'M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4',
+);
