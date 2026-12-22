@@ -157,6 +157,7 @@ The first command is needed once.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
 - [docs/forecast.md](docs/forecast.md): how the retirement forecast works, and what it leaves out.
 - [docs/regular-savers.md](docs/regular-savers.md): how the plan for regular savers is worked out, with an example.
+- [docs/spending.md](docs/spending.md): how payments get a category, and how bills and the balance after them are worked out.
 - [docs/hosting.md](docs/hosting.md): the web server, backups and restoring one.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
 

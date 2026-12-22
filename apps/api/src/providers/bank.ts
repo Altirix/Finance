@@ -6,13 +6,14 @@ import {
   type AccountData,
   type HistoryContext,
   type HistoryPart,
+  type ProviderBankPayment,
   type ProviderCashFlow,
   type ReadContext,
 } from './types';
 
 /*
- * What the banks have in common. A bank account has a balance and, for the savings allowance, its
- * interest. Spending is never stored: nothing in the app uses it.
+ * What the banks have in common. A bank account has a balance and its payments. The interest among
+ * them is stored as a cash flow too, for the savings allowance.
  */
 
 /** Reads one address of a bank's API with the token that the person made there. */
@@ -63,43 +64,74 @@ export const isInterest = (words: readonly (string | null | undefined)[]): boole
 const OVERLAP_MS = 30 * 86_400_000;
 
 const Cursor = z.object({
-  /** When each account was last read to its end. */
-  readTo: z.record(z.string(), z.number()),
+  /** When the payments of each account were last read to their end. */
+  paymentsTo: z.record(z.string(), z.number()),
   /** The accounts that a read under way still has to do. */
   left: z.array(z.string()).nullable(),
 });
+
+/** A payment, and whether it is interest that the bank paid. */
+export type BankRow = ProviderBankPayment & { interest: boolean };
+
+/** Refs for payments that the bank gives no id: the same ones on a day are counted. */
+export function madeRefs(): (date: string, amount: number, text: string) => string {
+  const seen = new Map<string, number>();
+  return (date, amount, text) => {
+    const same = `made:${date}:${amount}:${text}`;
+    const count = (seen.get(same) ?? 0) + 1;
+    seen.set(same, count);
+    return `${same}:${count}`;
+  };
+}
+
+/** What banks write is long at times, and has runs of spaces in it. */
+const MAX_TEXT = 200;
+const tidy = (text: string | null | undefined): string =>
+  (text ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+
+/** The first text that is there names the payee; the others are its detail. */
+export function namesOf(...texts: (string | null | undefined)[]): {
+  payee: string;
+  detail: string | null;
+} {
+  const [payee = 'No name', ...others] = [...new Set(texts.map(tidy).filter((t) => t !== ''))];
+  return { payee, detail: others.join(' · ') || null };
+}
 
 /**
  * One account in each part. `read` gets the time to start from, or null for everything there is,
  * and returns null for an account that cannot be read now.
  */
-export async function interestHistory(
+export async function bankHistory(
   context: HistoryContext,
   read: (
     account: HistoryContext['accounts'][number],
     since: Date | null,
-  ) => Promise<ProviderCashFlow[] | null>,
+  ) => Promise<BankRow[] | null>,
 ): Promise<HistoryPart> {
   const stored = Cursor.safeParse(context.cursor);
-  const { readTo, left } = stored.success ? stored.data : { readTo: {}, left: null };
+  const { paymentsTo, left } = stored.success ? stored.data : { paymentsTo: {}, left: null };
   const [id, ...rest] = left ?? context.accounts.map((a) => a.externalId);
   const account = context.accounts.find((a) => a.externalId === id);
-  const last = id === undefined ? undefined : readTo[id];
+  const last = id === undefined ? undefined : paymentsTo[id];
   const since = last === undefined ? null : new Date(last - OVERLAP_MS);
-  const cashFlows = account === undefined ? null : await read(account, since);
+  const rows = account === undefined ? null : await read(account, since);
   const done = { left: rest.length === 0 ? null : rest };
-  if (account === undefined || cashFlows === null) {
-    return { accounts: [], cursor: { readTo, ...done }, more: rest.length > 0 };
+  if (account === undefined || rows === null) {
+    return { accounts: [], cursor: { paymentsTo, ...done }, more: rest.length > 0 };
   }
   const { externalId, currency } = account;
+  const moved = rows.filter((row) => row.amount !== 0);
+  const bankPayments = moved.map(({ interest: _, ...payment }) => payment);
+  const cashFlows = moved.filter((row) => row.interest && row.amount > 0).map(interestFlow);
   return {
-    accounts: [{ externalId, data: { currency, cashFlows } }],
-    cursor: { readTo: { ...readTo, [externalId]: context.now.getTime() }, ...done },
+    accounts: [{ externalId, data: { currency, cashFlows, bankPayments } }],
+    cursor: { paymentsTo: { ...paymentsTo, [externalId]: context.now.getTime() }, ...done },
     more: rest.length > 0,
   };
 }
 
-export const interest = (ref: string, date: string, amount: number): ProviderCashFlow => ({
+const interestFlow = ({ ref, date, amount }: BankRow): ProviderCashFlow => ({
   ref,
   kind: 'interest',
   date,

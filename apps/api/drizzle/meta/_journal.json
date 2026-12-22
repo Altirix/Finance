@@ -64,6 +64,13 @@
       "when": 1797915943924,
       "tag": "0008_forecast",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797917587486,
+      "tag": "0009_spending",
+      "breakpoints": true
     }
   ]
 }

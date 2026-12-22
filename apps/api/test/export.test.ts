@@ -3,10 +3,12 @@ import { PgTable } from 'drizzle-orm/pg-core';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, it } from 'vitest';
 import { createAccount } from '../src/db/accounts';
+import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
 import { setForecastPlan } from '../src/db/forecast';
 import { recordAccountData } from '../src/db/record';
 import { addSaver, setSaverMoney } from '../src/db/savers';
+import { setRule } from '../src/db/spending';
 import * as schema from '../src/db/schema/index';
 import { amount, csvFile, quantity } from '../src/export/csv';
 import type { ProviderInstrument } from '../src/providers/types';
@@ -43,6 +45,9 @@ const EXPORTED = [
   'tax_years',
   'regular_savers',
   'saver_money',
+  'bank_payments',
+  'category_rules',
+  'bills',
   'forecast_plan',
 ];
 
@@ -82,6 +87,16 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
           note: 'Quarterly',
         },
       ],
+      bankPayments: [
+        {
+          ref: 'paid-1',
+          date: '2026-12-08',
+          amount: -450,
+          payee: 'Corner Cafe',
+          detail: null,
+          category: null,
+        },
+      ],
       cashBalances: [{ date: '2026-12-10', amount: 5_000 }],
     },
   );
@@ -113,6 +128,15 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
     withdrawals: true,
     termMonths: 12,
     opened: { endsOn: '2027-06-01', balance: 40_000, paidMonth: '2026-12' },
+  });
+  await setRule(db, { text: 'cafe', category: 'eating_out' });
+  await addBill(db, {
+    accountId: isa,
+    name: 'Phone',
+    amount: -1_200,
+    every: 'month',
+    startsOn: '2026-12-18',
+    text: 'Sample Mobile',
   });
   await setForecastPlan(db, SAMPLE_PLAN);
   const [connection] = await db
@@ -182,6 +206,13 @@ it('gives everything in CSV files, and no secret', async () => {
     '1985-05-20,60,95,24000.00,600.00,450.00,12547.60,68,57,4,15,yes,no,GBP',
   );
   expect(files['regular-saver-money.csv']?.[1]).toBe('500.00,250.00,4.5,no,,GBP');
+  expect(files['spending.csv']?.[1]).toBe(
+    `2026-12-08,${isa},Sample ISA,Corner Cafe,,Eating out,-4.50,GBP`,
+  );
+  expect(files['spending-rules.csv']?.[1]).toBe('cafe,Eating out');
+  expect(files['bills.csv']?.[1]).toBe(
+    `Phone,${isa},Sample ISA,-12.00,GBP,Every month,2026-12-18,Sample Mobile`,
+  );
 
   const everything = JSON.stringify(files);
   expect(everything).not.toContain('sealed-key');

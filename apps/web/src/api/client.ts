@@ -6,6 +6,8 @@ import {
   AddedAccounts,
   AllowanceAnswer,
   BenchmarkAnswer,
+  BillsAnswer,
+  CategoryRuleList,
   ConnectionList,
   ErrorAnswer,
   GainsAnswer,
@@ -21,9 +23,12 @@ import {
   SessionState,
   SignInStarted,
   SignInStep,
+  SpendingAnswer,
   TotalGrowth,
   type AccountChange,
   type BenchmarkId,
+  type BillInput,
+  type CategoryRuleInput,
   type ConnectionProblem,
   type EarlierLossesChange,
   type ErrorCode,
@@ -39,6 +44,7 @@ import {
   type SaverInput,
   type SaverMoneyInput,
   type SignInReturn,
+  type SpendingCategory,
   type TaxBandChange,
   type TaxYearChange,
 } from '@finance/core';
@@ -167,6 +173,18 @@ export const api = {
   addSaver: (saver: SaverInput) => send('POST', '/savers', saver),
   changeSaver: (id: string, saver: SaverInput) => send('PUT', `/savers/${id}`, saver),
   deleteSaver: (id: string) => send('DELETE', `/savers/${id}`),
+  /** The month that is running, when no month is given. */
+  spending: (month: string | null) =>
+    read(month === null ? '/spending' : `/spending/${month}`, SpendingAnswer),
+  chooseCategory: (paymentId: string, category: SpendingCategory | null) =>
+    send('PUT', `/spending/payments/${paymentId}`, { category }),
+  spendingRules: async () => (await read('/spending/rules', CategoryRuleList)).rules,
+  setSpendingRule: (rule: CategoryRuleInput) => send('POST', '/spending/rules', rule),
+  deleteSpendingRule: (id: string) => send('DELETE', `/spending/rules/${id}`),
+  bills: () => read('/bills', BillsAnswer),
+  addBill: (bill: BillInput) => send('POST', '/bills', bill),
+  changeBill: (id: string, bill: BillInput) => send('PUT', `/bills/${id}`, bill),
+  deleteBill: (id: string) => send('DELETE', `/bills/${id}`),
 };
 
 /** Why a provider could not be read, and what to do about it. */

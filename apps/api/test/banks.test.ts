@@ -95,15 +95,22 @@ describe('Starling', () => {
     await expect(readNow({ [`${HOST}/${path}`]: status(code) })).rejects.toMatchObject({ problem });
   });
 
-  it('reads interest and nothing else, a year at a time, then only what is new', async () => {
-    const feed = `${HOST}/feed/account/a1/category/a1-main/transactions-between`;
+  it('reads payments and interest, a year at a time, then only what is new', async () => {
+    const feed = `${HOST}/feed/account/a1/settled-transactions-between`;
     const { fetch, asked } = fakeInternet(
       routes({
         [feed]: ({ query }: Asked) => ({
           feedItems: query.get('minTransactionTimestamp')?.startsWith('2025')
             ? [
-                paid('spent', { source: 'MASTER_CARD', direction: 'OUT' }),
+                paid('shop', {
+                  source: 'MASTER_CARD',
+                  direction: 'OUT',
+                  counterPartyName: ' Sample   Shop ',
+                  reference: 'SAMPLE SHOP 12',
+                  spendingCategory: 'GROCERIES',
+                }),
                 paid('charged', { direction: 'OUT' }),
+                paid('space', { source: 'INTERNAL_TRANSFER' }),
                 paid('pending', { status: 'PENDING' }),
                 paid('euros', { amount: { currency: 'EUR', minorUnits: 5 } }),
                 paid('nothing', { amount: pounds(0) }),
@@ -125,12 +132,28 @@ describe('Starling', () => {
       { ...flow, ref: 'feed:i1', date: '2026-11-30' },
       { ...flow, ref: 'feed:i2', date: '2026-12-01' },
     ]);
+    expect(first.bankPayments).toMatchObject([
+      {
+        ref: 'feed:shop',
+        date: '2026-11-30',
+        amount: -321,
+        payee: 'Sample Shop',
+        detail: 'SAMPLE SHOP 12',
+        category: 'groceries',
+      },
+      { ref: 'feed:charged', amount: -321, payee: 'No name', detail: null, category: null },
+      { ref: 'feed:i1', amount: 321 },
+      { ref: 'feed:i2' },
+    ]);
     const windows = () =>
       asked.filter((a) => a.path === feed).map((a) => a.query.get('minTransactionTimestamp'));
     expect(windows()).toEqual(['2025-06-01T09:00:00.000Z', '2026-06-01T09:00:00.000Z']);
 
     await readAllHistory(starling, { ...context, cursor: first.cursor });
     expect(windows().slice(2)).toEqual(['2026-11-21T12:00:00.000Z']);
+    // An older version kept no payments, so its place in the history does not count.
+    await readAllHistory(starling, { ...context, cursor: { readTo: { a1: 1 }, left: null } });
+    expect(windows()[3]).toBe('2025-06-01T09:00:00.000Z');
   });
 });
 
@@ -179,7 +202,7 @@ describe('Lunch Flow', () => {
     expect(asked[0]?.headers.get('x-api-key')).toBe('made-up-token');
   });
 
-  it('keeps what a bank calls interest', async () => {
+  it('keeps the payments, and what a bank calls interest', async () => {
     const payment = (id: string | null, description: string, amount: number, more = {}) => ({
       id,
       amount,
@@ -202,6 +225,7 @@ describe('Lunch Flow', () => {
           payment('t6', 'Interest', 6, { isPending: true }),
           payment('t7', 'Interest', 7, { currency: 'USD' }),
           payment(null, 'Interest', 8),
+          payment(null, 'Interest', 8),
           payment('t9', 'Made-up Shop', -9),
         ],
       }),
@@ -210,13 +234,24 @@ describe('Lunch Flow', () => {
       credentials,
       accounts: ['1', '2'].map((externalId) => ({ externalId, currency: 'GBP' })),
     });
-    const { cashFlows, cursor } = await readAllHistory(lunchFlow, context);
+    const { cashFlows, bankPayments, cursor } = await readAllHistory(lunchFlow, context);
     expect(cashFlows).toMatchObject([
       { ref: 'transaction:t1', kind: 'interest', date: '2026-12-01', amount: 123 },
       { ref: 'transaction:t2', amount: 200 },
+      { ref: 'made:2026-12-01:800:Interest:1' },
+      { ref: 'made:2026-12-01:800:Interest:2' },
     ]);
+    expect(bankPayments).toHaveLength(8);
+    expect(bankPayments.at(-1)).toEqual({
+      ref: 'transaction:t9',
+      date: '2026-12-01',
+      amount: -900,
+      payee: 'Made-up Shop',
+      detail: null,
+      category: null,
+    });
     // An account that was signed out is read from its start once it is back.
-    expect(cursor).toEqual({ readTo: { '1': context.now.getTime() }, left: null });
+    expect(cursor).toEqual({ paymentsTo: { '1': context.now.getTime() }, left: null });
 
     await readAllHistory(lunchFlow, { ...context, cursor });
     const asks = asked.filter((a) => a.path.endsWith('/transactions'));

@@ -238,6 +238,59 @@
       "press": "Add saver"
     },
     {
+      "id": "spending",
+      "name": "Spending",
+      "path": "/more/spending",
+      "heights": {
+        "phone": 2000,
+        "desktop": 1800
+      }
+    },
+    {
+      "id": "spending-empty",
+      "name": "Spending, no payments yet",
+      "path": "/more/spending",
+      "answers": {
+        "/spending": {
+          "months": [],
+          "month": "2026-12",
+          "spent": 0,
+          "income": 0,
+          "categories": [],
+          "before": null,
+          "payments": [],
+          "notCounted": 0
+        }
+      }
+    },
+    {
+      "id": "spending-payment",
+      "name": "Category of a payment",
+      "path": "/more/spending",
+      "press": "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00",
+      "heights": { "desktop": 1800 }
+    },
+    {
+      "id": "spending-rules",
+      "name": "Spending rules",
+      "path": "/more/spending/rules"
+    },
+    {
+      "id": "bills",
+      "name": "Bills",
+      "path": "/more/bills",
+      "heights": {
+        "phone": 1500,
+        "desktop": 1300
+      }
+    },
+    {
+      "id": "bill-new",
+      "name": "Add a bill",
+      "path": "/more/bills",
+      "press": "Add bill"
+    },
+    {
       "id": "connections",
       "name": "Connections",
       "path": "/more/connections"

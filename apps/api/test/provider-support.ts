@@ -55,6 +55,7 @@ export function contextWith(
 export async function readAllHistory(connector: Connector, context: HistoryContext) {
   const orders = [];
   const cashFlows = [];
+  const bankPayments = [];
   let { cursor } = context;
   for (let calls = 0; ; calls += 1) {
     if (calls > 100) throw new Error('The history never ends');
@@ -65,9 +66,10 @@ export async function readAllHistory(connector: Connector, context: HistoryConte
     for (const { data } of part.accounts) {
       orders.push(...(data.orders ?? []));
       cashFlows.push(...(data.cashFlows ?? []));
+      bankPayments.push(...(data.bankPayments ?? []));
     }
     ({ cursor } = part);
-    if (!part.more) return { orders, cashFlows, cursor };
+    if (!part.more) return { orders, cashFlows, bankPayments, cursor };
   }
 }
 

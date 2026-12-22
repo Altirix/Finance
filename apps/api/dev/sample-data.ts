@@ -1,20 +1,28 @@
 import {
   DEFAULT_BENCHMARK,
+  monthsBefore,
   FULL_STATE_PENSION,
   taxYearOf,
   type AccountType,
   type EntryKind,
   type InstitutionId,
+  type SpendingCategory,
 } from '@finance/core';
 import { benchmarkPrices } from '../src/db/schema/index';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import { setTaxBand } from '../src/db/allowances';
+import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
 import { setForecastPlan } from '../src/db/forecast';
 import { addSaver, setSaverMoney } from '../src/db/savers';
-import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
+import { setRule } from '../src/db/spending';
+import type {
+  ProviderBankPayment,
+  ProviderInstrument,
+  ProviderOrder,
+} from '../src/providers/types';
 
 /* Made-up accounts for local development. Nothing here is anyone's real money. */
 
@@ -167,6 +175,70 @@ async function addSampleSavers(db: Database, today: string): Promise<void> {
   await addSaver(db, { ...saver, name: 'Pretend Savings', rate: '4', monthlyMax: 50_000 });
 }
 
+/** Months of payments at a bank: wages, bills, shopping and a move into savings. */
+async function addSampleSpending(
+  db: Database,
+  everyday: string,
+  savings: string,
+  today: string,
+): Promise<void> {
+  const months = [0, 1, 2, 3].map((back) => monthsBefore(`${today.slice(0, 7)}-01`, back));
+  type Line = [day: number, payee: string, category: SpendingCategory | null, amount: number];
+  const lines = (back: number): Line[] => [
+    [1, 'Sample Lettings', 'home', -78_000],
+    [2, 'Example Market', 'groceries', -5_214 - back * 310],
+    [4, 'City Rail', 'transport', -2_860],
+    [5, 'Example Energy', 'bills', -8_640 + back * 420],
+    [6, 'The Corner Cafe', null, -1_180],
+    [7, 'Example Fitness', 'health', -2_499],
+    [8, 'Transfer', null, -20_000],
+    [9, 'Example Market', 'groceries', -6_132 + back * 175],
+    [10, 'Made-up Council', 'bills', -14_200],
+    [11, 'High Street Clothes', 'shopping', back === 0 ? -5_400 : -3_100],
+    [12, 'A Friend', null, back === 0 ? -2_500 : -900 * back],
+    [13, 'High Street Clothes', 'shopping', back === 0 ? 1_800 : -1_250],
+    [14, 'Sample Cinema', 'leisure', -2_350],
+    [18, 'Sample Mobile', 'bills', -1_200],
+    [21, 'Example Market', 'groceries', -7_045],
+    [24, 'The Corner Cafe', null, -960],
+    [28, 'Example Employer', 'income', 215_000],
+  ];
+  const payments: ProviderBankPayment[] = months.flatMap((month, back) =>
+    lines(back).map(([day, payee, category, amount]) => {
+      const date = `${month.slice(0, 8)}${String(day).padStart(2, '0')}`;
+      const detail = payee === 'Transfer' ? 'Rainy day savings' : null;
+      return { ref: `sample-${date}`, date, amount, payee, detail, category };
+    }),
+  );
+  const target = { provider: 'sample', source: 'connection' as const };
+  const past = payments.filter((p) => p.date <= today);
+  await recordAccountData(
+    db,
+    { ...target, accountId: everyday },
+    { currency: 'GBP', bankPayments: past },
+  );
+  const moved = past.filter((p) => p.payee === 'Transfer');
+  await recordAccountData(
+    db,
+    { ...target, accountId: savings },
+    {
+      currency: 'GBP',
+      bankPayments: moved.map((p) => ({ ...p, amount: -p.amount, detail: 'Everyday' })),
+    },
+  );
+  await setRule(db, { text: 'Corner Cafe', category: 'eating_out' });
+  await setRule(db, { text: 'Sample Cinema', category: 'leisure' });
+  for (const [day, name, text, amount] of [
+    [1, 'Rent', 'Sample Lettings', -78_000],
+    [5, 'Energy', 'Example Energy', -8_500],
+    [10, 'Council tax', 'Made-up Council', -14_200],
+    [28, 'Wages', 'Example Employer', 215_000],
+  ] as const) {
+    const startsOn = `${months[3]?.slice(0, 8)}${String(day).padStart(2, '0')}`;
+    await addBill(db, { accountId: everyday, name, text, amount, every: 'month', startsOn });
+  }
+}
+
 export async function addSampleData(db: Database, today: string): Promise<void> {
   const add = (
     name: string,
@@ -190,7 +262,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   const funds = await add('Fund account', 'investengine', 'general', 640_000, 210);
   const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
   const savings = await add('Rainy day savings', 'other', 'savings', 1_450_000, 200);
-  await add('Everyday', 'other', 'current', 125_000, 12);
+  const everyday = await add('Everyday', 'other', 'current', 125_000, 12);
   await addIsaHistory(db, isa, today);
 
   // A pension typed in every three months, with a payment each month and an old one moved into it.
@@ -302,6 +374,7 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await setTaxBand(db, taxYearOf(today), 'higher');
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
   await addSampleSavers(db, today);
+  await addSampleSpending(db, everyday, savings, today);
   await setForecastPlan(db, {
     bornOn: '1985-05-20',
     stopAge: 60,

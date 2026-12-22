@@ -3,10 +3,11 @@ import {
   accountName,
   balanceData,
   bankAccountType,
+  bankHistory,
   getWithToken,
-  interest,
-  interestHistory,
   isInterest,
+  madeRefs,
+  namesOf,
 } from './bank';
 import { readAnswer } from './http';
 import { Decimal, minorOf } from './numbers';
@@ -88,17 +89,25 @@ const Transactions = z.object({
 
 async function readHistory(context: HistoryContext): Promise<HistoryPart> {
   const listed = await listAccounts(context);
-  return interestHistory(context, async ({ externalId, currency }, since) => {
+  return bankHistory(context, async ({ externalId, currency }, since) => {
     const account = listed.find((a) => a.id === externalId);
     if (account === undefined || isSignedOut(account.status)) return null;
     const from = since === null ? '' : `?from=${since.toISOString().slice(0, 10)}`;
     const answer = await get(context, `${pathOf(externalId)}/transactions${from}`);
+    const made = madeRefs();
     return readAnswer(Transactions, answer, 'transactions').transactions.flatMap((t) => {
-      const named = isInterest([t.description, t.merchant]);
-      const amount = minorOf(t.amount, t.currency);
-      if (!named || !t.id || t.isPending === true || t.currency !== currency) return [];
-      // Below zero it is interest you were charged.
-      return amount <= 0 ? [] : [interest(`transaction:${t.id}`, t.date, amount)];
+      if (t.isPending === true || t.currency !== currency) return [];
+      // Its documentation shows money that goes out below zero, and does not say so.
+      const amount = minorOf(t.amount, currency);
+      const names = namesOf(t.merchant, t.description);
+      return {
+        ref: t.id ? `transaction:${t.id}` : made(t.date, amount, names.payee),
+        date: t.date,
+        amount,
+        ...names,
+        category: null,
+        interest: isInterest([t.description, t.merchant]),
+      };
     });
   });
 }
@@ -115,7 +124,7 @@ export const lunchFlow: Connector = {
     'Make an account there and connect your current and savings accounts. You sign in to the bank itself, and Lunch Flow then sees your balances and payments. Finance never gets those sign-ins.',
     'Leave credit cards out: Lunch Flow does not say which accounts are cards, so what you owe could show as money you have.',
     'Leave out banks that you connect to Finance directly, or they count twice.',
-    'Add an API destination and copy its key, which is shown once. The key can only read. Finance keeps each balance, and payments that your bank calls interest. It does not keep what you spend.',
+    'Add an API destination and copy its key, which is shown once. The key can only read. Finance keeps each balance and your payments, for Spending and Bills.',
   ],
   readNow,
   readHistory,

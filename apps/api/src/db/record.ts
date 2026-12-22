@@ -5,6 +5,7 @@ import type { AccountData, ProviderInstrument } from '../providers/types';
 import type { Database, Transaction } from './client';
 import {
   accounts,
+  bankPayments,
   cashBalances,
   cashFlows,
   dailyValues,
@@ -39,7 +40,8 @@ export class RecordError extends Error {
  *
  * - a day's value replaces the stored one, unless that was typed in by hand;
  * - holdings replace the current list, unless a newer day is already stored;
- * - orders and cash flows are found again by their `ref`; a cash flow corrected by hand stays.
+ * - orders and cash flows are found again by their `ref`; a cash flow corrected by hand stays;
+ * - so are a bank's payments, and the category the person picked for one stays.
  *
  * `provider` is the id of the connector or file reader.
  */
@@ -184,6 +186,31 @@ export async function recordAccountData(
             source: sql`excluded.source`,
           },
           setWhere: ne(cashFlows.source, 'manual'),
+        });
+    }
+
+    const paymentRows = (data.bankPayments ?? []).map((p) => ({
+      accountId,
+      ref: p.ref,
+      date: p.date,
+      amountMinor: p.amount,
+      payee: p.payee,
+      detail: p.detail,
+      bankCategory: p.category,
+    }));
+    for (const rows of chunks(lastByKey(paymentRows, (p) => p.ref))) {
+      await tx
+        .insert(bankPayments)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [bankPayments.accountId, bankPayments.ref],
+          set: {
+            date: sql`excluded.date`,
+            amountMinor: sql`excluded.amount_minor`,
+            payee: sql`excluded.payee`,
+            detail: sql`excluded.detail`,
+            bankCategory: sql`excluded.bank_category`,
+          },
         });
     }
   });

@@ -2,6 +2,7 @@ import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
 import { Benchmark } from '../screens/Benchmark';
+import { Bills } from '../screens/Bills';
 import { CapitalGains } from '../screens/CapitalGains';
 import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
 import { ConnectionPage } from '../screens/ConnectionPage';
@@ -19,6 +20,8 @@ import { NotFound } from '../screens/NotFound';
 import { Overview } from '../screens/Overview';
 import { Prices } from '../screens/Prices';
 import { RegularSavers } from '../screens/RegularSavers';
+import { Spending } from '../screens/Spending';
+import { SpendingRules } from '../screens/SpendingRules';
 import { TransferForm } from '../screens/TransferForm';
 import { ValuesForm } from '../screens/ValuesForm';
 import { SignedInOnly } from './App';
@@ -59,6 +62,9 @@ export const routes: RouteObject[] = [
           { path: '/more/connections/signed-in', element: <ConnectionReturn /> },
           { path: '/more/connections/:connectionId', element: <ConnectionPage /> },
           { path: '/more/connections/:connectionId/edit', element: <ReplaceKey /> },
+          { path: '/more/spending', element: <Spending /> },
+          { path: '/more/spending/rules', element: <SpendingRules /> },
+          { path: '/more/bills', element: <Bills /> },
           { path: '/more/savers', element: <RegularSavers /> },
           { path: '*', element: <NotFound /> },
         ],

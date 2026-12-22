@@ -5,6 +5,7 @@ import type {
   InstrumentKind,
   InstitutionId,
   OrderSide,
+  SpendingCategory,
   SignInStep,
 } from '@finance/core';
 import type { CsvRow } from './csv';
@@ -60,6 +61,21 @@ export interface ProviderCashFlow {
   note: string | null;
 }
 
+/** Money that a bank account paid or got. */
+export interface ProviderBankPayment {
+  ref: string;
+  /** The London day. */
+  date: string;
+  /** Minor units of the account's currency: above zero into the account, below zero out. */
+  amount: number;
+  /** Who was paid or who paid, as the bank names them. */
+  payee: string;
+  /** The rest of what the bank says, such as a reference. */
+  detail: string | null;
+  /** What the bank calls it; null when it does not say. */
+  category: SpendingCategory | null;
+}
+
 /** What one read or one file says about one account. Leave out what it does not cover. */
 export interface AccountData {
   /** Must be the account's own currency. */
@@ -73,6 +89,8 @@ export interface AccountData {
   holdings?: { date: string; items: ProviderHolding[] };
   orders?: ProviderOrder[];
   cashFlows?: ProviderCashFlow[];
+  /** Everything a bank account paid and got. Its interest is a cash flow as well. */
+  bankPayments?: ProviderBankPayment[];
   /** The cash at the end of a day, where the source gives it apart from the account's value. */
   cashBalances?: { date: string; amount: number }[];
 }

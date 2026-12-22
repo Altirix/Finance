@@ -1,21 +1,25 @@
 import type {
   AccountType,
   BenchmarkId,
+  BillPeriod,
   CashFlowKind,
   DataSource,
   InstrumentKind,
   OrderSide,
   PensionLimitKind,
+  SpendingCategory,
   TaxBand,
 } from '@finance/core';
 import {
   ACCOUNT_TYPES,
   BENCHMARK_IDS,
+  BILL_PERIODS,
   CASH_FLOW_KINDS,
   DATA_SOURCES,
   INSTRUMENT_KINDS,
   ORDER_SIDES,
   PENSION_LIMIT_KINDS,
+  SPENDING_CATEGORIES,
   TAX_BANDS,
 } from '@finance/core';
 import { sql } from 'drizzle-orm';
@@ -34,6 +38,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -455,5 +460,71 @@ export const regularSavers = pgTable(
       'regular_savers_amounts',
       sql`${t.rate} >= 0 and ${t.monthlyMinMinor} >= 0 and ${t.monthlyMaxMinor} >= ${t.monthlyMinMinor} and ${t.monthlyMaxMinor} > 0 and ${t.balanceMinor} >= 0 and ${t.termMonths} > 0`,
     ),
+  ],
+);
+
+/**
+ * What a bank account paid and got, as the bank says. Kept apart from `cash_flows`: spending is
+ * neither an investment's payment nor its return.
+ */
+export const bankPayments = pgTable(
+  'bank_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: accountId(),
+    /** The bank's own id, so a second read adds nothing. */
+    ref: text('ref').notNull(),
+    date: day('date').notNull(),
+    /** Above zero into the account, below zero out of it. */
+    amountMinor: minor('amount_minor').notNull(),
+    payee: text('payee').notNull(),
+    detail: text('detail'),
+    /** What the bank calls it. */
+    bankCategory: text('bank_category').$type<SpendingCategory>(),
+    /** What the person picked for this one payment. A read never changes it. */
+    chosenCategory: text('chosen_category').$type<SpendingCategory>(),
+  },
+  (t) => [
+    unique('bank_payments_account_ref').on(t.accountId, t.ref),
+    index('bank_payments_date').on(t.date),
+    check('bank_payments_amount', sql`${t.amountMinor} <> 0`),
+    check('bank_payments_bank_category', oneOf(t.bankCategory, SPENDING_CATEGORIES)),
+    check('bank_payments_chosen_category', oneOf(t.chosenCategory, SPENDING_CATEGORIES)),
+  ],
+);
+
+/** The category of every payment that has this text in it. */
+export const categoryRules = pgTable(
+  'category_rules',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    text: text('text').notNull(),
+    category: text('category').$type<SpendingCategory>().notNull(),
+  },
+  (t) => [
+    uniqueIndex('category_rules_text').on(sql`lower(${t.text})`),
+    check('category_rules_category', oneOf(t.category, SPENDING_CATEGORIES)),
+  ],
+);
+
+/** A bill, or money that comes in as regularly. */
+export const bills = pgTable(
+  'bills',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: accountId(),
+    name: text('name').notNull(),
+    /** Below zero for a bill, above zero for money that comes in. */
+    amountMinor: minor('amount_minor').notNull(),
+    every: text('every').$type<BillPeriod>().notNull(),
+    /** A day it is due; the later ones are counted from it. */
+    startsOn: day('starts_on').notNull(),
+    /** How the bank names it. */
+    text: text('text').notNull(),
+  },
+  (t) => [
+    index('bills_account').on(t.accountId),
+    check('bills_every', oneOf(t.every, BILL_PERIODS)),
+    check('bills_amount', sql`${t.amountMinor} <> 0`),
   ],
 );

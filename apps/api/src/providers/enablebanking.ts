@@ -4,10 +4,13 @@ import {
   accountName,
   balanceData,
   bankAccountType,
-  interest,
-  interestHistory,
+  bankHistory,
   isInterest,
+  madeRefs,
+  namesOf,
+  type BankRow,
 } from './bank';
+import { categoryOfShop } from './bank-categories';
 import { readAnswer, send } from './http';
 import { Decimal, minorOf } from './numbers';
 import {
@@ -16,7 +19,6 @@ import {
   type HistoryContext,
   type HistoryPart,
   type ProviderAccount,
-  type ProviderCashFlow,
   type ReadContext,
 } from './types';
 
@@ -186,6 +188,7 @@ async function readNow(context: ReadContext): Promise<ProviderAccount[]> {
   return read;
 }
 
+const Party = z.object({ name: z.string().nullish() }).nullish();
 const Transactions = z.object({
   transactions: z.array(
     z.object({
@@ -194,6 +197,9 @@ const Transactions = z.object({
       credit_debit_indicator: z.string(),
       status: z.string(),
       booking_date: z.iso.date().nullish(),
+      creditor: Party,
+      debtor: Party,
+      merchant_category_code: z.string().nullish(),
       remittance_information: z.array(z.string()).nullish(),
     }),
   ),
@@ -202,12 +208,13 @@ const Transactions = z.object({
 
 function readHistory(context: HistoryContext): Promise<HistoryPart> {
   const stored = storedAccounts(context);
-  return interestHistory(context, async ({ externalId, currency }, since) => {
+  return bankHistory(context, async ({ externalId, currency }, since) => {
     const account = stored.find((a) => a.hash === externalId);
     if (account === undefined) return null;
     const range: Record<string, string> =
       since === null ? { strategy: 'longest' } : { date_from: since.toISOString().slice(0, 10) };
-    const found: ProviderCashFlow[] = [];
+    const found: BankRow[] = [];
+    const made = madeRefs();
     let next: string | null | undefined = null;
     do {
       const query: URLSearchParams = new URLSearchParams(
@@ -217,11 +224,22 @@ function readHistory(context: HistoryContext): Promise<HistoryPart> {
       const page = readAnswer(Transactions, await ask(context, path), 'transactions');
       for (const t of page.transactions) {
         const { amount, currency: paidIn } = t.transaction_amount;
-        if (t.credit_debit_indicator !== 'CRDT' || t.status !== 'BOOK') continue;
-        if (!t.entry_reference || t.booking_date == null || paidIn !== currency) continue;
-        const minor = minorOf(amount, currency);
-        if (minor <= 0 || !isInterest(t.remittance_information ?? [])) continue;
-        found.push(interest(`entry:${t.entry_reference}`, t.booking_date, minor));
+        if (t.status !== 'BOOK' || t.booking_date == null || paidIn !== currency) continue;
+        const incoming = t.credit_debit_indicator === 'CRDT';
+        const size = minorOf(amount, currency);
+        const signed = incoming ? size : -size;
+        const words = t.remittance_information ?? [];
+        const names = namesOf((incoming ? t.debtor : t.creditor)?.name, ...words);
+        found.push({
+          ref: t.entry_reference
+            ? `entry:${t.entry_reference}`
+            : made(t.booking_date, signed, names.payee),
+          date: t.booking_date,
+          amount: signed,
+          ...names,
+          category: categoryOfShop(t.merchant_category_code),
+          interest: isInterest(words),
+        });
       }
       next = page.continuation_key;
     } while (next);
@@ -272,7 +290,7 @@ export const enableBanking: Connector = {
     'Choose to activate it by linking accounts, and link each current and savings account that you want here. Only linked accounts can be read.',
     'Copy the application ID, and the whole text of the key file. Then press Continue, choose your bank and sign in there.',
     'One connection reads one bank: make another for each of the others. The bank asks you to sign in again after some months, at most 180 days.',
-    'Finance keeps each balance, and payments that your bank calls interest. It does not keep what you spend.',
+    'Finance keeps each balance and your payments, for Spending and Bills.',
   ],
   readNow,
   readHistory,

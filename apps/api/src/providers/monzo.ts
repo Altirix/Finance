@@ -1,7 +1,16 @@
+import { londonDay } from '@finance/core';
 import { z } from 'zod';
-import { balanceData, getWithToken } from './bank';
+import { balanceData, bankHistory, getWithToken, isInterest, namesOf, type BankRow } from './bank';
+import { categoryOfWord } from './bank-categories';
 import { readAnswer, send } from './http';
-import { ConnectorError, type Connector, type ProviderAccount, type ReadContext } from './types';
+import {
+  ConnectorError,
+  type Connector,
+  type HistoryContext,
+  type HistoryPart,
+  type ProviderAccount,
+  type ReadContext,
+} from './types';
 
 /*
  * Monzo's API for its own customers (https://docs.monzo.com). The person registers an app of their
@@ -78,26 +87,128 @@ const TYPES = [
 ] as const;
 
 const Accounts = z.object({
-  accounts: z.array(z.object({ id: z.string(), closed: z.boolean().nullish() })),
+  accounts: z.array(
+    z.object({
+      id: z.string(),
+      closed: z.boolean().nullish(),
+      created: z.iso.datetime({ offset: true }),
+    }),
+  ),
 });
 /** In minor units. `total_balance` has the pots in it. */
 const Balance = z.object({ total_balance: z.int(), currency: z.string() });
 
+async function listAccounts(context: ReadContext, token: string) {
+  const open = [];
+  for (const { type, name } of TYPES) {
+    const listed = await get(context, token, `/accounts?account_type=${type}`);
+    for (const { closed, ...account } of readAnswer(Accounts, listed, 'accounts').accounts) {
+      if (closed !== true) open.push({ ...account, name });
+    }
+  }
+  return open;
+}
+
 async function readNow(context: ReadContext): Promise<ProviderAccount[]> {
   const token = await accessToken(context);
   const read: ProviderAccount[] = [];
-  for (const { type, name } of TYPES) {
-    const listed = await get(context, token, `/accounts?account_type=${type}`);
-    for (const { id, closed } of readAnswer(Accounts, listed, 'accounts').accounts) {
-      if (closed === true) continue;
-      const query = new URLSearchParams({ account_id: id });
-      const answer = await get(context, token, `/balance?${query}`);
-      const { total_balance: total, currency } = readAnswer(Balance, answer, 'balance');
-      const data = balanceData(total, currency, context.now);
-      read.push({ externalId: id, name, institution: 'monzo', type: 'current', data });
-    }
+  for (const { id, name } of await listAccounts(context, token)) {
+    const answer = await get(context, token, `/balance?${new URLSearchParams({ account_id: id })}`);
+    const { total_balance: total, currency } = readAnswer(Balance, answer, 'balance');
+    const data = balanceData(total, currency, context.now);
+    read.push({ externalId: id, name, institution: 'monzo', type: 'current', data });
   }
   return read;
+}
+
+const Transactions = z.object({
+  transactions: z.array(
+    z.object({
+      id: z.string(),
+      /** In minor units, below zero for money that goes out. */
+      amount: z.int(),
+      currency: z.string(),
+      created: z.iso.datetime({ offset: true }),
+      /** Empty until the payment is final. */
+      settled: z.string().nullish(),
+      description: z.string().nullish(),
+      category: z.string().nullish(),
+      scheme: z.string().nullish(),
+      decline_reason: z.string().nullish(),
+      merchant: z.object({ name: z.string().nullish() }).nullish(),
+      counterparty: z.object({ name: z.string().nullish() }).nullish(),
+    }),
+  ),
+});
+type Transaction = z.infer<typeof Transactions>['transactions'][number];
+
+const DAY_MS = 86_400_000;
+/** Monzo refuses to give more than about a year at once. */
+const WINDOW_MS = 360 * DAY_MS;
+/** The most that it gives once five minutes have passed since the sign-in. */
+const LATER_MS = 89 * DAY_MS;
+const PAGE = 100;
+
+async function readTransactions(
+  context: ReadContext,
+  token: string,
+  id: string,
+  start: number,
+): Promise<Transaction[]> {
+  const found: Transaction[] = [];
+  const end = context.now.getTime();
+  for (let from = start; from < end; from += WINDOW_MS) {
+    const before = new Date(Math.min(from + WINDOW_MS, end)).toISOString();
+    let since: string | undefined = new Date(from).toISOString();
+    while (since !== undefined) {
+      const query = new URLSearchParams({
+        account_id: id,
+        'expand[]': 'merchant',
+        limit: String(PAGE),
+        since,
+        before,
+      });
+      const answer = await get(context, token, `/transactions?${query}`);
+      const { transactions } = readAnswer(Transactions, answer, 'transactions');
+      found.push(...transactions);
+      since = transactions.length < PAGE ? undefined : transactions.at(-1)?.id;
+    }
+  }
+  return found;
+}
+
+function toRow(t: Transaction): BankRow {
+  return {
+    ref: `transaction:${t.id}`,
+    date: londonDay(new Date(t.created)),
+    amount: t.amount,
+    ...namesOf(t.merchant?.name, t.counterparty?.name, t.description),
+    category: categoryOfWord(t.category, t.amount),
+    interest: isInterest([t.description]),
+  };
+}
+
+async function readHistory(context: HistoryContext): Promise<HistoryPart> {
+  const token = await accessToken(context);
+  const listed = await listAccounts(context, token);
+  return bankHistory(context, async ({ externalId, currency }, since) => {
+    const account = listed.find((a) => a.id === externalId);
+    if (account === undefined) return null;
+    const read = (start: number) => readTransactions(context, token, externalId, start);
+    const recent = context.now.getTime() - LATER_MS;
+    const start = since?.getTime() ?? Date.parse(account.created);
+    const transactions = await read(start).catch((err: unknown) => {
+      // Too long after the sign-in for all of it: the last months are better than nothing.
+      const late = err instanceof ConnectorError && err.problem === 'not_approved';
+      if (!late || start >= recent) throw err;
+      return read(recent);
+    });
+    // A move into a pot stays in the account: its balance has the pots in it.
+    return transactions
+      .filter((t) => !t.decline_reason && t.settled && t.scheme !== 'uk_retail_pot')
+      .filter((t) => t.currency === currency)
+      .map(toRow);
+  });
 }
 
 export const monzo: Connector = {
@@ -134,7 +245,8 @@ export const monzo: Connector = {
     'Copy the redirect URL below into it, and choose Confidential.',
     'Copy the client ID and the client secret, then press Continue and sign in at Monzo.',
     'Allow the access in the Monzo app when it asks. Monzo cannot limit an app to reading, but Finance only reads.',
-    'Finance keeps your balance, with your pots in it. It does not read your payments.',
+    'Finance keeps your balance, with your pots in it, and your payments, for Spending and Bills. Allow the access within five minutes: Monzo gives only the last 90 days after that.',
   ],
   readNow,
+  readHistory,
 };
