@@ -160,6 +160,8 @@ export interface ProviderSignIn {
     context: ReadContext,
     options: { code: string; returnUrl: string },
   ): Promise<Record<string, string>>;
+  /** When the access ends, from what `finish` gave. Leave it out when the provider does not say. */
+  endsAt?(credentials: Readonly<Record<string, string>>): Date;
 }
 
 /** Reads accounts over the internet with a view-only key. */

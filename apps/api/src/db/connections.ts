@@ -14,6 +14,10 @@ import { accounts, connections } from './schema/index';
 
 export type StoredConnection = typeof connections.$inferSelect;
 
+/** What is wrong with it; null after a good read. */
+export const problemOf = ({ lastProblem }: StoredConnection): ConnectionProblem | null =>
+  CONNECTION_PROBLEMS.find((p) => p === lastProblem) ?? null;
+
 export async function listConnections(db: Database): Promise<Omit<Connection, 'reading'>[]> {
   const rows = await db
     .select()
@@ -32,7 +36,7 @@ export async function listConnections(db: Database): Promise<Omit<Connection, 'r
       .filter((a) => a.connectionId === row.id)
       .map(({ id, name }) => ({ id, name })),
     lastReadAt: row.lastSyncedAt?.toISOString() ?? null,
-    problem: CONNECTION_PROBLEMS.find((p) => p === row.lastProblem) ?? null,
+    problem: problemOf(row),
   }));
 }
 
@@ -52,6 +56,7 @@ export async function updateConnection(
     cursor?: unknown;
     lastSyncedAt?: Date;
     lastProblem?: ConnectionProblem | null;
+    accessEndsAt?: Date | null;
   },
 ): Promise<void> {
   await db.update(connections).set(change).where(eq(connections.id, id));
@@ -124,6 +129,7 @@ export async function createConnection(
     name: string;
     type: AccountType;
     sealedCredentials: string;
+    accessEndsAt: Date | null;
     /** The account that the only one read goes on in. */
     accountId: string | null;
     /** The accounts keep the provider's names, even when there is one. */
@@ -132,12 +138,17 @@ export async function createConnection(
     read: readonly ProviderAccount[];
   },
 ): Promise<void> {
-  const { id, connector, name, type, sealedCredentials, readAt, read } = input;
+  const { id, connector, name, type, sealedCredentials, accessEndsAt, readAt, read } = input;
   const [only] = read.length === 1 && !input.manyAccounts ? read : [];
   await db.transaction(async (tx) => {
-    await tx
-      .insert(connections)
-      .values({ id, connector, label: name, sealedCredentials, lastSyncedAt: readAt });
+    await tx.insert(connections).values({
+      id,
+      connector,
+      label: name,
+      sealedCredentials,
+      accessEndsAt,
+      lastSyncedAt: readAt,
+    });
     if (only !== undefined) {
       await connectAccount(tx, id, connector, { ...only, name, type }, input.accountId);
       return;
