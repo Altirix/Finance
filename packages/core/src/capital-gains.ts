@@ -1,6 +1,7 @@
 import { allowance, FIRST_TAX_YEAR, limitsOf, taxYearOf, type Allowance } from './allowances';
 import type { TaxableSales } from './gains';
 import type { TaxBand } from './interest';
+import type { InstrumentKind } from './ledger';
 import type { Sale } from './matching';
 import { estimateTax, type TaxEstimate } from './tax-estimate';
 
@@ -26,6 +27,7 @@ const reportLimitOf = (year: number): number =>
 export interface SalesOfHolding extends TaxableSales {
   instrumentId: string;
   name: string;
+  instrumentKind: InstrumentKind;
 }
 
 interface NamedSale extends Sale {
@@ -33,9 +35,13 @@ interface NamedSale extends Sale {
   name: string;
 }
 
+export interface SaleInYear extends NamedSale {
+  instrumentKind: InstrumentKind;
+}
+
 export interface CapitalGainsSummary {
   /** Newest first. Each holding's sales of a day are one. */
-  sales: NamedSale[];
+  sales: SaleInYear[];
   /** Left out of every sum but `mustReport`, because orders before them are missing. */
   unknownSales: Omit<NamedSale, 'cost'>[];
   proceeds: number;
@@ -89,8 +95,8 @@ export function summarizeCapitalGains(
   lossesGiven: ReadonlyMap<number, number>,
   band: TaxBand | null,
 ): CapitalGainsSummary {
-  const all = holdings.flatMap(({ instrumentId, name, sales }) =>
-    sales.map((sale) => ({ ...sale, instrumentId, name })),
+  const all = holdings.flatMap(({ instrumentId, name, instrumentKind, sales }) =>
+    sales.map((sale) => ({ ...sale, instrumentId, name, instrumentKind })),
   );
   const salesOf = (y: number) => all.filter((s) => taxYearOf(s.date) === y);
   let earlier = 0;

@@ -265,6 +265,15 @@
       }
     },
     {
+      "id": "tax-return",
+      "name": "Tax return figures",
+      "path": "/allowances/return",
+      "heights": {
+        "phone": 1700,
+        "desktop": 1300
+      }
+    },
+    {
       "id": "more",
       "name": "More",
       "path": "/more"

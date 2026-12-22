@@ -7,6 +7,7 @@ import {
   summarizeDividends,
   summarizeAllowances,
   summarizeInterest,
+  summarizeTaxReturn,
   taxYearOf,
   taxYearStart,
   type AllowanceAnswer,
@@ -17,7 +18,7 @@ import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database } from './client';
 import { readTaxableSales } from './holdings';
-import { accounts, cashFlows, orders, taxYears } from './schema/index';
+import { accounts, cashFlows, instruments, orders, taxYears } from './schema/index';
 
 /** The years that can always be opened: this one and the three that can carry forward to it. */
 const YEARS_SHOWN = 4;
@@ -39,9 +40,11 @@ export async function readAllowances(
       date: cashFlows.date,
       amount: cashFlows.amountMinor,
       counterpartAccountId: other.accountId,
+      payer: { name: instruments.name, kind: instruments.kind, isin: instruments.isin },
     })
     .from(cashFlows)
     .leftJoin(other, eq(other.id, cashFlows.counterpartId))
+    .leftJoin(instruments, eq(instruments.id, cashFlows.instrumentId))
     .where(
       and(
         gte(cashFlows.date, taxYearStart(FIRST_TAX_YEAR)),
@@ -78,6 +81,8 @@ export async function readAllowances(
   );
   const band = yearRows.find((row) => row.year === year)?.taxBand ?? null;
 
+  const capitalGains = summarizeCapitalGains(year, holdings, lossesGiven, band);
+
   const current = taxYearOf(today);
   const first = [...flows, ...sold]
     .map((f) => taxYearOf(f.date))
@@ -90,9 +95,10 @@ export async function readAllowances(
     interest: summarizeInterest(year, accountRows, flows, band),
     dividends: summarizeDividends(year, accountRows, flows, band),
     capitalGains: {
-      ...summarizeCapitalGains(year, holdings, lossesGiven, band),
+      ...capitalGains,
       notCounted: await countOtherSellers(db, year, accountRows),
     },
+    taxReturn: summarizeTaxReturn(year, accountRows, flows, capitalGains.sales),
   };
 }
 

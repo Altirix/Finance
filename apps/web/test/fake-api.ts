@@ -30,6 +30,7 @@ import {
   summarizeCapitalGains,
   summarizeDividends,
   summarizeInterest,
+  summarizeTaxReturn,
   EarlierLossesChange,
   ForecastInput,
   FundChargeChange,
@@ -62,7 +63,7 @@ import {
   type PaidHistory,
   type Payment,
   type Reminder,
-  type IncomeFlow,
+  type DividendFlow,
   type SalesOfHolding,
   type SaversAnswer,
   type TaxBand,
@@ -182,7 +183,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     indexPrices: [] as IndexPrice[],
     taxYears: new Map<number, TaxYearChange>(),
     taxBands: new Map<number, TaxBand | null>(),
-    dividends: [] as IncomeFlow[],
+    dividends: [] as DividendFlow[],
     sales: [] as SalesOfHolding[],
     earlierLosses: new Map<number, number>(),
     savers: { money: null, savers: [] } as SaversAnswer,
@@ -403,6 +404,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       })),
     );
     const band = state.taxBands.get(year) ?? null;
+    const gains = summarizeCapitalGains(year, state.sales, state.earlierLosses, band);
     return {
       years: [0, 1, 2, 3].map((back) => current - back),
       facts: state.taxYears.get(year) ?? {
@@ -413,10 +415,8 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       summary: summarizeAllowances(year, accounts, flows, state.taxYears),
       interest: summarizeInterest(year, accounts, flows, band),
       dividends: summarizeDividends(year, accounts, state.dividends, band),
-      capitalGains: {
-        ...summarizeCapitalGains(year, state.sales, state.earlierLosses, band),
-        notCounted: state.otherSellers,
-      },
+      capitalGains: { ...gains, notCounted: state.otherSellers },
+      taxReturn: summarizeTaxReturn(year, accounts, state.dividends, gains.sales),
     };
   }
 

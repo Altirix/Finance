@@ -39,7 +39,7 @@ const etf = (name: string, symbol: string): ProviderInstrument => ({
   localId: symbol,
 });
 
-const WORLD = etf('Example World ETF', 'EXWD');
+const WORLD = { ...etf('Example World ETF', 'EXWD'), isin: 'IE00EXAMPLE1' };
 const UK = etf('Example UK Shares ETF', 'EXUK');
 /** Held in the past only, for the capital gains report. */
 const TECH = etf('Example Tech ETF', 'EXTC');

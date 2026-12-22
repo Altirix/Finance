@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tax return figures, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--wide">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/overview" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar">
+              <a
+                href="/allowances"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Tax return figures</h1>
+            </div>
+            <nav class="header-tabs" aria-label="Main">
+              <ul class="header-tabs__list">
+                <li><a href="/overview" class="header-tabs__link">Overview</a></li>
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
+                <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li>
+                  <a href="/allowances" class="header-tabs__link active" aria-current="page"
+                    >Allowances</a
+                  >
+                </li>
+                <li><a href="/more" class="header-tabs__link">More</a></li>
+              </ul>
+            </nav>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <div class="app-desk">
+            <div class="app-desk__main">
+              <section aria-labelledby="screen-title">
+                <div class="stack">
+                  <p class="notice">
+                    2026-27 runs until 5 Apr 2027, so these figures can still change.
+                  </p>
+                  <p class="notice notice--warning">
+                    You may have to report this year to HMRC, even if no tax is due: your gains
+                    before losses are above the tax-free amount.
+                  </p>
+                  <section class="card-section" aria-labelledby="return-interest">
+                    <h2 id="return-interest" class="text-meta text-caps section-label">Interest</h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Untaxed UK interest</span
+                            ><span class="split-line__sub"
+                              >Rainy day savings and Fund account</span
+                            ></span
+                          ><span class="text-amount split-line__amount">£ 334.87</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="return-dividends">
+                    <h2 id="return-dividends" class="text-meta text-caps section-label">
+                      Dividends
+                    </h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Foreign dividends</span
+                            ><span class="split-line__sub">Example World ETF</span></span
+                          ><span class="text-amount split-line__amount">£ 620.00</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="return-listed">
+                    <h2 id="return-listed" class="text-meta text-caps section-label">
+                      Listed shares and securities
+                    </h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Number of disposals</span></span
+                          ><span class="text-amount split-line__amount">3</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Disposal proceeds</span></span
+                          ><span class="text-amount split-line__amount">£ 10,575.00</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Allowable costs</span></span
+                          ><span class="text-amount split-line__amount">£ 7,195.00</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Gains in the year</span
+                            ><span class="split-line__sub">Before losses</span></span
+                          ><span class="text-amount split-line__amount">£ 3,920.00</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Losses in the year</span></span
+                          ><span class="text-amount split-line__amount">£ 540.00</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="return-losses">
+                    <h2 id="return-losses" class="text-meta text-caps section-label">
+                      Capital gains
+                    </h2>
+                    <div class="split-card">
+                      <ul class="split-card__rows">
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Losses used</span
+                            ><span class="split-line__sub"
+                              >Brought forward from earlier years</span
+                            ></span
+                          ><span class="text-amount split-line__amount">£ 120.00</span>
+                        </li>
+                        <li class="split-line">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">Losses to carry forward</span></span
+                          ><span class="text-amount split-line__amount">£ 0.00</span>
+                        </li>
+                        <li>
+                          <a href="/allowances/gains" class="more__row"
+                            ><span class="more__row-text"
+                              ><span class="more__row-label">Capital gains report</span
+                              ><span class="more__row-sub"
+                                >Each sale, for the computations to send along</span
+                              ></span
+                            ><svg
+                              class="icon more__row-chevron"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <p class="text-meta">
+                    Only accounts here, and nothing from ISAs or pensions. A dividend is placed by
+                    the country its share or fund is registered in, so check it: one from a UK
+                    investment trust goes under other dividends, and what a bond fund pays is
+                    interest.
+                  </p>
+                  <p class="text-meta">
+                    Add what the app does not know: dividends that an accumulation fund kept, and
+                    foreign tax taken off. Shares that are not listed, such as on AIM, have a part
+                    of their own. Leave out UK government bonds.
+                  </p>
+                </div>
+              </section>
+            </div>
+            <aside class="app-side">
+              <div class="app-side__block">
+                <section class="card-section" aria-labelledby="tax-year">
+                  <h2 id="tax-year" class="text-meta text-caps section-label">Tax year</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li class="split-line pick-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name"><label for="year">Year</label></span
+                          ><span class="split-line__sub">6 Apr 2026 to 5 Apr 2027</span></span
+                        ><span class="pick-row__value" aria-hidden="true">2026-27 ▾</span
+                        ><button
+                          id="year"
+                          type="button"
+                          role="combobox"
+                          class="pick-row__input"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                        >
+                          2026-27
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
