@@ -7,6 +7,7 @@ import { goTo } from '../src/api/leave';
 import { App } from '../src/app/App';
 import { createMemoryRouter } from '../src/app/router';
 import { routes } from '../src/app/routes';
+import { today } from '../src/components/dates';
 import { installFakeApi, SSO_PAGE } from './fake-api';
 
 vi.mock('../src/api/leave', () => ({ goTo: vi.fn() }));
@@ -59,6 +60,29 @@ describe('signing in', () => {
     expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
     expect(state.signedIn).toBe(false);
   });
+});
+
+it('saves everything as one file, and says when it cannot', async () => {
+  const { state } = installFakeApi();
+  const saved: string[] = [];
+  vi.stubGlobal(
+    'URL',
+    Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }),
+  );
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download);
+  });
+  const user = open('/more');
+  await user.click(await screen.findByRole('button', { name: /Export all data/ }));
+  await vi.waitFor(() => expect(saved).toEqual([`finance-${today()}.zip`]));
+
+  state.offline = true;
+  await user.click(await screen.findByRole('button', { name: /Export all data/ }));
+  expect(await screen.findByText(/The server cannot be reached/)).toBeVisible();
+  expect(saved).toHaveLength(1);
+  click.mockRestore();
 });
 
 describe('accounts', () => {

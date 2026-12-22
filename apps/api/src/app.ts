@@ -1,4 +1,4 @@
-import { HOME_CURRENCY, IsoDay, MAX_IMPORT_BYTES } from '@finance/core';
+import { HOME_CURRENCY, IsoDay, londonDay, MAX_IMPORT_BYTES } from '@finance/core';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
@@ -8,6 +8,7 @@ import type { SsoConfig } from './auth/sso-config';
 import type { Connections } from './connections/service';
 import type { Database } from './db/client';
 import { readTotalGrowth } from './db/growth';
+import { exportZip } from './export/export';
 import { errorBody, Refusal } from './http/errors';
 import { readGains } from './db/holdings';
 import { readQuery } from './http/request';
@@ -80,6 +81,12 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.route('/v1/transfers', transferRoutes(deps));
   app.route('/v1/paid', paidRoutes(deps));
   app.route('/v1/allowances', allowanceRoutes(deps));
+  app.get('/v1/export', async (c) =>
+    c.body(await exportZip(deps.db), 200, {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="finance-${londonDay(deps.now())}.zip"`,
+    }),
+  );
   app.route('/v1', importRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'There is nothing here.'), 404));

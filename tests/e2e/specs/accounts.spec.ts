@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, signIn, test } from '../support/fixtures.ts';
 
 test('signs in through the provider, back to the same page, and out', async ({ page }) => {
@@ -61,4 +62,14 @@ test('keeps the picked theme after a reload', async ({ signedIn: page }) => {
   const picked = (await html.getAttribute('data-theme')) ?? '';
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', picked);
+});
+
+test('exports all data as a zip file', async ({ signedIn: page }) => {
+  await page.goto('/more');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Export all data/ }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^finance-\d{4}-\d{2}-\d{2}\.zip$/);
+  // A zip file starts with "PK".
+  expect((await readFile(await download.path())).subarray(0, 2).toString()).toBe('PK');
 });

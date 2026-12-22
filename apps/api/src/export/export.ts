@@ -1,0 +1,296 @@
+import {
+  accountTypeLabel,
+  ALLOWANCE_CURRENCY,
+  HOME_CURRENCY,
+  institutionName,
+  taxYearName,
+} from '@finance/core';
+import { asc, eq } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { strToU8, zipSync } from 'fflate';
+import type { Database, Transaction } from '../db/client';
+import {
+  accounts,
+  cashBalances,
+  cashFlows,
+  connections,
+  dailyValues,
+  fxRates,
+  holdings,
+  holdingValues,
+  instruments,
+  orders,
+  prices,
+  taxYears,
+} from '../db/schema/index';
+import { amount, csvFile, quantity } from './csv';
+
+/*
+ * Everything the person put in or that was read for them, as CSV files in one zip. What it leaves
+ * out is only of use to this app: sessions, provider keys, and where prices are found
+ * (test/export.test.ts lists the tables). docs/hosting.md says how it differs from a backup.
+ */
+
+/** The columns that say which account a row belongs to; two accounts can share a name. */
+const ACCOUNT = { accountId: accounts.id, account: accounts.name, currency: accounts.currency };
+const INSTRUMENT = { name: instruments.name, symbol: instruments.symbol, isin: instruments.isin };
+
+async function accountsFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ account: accounts, connection: connections.label })
+    .from(accounts)
+    .leftJoin(connections, eq(connections.id, accounts.connectionId))
+    .orderBy(asc(accounts.createdAt), asc(accounts.id));
+  return csvFile(
+    ['Account ID', 'Account', 'Provider', 'Type', 'Currency', 'Flexible ISA', 'Connection'],
+    rows.map(({ account: a, connection }) => [
+      a.id,
+      a.name,
+      institutionName(a.institution),
+      accountTypeLabel(a.type),
+      a.currency,
+      a.flexible ? 'yes' : 'no',
+      connection,
+    ]),
+  );
+}
+
+async function valuesFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, value: dailyValues })
+    .from(dailyValues)
+    .innerJoin(accounts, eq(accounts.id, dailyValues.accountId))
+    .orderBy(asc(dailyValues.date), asc(accounts.name), asc(accounts.id));
+  return csvFile(
+    ['Date', 'Account ID', 'Account', 'Value', 'Of which cash', 'Currency', 'Source'],
+    rows.map(({ accountId, account, currency, value: v }) => [
+      v.date,
+      accountId,
+      account,
+      amount(v.valueMinor, currency),
+      amount(v.cashMinor, currency),
+      currency,
+      v.source,
+    ]),
+  );
+}
+
+const HOLDING_COLUMNS = [
+  'Account ID',
+  'Account',
+  'Name',
+  'Symbol',
+  'ISIN',
+  'Quantity',
+  'Cost',
+  'Value',
+  'Currency',
+];
+
+type HoldingRow = Record<'accountId' | 'account' | 'name' | 'quantity' | 'currency', string> &
+  Record<'symbol' | 'isin', string | null> &
+  Record<'costMinor' | 'valueMinor', number | null>;
+
+const holdingCells = (h: HoldingRow) => [
+  h.accountId,
+  h.account,
+  h.name,
+  h.symbol,
+  h.isin,
+  quantity(h.quantity),
+  amount(h.costMinor, h.currency),
+  amount(h.valueMinor, h.currency),
+  h.currency,
+];
+
+async function holdingsFile(tx: Transaction): Promise<string> {
+  const { quantity: held, costMinor, valueMinor } = holdings;
+  const rows = await tx
+    .select({ ...ACCOUNT, ...INSTRUMENT, quantity: held, costMinor, valueMinor })
+    .from(holdings)
+    .innerJoin(accounts, eq(accounts.id, holdings.accountId))
+    .innerJoin(instruments, eq(instruments.id, holdings.instrumentId))
+    .orderBy(asc(accounts.name), asc(accounts.id), asc(instruments.name), asc(instruments.id));
+  return csvFile(HOLDING_COLUMNS, rows.map(holdingCells));
+}
+
+async function holdingHistoryFile(tx: Transaction): Promise<string> {
+  const { date, quantity: held, costMinor, valueMinor } = holdingValues;
+  const rows = await tx
+    .select({ ...ACCOUNT, ...INSTRUMENT, date, quantity: held, costMinor, valueMinor })
+    .from(holdingValues)
+    .innerJoin(accounts, eq(accounts.id, holdingValues.accountId))
+    .innerJoin(instruments, eq(instruments.id, holdingValues.instrumentId))
+    .orderBy(asc(date), asc(accounts.name), asc(accounts.id), asc(instruments.name));
+  return csvFile(
+    ['Date', ...HOLDING_COLUMNS],
+    rows.map((row) => [row.date, ...holdingCells(row)]),
+  );
+}
+
+async function ordersFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, ...INSTRUMENT, order: orders })
+    .from(orders)
+    .innerJoin(accounts, eq(accounts.id, orders.accountId))
+    .innerJoin(instruments, eq(instruments.id, orders.instrumentId))
+    .orderBy(asc(orders.executedAt), asc(orders.id));
+  return csvFile(
+    [
+      'Time (UTC)',
+      'Account ID',
+      'Account',
+      'Side',
+      'Name',
+      'Symbol',
+      'ISIN',
+      'Quantity',
+      'Price',
+      'Price currency',
+      'Total',
+      'Of which fees',
+      'Currency',
+      'Reference',
+      'Source',
+    ],
+    rows.map(({ order: o, ...r }) => [
+      o.executedAt.toISOString(),
+      r.accountId,
+      r.account,
+      o.side,
+      r.name,
+      r.symbol,
+      r.isin,
+      quantity(o.quantity),
+      quantity(o.unitPrice),
+      o.priceCurrency,
+      amount(o.totalMinor, r.currency),
+      amount(o.feesMinor, r.currency),
+      r.currency,
+      o.ref,
+      o.source,
+    ]),
+  );
+}
+
+async function paymentsFile(tx: Transaction): Promise<string> {
+  const other = alias(cashFlows, 'other');
+  const otherAccount = alias(accounts, 'other_account');
+  const rows = await tx
+    .select({
+      ...ACCOUNT,
+      flow: cashFlows,
+      paidBy: instruments.name,
+      otherId: otherAccount.id,
+      other: otherAccount.name,
+    })
+    .from(cashFlows)
+    .innerJoin(accounts, eq(accounts.id, cashFlows.accountId))
+    .leftJoin(instruments, eq(instruments.id, cashFlows.instrumentId))
+    .leftJoin(other, eq(other.id, cashFlows.counterpartId))
+    .leftJoin(otherAccount, eq(otherAccount.id, other.accountId))
+    .orderBy(asc(cashFlows.date), asc(cashFlows.id));
+  return csvFile(
+    [
+      'Date',
+      'Account ID',
+      'Account',
+      'Kind',
+      'Amount',
+      'Currency',
+      'Paid by',
+      'Other account ID',
+      'Other account',
+      'Note',
+      'Reference',
+      'Source',
+    ],
+    rows.map(({ flow: f, ...r }) => [
+      f.date,
+      r.accountId,
+      r.account,
+      f.kind.replaceAll('_', ' '),
+      amount(f.amountMinor, r.currency),
+      r.currency,
+      r.paidBy,
+      r.otherId,
+      r.other,
+      f.note,
+      f.ref,
+      f.source,
+    ]),
+  );
+}
+
+async function cashFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, date: cashBalances.date, minor: cashBalances.amountMinor })
+    .from(cashBalances)
+    .innerJoin(accounts, eq(accounts.id, cashBalances.accountId))
+    .orderBy(asc(cashBalances.date), asc(accounts.name), asc(accounts.id));
+  return csvFile(
+    ['Date', 'Account ID', 'Account', 'Cash', 'Currency'],
+    rows.map((r) => [r.date, r.accountId, r.account, amount(r.minor, r.currency), r.currency]),
+  );
+}
+
+async function pricesFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...INSTRUMENT, date: prices.date, price: prices.price, currency: prices.currency })
+    .from(prices)
+    .innerJoin(instruments, eq(instruments.id, prices.instrumentId))
+    .orderBy(asc(prices.date), asc(instruments.name), asc(instruments.id));
+  return csvFile(
+    ['Date', 'Name', 'Symbol', 'ISIN', 'Price', 'Currency'],
+    rows.map((r) => [r.date, r.name, r.symbol, r.isin, quantity(r.price), r.currency]),
+  );
+}
+
+async function ratesFile(tx: Transaction): Promise<string> {
+  const rows = await tx.select().from(fxRates).orderBy(asc(fxRates.date), asc(fxRates.currency));
+  return csvFile(
+    ['Date', 'Currency', `For one ${HOME_CURRENCY}`],
+    rows.map((r) => [r.date, r.currency, quantity(r.perPound)]),
+  );
+}
+
+async function taxYearsFile(tx: Transaction): Promise<string> {
+  const rows = await tx.select().from(taxYears).orderBy(asc(taxYears.year));
+  return csvFile(
+    ['Tax year', 'Pension limit', 'Tapered limit', 'Pension total', 'Tax band', 'Currency'],
+    rows.map((r) => [
+      taxYearName(r.year),
+      r.pensionLimit,
+      amount(r.taperedLimitMinor, ALLOWANCE_CURRENCY),
+      amount(r.pensionTotalMinor, ALLOWANCE_CURRENCY),
+      r.taxBand,
+      ALLOWANCE_CURRENCY,
+    ]),
+  );
+}
+
+const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
+  'accounts.csv': accountsFile,
+  'values.csv': valuesFile,
+  'holdings.csv': holdingsFile,
+  'holding-history.csv': holdingHistoryFile,
+  'orders.csv': ordersFile,
+  'payments.csv': paymentsFile,
+  'cash.csv': cashFile,
+  'prices.csv': pricesFile,
+  'exchange-rates.csv': ratesFile,
+  'tax-years.csv': taxYearsFile,
+};
+
+/** A zip of CSV files, all read at one moment, so an update halfway through cannot split them. */
+export async function exportZip(db: Database): Promise<Uint8Array<ArrayBuffer>> {
+  const files = await db.transaction(
+    async (tx) => {
+      const read: Record<string, Uint8Array> = {};
+      for (const [name, file] of Object.entries(FILES)) read[name] = strToU8(await file(tx));
+      return read;
+    },
+    { isolationLevel: 'repeatable read', accessMode: 'read only' },
+  );
+  return new Uint8Array(zipSync(files));
+}
