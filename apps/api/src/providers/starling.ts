@@ -27,8 +27,9 @@ import {
 
 const ORIGIN = 'https://api.starlingbank.com';
 const NAME = 'Starling';
-/** Asks for the payments of one year at a time. */
+/** Starling gives the payments of one year at most. */
 const WINDOW_MS = 365 * 86_400_000;
+/** A personal token may ask 5 times a second and 1000 times a day. */
 const PAUSE_MS = 500;
 
 const get = (context: ReadContext, path: string) =>
@@ -145,7 +146,7 @@ export const starling: Connector = {
   steps: [
     'Sign in at developer.starlingbank.com and link your Starling account.',
     'Open Personal Access and create a token.',
-    'Tick only account:read, account-list:read, balance:read and transaction:read. Finance refuses a token that can do more than read.',
+    'Tick only account:read, balance:read and transaction:read. Finance refuses a token that can do more than read.',
     'Copy the token. Finance keeps each balance, with your Spaces in it, and the interest you were paid. It does not keep what you spend.',
   ],
   readNow,
