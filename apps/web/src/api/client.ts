@@ -11,6 +11,7 @@ import {
   ConnectionList,
   ErrorAnswer,
   FeesAnswer,
+  GoalList,
   GainsAnswer,
   ImportReport,
   InstrumentDetail,
@@ -31,6 +32,7 @@ import {
   TotalGrowth,
   type AccountChange,
   type AccountFeeChange,
+  type GoalInput,
   type BenchmarkId,
   type BillInput,
   type CategoryRuleInput,
@@ -185,6 +187,10 @@ export const api = {
   /** Null: not known. */
   setFundCharge: (instrumentId: string, charge: string | null) =>
     send('PUT', `/fees/funds/${instrumentId}`, { charge }),
+  goals: () => read('/goals', GoalList),
+  /** Null takes the goal away. */
+  setGoal: (accountId: string, goal: GoalInput | null) =>
+    send('PUT', `/goals/${accountId}`, { goal }),
   savers: () => read('/savers', SaversAnswer),
   setSaverMoney: (money: SaverMoneyInput) => send('PUT', '/savers/money', money),
   addSaver: (saver: SaverInput) => send('POST', '/savers', saver),

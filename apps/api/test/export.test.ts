@@ -6,6 +6,7 @@ import { createAccount } from '../src/db/accounts';
 import { addBill } from '../src/db/bills';
 import type { Database } from '../src/db/client';
 import { setAccountFee, setFundCharge } from '../src/db/fees';
+import { setGoal } from '../src/db/goals';
 import { setForecastPlan } from '../src/db/forecast';
 import { setMixTarget } from '../src/db/mix';
 import { recordAccountData } from '../src/db/record';
@@ -56,6 +57,7 @@ const EXPORTED = [
   'mix_target',
   'account_fees',
   'fund_charges',
+  'goals',
 ];
 
 async function fill(db: Database): Promise<{ isa: string; saver: string }> {
@@ -149,6 +151,7 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
   await setMixTarget(db, { shares: 80, bonds: 5, cash: 15, crypto: 0 });
   await setAccountFee(db, isa, { rate: '0.25', most: 4_200, fixed: 0 });
   await setFundCharge(db, fund.id, '0.055');
+  await setGoal(db, isa, { name: 'Trip', target: 250_000, date: '2028-06-01', growth: '3.5' });
   const [connection] = await db
     .insert(schema.connections)
     .values({ connector: 'kraken', label: 'My Kraken', sealedCredentials: 'v1.sealed-key' })
@@ -215,6 +218,7 @@ it('gives everything in CSV files, and no secret', async () => {
   expect(files['forecast.csv']?.[1]).toBe(
     '1985-05-20,60,95,24000.00,600.00,450.00,12547.60,68,57,4,15,yes,no,no,GBP',
   );
+  expect(files['goals.csv']?.[1]).toBe(`Trip,${isa},Sample ISA,2500.00,GBP,2028-06-01,3.5`);
   expect(files['target-mix.csv']?.[1]).toBe('80,5,15,0');
   expect(files['fees.csv']?.[1]).toBe(`${isa},Sample ISA,0.25,42.00,0.00,GBP`);
   expect(files['fund-charges.csv']?.[1]).toBe(`${fund},0.055`);

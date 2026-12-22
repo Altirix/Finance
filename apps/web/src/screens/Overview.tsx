@@ -24,6 +24,7 @@ import { ShareBar, type SharePart } from '../components/ShareBar';
 import { useToast } from '../components/Toast';
 import { listNames, plural } from '../components/words';
 import { accountShares, groupParts, totalOf } from './account-groups';
+import { Goals } from './GoalParts';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
@@ -145,6 +146,7 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
           </li>
         </PlainRows>
       </Beside>
+      <Goals />
       <LeftToPayIn accounts={accounts} />
       {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
         <p className="empty-line">

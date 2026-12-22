@@ -200,6 +200,38 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/account-debt.desktop.dark.board.webp" width="420" alt="Account, a mortgage, desktop, dark: board"></td><td><img src="pictures/account-debt.desktop.dark.app.webp" width="420" alt="Account, a mortgage, desktop, dark: app"></td></tr>
 </table>
 
+## Account, with a goal
+
+`/accounts/{Lifetime ISA}`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/account-goal.phone.light.board.webp" width="240" alt="Account, with a goal, phone, light: board"></td><td><img src="pictures/account-goal.phone.light.app.webp" width="240" alt="Account, with a goal, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-goal.phone.dark.board.webp" width="240" alt="Account, with a goal, phone, dark: board"></td><td><img src="pictures/account-goal.phone.dark.app.webp" width="240" alt="Account, with a goal, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/account-goal.desktop.light.board.webp" width="420" alt="Account, with a goal, desktop, light: board"></td><td><img src="pictures/account-goal.desktop.light.app.webp" width="420" alt="Account, with a goal, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-goal.desktop.dark.board.webp" width="420" alt="Account, with a goal, desktop, dark: board"></td><td><img src="pictures/account-goal.desktop.dark.app.webp" width="420" alt="Account, with a goal, desktop, dark: app"></td></tr>
+</table>
+
+## Change a goal
+
+`/accounts/{Lifetime ISA}`, after pressing "Change the goal An amount to reach by a day"
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/account-goal-edit.phone.light.board.webp" width="240" alt="Change a goal, phone, light: board"></td><td><img src="pictures/account-goal-edit.phone.light.app.webp" width="240" alt="Change a goal, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-goal-edit.phone.dark.board.webp" width="240" alt="Change a goal, phone, dark: board"></td><td><img src="pictures/account-goal-edit.phone.dark.app.webp" width="240" alt="Change a goal, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/account-goal-edit.desktop.light.board.webp" width="420" alt="Change a goal, desktop, light: board"></td><td><img src="pictures/account-goal-edit.desktop.light.app.webp" width="420" alt="Change a goal, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-goal-edit.desktop.dark.board.webp" width="420" alt="Change a goal, desktop, dark: board"></td><td><img src="pictures/account-goal-edit.desktop.dark.app.webp" width="420" alt="Change a goal, desktop, dark: app"></td></tr>
+</table>
+
 ## Edit account
 
 `/accounts/{Stocks ISA}/edit`

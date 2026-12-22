@@ -7,6 +7,7 @@ import {
   netWorthOf,
   tracksGrowth,
   type AccountHistory,
+  type AccountRecords,
   type BenchmarkAnswer,
   type Growth,
   type IndexPrice,
@@ -26,11 +27,11 @@ function groupBy<T extends { accountId: string }>(rows: readonly T[]): Map<strin
   return groups;
 }
 
-/** The history of each account that has a value, by account id. */
-async function histories(
+/** The values, cash flows and orders of each account, by account id. */
+export async function readRecords(
   db: Database,
   ids: readonly string[],
-): Promise<Map<string, AccountHistory>> {
+): Promise<Map<string, AccountRecords>> {
   const values = groupBy(
     await db
       .select({
@@ -66,23 +67,36 @@ async function histories(
       .from(orders)
       .where(inArray(orders.accountId, [...ids])),
   );
+  return new Map(
+    ids.map((id) => [
+      id,
+      {
+        values: (values.get(id) ?? []).map(({ date, value, cash, source }) => ({
+          date,
+          value,
+          // Worked out from prices with no cash statement. A typed-in value is the whole account.
+          withoutCash: source === 'prices' && cash === null,
+        })),
+        flows: flows.get(id) ?? [],
+        orders: (made.get(id) ?? []).map(({ at, side, total, fees }) => ({
+          date: londonDay(at),
+          side,
+          total,
+          fees: fees ?? 0,
+        })),
+      },
+    ]),
+  );
+}
+
+/** The history of each account that has a value, by account id. */
+async function histories(
+  db: Database,
+  ids: readonly string[],
+): Promise<Map<string, AccountHistory>> {
   const found = new Map<string, AccountHistory>();
-  for (const id of ids) {
-    const history = accountHistory(
-      (values.get(id) ?? []).map(({ date, value, cash, source }) => ({
-        date,
-        value,
-        // Worked out from prices with no cash statement. A typed-in value is the whole account.
-        withoutCash: source === 'prices' && cash === null,
-      })),
-      flows.get(id) ?? [],
-      (made.get(id) ?? []).map(({ at, side, total, fees }) => ({
-        date: londonDay(at),
-        side,
-        total,
-        fees: fees ?? 0,
-      })),
-    );
+  for (const [id, { values, flows, orders: made }] of await readRecords(db, ids)) {
+    const history = accountHistory(values, flows, made);
     if (history !== null) found.set(id, history);
   }
   return found;

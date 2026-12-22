@@ -120,6 +120,11 @@ export const feesQuery = queryOptions({ queryKey: ['accounts', 'fees'], queryFn:
 export const feesChanged = (): Promise<void> =>
   queryClient.invalidateQueries({ queryKey: feesQuery.queryKey });
 
+/** Under `accounts`: every value and payment moves a goal. */
+export const goalsQuery = queryOptions({ queryKey: ['accounts', 'goals'], queryFn: api.goals });
+export const goalsChanged = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: goalsQuery.queryKey });
+
 const READING_MS = 5000;
 const LISTS_MS = 30_000;
 const RETRIES = 2;

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { problemText } from '../api/client';
 import { Card, Rows } from './Card';
-import { AmountRow, FieldProblems, problemsOf } from './FieldRow';
-import { SaveRow } from './SaveRow';
+import { AmountRow, DateRow, FieldProblems, FieldRow, problemsOf } from './FieldRow';
+import { RemoveButton, SaveRow } from './SaveRow';
 import { Sheet } from './Sheet';
 import { useSubmit } from './useSubmit';
 
@@ -13,10 +13,14 @@ export interface SheetProps {
 }
 
 export interface SheetField {
+  /** An amount unless said otherwise. `day` is one still to come. */
+  kind?: 'text' | 'day';
   id: string;
   label: string;
   sub?: string;
-  unit: string;
+  unit?: string;
+  /** The most characters of a text. */
+  maxLength?: number;
   placeholder?: string;
   value: string;
   error: string | null;
@@ -32,7 +36,7 @@ interface FieldSheetProps extends SheetProps {
   /** Stores what was typed. Called only when nothing is wrong. */
   save: () => Promise<unknown>;
   /** Takes back what was typed before; null when there is nothing to take back. */
-  clear: { words: string; run: () => Promise<unknown> } | null;
+  clear: { words: string; run: () => Promise<unknown>; done?: string } | null;
   /** Reads again what follows from the change. */
   changed: () => Promise<unknown>;
   /** What to say once it is stored. */
@@ -41,13 +45,27 @@ interface FieldSheetProps extends SheetProps {
   children: ReactNode;
 }
 
-/** A few figures typed in a sheet, which can be taken back too. */
+function SheetRow({ kind, maxLength, ...field }: SheetField) {
+  if (kind === 'day') return <DateRow {...field} ahead />;
+  if (kind === undefined) return <AmountRow {...field} />;
+  return (
+    <FieldRow
+      {...field}
+      name={field.id}
+      maxLength={maxLength}
+      autoComplete="off"
+      onChange={(event) => field.onChange(event.target.value)}
+    />
+  );
+}
+
+/** A few values typed in a sheet, which can be taken back too. */
 export function FieldSheet(props: FieldSheetProps) {
   const { fields, problem = null, clear } = props;
-  const finish = async (change: Promise<unknown>) => {
+  const finish = async (change: Promise<unknown>, message = props.saved) => {
     await change;
     await props.changed();
-    props.onDone(props.saved);
+    props.onDone(message);
   };
   const form = useSubmit(problemText, () => {
     const wrong = fields.find((f) => f.error !== null) ?? (problem === null ? null : fields[0]);
@@ -64,7 +82,7 @@ export function FieldSheet(props: FieldSheetProps) {
         <Card id="sheet-fields" title={props.heading}>
           <Rows>
             {shown.map((field) => (
-              <AmountRow key={field.id} {...field} />
+              <SheetRow key={field.id} {...field} />
             ))}
           </Rows>
         </Card>
@@ -72,14 +90,9 @@ export function FieldSheet(props: FieldSheetProps) {
         <p className="text-meta">{props.children}</p>
         <SaveRow form={form} />
         {clear === null ? null : (
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={form.busy}
-            onClick={() => form.run(() => finish(clear.run()))}
-          >
+          <RemoveButton form={form} run={() => finish(clear.run(), clear.done)}>
             {clear.words}
-          </button>
+          </RemoveButton>
         )}
       </form>
     </Sheet>

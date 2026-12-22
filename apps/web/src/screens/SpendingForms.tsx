@@ -15,7 +15,7 @@ import { Card, Row, Rows, SelectRow } from '../components/Card';
 import { dayText } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
 import { MoneyRow } from '../components/MoneyRow';
-import { SaveRow } from '../components/SaveRow';
+import { RemoveButton, SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
 
@@ -106,20 +106,16 @@ export function CategorySheet({
         )}
         <SaveRow form={form} />
         {payment.sortedBy === 'you' ? (
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={form.busy}
-            onClick={() =>
-              form.run(async () => {
-                await api.chooseCategory(payment.id, null);
-                await spendingChanged();
-                onDone('Your category was removed.');
-              })
-            }
+          <RemoveButton
+            form={form}
+            run={async () => {
+              await api.chooseCategory(payment.id, null);
+              await spendingChanged();
+              onDone('Your category was removed.');
+            }}
           >
             Remove your category
-          </button>
+          </RemoveButton>
         ) : null}
       </form>
     </Sheet>
@@ -187,20 +183,16 @@ export function RuleSheet({
         <FieldProblems problems={problemsOf([{ id: 'rule-text', value: text, error: shown }])} />
         <SaveRow form={form} />
         {rule === null ? null : (
-          <button
-            type="button"
-            className="button button--block button--secondary"
-            disabled={form.busy}
-            onClick={() =>
-              form.run(async () => {
-                await api.deleteSpendingRule(rule.id);
-                await spendingChanged();
-                onDone('Rule removed.');
-              })
-            }
+          <RemoveButton
+            form={form}
+            run={async () => {
+              await api.deleteSpendingRule(rule.id);
+              await spendingChanged();
+              onDone('Rule removed.');
+            }}
           >
             Remove this rule
-          </button>
+          </RemoveButton>
         )}
       </form>
     </Sheet>
