@@ -171,7 +171,16 @@
     {
       "id": "holdings",
       "name": "Holdings",
-      "path": "/holdings"
+      "path": "/holdings",
+      "heights": {
+        "phone": 1200
+      }
+    },
+    {
+      "id": "mix-target",
+      "name": "Target mix",
+      "path": "/holdings",
+      "press": "Target 70% shares, 15% bonds and 15% cash Change"
     },
     {
       "id": "holding",

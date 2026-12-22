@@ -35,6 +35,7 @@ import {
   ForecastInput,
   StandInChange,
   FundChargeChange,
+  MixTargetChange,
   SaverInput,
   SaverMoneyInput,
   TaxBandChange,
@@ -44,6 +45,8 @@ import {
   type AllowanceAnswer,
   type AccountDetail,
   type OverlapAnswer,
+  type MixAnswer,
+  type MixTarget,
   type BankPayment,
   type BenchmarkAnswer,
   type Bill,
@@ -193,6 +196,10 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     rules: [] as CategoryRuleList['rules'],
     bills: [] as Bill[],
     overlap: null as OverlapAnswer | null,
+    /** What the money is in, without the target, which is kept as it is set. */
+    mix: { shares: 0, bonds: 0, cash: 0, crypto: 0 } as MixAnswer['amounts'],
+    unsorted: 0,
+    mixTarget: null as MixTarget | null,
     /** The lists that were picked. */
     standIns: [] as StandInChange[],
     reminders: [] as Reminder[],
@@ -598,6 +605,14 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     if (route === 'GET /overlap') {
       const none = { total: 0, known: 0, companies: [], countries: [], sectors: [] };
       return Response.json(state.overlap ?? { ...none, pairs: [], parts: [] });
+    }
+    if (route === 'GET /mix') {
+      const { mix: amounts, unsorted, mixTarget: target } = state;
+      return Response.json({ amounts, unsorted, target });
+    }
+    if (route === 'PUT /mix/target') {
+      state.mixTarget = MixTargetChange.parse(body).target;
+      return done();
     }
     if (route === 'PUT /overlap/stand-in') {
       state.standIns.push(StandInChange.parse(body));
