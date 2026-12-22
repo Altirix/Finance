@@ -97,7 +97,7 @@ export function openBrowser(db: Database, options: { now?: () => Date } = {}) {
       json: text === '' ? null : (JSON.parse(text) as unknown),
     };
   };
-  return { send, cookie: () => cookie, setCookie: (value: string) => (cookie = value) };
+  return { app, send, cookie: () => cookie, setCookie: (value: string) => (cookie = value) };
 }
 
 export const SAMPLE_ACCOUNT: NewAccount = {
