@@ -1,4 +1,5 @@
 export * from './accounts';
+export * from './allowances';
 export * from './api/index';
 export * from './dates';
 export * from './decimal';
@@ -10,4 +11,3 @@ export * from './lookup';
 export * from './matching';
 export * from './money/index';
 export * from './shares';
-export * from './tax-year';

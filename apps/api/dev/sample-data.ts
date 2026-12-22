@@ -1,6 +1,7 @@
 import type { AccountType, InstitutionId } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
+import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
 import type { ProviderInstrument, ProviderOrder } from '../src/providers/types';
 
@@ -137,21 +138,49 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
 
   const isa = await add('Stocks ISA', 'trading212', 'isa_stocks', 910_000, WEEKS * 7);
   const pension = await add('Work pension', 'legalandgeneral', 'pension_workplace', 1_850_000, 330);
+  const oldPension = await add('Old pension', 'other', 'pension_workplace', 392_000, 200);
+  const lifetime = await add('Lifetime ISA', 'ajbell', 'isa_lifetime', 380_000, 120);
   const funds = await add('Fund account', 'investengine', 'general', 640_000, 210);
   const coins = await add('Coins', 'kraken', 'crypto', 215_000, 150);
   await add('Everyday', 'other', 'current', 125_000, 12);
   await addIsaHistory(db, isa, today);
 
-  // A pension typed in every three months, with a payment each month.
+  // A pension typed in every three months, with a payment each month and an old one moved into it.
   await setManualValue(db, pension, dayBefore(today, 240), 1_968_000);
   await setManualValue(db, pension, dayBefore(today, 150), 2_041_500);
-  await setManualValue(db, pension, dayBefore(today, 30), 2_345_000);
+  await setManualValue(db, pension, dayBefore(today, 30), 2_680_000);
+  for (const days of [75, 45, 15]) {
+    await addPayments(db, pension, {
+      date: dayBefore(today, days),
+      payments: [
+        { kind: 'contribution', amount: 16_000 },
+        { kind: 'employer_contribution', amount: 24_000 },
+        { kind: 'tax_relief', amount: 4_000 },
+      ],
+    });
+  }
+  await addPayments(db, lifetime, {
+    date: dayBefore(today, 50),
+    payments: [{ kind: 'contribution', amount: 100_000 }],
+  });
+  await addPayments(db, lifetime, {
+    date: dayBefore(today, 10),
+    payments: [{ kind: 'government_bonus', amount: 25_000 }],
+  });
+  await setManualValue(db, lifetime, dayBefore(today, 5), 512_000);
+  await addTransfer(db, {
+    from: { accountId: oldPension, date: dayBefore(today, 35) },
+    to: { accountId: pension, date: dayBefore(today, 33) },
+    amount: 410_000,
+    note: null,
+    emptied: true,
+  });
   await recordAccountData(
     db,
     { accountId: pension, provider: 'sample', source: 'file' },
     {
       currency: 'GBP',
-      cashFlows: Array.from({ length: 10 }, (_, i) => ({
+      cashFlows: Array.from({ length: 8 }, (_, i) => ({
         ref: `pension-${i}`,
         kind: i % 2 === 0 ? ('contribution' as const) : ('employer_contribution' as const),
         date: dayBefore(today, 320 - i * 30),

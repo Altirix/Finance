@@ -11,6 +11,8 @@ import { readQuery } from './http/request';
 import type { Log } from './log';
 import { accountRoutes } from './routes/accounts';
 import { holdingRoutes } from './routes/holdings';
+import { allowanceRoutes } from './routes/allowances';
+import { paymentRoutes, transferRoutes } from './routes/payments';
 import { sessionRoutes } from './routes/session';
 import { sameOriginOnly } from './security/cors';
 import { safeErrorLabel } from './security/safe-error';
@@ -56,6 +58,9 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.get('/v1/growth', async (c) =>
     c.json(await readTotalGrowth(deps.db, readQuery(c, 'from', IsoDay))),
   );
+  app.route('/v1/accounts/:id/payments', paymentRoutes(deps));
+  app.route('/v1/transfers', transferRoutes(deps));
+  app.route('/v1/allowances', allowanceRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'There is nothing here.'), 404));
   app.onError((err, c) => {

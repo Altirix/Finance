@@ -3,11 +3,12 @@ import type { NewAccount } from '@finance/core';
 import { sql } from 'drizzle-orm';
 import { drizzle as onServer } from 'drizzle-orm/node-postgres';
 import { drizzle } from 'drizzle-orm/pglite';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll } from 'vitest';
 import { createApp } from '../src/app';
 import { dbSchema, type Database } from '../src/db/client';
+import { sessions } from '../src/db/schema/index';
 import { migrateConnection } from '../src/db/migrate';
 import { silentLog } from '../src/log';
 
@@ -56,7 +57,7 @@ export async function openTestDb(): Promise<Database> {
   shared ??= migrated();
   const db = await shared;
   await db.execute(
-    sql`truncate owner, sessions, connections, accounts, instruments, prices, fx_rates cascade`,
+    sql`truncate owner, sessions, connections, accounts, instruments, prices, fx_rates, tax_years cascade`,
   );
   return db;
 }
@@ -97,7 +98,19 @@ export function openBrowser(db: Database, options: { now?: () => Date } = {}) {
       json: text === '' ? null : (JSON.parse(text) as unknown),
     };
   };
-  return { send, cookie: () => cookie, setCookie: (value: string) => (cookie = value) };
+  return { app, send, cookie: () => cookie, setCookie: (value: string) => (cookie = value) };
+}
+
+/** A browser that is already signed in. */
+export async function openSignedIn(db: Database) {
+  const browser = openBrowser(db);
+  await db.insert(sessions).values({
+    tokenHash: createHash('sha256').update('test-token').digest('hex'),
+    createdAt: new Date('2026-12-21T00:00:00Z'),
+    expiresAt: new Date('2027-01-20T00:00:00Z'),
+  });
+  browser.setCookie('__Host-finance=test-token');
+  return browser;
 }
 
 export const SAMPLE_ACCOUNT: NewAccount = {

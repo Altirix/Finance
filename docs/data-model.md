@@ -26,6 +26,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `cash_flows`     | Money in or out that is not an order.                                                    |
 | `prices`         | A closing price, for holdings whose provider gives no value.                             |
 | `fx_rates`       | How much of a currency one pound bought on a day.                                        |
+| `tax_years`      | What only the person knows about a tax year: their pension limit and pension total.      |
 
 ## What counts as growth
 
@@ -41,10 +42,13 @@ Three cases need care:
 - Amounts are signed: above zero is into the account, below zero is out of it.
 
 [gains.md](gains.md) shows how the sums use this.
+How payments use up the ISA and pension allowances is in [allowances.md](allowances.md).
 
 ## Which value wins
 
 `daily_values.source` says where a value came from. A value typed in by hand is never replaced by a connection, a file or a price. Otherwise the newest read of a day replaces the older one.
+
+`cash_flows.source` works the same way. A payment that a connection or file gave can be corrected on screen, such as a transfer that it called a payment. It keeps its `ref` and becomes `manual`, so the next read finds it and leaves it alone.
 
 ## Changing the schema
 

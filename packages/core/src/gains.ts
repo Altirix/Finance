@@ -1,8 +1,8 @@
 import { accountGroupOf, type AccountType } from './accounts';
+import { taxYearOf } from './allowances';
 import type { HoldingGains, YearGains } from './api/index';
 import { decimalToScaled } from './decimal';
 import { averageCost, hmrcMatching, type DatedOrder, type Matched } from './matching';
-import { taxYearOf } from './tax-year';
 
 /*
  * The gain on one fund, share or coin in three parts: made by selling (realised), on what is still

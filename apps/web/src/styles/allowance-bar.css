@@ -1,0 +1,21 @@
+/* How much of an allowance is used (screens/Allowances). */
+.allowance-bar {
+  height: 8px;
+  margin-block: var(--space-2) var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--color-track);
+}
+
+.allowance-bar__used {
+  display: block;
+  height: 100%;
+  background: currentcolor;
+}
+
+@media (forced-colors: active) {
+  .allowance-bar,
+  .allowance-bar__used {
+    forced-color-adjust: none;
+  }
+}

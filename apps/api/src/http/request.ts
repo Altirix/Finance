@@ -1,3 +1,4 @@
+import { londonDay } from '@finance/core';
 import type { Context } from 'hono';
 import type { z } from 'zod';
 import { Refusal } from './errors';
@@ -30,4 +31,10 @@ export function readQuery<T>(c: Context, name: string, schema: z.ZodType<T>): T 
   const parsed = schema.safeParse(raw);
   if (!parsed.success) throw new Refusal(400, 'invalid_request', `Check: ${name}`);
   return parsed.data;
+}
+
+export function refuseFuture(date: string, now: Date): void {
+  if (date > londonDay(now)) {
+    throw new Refusal(422, 'date_in_future', 'The date is in the future.');
+  }
 }

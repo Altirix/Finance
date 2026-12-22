@@ -4,6 +4,7 @@ import type {
   DataSource,
   InstrumentKind,
   OrderSide,
+  PensionLimitKind,
 } from '@finance/core';
 import {
   ACCOUNT_TYPES,
@@ -11,11 +12,13 @@ import {
   DATA_SOURCES,
   INSTRUMENT_KINDS,
   ORDER_SIDES,
+  PENSION_LIMIT_KINDS,
 } from '@finance/core';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
   bigint,
+  boolean,
   check,
   date,
   index,
@@ -90,6 +93,8 @@ export const accounts = pgTable(
     type: text('type').$type<AccountType>().notNull(),
     /** Fixed once made: every amount of the account is in it. */
     currency: text('currency').notNull(),
+    /** A flexible ISA: money taken out can go back in the same tax year. */
+    flexible: boolean('flexible').notNull().default(false),
     /** Null: kept by hand or from files. */
     connectionId: uuid('connection_id').references(() => connections.id, { onDelete: 'set null' }),
     /** The provider's own id of the account. */
@@ -270,5 +275,26 @@ export const fxRates = pgTable(
     primaryKey({ columns: [t.currency, t.date] }),
     check('fx_rates_currency', currencyShape(t.currency)),
     check('fx_rates_positive', sql`${t.perPound} > 0`),
+  ],
+);
+
+/** What only the person knows about a tax year. No row: the standard limit, and no total given. */
+export const taxYears = pgTable(
+  'tax_years',
+  {
+    /** The calendar year it starts in: 2026 is 2026-27. */
+    year: smallint('year').primaryKey(),
+    pensionLimit: text('pension_limit').$type<PensionLimitKind>().notNull(),
+    taperedLimitMinor: minor('tapered_limit_minor'),
+    /** Everything paid into pensions, from statements. In place of the payments recorded. */
+    pensionTotalMinor: minor('pension_total_minor'),
+  },
+  (t) => [
+    check('tax_years_pension_limit', oneOf(t.pensionLimit, PENSION_LIMIT_KINDS)),
+    check(
+      'tax_years_tapered',
+      sql`(${t.pensionLimit} = 'tapered') = (${t.taperedLimitMinor} is not null)`,
+    ),
+    check('tax_years_amounts', sql`${t.taperedLimitMinor} >= 0 and ${t.pensionTotalMinor} >= 0`),
   ],
 );
