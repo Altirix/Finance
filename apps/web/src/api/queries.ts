@@ -21,6 +21,9 @@ export const allowancesQuery = (year: number | null) =>
     queryKey: ['accounts', 'allowances', year],
     queryFn: () => api.allowances(year),
   });
+/** Under the account's key, so a change to accounts reads it again. */
+export const pricesQuery = (id: string) =>
+  queryOptions({ queryKey: ['accounts', id, 'prices'], queryFn: () => api.prices(id) });
 
 /*
  * Everything below is worked out from the accounts. Its keys start with the key of the accounts, so

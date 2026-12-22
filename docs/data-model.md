@@ -12,21 +12,24 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 
 ## Tables
 
-| Table            | One row is                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `owner`          | The one person who signs in. There is only ever one row.                                 |
-| `sessions`       | A signed-in browser. Only a hash of its cookie is kept.                                  |
-| `connections`    | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).           |
-| `accounts`       | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...). |
-| `instruments`    | A fund, share or coin, shared by all accounts that hold it.                              |
-| `holdings`       | What an account holds now.                                                               |
-| `holding_values` | What an account held on a day.                                                           |
-| `daily_values`   | What a whole account was worth on a day, cash included.                                  |
-| `orders`         | A buy or a sell.                                                                         |
-| `cash_flows`     | Money in or out that is not an order.                                                    |
-| `prices`         | A closing price, for holdings whose provider gives no value.                             |
-| `fx_rates`       | How much of a currency one pound bought on a day.                                        |
-| `tax_years`      | What only the person knows about a tax year: their pension limit and pension total.      |
+| Table                | One row is                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `owner`              | The one person who signs in. There is only ever one row.                                 |
+| `sessions`           | A signed-in browser. Only a hash of its cookie is kept.                                  |
+| `connections`        | A key or login that reads accounts. The key is encrypted (`security/seal.ts`).           |
+| `accounts`           | An account at a provider, with its type (Stocks and shares ISA, Workplace pension, ...). |
+| `instruments`        | A fund, share or coin, shared by all accounts that hold it.                              |
+| `holdings`           | What an account holds now.                                                               |
+| `holding_values`     | What an account held on a day.                                                           |
+| `daily_values`       | What a whole account was worth on a day, cash included.                                  |
+| `orders`             | A buy or a sell.                                                                         |
+| `cash_flows`         | Money in or out that is not an order.                                                    |
+| `prices`             | A closing price, for holdings whose provider gives no value.                             |
+| `price_listings`     | Where the price service finds an instrument, and the day it was last asked.              |
+| `cash_balances`      | The cash in an account at the end of a day, as a file says.                              |
+| `instrument_aliases` | Another key of an instrument, after two names turned out to be one fund.                 |
+| `fx_rates`           | How much of a currency one pound bought on a day.                                        |
+| `tax_years`          | What only the person knows about a tax year: their pension limit and pension total.      |
 
 ## What counts as growth
 
@@ -49,6 +52,17 @@ How payments use up the ISA and pension allowances is in [allowances.md](allowan
 `daily_values.source` says where a value came from. A value typed in by hand is never replaced by a connection, a file or a price. Otherwise the newest read of a day replaces the older one.
 
 `cash_flows.source` works the same way. A payment that a connection or file gave can be corrected on screen, such as a transfer that it called a payment. It keeps its `ref` and becomes `manual`, so the next read finds it and leaves it alone.
+
+## Accounts kept from files
+
+Files give orders, not holdings. For an account with no connection, `revalue` in [`apps/api/src/ledger`](../apps/api/src/ledger/revalue.ts) works out the rest from every order stored, and writes `holdings`, `holding_values` and `daily_values` (source `prices`). It may run at any time and always gives the same result.
+
+- **Cost** is the average cost: a sale takes its share of the cost with it.
+- **A day gets a value only when everything held has a price** from that day or the 7 days before. A part of an account is never shown as the whole.
+- **Selling more than was bought** means that orders are missing. The account then gets no values until they are imported.
+- **Cash** is the last balance a file gave, moved on by the orders and cash flows after it. When no file gives a balance, `cash_minor` is null and the value is the investments only.
+- **A holding moved in** is a buy with a `transfer_in` of the same amount, so it needs no cash.
+- **A payment typed in by hand** wins over the same one in a file: same kind, day and amount.
 
 ## Changing the schema
 

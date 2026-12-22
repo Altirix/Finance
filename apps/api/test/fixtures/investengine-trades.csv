@@ -1,0 +1,6 @@
+Security / ISIN,Transaction Type,Quantity,Share Price,Total Trade Value,Trade Date/Time,Settlement Date,Broker
+Example World ETF / ISIN IE00EXAMPL12,Buy,10.5,£100.00,"£1,050.00",01/12/26 15:18:12,03/12/26,None
+Example World ETF / ISIN IE00EXAMPL12,Buy,1,£100.00,£100.00,01/12/26 15:18:12,03/12/26,None
+Example World ETF / ISIN IE00EXAMPL12,Buy,1,£100.00,£100.00,01/12/26 15:18:12,03/12/26,None
+Example Gilt ETF / ISIN IE00EXAMPL20,Buy,20,£5.00,£100.00,02/12/26 10:00:00,04/12/26,None
+Example World ETF / ISIN IE00EXAMPL12,Sell,2.5,£102.00,£255.00,15/12/26 09:00:00,17/12/26,None

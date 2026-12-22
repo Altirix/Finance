@@ -56,3 +56,14 @@ export function valueOf(quantity: string, unitPrice: string, currency: string): 
   const minor = product * 10n ** BigInt(currencyExponent(currency));
   return moneyFromBigInt(divRound(minor, SCALE * SCALE, 'halfAwayFromZero'), currency);
 }
+
+/** Unit prices worked out from a total keep this many places. */
+const DERIVED_PRICE_PLACES = 8;
+
+/** What one unit cost when `quantity` (above zero) cost `total`, in major units. */
+export function unitPriceOf(total: Money, quantity: string): string {
+  const step = 10n ** BigInt(DECIMAL_PLACES - DERIVED_PRICE_PLACES);
+  const numerator = BigInt(total.amount) * SCALE * 10n ** BigInt(DERIVED_PRICE_PLACES);
+  const denominator = decimalToScaled(quantity) * 10n ** BigInt(currencyExponent(total.currency));
+  return scaledToDecimal(divRound(numerator, denominator, 'halfAwayFromZero') * step);
+}
