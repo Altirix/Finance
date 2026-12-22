@@ -132,7 +132,7 @@ export function SaverMoneySheet({
           ])}
         />
         <p className="text-meta">
-          Choose no tax while all your interest stays within your savings allowance. Allowances
+          Choose no tax while all your interest stays within your savings allowance. The Tax tab
           shows how much is left.
         </p>
         <SaveRow form={form} />

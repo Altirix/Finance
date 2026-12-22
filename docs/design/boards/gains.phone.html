@@ -53,38 +53,80 @@
                     2026-27 <span aria-hidden="true">▾</span>
                   </button>
                 </div>
+                <div class="picker">
+                  <button
+                    id="tax-band"
+                    type="button"
+                    role="combobox"
+                    class="picker__button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-label="Your income tax band"
+                  >
+                    Higher rate <span aria-hidden="true">▾</span>
+                  </button>
+                </div>
               </div>
-              <section class="card-section" aria-labelledby="all-gains">
-                <h2 id="all-gains" class="text-meta text-caps section-label">All time</h2>
+              <p class="notice notice--warning">
+                You may have to report this year to HMRC, even if no tax is due: your gains before
+                losses are above the tax-free amount.
+              </p>
+              <section class="card-section" aria-labelledby="year-tax">
+                <h2 id="year-tax" class="text-meta text-caps section-label">Tax</h2>
                 <div class="split-card">
+                  <span class="allowance-bar" aria-hidden="true"
+                    ><span
+                      class="allowance-bar__used"
+                      style="width: 100%; color: var(--color-group-investments)"
+                    ></span
+                  ></span>
                   <ul class="split-card__rows">
                     <li class="split-line">
                       <span class="split-line__who"
-                        ><span class="split-line__name">Realised</span
-                        ><span class="split-line__sub">From what you sold</span></span
-                      ><span class="text-amount split-line__amount"
-                        ><span class="change" data-change="gain">+£ 3,255.72</span></span
-                      >
+                        ><span class="split-line__name">Tax-free amount used</span
+                        ><span class="split-line__sub">of £ 3,000.00</span></span
+                      ><span class="text-amount split-line__amount">£ 3,000.00</span>
+                    </li>
+                    <li>
+                      <button type="button" class="split-line link-row">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Earlier losses</span
+                          ><span class="split-line__sub"
+                            >From the sales here, £ 120.00 used</span
+                          ></span
+                        ><span class="text-amount split-line__amount">£ 120.00</span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path>
+                        </svg>
+                      </button>
                     </li>
                     <li class="split-line">
                       <span class="split-line__who"
-                        ><span class="split-line__name">Unrealised</span
-                        ><span class="split-line__sub">On what you still hold</span></span
-                      ><span class="text-amount split-line__amount"
-                        ><span class="change" data-change="gain">+£ 2,368.44</span></span
-                      >
+                        ><span class="split-line__name">Taxable gain</span></span
+                      ><span class="text-amount split-line__amount">£ 260.00</span>
                     </li>
                     <li class="split-line">
                       <span class="split-line__who"
-                        ><span class="split-line__name">Dividends</span></span
-                      ><span class="text-amount split-line__amount">£ 746.00</span>
+                        ><span class="split-line__name">Estimated tax</span
+                        ><span class="split-line__sub">24% of £ 260.00</span></span
+                      ><span class="text-amount split-line__amount">£ 62.40</span>
                     </li>
                     <li class="split-line">
                       <span class="split-line__who"
-                        ><span class="split-line__name">Total</span></span
-                      ><span class="text-amount split-line__amount"
-                        ><span class="change" data-change="gain">+£ 6,370.16</span></span
-                      >
+                        ><span class="split-line__name">Losses left for later years</span></span
+                      ><span class="text-amount split-line__amount">£ 0.00</span>
                     </li>
                   </ul>
                 </div>
@@ -97,20 +139,123 @@
                   <ul class="split-card__rows">
                     <li class="split-line">
                       <span class="split-line__who"
-                        ><span class="split-line__name">Realised</span></span
+                        ><span class="split-line__name">Sold for</span></span
+                      ><span class="text-amount split-line__amount">£ 10,575.00</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Cost of what was sold</span></span
+                      ><span class="text-amount split-line__amount">£ 7,195.00</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Gains</span></span
+                      ><span class="text-amount split-line__amount">£ 3,920.00</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Losses</span></span
+                      ><span class="text-amount split-line__amount">£ 540.00</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Gains less losses</span></span
                       ><span class="text-amount split-line__amount"
                         ><span class="change" data-change="gain">+£ 3,380.00</span></span
                       >
                     </li>
                     <li class="split-line">
                       <span class="split-line__who"
-                        ><span class="split-line__name">Sold for</span></span
-                      ><span class="text-amount split-line__amount">£ 10,575.00</span>
-                    </li>
-                    <li class="split-line">
-                      <span class="split-line__who"
                         ><span class="split-line__name">Dividends</span></span
                       ><span class="text-amount split-line__amount">£ 620.00</span>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="year-sales">
+                <h2 id="year-sales" class="text-meta text-caps section-label">Sales · 3</h2>
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <a
+                        href="/holdings/00000000-0000-4000-8000-000000000014"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Example Energy ETF</span
+                          ><span class="split-line__sub"
+                            >31 Oct 2026 · 60 sold for £ 1,260.00, cost £ 1,800.00</span
+                          ></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="loss">−£ 540.00</span></span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/holdings/00000000-0000-4000-8000-000000000015"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Example Tech ETF</span
+                          ><span class="split-line__sub"
+                            >16 Oct 2026 · 40 sold for £ 6,840.00, cost £ 3,000.00</span
+                          ></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 3,840.00</span></span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/holdings/00000000-0000-4000-8000-000000000012"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Example World ETF</span
+                          ><span class="split-line__sub"
+                            >6 Sept 2026 · 25 sold for £ 2,475.00, cost £ 2,395.00</span
+                          ></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 80.00</span></span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
                     </li>
                   </ul>
                 </div>
@@ -250,6 +395,41 @@
                   </ul>
                 </div>
               </section>
+              <section class="card-section" aria-labelledby="all-gains">
+                <h2 id="all-gains" class="text-meta text-caps section-label">All time</h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Realised</span
+                        ><span class="split-line__sub">From what you sold</span></span
+                      ><span class="text-amount split-line__amount"
+                        ><span class="change" data-change="gain">+£ 3,255.72</span></span
+                      >
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Unrealised</span
+                        ><span class="split-line__sub">On what you still hold</span></span
+                      ><span class="text-amount split-line__amount"
+                        ><span class="change" data-change="gain">+£ 2,368.44</span></span
+                      >
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Dividends</span></span
+                      ><span class="text-amount split-line__amount">£ 746.00</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Total</span></span
+                      ><span class="text-amount split-line__amount"
+                        ><span class="change" data-change="gain">+£ 6,370.16</span></span
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </section>
               <div class="plain-list">
                 <ul class="split-card__rows">
                   <li>
@@ -276,6 +456,7 @@
                 </ul>
               </div>
             </div>
+            <div class="toast-region" role="status"></div>
           </section>
         </main>
         <nav class="bottom-nav" aria-label="Main">
@@ -349,7 +530,7 @@
               >
             </li>
             <li class="bottom-nav__item">
-              <a href="/allowances" class="bottom-nav__link"
+              <a href="/tax" class="bottom-nav__link"
                 ><svg
                   class="bottom-nav__icon"
                   viewBox="0 0 24 24"
@@ -365,7 +546,7 @@
                 >
                   <path d="m12 14 4-4"></path>
                   <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
-                ><span class="bottom-nav__label">Allowances</span></a
+                ><span class="bottom-nav__label">Tax</span></a
               >
             </li>
             <li class="bottom-nav__item">

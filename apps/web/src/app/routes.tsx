@@ -2,12 +2,10 @@ import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
 import { Bills } from '../screens/Bills';
-import { CapitalGains } from '../screens/CapitalGains';
 import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
 import { ConnectionPage } from '../screens/ConnectionPage';
 import { Connections } from '../screens/Connections';
 import { ConnectionReturn } from '../screens/ConnectionReturn';
-import { Allowances } from '../screens/Allowances';
 import { Fees } from '../screens/Fees';
 import { Forecast } from '../screens/Forecast';
 import { Gains } from '../screens/Gains';
@@ -24,6 +22,8 @@ import { Prices } from '../screens/Prices';
 import { RegularSavers } from '../screens/RegularSavers';
 import { Spending } from '../screens/Spending';
 import { SpendingRules } from '../screens/SpendingRules';
+import { Tax } from '../screens/Tax';
+import { TaxDetail } from '../screens/TaxDetail';
 import { TaxReturn } from '../screens/TaxReturn';
 import { TransferForm } from '../screens/TransferForm';
 import { ValuesForm } from '../screens/ValuesForm';
@@ -56,9 +56,13 @@ export const routes: RouteObject[] = [
           { path: '/holdings/overlap', element: <Overlap /> },
           { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
-          { path: '/allowances', element: <Allowances /> },
-          { path: '/allowances/gains', element: <CapitalGains /> },
-          { path: '/allowances/return', element: <TaxReturn /> },
+          { path: '/tax', element: <Tax /> },
+          { path: '/tax/return', element: <TaxReturn /> },
+          { path: '/tax/isas', element: <TaxDetail key="isas" part="isas" /> },
+          { path: '/tax/lifetime', element: <TaxDetail key="lifetime" part="lifetime" /> },
+          { path: '/tax/pensions', element: <TaxDetail key="pensions" part="pensions" /> },
+          { path: '/tax/interest', element: <TaxDetail key="interest" part="interest" /> },
+          { path: '/tax/dividends', element: <TaxDetail key="dividends" part="dividends" /> },
           { path: '/more', element: <More /> },
           { path: '/more/connections', element: <Connections /> },
           { path: '/more/connections/new', element: <ConnectionForm /> },

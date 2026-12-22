@@ -67,14 +67,14 @@ function rowOf(
       };
     case 'isa_left':
       return {
-        to: '/allowances',
+        to: '/tax',
         Icon: GaugeIcon,
         label: `${pounds(reminder.left)} of ISA allowance left`,
         sub: 'Pay it in by then',
       };
     case 'lifetime_isa_left':
       return {
-        to: '/allowances',
+        to: '/tax',
         Icon: GaugeIcon,
         label: `${pounds(reminder.left)} of Lifetime ISA allowance left`,
         sub: `Worth a bonus of ${pounds(lifetimeBonus(reminder.left))}`,

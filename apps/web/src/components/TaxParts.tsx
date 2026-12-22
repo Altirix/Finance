@@ -8,6 +8,8 @@ import {
 import type { ReactNode } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged } from '../api/queries';
+import { Row } from './Card';
+import type { MeterProps } from './Meter';
 import { formatAmount } from './money';
 import { FieldError, Notice } from './Notice';
 import { Picker } from './Picker';
@@ -50,6 +52,26 @@ export function TaxBandPicker({ year, band }: { year: number; band: TaxBand | nu
       />
       <FieldError>{task.problem}</FieldError>
     </>
+  );
+}
+
+interface LimitRowProps extends Pick<MeterProps, 'limit' | 'used'> {
+  label: string;
+  to: string;
+  left: number;
+  group: 'isas' | 'pensions' | 'cash' | 'investments';
+}
+
+/** What is left of one limit, with the part that is used as a bar. */
+export function LimitRow({ label, to, limit, used, left, group }: LimitRowProps) {
+  return (
+    <Row
+      to={to}
+      label={label}
+      sub={`${pounds(used)} of ${pounds(limit)} used`}
+      value={pounds(left)}
+      meter={{ limit, used, color: `var(--color-group-${group})` }}
+    />
   );
 }
 

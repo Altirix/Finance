@@ -1,4 +1,5 @@
 import {
+  FIRST_TAX_YEAR,
   HOME_CURRENCY,
   sumYears,
   taxYearName,
@@ -6,46 +7,54 @@ import {
   type GainsAnswer,
   type YearGains,
 } from '@finance/core';
-import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
-import { gainsQuery } from '../api/queries';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { allowancesQuery, gainsQuery } from '../api/queries';
+import { useShownYear } from '../app/shown-year';
 import { About } from '../components/About';
 import { Beside } from '../components/Beside';
 import { Card, List, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
-import { EmptyState } from '../components/EmptyState';
-import { HoldingsIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Pickers } from '../components/Picker';
 import { Screen } from '../components/Screen';
-import { TaxYearPicker } from '../components/TaxYearPicker';
+import { TAX_BAND_TEXT, TaxBandPicker } from '../components/TaxParts';
+import { TaxYearPicker, taxYearDays } from '../components/TaxYearPicker';
+import { useEditing } from '../components/useEditing';
 import { GainSplit, GainValue, unknownText } from './GainParts';
+import { LossesSheet, TaxableGains, type LossesSheetProps } from './TaxableGains';
 
 /** Realised gains, unrealised gains and dividends, in total and for each tax year. */
 export function Gains() {
   const gains = useQuery(gainsQuery);
+  const { editing, edit, toast, sheet } = useEditing<Losses>();
   return (
-    <Screen title="Gains" backTo="/holdings">
-      <Loaded query={gains}>{(data) => <GainsView {...data} />}</Loaded>
+    <Screen title="Gains" backTo="/holdings" toast={toast}>
+      <Loaded query={gains}>{(data) => <GainsView {...data} edit={edit} />}</Loaded>
+      {editing === null ? null : <LossesSheet {...editing} {...sheet} />}
     </Screen>
   );
 }
 
-function GainsView({ holdings, otherDividends }: GainsAnswer) {
+type Losses = Pick<LossesSheetProps, 'year' | 'earlier'>;
+
+function GainsView(props: GainsAnswer & { edit: (losses: Losses) => void }) {
+  const { holdings, otherDividends, edit } = props;
   const all = [...holdings.flatMap((h) => h.years), ...otherDividends];
   const thisYear = taxYearOf(today());
-  const years = [...new Set([thisYear, ...all.map((y) => y.year)])].sort((a, b) => b - a);
-  const [year, setYear] = useState(thisYear);
-  if (holdings.length === 0 && all.length === 0) {
-    return (
-      <EmptyState
-        icon={<HoldingsIcon />}
-        title="No gains yet"
-        text="They show here once holdings, orders or dividends come in from a provider or a file."
-      />
-    );
-  }
+  const [picked, setYear] = useShownYear();
+  const year = picked ?? thisYear;
+  // The tax rules go back to a first year. Before it there are only the gains themselves.
+  const hasRules = year >= FIRST_TAX_YEAR;
+  const tax = useQuery({
+    ...allowancesQuery(picked),
+    enabled: hasRules,
+    placeholderData: keepPreviousData,
+  });
+  const years = [
+    ...new Set([thisYear, year, ...(tax.data?.years ?? []), ...all.map((y) => y.year)]),
+  ];
   const inYear = (items: readonly YearGains[]) => items.filter((y) => y.year === year);
   const moved = holdings
     .map((h) => ({ ...h, sums: sumYears(inYear(h.years)) }))
@@ -54,24 +63,33 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
   return (
     <div className="stack">
       <Pickers>
-        <TaxYearPicker year={year} years={years} onChange={setYear} />
+        <TaxYearPicker year={year} years={years.sort((a, b) => b - a)} onChange={setYear} />
+        {hasRules && tax.data !== undefined ? (
+          <TaxBandPicker key={year} year={year} band={tax.data.interest.band} />
+        ) : null}
       </Pickers>
-      <Beside>
-        <AllGains holdings={holdings} otherDividends={otherDividends} />
-      </Beside>
-      <YearSide
-        id="taxable-gains"
-        title="Outside ISAs and pensions"
-        years={inYear(all).filter((y) => !y.sheltered)}
-      />
+      {hasRules ? (
+        <Loaded query={tax}>
+          {(answer) => (
+            <TaxableGains
+              answer={answer}
+              onEditLosses={() => edit({ year, earlier: answer.capitalGains.earlier })}
+            />
+          )}
+        </Loaded>
+      ) : (
+        <YearSide
+          id="taxable-gains"
+          title="Outside ISAs and pensions"
+          years={inYear(all).filter((y) => !y.sheltered)}
+        />
+      )}
       <YearSide
         id="sheltered-gains"
         title="In ISAs and pensions"
         years={inYear(all).filter((y) => y.sheltered)}
       />
-      {moved.length === 0 && other === 0 ? (
-        <p className="empty-line">Nothing was sold or paid out in {taxYearName(year)}.</p>
-      ) : (
+      {moved.length === 0 && other === 0 ? null : (
         <List id="year-holdings" title={`Holdings in ${taxYearName(year)}`}>
           <Rows>
             {moved.map(({ instrumentId, name, held, sums }) => (
@@ -109,11 +127,22 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
           </Rows>
         </List>
       )}
+      <Beside>
+        <AllGains holdings={holdings} otherDividends={otherDividends} />
+      </Beside>
       <About>
-        <p>A tax year runs from 6 April to 5 April.</p>
+        <p>
+          {taxYearDays(year)}. {TAX_BAND_TEXT}
+        </p>
         <p>
           Outside ISAs and pensions, sales are matched with purchases by HMRC’s rules, over all
-          those accounts together. Accounts in another currency are left out.
+          those accounts together. Accounts in another currency are left out. Fees are already taken
+          off. UK government bonds and most sterling company bonds are free of this tax: leave them
+          out if you sold any.
+        </p>
+        <p>
+          The tax is an estimate, not tax advice. A gain can lift part of itself into a higher band.
+          A loss counts only once you have reported it to HMRC, at most 4 years after its tax year.
         </p>
       </About>
     </div>

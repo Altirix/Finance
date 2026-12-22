@@ -488,41 +488,105 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/fees-account.desktop.dark.board.webp" width="420" alt="Yearly fee of an account, desktop, dark: board"></td><td><img src="pictures/fees-account.desktop.dark.app.webp" width="420" alt="Yearly fee of an account, desktop, dark: app"></td></tr>
 </table>
 
-## Allowances
+## Tax
 
-`/allowances`
+`/tax`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
-<tr><th>light</th><td><img src="pictures/allowances.phone.light.board.webp" width="240" alt="Allowances, phone, light: board"></td><td><img src="pictures/allowances.phone.light.app.webp" width="240" alt="Allowances, phone, light: app"></td></tr>
-<tr><th>dark</th><td><img src="pictures/allowances.phone.dark.board.webp" width="240" alt="Allowances, phone, dark: board"></td><td><img src="pictures/allowances.phone.dark.app.webp" width="240" alt="Allowances, phone, dark: app"></td></tr>
+<tr><th>light</th><td><img src="pictures/tax.phone.light.board.webp" width="240" alt="Tax, phone, light: board"></td><td><img src="pictures/tax.phone.light.app.webp" width="240" alt="Tax, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax.phone.dark.board.webp" width="240" alt="Tax, phone, dark: board"></td><td><img src="pictures/tax.phone.dark.app.webp" width="240" alt="Tax, phone, dark: app"></td></tr>
 </table>
 
 <table>
 <tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
-<tr><th>light</th><td><img src="pictures/allowances.desktop.light.board.webp" width="420" alt="Allowances, desktop, light: board"></td><td><img src="pictures/allowances.desktop.light.app.webp" width="420" alt="Allowances, desktop, light: app"></td></tr>
-<tr><th>dark</th><td><img src="pictures/allowances.desktop.dark.board.webp" width="420" alt="Allowances, desktop, dark: board"></td><td><img src="pictures/allowances.desktop.dark.app.webp" width="420" alt="Allowances, desktop, dark: app"></td></tr>
+<tr><th>light</th><td><img src="pictures/tax.desktop.light.board.webp" width="420" alt="Tax, desktop, light: board"></td><td><img src="pictures/tax.desktop.light.app.webp" width="420" alt="Tax, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax.desktop.dark.board.webp" width="420" alt="Tax, desktop, dark: board"></td><td><img src="pictures/tax.desktop.dark.app.webp" width="420" alt="Tax, desktop, dark: app"></td></tr>
 </table>
 
-## Capital gains report
+## All ISAs in the tax year
 
-`/allowances/gains`
+`/tax/isas`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
-<tr><th>light</th><td><img src="pictures/capital-gains.phone.light.board.webp" width="240" alt="Capital gains report, phone, light: board"></td><td><img src="pictures/capital-gains.phone.light.app.webp" width="240" alt="Capital gains report, phone, light: app"></td></tr>
-<tr><th>dark</th><td><img src="pictures/capital-gains.phone.dark.board.webp" width="240" alt="Capital gains report, phone, dark: board"></td><td><img src="pictures/capital-gains.phone.dark.app.webp" width="240" alt="Capital gains report, phone, dark: app"></td></tr>
+<tr><th>light</th><td><img src="pictures/tax-isas.phone.light.board.webp" width="240" alt="All ISAs in the tax year, phone, light: board"></td><td><img src="pictures/tax-isas.phone.light.app.webp" width="240" alt="All ISAs in the tax year, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-isas.phone.dark.board.webp" width="240" alt="All ISAs in the tax year, phone, dark: board"></td><td><img src="pictures/tax-isas.phone.dark.app.webp" width="240" alt="All ISAs in the tax year, phone, dark: app"></td></tr>
 </table>
 
 <table>
 <tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
-<tr><th>light</th><td><img src="pictures/capital-gains.desktop.light.board.webp" width="420" alt="Capital gains report, desktop, light: board"></td><td><img src="pictures/capital-gains.desktop.light.app.webp" width="420" alt="Capital gains report, desktop, light: app"></td></tr>
-<tr><th>dark</th><td><img src="pictures/capital-gains.desktop.dark.board.webp" width="420" alt="Capital gains report, desktop, dark: board"></td><td><img src="pictures/capital-gains.desktop.dark.app.webp" width="420" alt="Capital gains report, desktop, dark: app"></td></tr>
+<tr><th>light</th><td><img src="pictures/tax-isas.desktop.light.board.webp" width="420" alt="All ISAs in the tax year, desktop, light: board"></td><td><img src="pictures/tax-isas.desktop.light.app.webp" width="420" alt="All ISAs in the tax year, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-isas.desktop.dark.board.webp" width="420" alt="All ISAs in the tax year, desktop, dark: board"></td><td><img src="pictures/tax-isas.desktop.dark.app.webp" width="420" alt="All ISAs in the tax year, desktop, dark: app"></td></tr>
+</table>
+
+## Lifetime ISA in the tax year
+
+`/tax/lifetime`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-lifetime.phone.light.board.webp" width="240" alt="Lifetime ISA in the tax year, phone, light: board"></td><td><img src="pictures/tax-lifetime.phone.light.app.webp" width="240" alt="Lifetime ISA in the tax year, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-lifetime.phone.dark.board.webp" width="240" alt="Lifetime ISA in the tax year, phone, dark: board"></td><td><img src="pictures/tax-lifetime.phone.dark.app.webp" width="240" alt="Lifetime ISA in the tax year, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-lifetime.desktop.light.board.webp" width="420" alt="Lifetime ISA in the tax year, desktop, light: board"></td><td><img src="pictures/tax-lifetime.desktop.light.app.webp" width="420" alt="Lifetime ISA in the tax year, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-lifetime.desktop.dark.board.webp" width="420" alt="Lifetime ISA in the tax year, desktop, dark: board"></td><td><img src="pictures/tax-lifetime.desktop.dark.app.webp" width="420" alt="Lifetime ISA in the tax year, desktop, dark: app"></td></tr>
+</table>
+
+## Pensions in the tax year
+
+`/tax/pensions`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-pensions.phone.light.board.webp" width="240" alt="Pensions in the tax year, phone, light: board"></td><td><img src="pictures/tax-pensions.phone.light.app.webp" width="240" alt="Pensions in the tax year, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-pensions.phone.dark.board.webp" width="240" alt="Pensions in the tax year, phone, dark: board"></td><td><img src="pictures/tax-pensions.phone.dark.app.webp" width="240" alt="Pensions in the tax year, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-pensions.desktop.light.board.webp" width="420" alt="Pensions in the tax year, desktop, light: board"></td><td><img src="pictures/tax-pensions.desktop.light.app.webp" width="420" alt="Pensions in the tax year, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-pensions.desktop.dark.board.webp" width="420" alt="Pensions in the tax year, desktop, dark: board"></td><td><img src="pictures/tax-pensions.desktop.dark.app.webp" width="420" alt="Pensions in the tax year, desktop, dark: app"></td></tr>
+</table>
+
+## Interest in the tax year
+
+`/tax/interest`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-interest.phone.light.board.webp" width="240" alt="Interest in the tax year, phone, light: board"></td><td><img src="pictures/tax-interest.phone.light.app.webp" width="240" alt="Interest in the tax year, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-interest.phone.dark.board.webp" width="240" alt="Interest in the tax year, phone, dark: board"></td><td><img src="pictures/tax-interest.phone.dark.app.webp" width="240" alt="Interest in the tax year, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-interest.desktop.light.board.webp" width="420" alt="Interest in the tax year, desktop, light: board"></td><td><img src="pictures/tax-interest.desktop.light.app.webp" width="420" alt="Interest in the tax year, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-interest.desktop.dark.board.webp" width="420" alt="Interest in the tax year, desktop, dark: board"></td><td><img src="pictures/tax-interest.desktop.dark.app.webp" width="420" alt="Interest in the tax year, desktop, dark: app"></td></tr>
+</table>
+
+## Dividends in the tax year
+
+`/tax/dividends`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-dividends.phone.light.board.webp" width="240" alt="Dividends in the tax year, phone, light: board"></td><td><img src="pictures/tax-dividends.phone.light.app.webp" width="240" alt="Dividends in the tax year, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-dividends.phone.dark.board.webp" width="240" alt="Dividends in the tax year, phone, dark: board"></td><td><img src="pictures/tax-dividends.phone.dark.app.webp" width="240" alt="Dividends in the tax year, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/tax-dividends.desktop.light.board.webp" width="420" alt="Dividends in the tax year, desktop, light: board"></td><td><img src="pictures/tax-dividends.desktop.light.app.webp" width="420" alt="Dividends in the tax year, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/tax-dividends.desktop.dark.board.webp" width="420" alt="Dividends in the tax year, desktop, dark: board"></td><td><img src="pictures/tax-dividends.desktop.dark.app.webp" width="420" alt="Dividends in the tax year, desktop, dark: app"></td></tr>
 </table>
 
 ## Tax return figures
 
-`/allowances/return`
+`/tax/return`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>

@@ -3,7 +3,6 @@ import {
   holdsMoney,
   HOME_CURRENCY,
   type Account,
-  type AllowanceAnswer,
   type TotalGrowth,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +13,8 @@ import { useWide } from '../app/wide';
 import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, Row, RowGroup } from '../components/Card';
+import { Card, RowGroup } from '../components/Card';
+import { LimitRow } from '../components/TaxParts';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
@@ -135,7 +135,7 @@ function Shares({ parts, owes }: { parts: readonly SharePart[]; owes: boolean })
   );
 }
 
-/** What this tax year still allows, for the kinds of account there are. The rest is on Allowances. */
+/** What this tax year still allows, for the kinds of account there are. The rest is on Tax. */
 function LeftToPayIn({ accounts }: { accounts: readonly Account[] }) {
   const { data } = useQuery(allowancesQuery(null));
   const groups = new Set(accounts.map((a) => accountGroupOf(a.type)));
@@ -143,26 +143,11 @@ function LeftToPayIn({ accounts }: { accounts: readonly Account[] }) {
   const { isa, pension } = data.summary;
   return (
     <RowGroup id="left-to-pay-in" heading="Left to pay in this tax year">
-      {groups.has('isas') ? <AllowanceRow label="ISAs" group="isas" {...isa} /> : null}
+      {groups.has('isas') ? <LimitRow to="/tax" label="ISAs" group="isas" {...isa} /> : null}
       {groups.has('pensions') ? (
-        <AllowanceRow label="Pensions" group="pensions" {...pension} />
+        <LimitRow to="/tax" label="Pensions" group="pensions" {...pension} />
       ) : null}
     </RowGroup>
-  );
-}
-
-type Allowance = Pick<AllowanceAnswer['summary']['isa'], 'limit' | 'used' | 'left'>;
-
-function AllowanceRow(props: Allowance & { label: string; group: 'isas' | 'pensions' }) {
-  const { label, group, limit, used, left } = props;
-  return (
-    <Row
-      to="/allowances"
-      label={label}
-      sub={`${pounds(used)} of ${pounds(limit)} used`}
-      value={pounds(left)}
-      meter={{ limit, used, color: `var(--color-group-${group})` }}
-    />
   );
 }
 

@@ -1,8 +1,10 @@
 import {
+  FIRST_TAX_YEAR,
   londonDay,
   monthsBefore,
   taxYearName,
   taxYearOf,
+  taxYearStart,
   type Holding,
   type NewAccount,
   type YearGains,
@@ -203,27 +205,45 @@ describe('gains', () => {
       ],
       otherDividends: [year({ year: now, sheltered: true, dividends: 250 })],
     };
+    state.sales = [
+      {
+        instrumentId,
+        name,
+        instrumentKind: 'fund',
+        sales: [{ date: taxYearStart(now), quantity: '1', proceeds: 9_000, cost: 6_000 }],
+        unknown: [{ side: 'sell', date: taxYearStart(now - 1), quantity: '1', total: 700 }],
+      },
+    ];
     const user = open('/holdings/gains');
     const region = (title: string) => within(screen.getByRole('region', { name: title }));
-    expect(await screen.findByText('Without 1 sale of unknown cost')).toBeVisible();
+    expect(await screen.findByRole('region', { name: 'Outside ISAs and pensions' })).toBeVisible();
+    expect(screen.getByText('Without 1 sale of unknown cost')).toBeVisible();
     expect(region('All time').getByText(/\+£.40\.00/)).toBeVisible();
     // One sale has no known cost, so there is no total to give.
     expect(region('All time').getByText('Not known')).toBeVisible();
     expect(region('Outside ISAs and pensions').getByText(/\+£.30\.00/)).toBeVisible();
     expect(region('In ISAs and pensions').getByText(/−£.10\.00/)).toBeVisible();
-    expect(screen.getByRole('link', { name: /Example Fund/ })).toHaveTextContent('20.00');
+    expect(region(`Holdings in ${taxYearName(now)}`).getByRole('link')).toHaveTextContent('20.00');
     expect(screen.getByText('Other dividends')).toBeVisible();
 
     await user.click(screen.getByRole('combobox', { name: 'Tax year' }));
     await user.click(screen.getByRole('option', { name: taxYearName(now - 1) }));
     expect(screen.queryByRole('region', { name: 'In ISAs and pensions' })).toBeNull();
-    expect(screen.getByRole('link', { name: /Example Fund/ })).toHaveTextContent('Not known');
+    expect(await screen.findByText(/orders are missing/)).toBeVisible();
   });
 
-  it('says how they come in while there are none', async () => {
-    installFakeApi();
-    open('/holdings/gains');
-    expect(await screen.findByText('No gains yet')).toBeVisible();
+  it('gives the gains alone for a year before the tax limits it knows', async () => {
+    const { state } = installFakeApi();
+    const before = FIRST_TAX_YEAR - 1;
+    const sold = year({ year: before, realised: 3_000, proceeds: 9_000 });
+    state.gains = {
+      holdings: [{ ...FUND, held: false, unrealised: null, matched: true, years: [sold] }],
+      otherDividends: [],
+    };
+    open(`/holdings/gains?year=${before}`);
+    expect(await screen.findByText('Sold for')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Tax' })).toBeNull();
+    expect(screen.queryByLabelText('Your income tax band')).toBeNull();
   });
 });
 

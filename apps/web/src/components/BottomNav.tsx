@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { to: '/overview', Icon: OverviewIcon, label: 'Overview' },
   { to: '/accounts', Icon: WalletIcon, label: 'Accounts' },
   { to: '/holdings', Icon: HoldingsIcon, label: 'Holdings' },
-  { to: '/allowances', Icon: GaugeIcon, label: 'Allowances' },
+  { to: '/tax', Icon: GaugeIcon, label: 'Tax' },
   { to: '/more', Icon: MoreIcon, label: 'More' },
 ] as const;
 

@@ -1,4 +1,4 @@
-import { londonDay, monthsBefore, type Holding } from '@finance/core';
+import { londonDay, monthsBefore, taxYearName, taxYearOf, type Holding } from '@finance/core';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -106,15 +106,17 @@ describe('on a wide window', () => {
 });
 
 describe('the tax screens on a wide window', () => {
-  it('puts the interest, dividends and gains beside the allowances', async () => {
+  it('opens the figures of a row beside the list, which stays in view', async () => {
     installFakeApi();
     widen();
-    open('/allowances');
-    const side = await screen.findByRole('complementary');
-    await within(side).findByRole('heading', { name: 'Taxable interest' });
-    expect(names(side)).toEqual(['Taxable interest', 'Taxable dividends', 'Capital gains']);
-    expect(screen.getByRole('heading', { name: 'All ISAs' })).toBeInTheDocument();
-    expect(within(side).queryByRole('heading', { name: 'All ISAs' })).toBeNull();
+    open('/tax');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('link', { name: /Dividends/ }));
+    expect(
+      await screen.findByRole('region', { name: taxYearName(taxYearOf(TODAY)) }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Dividends/ })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: /All ISAs/ })).not.toHaveAttribute('aria-current');
   });
 });
 
