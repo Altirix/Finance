@@ -12,6 +12,7 @@ export * from './fees';
 export * from './forecast';
 export * from './pension-tax';
 export * from './gains';
+export * from './goals';
 export * from './growth';
 export * from './holdings';
 export * from './income';

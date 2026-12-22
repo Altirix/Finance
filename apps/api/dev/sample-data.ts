@@ -23,6 +23,7 @@ import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
 import { setAccountFee, setFundCharge } from '../src/db/fees';
 import { setForecastPlan } from '../src/db/forecast';
+import { setGoal } from '../src/db/goals';
 import { addSaver, setSaverMoney } from '../src/db/savers';
 import { setRule } from '../src/db/spending';
 import type {
@@ -458,6 +459,19 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
   await setAccountFee(db, pension, { rate: '0.4', most: null, fixed: 0 });
   const [world] = await db.select().from(instruments).where(eq(instruments.name, WORLD.name));
   if (world !== undefined) await setFundCharge(db, world.id, '0.22');
+  const goalYear = Number(today.slice(0, 4)) + 3;
+  await setGoal(db, lifetime, {
+    name: 'House deposit',
+    target: 1_500_000,
+    date: `${goalYear}-06-01`,
+    growth: '3',
+  });
+  await setGoal(db, savings, {
+    name: 'Emergency fund',
+    target: 1_600_000,
+    date: `${goalYear - 1}-03-01`,
+    growth: '0',
+  });
   await setForecastPlan(db, {
     bornOn: '1985-05-20',
     stopAge: 60,

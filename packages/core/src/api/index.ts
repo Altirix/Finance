@@ -5,6 +5,7 @@ import { BILL_PERIODS } from '../bills';
 import { CONNECTION_PROBLEMS } from '../connections';
 import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
+import { GOAL_STATES } from '../goals';
 import { TAX_BANDS } from '../interest';
 import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
@@ -959,6 +960,37 @@ export const FeesAnswer = z.object({
   ),
 });
 export type FeesAnswer = z.infer<typeof FeesAnswer>;
+
+/** The most that a goal can count on in a year. */
+export const MAX_GOAL_GROWTH = 20;
+
+export const GoalInput = z.strictObject({
+  name: AccountName,
+  target: MinorAmount.min(1),
+  date: IsoDay,
+  growth: PercentTo(MAX_GOAL_GROWTH),
+});
+export type GoalInput = z.infer<typeof GoalInput>;
+/** Null takes the goal away. */
+export const GoalChange = z.strictObject({ goal: GoalInput.nullable() });
+
+/** The goals with how far each one is, the first to come due first (goals.ts). */
+export const GoalList = z.object({
+  goals: z.array(
+    GoalInput.extend({
+      accountId: z.uuid(),
+      currency: Currency,
+      state: z.enum(GOAL_STATES),
+      value: MinorAmount,
+      pace: MinorAmount.nullable(),
+      expected: MinorAmount.nullable(),
+      needed: MinorAmount.nullable(),
+      own: MinorAmount.nullable(),
+      aboveLimit: z.boolean(),
+    }),
+  ),
+});
+export type GoalList = z.infer<typeof GoalList>;
 
 export const ERROR_CODES = [
   ...CONNECTION_PROBLEMS,

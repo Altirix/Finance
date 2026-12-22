@@ -1,6 +1,28 @@
 import type { ReactNode } from 'react';
 import { FieldError } from './Notice';
+import type { Submit } from './useSubmit';
 import '../styles/form-actions.css';
+
+interface RemoveButtonProps {
+  /** The form it is in: neither runs while the other does. */
+  form: Pick<Submit<string>, 'busy' | 'run'>;
+  run: () => Promise<void>;
+  children: ReactNode;
+}
+
+/** Under the save button of a sheet: takes away what the sheet changes. */
+export function RemoveButton({ form, run, children }: RemoveButtonProps) {
+  return (
+    <button
+      type="button"
+      className="button button--block button--secondary"
+      disabled={form.busy}
+      onClick={() => form.run(run)}
+    >
+      {children}
+    </button>
+  );
+}
 
 interface SaveRowProps {
   /** From `useSubmit` or `useTask`. */

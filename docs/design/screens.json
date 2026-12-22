@@ -149,6 +149,20 @@
       "path": "/accounts/{Mortgage}"
     },
     {
+      "id": "account-goal",
+      "name": "Account, with a goal",
+      "path": "/accounts/{Lifetime ISA}",
+      "heights": {
+        "phone": 1900
+      }
+    },
+    {
+      "id": "account-goal-edit",
+      "name": "Change a goal",
+      "path": "/accounts/{Lifetime ISA}",
+      "press": "Change the goal An amount to reach by a day"
+    },
+    {
       "id": "account-edit",
       "name": "Edit account",
       "path": "/accounts/{Stocks ISA}/edit"

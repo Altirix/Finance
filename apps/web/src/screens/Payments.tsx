@@ -20,7 +20,7 @@ import { LoadProblem } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { amountToInputText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
-import { SaveRow } from '../components/SaveRow';
+import { RemoveButton, SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit, type Submit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
@@ -132,7 +132,7 @@ export function PaymentSheet({ payment, newKind, ...props }: OneSheetProps) {
   );
 }
 
-function RemoveButton({
+function RemovePayment({
   form,
   account,
   payment,
@@ -150,20 +150,16 @@ function RemoveButton({
         ? 'Interest'
         : 'Payment';
   return (
-    <button
-      type="button"
-      className="button button--block button--secondary"
-      disabled={form.busy}
-      onClick={() =>
-        form.run(async () => {
-          await api.deletePayment(account.id, payment.id);
-          await accountsChanged();
-          onDone(`${what} removed.`);
-        })
-      }
+    <RemoveButton
+      form={form}
+      run={async () => {
+        await api.deletePayment(account.id, payment.id);
+        await accountsChanged();
+        onDone(`${what} removed.`);
+      }}
     >
       Remove this {what.toLowerCase()}
-    </button>
+    </RemoveButton>
   );
 }
 
@@ -245,7 +241,7 @@ function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneShee
         ) : null}
         <SaveRow form={form} />
         {payment?.removable === true ? (
-          <RemoveButton form={form} account={account} payment={payment} onDone={onDone} />
+          <RemovePayment form={form} account={account} payment={payment} onDone={onDone} />
         ) : null}
       </form>
     </Sheet>
@@ -274,7 +270,7 @@ function LinkedTransferSheet({
         </p>
         <FieldError>{form.problem}</FieldError>
         {payment.removable ? (
-          <RemoveButton form={form} account={account} payment={payment} onDone={onDone} />
+          <RemovePayment form={form} account={account} payment={payment} onDone={onDone} />
         ) : null}
       </div>
     </Sheet>

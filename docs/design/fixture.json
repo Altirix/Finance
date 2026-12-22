@@ -3621,6 +3621,40 @@
     }
    ]
   },
+  "/goals": {
+   "goals": [
+    {
+     "accountId": "00000000-0000-4000-8000-000000000007",
+     "name": "Emergency fund",
+     "date": "2028-03-01",
+     "growth": "0",
+     "target": 1600000,
+     "currency": "GBP",
+     "value": 1450000,
+     "pace": 0,
+     "expected": 1450000,
+     "needed": 10715,
+     "own": null,
+     "aboveLimit": false,
+     "state": "behind"
+    },
+    {
+     "accountId": "00000000-0000-4000-8000-000000000004",
+     "name": "House deposit",
+     "date": "2029-06-01",
+     "growth": "3",
+     "target": 1500000,
+     "currency": "GBP",
+     "value": 512000,
+     "pace": 31706,
+     "expected": 1501850,
+     "needed": 31645,
+     "own": 25316,
+     "aboveLimit": false,
+     "state": "on_track"
+    }
+   ]
+  },
   "/accounts/00000000-0000-4000-8000-000000000001": {
    "account": {
     "id": "00000000-0000-4000-8000-000000000001",
@@ -4945,9 +4979,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4955,9 +4989,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000058",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -4988,9 +5022,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000061",
-     "kind": "tax_relief",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5008,9 +5042,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000063",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5018,9 +5052,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000064",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-01",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5028,9 +5062,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000065",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-01",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5158,16 +5192,6 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000078",
-     "kind": "contribution",
-     "date": "2024-11-10",
-     "amount": 192000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000079",
      "kind": "tax_relief",
      "date": "2024-11-10",
      "amount": 48000,
@@ -5177,10 +5201,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000080",
+     "id": "00000000-0000-4000-8000-000000000079",
      "kind": "employer_contribution",
      "date": "2024-11-10",
      "amount": 288000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000080",
+     "kind": "contribution",
+     "date": "2024-11-10",
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,

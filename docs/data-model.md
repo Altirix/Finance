@@ -37,6 +37,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `forecast_plan`      | When the person stops work and what they spend then. A single row ([forecast.md](forecast.md)).                                                              |
 | `mix_target`         | The split between shares, bonds, cash and crypto that you want. A single row ([target-mix.md](target-mix.md)).                                               |
 | `account_fees`       | What a platform or pension charges in a year, when you typed it in ([fees.md](fees.md)).                                                                     |
+| `goals`              | What an account should be worth, and by when ([goals.md](goals.md)).                                                                                         |
 | `fund_charges`       | The ongoing charge of a fund, in percent a year. No row: not known.                                                                                          |
 | `regular_savers`     | A regular saver that is open or could be opened. It is not an account: its balance is in no total.                                                           |
 | `bank_payments`      | What a bank account paid and got, with the category the bank gave it and the one you picked ([spending.md](spending.md)). It is in no growth or payment sum. |

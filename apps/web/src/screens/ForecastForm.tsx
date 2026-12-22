@@ -23,7 +23,7 @@ import { amountToInputText, formatAmount } from '../components/money';
 import { SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
-import { dayError, readPounds, readRate } from './amount-text';
+import { dayError, readPounds, readRateUpTo } from './amount-text';
 
 const toText = (amount: number) => amountToInputText(amount, HOME_CURRENCY);
 
@@ -68,13 +68,6 @@ function readAge(text: string): { age: number | null; error: string | null } {
     : { age: null, error: 'Enter an age from 18 to 110' };
 }
 
-function readPercent(text: string, max: number) {
-  const read = readRate(text);
-  return read.rate !== null && Number(read.rate) > max
-    ? { rate: null, error: `Enter ${max}% or less` }
-    : read;
-}
-
 /** What was paid in each month of the last whole tax year, by where it went. */
 function monthlyPaid(history: PaidHistory) {
   const paid = { pension: 0, other: 0 };
@@ -116,8 +109,8 @@ export function ForecastSheet({ plan, onClose, onDone }: ForecastSheetProps) {
       ? { age: usualStateAge, error: null }
       : readAge(texts.statePensionAge);
   const pensionAge = readAge(texts.pensionAge);
-  const growth = readPercent(texts.growth, MAX_FORECAST_GROWTH);
-  const swing = readPercent(texts.swing, MAX_FORECAST_SWING);
+  const growth = readRateUpTo(texts.growth, MAX_FORECAST_GROWTH);
+  const swing = readRateUpTo(texts.swing, MAX_FORECAST_SWING);
   const errors: Record<Field, string | null> = {
     bornOn: born,
     stopAge: stop.error,

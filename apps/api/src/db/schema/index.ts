@@ -493,6 +493,20 @@ export const accountFees = pgTable(
   ],
 );
 
+/** What the person wants an account to be worth, and by when (core goals.ts). */
+export const goals = pgTable(
+  'goals',
+  {
+    accountId: accountId().primaryKey(),
+    name: text('name').notNull(),
+    targetMinor: minor('target_minor').notNull(),
+    date: day('date').notNull(),
+    /** Yearly, in percent. */
+    growth: decimal('growth').notNull(),
+  },
+  (t) => [check('goals_amounts', sql`${t.targetMinor} > 0 and ${t.growth} >= 0`)],
+);
+
 /** The ongoing charge of a fund in a year, in percent. No row: not known. */
 export const fundCharges = pgTable(
   'fund_charges',
