@@ -2,7 +2,7 @@ import { accountGroupOf, hasTaxableInterest, type AccountType } from './accounts
 import type { CashFlowKind, EntryKind } from './ledger';
 
 /*
- * ISA and pension allowances. A tax year runs from 6 April to 5 April and is named by the calendar
+ * The allowances of each tax year, and the sums for ISAs and pensions. A tax year runs from 6 April to 5 April and is named by the calendar
  * year it starts in: 2026 is 2026-27. Amounts are pence. docs/allowances.md explains the rules and
  * where they come from.
  */
@@ -24,6 +24,10 @@ export interface AllowanceLimits {
   pensionDrawn: number;
   /** The lowest a high income can make the pension limit. */
   pensionTaperedMin: number;
+  /** Dividends outside ISAs and pensions that are free of tax. */
+  dividends: number;
+  /** Capital gains that are free of tax (the annual exempt amount). */
+  gains: number;
 }
 
 /** Allowances are in pounds, so accounts in another currency are not counted. */
@@ -37,26 +41,45 @@ const FROM_2017: AllowanceLimits = {
   pension: 40_000 * POUND,
   pensionDrawn: 4_000 * POUND,
   pensionTaperedMin: 10_000 * POUND,
+  dividends: 5_000 * POUND,
+  gains: 11_300 * POUND,
 };
-const FROM_2020: AllowanceLimits = { ...FROM_2017, pensionTaperedMin: 4_000 * POUND };
+const FROM_2018: AllowanceLimits = {
+  ...FROM_2017,
+  dividends: 2_000 * POUND,
+  gains: 11_700 * POUND,
+};
+const FROM_2019: AllowanceLimits = { ...FROM_2018, gains: 12_000 * POUND };
+const FROM_2020: AllowanceLimits = {
+  ...FROM_2018,
+  pensionTaperedMin: 4_000 * POUND,
+  gains: 12_300 * POUND,
+};
 const FROM_2023: AllowanceLimits = {
   ...FROM_2017,
   pension: 60_000 * POUND,
   pensionDrawn: 10_000 * POUND,
+  dividends: 1_000 * POUND,
+  gains: 6_000 * POUND,
+};
+const FROM_2024: AllowanceLimits = {
+  ...FROM_2023,
+  dividends: 500 * POUND,
+  gains: 3_000 * POUND,
 };
 
 /** The limits set for each tax year. Add a line when the next year's are published. */
 const LIMITS: ReadonlyMap<number, AllowanceLimits> = new Map([
   [2017, FROM_2017],
-  [2018, FROM_2017],
-  [2019, FROM_2017],
+  [2018, FROM_2018],
+  [2019, FROM_2019],
   [2020, FROM_2020],
   [2021, FROM_2020],
   [2022, FROM_2020],
   [2023, FROM_2023],
-  [2024, FROM_2023],
-  [2025, FROM_2023],
-  [2026, FROM_2023],
+  [2024, FROM_2024],
+  [2025, FROM_2024],
+  [2026, FROM_2024],
 ]);
 
 export const FIRST_TAX_YEAR = Math.min(...LIMITS.keys());
@@ -131,7 +154,7 @@ export interface Allowance {
   left: number;
 }
 
-const allowance = (limit: number, used: number): Allowance => ({
+export const allowance = (limit: number, used: number): Allowance => ({
   limit,
   used,
   left: Math.max(0, limit - used),

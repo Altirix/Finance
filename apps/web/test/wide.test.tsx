@@ -115,7 +115,12 @@ describe('the tax screens on a wide window', () => {
     open('/allowances');
     const side = await screen.findByRole('complementary');
     await within(side).findByRole('heading', { name: 'Tax year' });
-    expect(names(side)).toEqual(['Tax year', 'Taxable interest']);
+    expect(names(side)).toEqual([
+      'Tax year',
+      'Taxable interest',
+      'Taxable dividends',
+      'Capital gains',
+    ]);
     expect(screen.getByRole('heading', { name: 'All ISAs' })).toBeInTheDocument();
     expect(within(side).queryByRole('heading', { name: 'All ISAs' })).toBeNull();
   });

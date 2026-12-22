@@ -1,4 +1,5 @@
 import {
+  EarlierLossesChange,
   limitsOf,
   londonDay,
   TaxBandChange,
@@ -8,7 +9,7 @@ import {
 } from '@finance/core';
 import { Hono, type Context } from 'hono';
 import type { AppDeps } from '../app';
-import { readAllowances, setTaxBand, setTaxYear } from '../db/allowances';
+import { readAllowances, setEarlierLosses, setTaxBand, setTaxYear } from '../db/allowances';
 import { notFound, Refusal } from '../http/errors';
 import { readBody, readParam } from '../http/request';
 
@@ -43,6 +44,11 @@ export function allowanceRoutes({ db, now }: AppDeps) {
     .put('/:year/tax-band', async (c) => {
       const year = readYear(c);
       await setTaxBand(db, year, (await readBody(c, TaxBandChange)).band);
+      return c.body(null, 204);
+    })
+    .put('/:year/earlier-losses', async (c) => {
+      const year = readYear(c);
+      await setEarlierLosses(db, year, (await readBody(c, EarlierLossesChange)).amount);
       return c.body(null, 204);
     });
 }

@@ -1,11 +1,13 @@
 import {
   DEFAULT_BENCHMARK,
+  taxYearOf,
   type AccountType,
   type EntryKind,
   type InstitutionId,
 } from '@finance/core';
 import { benchmarkPrices } from '../src/db/schema/index';
 import { createAccount, setManualValue } from '../src/db/accounts';
+import { setTaxBand } from '../src/db/allowances';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
 import { recordAccountData } from '../src/db/record';
@@ -26,6 +28,9 @@ const etf = (name: string, symbol: string): ProviderInstrument => ({
 
 const WORLD = etf('Example World ETF', 'EXWD');
 const UK = etf('Example UK Shares ETF', 'EXUK');
+/** Held in the past only, for the capital gains report. */
+const TECH = etf('Example Tech ETF', 'EXTC');
+const ENERGY = etf('Example Energy ETF', 'EXEN');
 const WEEKS = 60;
 /** Every fourth week 400 pounds goes in, and buys both funds. */
 const PAYMENT = 40_000;
@@ -242,9 +247,23 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
         order(WORLD, 'buy', dayBefore(today, 215), 70, 9_100),
         order(WORLD, 'sell', dayBefore(today, 100), 25, 9_900),
         order(WORLD, 'buy', dayBefore(today, 85), 20, 9_700),
+        order(TECH, 'buy', dayBefore(today, 760), 40, 7_500),
+        order(TECH, 'sell', dayBefore(today, 60), 40, 17_100),
+        order(ENERGY, 'buy', dayBefore(today, 700), 80, 3_000),
+        order(ENERGY, 'sell', dayBefore(today, 400), 20, 2_400),
+        order(ENERGY, 'sell', dayBefore(today, 45), 60, 2_100),
       ],
+      cashFlows: [140, 50].map((days) => ({
+        ref: `fund-dividend-${days}`,
+        kind: 'dividend' as const,
+        date: dayBefore(today, days),
+        amount: 31_000,
+        instrument: WORLD,
+        note: null,
+      })),
     },
   );
+  await setTaxBand(db, taxYearOf(today), 'higher');
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
   // A year of a made-up index: the price service needs a key, which a sample has not.
   await db.insert(benchmarkPrices).values(

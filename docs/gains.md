@@ -71,7 +71,7 @@ Providers give the average cost of what is left. When the matching gives another
 
 **Orders have to be complete.** They must add up to exactly what is held now. If they do not (an older order, a share split or a transfer is missing), the sales are counted as of unknown cost and left out, never guessed.
 
-This is not a tax return. It does not know about the yearly exempt amount, losses carried forward, accumulation fund income, share reorganisations or time spent living abroad.
+The yearly exempt amount and losses carried forward are in the capital gains report: see [allowances.md](allowances.md). Neither is a tax return. The app does not know about accumulation fund income, share reorganisations or time spent living abroad.
 
 ### Example
 

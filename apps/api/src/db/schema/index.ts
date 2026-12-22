@@ -356,6 +356,8 @@ export const taxYears = pgTable(
     pensionTotalMinor: minor('pension_total_minor'),
     /** Sets the savings allowance. Null: not given. */
     taxBand: text('tax_band').$type<TaxBand>(),
+    /** Capital losses of earlier years to use in this one. Null: worked out from the sales. */
+    earlierLossesMinor: minor('earlier_losses_minor'),
   },
   (t) => [
     check('tax_years_pension_limit', oneOf(t.pensionLimit, PENSION_LIMIT_KINDS)),
@@ -365,5 +367,6 @@ export const taxYears = pgTable(
       sql`(${t.pensionLimit} = 'tapered') = (${t.taperedLimitMinor} is not null)`,
     ),
     check('tax_years_amounts', sql`${t.taperedLimitMinor} >= 0 and ${t.pensionTotalMinor} >= 0`),
+    check('tax_years_earlier_losses', sql`${t.earlierLossesMinor} >= 0`),
   ],
 );

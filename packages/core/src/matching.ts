@@ -1,5 +1,5 @@
 import { daysBetween } from './dates';
-import { decimalToScaled } from './decimal';
+import { decimalToScaled, scaledToDecimal } from './decimal';
 import type { OrderSide } from './ledger';
 import { divRound } from './money/rounding';
 
@@ -22,6 +22,8 @@ export interface DatedOrder extends OrderForCost {
 
 export interface Sale {
   date: string;
+  /** Exact decimal text. HMRC takes all sales of a day as one. */
+  quantity: string;
   /** What the sale brought in, after fees. */
   proceeds: number;
   cost: number;
@@ -62,7 +64,7 @@ export function averageCost(orders: readonly DatedOrder[]): Matched | null {
       pool.amount += BigInt(total);
     } else {
       if (quantity > pool.quantity) return null;
-      sales.push({ date, proceeds: total, cost: Number(take(pool, quantity)) });
+      sales.push({ date, quantity: text, proceeds: total, cost: Number(take(pool, quantity)) });
     }
   }
   return { quantity: pool.quantity, cost: Number(pool.amount), sales };
@@ -74,8 +76,8 @@ const DAYS_AFTER = 30;
 interface Day {
   date: string;
   bought: Lot;
-  /** `quantity` is what is not matched yet. */
-  sold: { quantity: bigint; proceeds: number; cost: bigint };
+  /** `quantity` is what is not matched yet, `all` what was sold. */
+  sold: { quantity: bigint; all: bigint; proceeds: number; cost: bigint };
 }
 
 /**
@@ -90,7 +92,7 @@ export function hmrcMatching(orders: readonly DatedOrder[]): Matched | null {
     const day = byDate.get(date) ?? {
       date,
       bought: { quantity: 0n, amount: 0n },
-      sold: { quantity: 0n, proceeds: 0, cost: 0n },
+      sold: { quantity: 0n, all: 0n, proceeds: 0, cost: 0n },
     };
     byDate.set(date, day);
     if (side === 'buy') {
@@ -98,6 +100,7 @@ export function hmrcMatching(orders: readonly DatedOrder[]): Matched | null {
       day.bought.amount += BigInt(total);
     } else {
       day.sold.quantity += decimalToScaled(text);
+      day.sold.all += decimalToScaled(text);
       day.sold.proceeds += total;
     }
   }
@@ -130,6 +133,7 @@ export function hmrcMatching(orders: readonly DatedOrder[]): Matched | null {
     cost: Number(pool.amount),
     sales: sales.map(({ date, sold }) => ({
       date,
+      quantity: scaledToDecimal(sold.all),
       proceeds: sold.proceeds,
       cost: Number(sold.cost),
     })),

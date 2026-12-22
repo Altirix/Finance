@@ -43,6 +43,13 @@
       "when": 1797907814288,
       "tag": "0005_benchmark",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797908715445,
+      "tag": "0006_earlier_losses",
+      "breakpoints": true
     }
   ]
 }

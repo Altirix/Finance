@@ -33,6 +33,10 @@ const TYPE_FACTS: Record<AccountType, { label: string; group: AccountGroup }> = 
 export const accountTypeLabel = (type: AccountType): string => TYPE_FACTS[type].label;
 export const accountGroupOf = (type: AccountType): AccountGroup => TYPE_FACTS[type].group;
 
+/** Income and gains in ISAs and pensions are not taxed. */
+export const isSheltered = (type: AccountType): boolean =>
+  ['isas', 'pensions'].includes(accountGroupOf(type));
+
 const TAXED: ReadonlySet<AccountType> = new Set(['general', 'savings', 'current']);
 
 /**

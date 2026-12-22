@@ -6,7 +6,7 @@ A tax year runs from 6 April to 5 April in London and is named by the year it st
 
 ## Adding a year
 
-Limits are a table, one line for each tax year. When a new year's limits are published, add its line. Until then the app uses the last known ones and says so on screen.
+Limits are a table, one line for each tax year. When a new year's limits are published, add its line. Until then the app uses the last known ones and says so on screen. The table also has the tax-free dividends and capital gains. Their tax rates are in `dividends.ts` and `capital-gains.ts`: add a line there when they change.
 
 Checked on 21 December 2026: [pension rates](https://www.gov.uk/government/publications/rates-and-allowances-pension-schemes/pension-schemes-rates), [ISA limits](https://www.which.co.uk/money/savings-and-isas/isas/guides/cash-isas/cash-isa-rules-and-allowances). The £12,000 cash ISA limit planned for April 2027 was dropped.
 
@@ -38,3 +38,30 @@ The sums are in [`packages/core/src/interest.ts`](../packages/core/src/interest.
 - A bond fund can pay out interest that its platform calls a dividend. It is taxed as interest, but the app leaves it out.
 
 Checked on 21 December 2026. The [tax rates on savings rise in April 2027](https://taxscape.deloitte.com/uk-budget/budget-2026/measures-budget-2026/savings-and-property-income-tax-rate-increases.aspx), but this allowance stays the same.
+
+## Dividends
+
+The sums are in [`packages/core/src/dividends.ts`](../packages/core/src/dividends.ts).
+
+- Every `dividend` outside ISAs and pensions counts, on the day it was paid. One that was reversed is taken off again.
+- The [dividend allowance](https://www.gov.uk/tax-on-dividends) is £500 since 2024-25. It is the same for every tax band.
+- The estimate is what is above the allowance, at the rate of the band chosen for the year. An unused personal allowance would make it less.
+- The amount is what the provider recorded. When foreign tax was already taken off, the dividend to report is higher.
+- An accumulation fund pays nothing out, but its dividends are taxed too. The app does not know them and says so.
+
+## Capital gains
+
+The sums are in [`packages/core/src/capital-gains.ts`](../packages/core/src/capital-gains.ts). Which purchase a sale is matched with is in [gains.md](gains.md).
+
+- **Sales** are those outside ISAs and pensions, crypto included. All sales of one holding on a day are one.
+- **Losses of the year** come off its gains first, all of them, even when that leaves some of the tax-free amount unused. [CG21520](https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg21520) has examples, and the tests check one.
+- **The tax-free amount** (annual exempt amount) comes next. What is left of it is lost at the end of the year.
+- **Losses of earlier years** come last, and only [down to the tax-free amount](https://www.gov.uk/capital-gains-tax/losses). The rest is kept for later years.
+- The app works earlier losses out from the sales here, from 2017-18 on. The person can give another amount for a year, such as when older losses are not in the app or were never reported. It counts for that year and those after it. A loss has to be reported within 4 years of the end of its tax year.
+- **The estimate** uses the band chosen for the year: 18% or 24%. A gain that goes past the basic band is taxed at 24% for that part, which the app cannot tell. The [rates went up on 30 October 2024](https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances), so for 2024-25 the losses and the tax-free amount come off the later gains first, which saves the most.
+- **A report to HMRC** may be needed when [gains before losses are above the tax-free amount, or sales above £50,000](https://www.litrg.org.uk/savings-property/capital-gains-tax/capital-gains-tax-reporting). Before 2023-24 the second limit was four times the tax-free amount.
+- Sales of unknown cost are listed but not in any sum. Accounts in another currency are left out, and the screen says when one sold something.
+- Fees are in the cost of a purchase and taken off what a sale brought in. A tax return wants them as costs, which gives the same gain.
+- UK government bonds and most sterling company bonds are free of this tax. The app cannot tell them apart, so it counts them.
+
+Checked on 22 December 2026: [dividend rates](https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past), [capital gains rates and tax-free amounts](https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances). The Autumn Budget 2026 changed neither for these accounts.

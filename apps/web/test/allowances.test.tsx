@@ -1,4 +1,10 @@
-import { taxYearName, taxYearOf, taxYearStart, type NewAccount } from '@finance/core';
+import {
+  taxYearName,
+  taxYearOf,
+  taxYearStart,
+  type NewAccount,
+  type SalesOfHolding,
+} from '@finance/core';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -222,6 +228,104 @@ describe('interest', () => {
     await user.click(screen.getByRole('option', { name: 'Higher rate' }));
     expect(await screen.findByText(/120\.00 is above your allowance/)).toBeVisible();
     expect(state.taxBands.get(thisYear)).toBe('higher');
+  });
+});
+
+describe('dividends and capital gains', () => {
+  const GENERAL: NewAccount = { ...PENSION, name: 'Fund account', type: 'general' };
+  const day = taxYearStart(thisYear);
+  const FUND = crypto.randomUUID();
+  const sale = (proceeds: number, cost: number, date = day) => ({
+    date,
+    quantity: '10',
+    proceeds,
+    cost,
+  });
+  const holding = (sales: ReturnType<typeof sale>[], unknown: SalesOfHolding['unknown'] = []) => ({
+    instrumentId: FUND,
+    name: 'Example World ETF',
+    sales,
+    unknown,
+  });
+  const chooseBand = async (user: ReturnType<typeof open>, name: string) => {
+    await user.click(await screen.findByLabelText('Your income tax band'));
+    await user.click(screen.getByRole('option', { name }));
+  };
+
+  it('measures dividends outside ISAs against the allowance, with an estimate of the tax', async () => {
+    const { state, add } = installFakeApi();
+    const paid = { kind: 'dividend' as const, date: day };
+    state.dividends = [
+      { ...paid, accountId: add(GENERAL), amount: 70_000 },
+      { ...paid, accountId: add(LIFETIME), amount: 9_900 },
+    ];
+    const user = open('/allowances');
+    const region = await screen.findByRole('region', { name: 'Taxable dividends' });
+    expect(region).toHaveTextContent(/Dividends received.*£.700\.00/);
+    expect(region).toHaveTextContent(/£.200\.00 is above your allowance and may be taxed\.$/);
+    await chooseBand(user, 'Additional rate');
+    await vi.waitFor(() =>
+      expect(region).toHaveTextContent(/Estimated tax: £.78\.70, 39\.35% of £.200\.00/),
+    );
+  });
+
+  it('leads from the year shown to its report and back', async () => {
+    const { state } = installFakeApi();
+    state.sales = [holding([sale(900_000, 400_000, taxYearStart(thisYear - 1))])];
+    const user = open('/allowances');
+    await user.click(await screen.findByLabelText('Year'));
+    await user.click(screen.getByRole('option', { name: taxYearName(thisYear - 1) }));
+    await user.click(await screen.findByRole('link', { name: /report.*1 sale/ }));
+    expect(await screen.findByRole('region', { name: /Sales/ })).toHaveTextContent(
+      /10 sold for £.9,000\.00, cost £.4,000\.00/,
+    );
+    expect(screen.getByLabelText('Year')).toHaveTextContent(taxYearName(thisYear - 1));
+    await user.click(screen.getByRole('link', { name: 'Back' }));
+    expect(await screen.findByRole('region', { name: 'Capital gains' })).toHaveTextContent(
+      /£.2,000\.00 may be taxed/,
+    );
+  });
+
+  it('works out the tax and takes the losses that the person gives', async () => {
+    const { state } = installFakeApi();
+    state.sales = [
+      holding(
+        [sale(900_000, 400_000), sale(100_000, 140_000)],
+        [{ side: 'sell', date: day, quantity: '3', total: 5_000 }],
+      ),
+    ];
+    state.otherSellers = 1;
+    const user = open('/allowances/gains');
+    const tax = await screen.findByRole('region', { name: 'Tax' });
+    expect(tax).toHaveTextContent(/Taxable gain£.1,600\.00/);
+    expect(tax).toHaveTextContent(/Estimated tax.*Not known/);
+    expect(screen.getByText(/gains before losses are above/)).toBeVisible();
+    expect(screen.getByText(/1 account in another currency not counted/)).toBeVisible();
+    expect(screen.getByText(/orders are missing/)).toBeVisible();
+    await chooseBand(user, 'Basic rate');
+    await vi.waitFor(() => expect(tax).toHaveTextContent(/18% of £.1,600\.00£.288\.00/));
+
+    await user.click(screen.getByRole('button', { name: /Earlier losses/ }));
+    await user.type(screen.getByLabelText('Unused losses'), '-5');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Enter the loss without a minus')).toBeVisible();
+    await user.clear(screen.getByLabelText('Unused losses'));
+    await user.type(screen.getByLabelText('Unused losses'), '2000');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(state.earlierLosses.get(thisYear)).toBe(200_000));
+    await vi.waitFor(() => expect(tax).toHaveTextContent(/Taxable gain£.0\.00/));
+    expect(tax).toHaveTextContent(/Losses left for later years£.400\.00/);
+
+    await user.click(screen.getByRole('button', { name: /Earlier losses/ }));
+    await user.clear(screen.getByLabelText('Unused losses'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(state.earlierLosses.has(thisYear)).toBe(false));
+  });
+
+  it('says so when nothing was sold', async () => {
+    installFakeApi();
+    open('/allowances/gains');
+    expect(await screen.findByText(/Nothing was sold outside ISAs/)).toBeVisible();
   });
 });
 

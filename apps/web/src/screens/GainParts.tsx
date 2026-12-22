@@ -17,7 +17,7 @@ export function GainValue({ amount, currency }: { amount: number | null; currenc
 }
 
 /** What sales left out of a realised gain, or nothing. */
-export const unknownText = (sums: Sums): string | undefined =>
+export const unknownText = (sums: Pick<Sums, 'unknownSales'>): string | undefined =>
   sums.unknownSales === 0
     ? undefined
     : `Without ${plural(sums.unknownSales, 'sale')} of unknown cost`;

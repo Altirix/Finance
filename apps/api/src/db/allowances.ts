@@ -1,5 +1,10 @@
 import {
   FIRST_TAX_YEAR,
+  HOME_CURRENCY,
+  isSheltered,
+  londonDay,
+  summarizeCapitalGains,
+  summarizeDividends,
   summarizeAllowances,
   summarizeInterest,
   taxYearOf,
@@ -11,7 +16,8 @@ import {
 import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database } from './client';
-import { accounts, cashFlows, taxYears } from './schema/index';
+import { readTaxableSales } from './holdings';
+import { accounts, cashFlows, orders, taxYears } from './schema/index';
 
 /** The years that can always be opened: this one and the three that can carry forward to it. */
 const YEARS_SHOWN = 4;
@@ -47,6 +53,7 @@ export async function readAllowances(
           'government_bonus',
           'transfer_in',
           'interest',
+          'dividend',
         ]),
       ),
     );
@@ -62,22 +69,55 @@ export async function readAllowances(
     ]),
   );
 
-  const current = taxYearOf(today);
-  const first = flows.reduce(
-    (min, f) => Math.min(min, taxYearOf(f.date)),
-    Math.max(FIRST_TAX_YEAR, current - YEARS_SHOWN + 1),
+  const holdings = await readTaxableSales(db, HOME_CURRENCY);
+  const sold = holdings.flatMap((h) => [...h.sales, ...h.unknown]);
+  const lossesGiven = new Map(
+    yearRows.flatMap((row) =>
+      row.earlierLossesMinor === null ? [] : [[row.year, row.earlierLossesMinor] as const],
+    ),
   );
+  const band = yearRows.find((row) => row.year === year)?.taxBand ?? null;
+
+  const current = taxYearOf(today);
+  const first = [...flows, ...sold]
+    .map((f) => taxYearOf(f.date))
+    .filter((y) => y >= FIRST_TAX_YEAR)
+    .reduce((min, y) => Math.min(min, y), Math.max(FIRST_TAX_YEAR, current - YEARS_SHOWN + 1));
   return {
     years: Array.from({ length: current - first + 1 }, (_, i) => current - i),
     facts: facts.get(year) ?? { pensionLimit: 'standard', taperedLimit: null, pensionTotal: null },
     summary: summarizeAllowances(year, accountRows, flows, facts),
-    interest: summarizeInterest(
-      year,
-      accountRows,
-      flows,
-      yearRows.find((row) => row.year === year)?.taxBand ?? null,
-    ),
+    interest: summarizeInterest(year, accountRows, flows, band),
+    dividends: summarizeDividends(year, accountRows, flows, band),
+    capitalGains: {
+      ...summarizeCapitalGains(year, holdings, lossesGiven, band),
+      notCounted: await countOtherSellers(db, year, accountRows),
+    },
   };
+}
+
+/** Accounts in another currency, outside ISAs and pensions, that sold something in the year. */
+async function countOtherSellers(
+  db: Database,
+  year: number,
+  accountRows: readonly (typeof accounts.$inferSelect)[],
+): Promise<number> {
+  const others = accountRows.filter((a) => a.currency !== HOME_CURRENCY && !isSheltered(a.type));
+  if (others.length === 0) return 0;
+  const sales = await db
+    .select({ accountId: orders.accountId, at: orders.executedAt })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.side, 'sell'),
+        inArray(
+          orders.accountId,
+          others.map((a) => a.id),
+        ),
+      ),
+    );
+  const inYear = sales.filter((s) => taxYearOf(londonDay(s.at)) === year);
+  return new Set(inYear.map((s) => s.accountId)).size;
 }
 
 export async function setTaxYear(db: Database, year: number, change: TaxYearChange): Promise<void> {
@@ -92,14 +132,17 @@ export async function setTaxYear(db: Database, year: number, change: TaxYearChan
     .onConflictDoUpdate({ target: taxYears.year, set: row });
 }
 
+type YearFact = Partial<Pick<typeof taxYears.$inferInsert, 'taxBand' | 'earlierLossesMinor'>>;
+
 /** Kept apart from the pension facts, so saving one never changes the other. */
-export async function setTaxBand(
-  db: Database,
-  year: number,
-  taxBand: TaxBand | null,
-): Promise<void> {
+async function setYearFact(db: Database, year: number, fact: YearFact): Promise<void> {
   await db
     .insert(taxYears)
-    .values({ year, pensionLimit: 'standard', taxBand })
-    .onConflictDoUpdate({ target: taxYears.year, set: { taxBand } });
+    .values({ year, pensionLimit: 'standard', ...fact })
+    .onConflictDoUpdate({ target: taxYears.year, set: fact });
 }
+
+export const setTaxBand = (db: Database, year: number, taxBand: TaxBand | null) =>
+  setYearFact(db, year, { taxBand });
+export const setEarlierLosses = (db: Database, year: number, amount: number | null) =>
+  setYearFact(db, year, { earlierLossesMinor: amount });

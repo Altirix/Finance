@@ -312,6 +312,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/allowances.desktop.dark.board.webp" width="420" alt="Allowances, desktop, dark: board"></td><td><img src="pictures/allowances.desktop.dark.app.webp" width="420" alt="Allowances, desktop, dark: app"></td></tr>
 </table>
 
+## Capital gains report
+
+`/allowances/gains`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/capital-gains.phone.light.board.webp" width="240" alt="Capital gains report, phone, light: board"></td><td><img src="pictures/capital-gains.phone.light.app.webp" width="240" alt="Capital gains report, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/capital-gains.phone.dark.board.webp" width="240" alt="Capital gains report, phone, dark: board"></td><td><img src="pictures/capital-gains.phone.dark.app.webp" width="240" alt="Capital gains report, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/capital-gains.desktop.light.board.webp" width="420" alt="Capital gains report, desktop, light: board"></td><td><img src="pictures/capital-gains.desktop.light.app.webp" width="420" alt="Capital gains report, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/capital-gains.desktop.dark.board.webp" width="420" alt="Capital gains report, desktop, dark: board"></td><td><img src="pictures/capital-gains.desktop.dark.app.webp" width="420" alt="Capital gains report, desktop, dark: app"></td></tr>
+</table>
+
 ## More
 
 `/more`

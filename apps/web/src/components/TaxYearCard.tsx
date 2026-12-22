@@ -1,4 +1,5 @@
 import { taxYearEnd, taxYearName, taxYearStart } from '@finance/core';
+import type { ReactNode } from 'react';
 import { Card, Rows, SelectRow } from './Card';
 import { dayText } from './dates';
 
@@ -12,10 +13,12 @@ interface TaxYearCardProps {
   /** The line under "Year": its first and last day by default. */
   sub?: string;
   onChange: (year: number) => void;
+  /** More rows about that year. */
+  children?: ReactNode;
 }
 
 /** Picks the tax year that a screen shows. */
-export function TaxYearCard({ year, years, sub, onChange }: TaxYearCardProps) {
+export function TaxYearCard({ year, years, sub, onChange, children }: TaxYearCardProps) {
   return (
     <Card id="tax-year" title="Tax year">
       <Rows>
@@ -28,6 +31,7 @@ export function TaxYearCard({ year, years, sub, onChange }: TaxYearCardProps) {
           name={(y) => taxYearName(Number(y))}
           onChange={(y) => onChange(Number(y))}
         />
+        {children}
       </Rows>
     </Card>
   );

@@ -257,13 +257,22 @@ async function ratesFile(tx: Transaction): Promise<string> {
 async function taxYearsFile(tx: Transaction): Promise<string> {
   const rows = await tx.select().from(taxYears).orderBy(asc(taxYears.year));
   return csvFile(
-    ['Tax year', 'Pension limit', 'Tapered limit', 'Pension total', 'Tax band', 'Currency'],
+    [
+      'Tax year',
+      'Pension limit',
+      'Tapered limit',
+      'Pension total',
+      'Tax band',
+      'Earlier losses',
+      'Currency',
+    ],
     rows.map((r) => [
       taxYearName(r.year),
       r.pensionLimit,
       amount(r.taperedLimitMinor, ALLOWANCE_CURRENCY),
       amount(r.pensionTotalMinor, ALLOWANCE_CURRENCY),
       r.taxBand,
+      amount(r.earlierLossesMinor, ALLOWANCE_CURRENCY),
       ALLOWANCE_CURRENCY,
     ]),
   );

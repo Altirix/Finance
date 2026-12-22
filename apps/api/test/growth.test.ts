@@ -1,5 +1,6 @@
 import {
   AccountGrowth,
+  AllowanceAnswer,
   GainsAnswer,
   InstrumentDetail,
   PositionList,
@@ -231,5 +232,80 @@ describe('gains', () => {
   it('needs a sign-in, and is empty at first', async () => {
     expect((await openBrowser(db).send('GET', '/gains')).status).toBe(401);
     expect(await get('/gains')).toEqual({ holdings: [], otherDividends: [] });
+  });
+});
+
+describe('dividends and capital gains against their allowances', () => {
+  const allowances = async (year: number) =>
+    AllowanceAnswer.parse(await get(`/allowances/${year}`));
+  const sell = (change: Partial<ProviderOrder>) =>
+    order({ ref: 'sale', side: 'sell', executedAt: new Date('2026-08-01T10:00:00Z'), ...change });
+  const buy = order({ executedAt: new Date('2025-05-01T10:00:00Z') });
+  const dividend = {
+    ref: 'dividend',
+    kind: 'dividend' as const,
+    date: '2026-07-01',
+    amount: 60_000,
+    instrument: FUND,
+    note: null,
+  };
+
+  it('reports what general accounts sold and were paid, and leaves ISAs out', async () => {
+    for (const type of ['general', 'isa_stocks'] as const) {
+      await record(await add({ type }), {
+        orders: [buy, sell({ total: 450_000 })],
+        cashFlows: [dividend],
+      });
+    }
+    await browser.send('PUT', '/allowances/2026/tax-band', { band: 'higher' });
+    const { dividends, capitalGains } = await allowances(2026);
+    expect(dividends).toMatchObject({ total: 60_000, tax: { amount: 3_575 } });
+    expect(capitalGains).toMatchObject({
+      sales: [{ name: FUND.name, date: '2026-08-01', proceeds: 450_000, cost: 50_000 }],
+      taxable: 100_000,
+      tax: { amount: 24_000 },
+      mustReport: 'gains',
+      notCounted: 0,
+    });
+    expect((await allowances(2025)).capitalGains.sales).toEqual([]);
+  });
+
+  it('opens the year of an old sale and carries its loss on until the person corrects it', async () => {
+    const at = (day: string) => new Date(`${day}T10:00:00Z`);
+    await record(await add({ type: 'general' }), {
+      orders: [
+        order({ executedAt: at('2015-05-01') }),
+        sell({ executedAt: at('2019-05-01'), total: 20_000 }),
+      ],
+    });
+    const now = await allowances(2026);
+    expect(now.years.at(-1)).toBe(2019);
+    expect(now.capitalGains.earlier).toEqual({ losses: 30_000, given: false, used: 0 });
+
+    const set = (amount: number | null) =>
+      browser.send('PUT', '/allowances/2026/earlier-losses', { amount });
+    await browser.send('PUT', '/allowances/2026/tax-band', { band: 'basic' });
+    expect((await set(12_345)).status).toBe(204);
+    const given = await allowances(2026);
+    expect(given.capitalGains.earlier).toEqual({ losses: 12_345, given: true, used: 0 });
+    expect(given.interest.band).toBe('basic');
+    await set(null);
+    expect((await allowances(2026)).capitalGains.earlier.given).toBe(false);
+    expect((await set(-1)).status).toBe(400);
+    expect(
+      (await browser.send('PUT', '/allowances/2027/earlier-losses', { amount: 1 })).status,
+    ).toBe(404);
+  });
+
+  it('counts the accounts in another currency that sold something', async () => {
+    const orders = [buy, sell({})];
+    const inDollars = { currency: 'USD', orders };
+    const target = { provider: 'one', source: 'file' as const };
+    for (const type of ['general', 'isa_stocks'] as const) {
+      const accountId = await add({ type, currency: 'USD' });
+      await recordAccountData(db, { accountId, ...target }, inDollars);
+    }
+    expect((await allowances(2026)).capitalGains).toMatchObject({ sales: [], notCounted: 1 });
+    expect((await allowances(2025)).capitalGains.notCounted).toBe(0);
   });
 });
