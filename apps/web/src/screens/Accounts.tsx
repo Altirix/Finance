@@ -16,14 +16,14 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { accountsQuery, growthQuery } from '../api/queries';
-import { Link } from '../app/router';
+import { Link, useNavigate } from '../app/router';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
+import { HistoryIcon, PlusIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
@@ -33,6 +33,7 @@ import { Toast, useToast } from '../components/Toast';
 import { Change, GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { LoadProblem, Skeleton } from './parts';
 import { keptByHand } from './payment-text';
+import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
 const GROUP_NAMES: Record<AccountGroup, string> = {
   isas: 'ISAs',
@@ -88,12 +89,14 @@ export function Accounts() {
   const { period, setPeriod, from } = usePeriod();
   const growth = useQuery(growthQuery(from));
   const toast = useToast();
+  const refresh = useRefresh(toast.show);
   return (
     <section aria-labelledby="screen-title">
       <PageHeader title="Accounts" />
       {accounts.data !== undefined ? (
         <AccountSections
           accounts={accounts.data}
+          refresh={refresh}
           growth={growth.data}
           chart={
             growth.data?.growth == null ? (
@@ -130,13 +133,15 @@ const addAccount = (
 
 interface AccountSectionsProps {
   accounts: readonly Account[];
+  refresh: ReturnType<typeof useRefresh>;
   /** Undefined while it loads: the accounts do not wait for it. */
   growth: TotalGrowth | undefined;
   chart: ReactNode;
 }
 
-function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
+function AccountSections({ accounts, refresh, growth, chart }: AccountSectionsProps) {
   const wide = useWide();
+  const navigate = useNavigate();
   if (accounts.length === 0) {
     return (
       <EmptyState
@@ -169,15 +174,11 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
       <AmountHero
         label="Total value"
         action={
-          accounts.some(keptByHand) ? (
-            <Link
-              to="/accounts/values/new"
-              className="icon-button icon-button--framed"
-              aria-label="Update values"
-            >
-              <RefreshIcon className="icon icon-button__icon" />
-            </Link>
-          ) : undefined
+          <RefreshButton
+            refresh={refresh}
+            label="Update values"
+            onType={accounts.some(keptByHand) ? () => navigate('/accounts/values/new') : undefined}
+          />
         }
         sub={
           foreign === 0
@@ -187,6 +188,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
       >
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
+      <RefreshProblems refresh={refresh} />
       {wide ? actions : null}
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}

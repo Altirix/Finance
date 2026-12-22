@@ -42,6 +42,7 @@ import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
 import { LoadProblem, Skeleton } from './parts';
 import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
+import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 import '../styles/details-card.css';
 
 /** The providers whose exported files the app can read. */
@@ -99,6 +100,9 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
   const navigate = useNavigate();
   const wide = useWide();
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const refresh = useRefresh(notify, account.id);
+  const connected = refresh.connections.length > 0;
+  const typeValue = () => setSheet({ kind: 'value', value: null });
   const [all, setAll] = useState(false);
   const close = () => setSheet(null);
   const shown = all ? values : values.slice(0, VALUES_SHOWN);
@@ -107,16 +111,9 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       <button
         type="button"
         className="button"
-        onClick={() => setSheet({ kind: 'value', value: null })}
-      >
-        <PlusIcon className="icon" />
-        Update value
-      </button>
-      <button
-        type="button"
-        className="button button--secondary"
         onClick={() => setSheet({ kind: 'payment', payment: null })}
       >
+        <PlusIcon className="icon" />
         Add payment
       </button>
     </MainActions>
@@ -126,11 +123,19 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       <AmountHero
         label={account.latest === null ? 'No value yet' : `Value · ${dayText(account.latest.date)}`}
         sub={`${institutionName(account.institution)} · ${accountTypeLabel(account.type)}`}
+        action={
+          <RefreshButton
+            refresh={refresh}
+            label="Update value"
+            onType={connected ? undefined : typeValue}
+          />
+        }
       >
         {account.latest === null ? undefined : (
           <Money text={formatAmount(account.latest.amount, account.currency)} />
         )}
       </AmountHero>
+      <RefreshProblems refresh={refresh} />
       {wide ? actions : null}
       <AccountGrowth account={account} />
       {wide ? null : actions}
@@ -179,6 +184,17 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           </Card>
         )}
         <RowGroup id="manage" heading="Manage">
+          {connected ? (
+            <li>
+              <ActionRow
+                Icon={EditIcon}
+                End={null}
+                label="Type in a value"
+                sub="For a day that was not read"
+                onClick={typeValue}
+              />
+            </li>
+          ) : null}
           {FILE_INSTITUTIONS.has(account.institution) ? (
             <>
               <li>
