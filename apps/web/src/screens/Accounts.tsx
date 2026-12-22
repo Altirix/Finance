@@ -15,33 +15,25 @@ import { Beside } from '../components/Beside';
 import { LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
 import { RowFigures } from '../components/RowFigures';
 import { shareText } from '../components/ShareBar';
-import { Toast, useToast } from '../components/Toast';
+import { Screen } from '../components/Screen';
+import { useToast } from '../components/Toast';
 import { accountShares, GROUP_NAMES, totalOf } from './account-groups';
 import { Change } from './GrowthParts';
 import { AddAccountLink, NoAccounts } from './NoAccounts';
-import { LoadProblem, Skeleton } from './parts';
 
 /** Every account by kind, with what it is worth and how it grew since its first value. */
 export function Accounts() {
   const accounts = useQuery(accountsQuery);
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Accounts" />
-      {accounts.data !== undefined ? (
-        <AccountGroups accounts={accounts.data} />
-      ) : accounts.isError ? (
-        <LoadProblem error={accounts.error} onRetry={() => void accounts.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen title="Accounts" toast={toast}>
+      <Loaded query={accounts}>{(data) => <AccountGroups accounts={data} />}</Loaded>
+    </Screen>
   );
 }
 

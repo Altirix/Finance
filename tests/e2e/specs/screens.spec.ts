@@ -54,7 +54,8 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('every screen is accessible and fits', async ({ signedIn: page }) => {
       const seen = new Set<string>();
-      const queue = ['/overview', '/no-such-screen'];
+      // The second one opens from a button, not a link.
+      const queue = ['/overview', '/overview/values/new', '/no-such-screen'];
       const faults: string[] = [];
       for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
         if (seen.has(kindOf(path))) continue;

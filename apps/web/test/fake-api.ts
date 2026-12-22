@@ -382,6 +382,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       }
       return done();
     }
+    if (route === 'GET /export') return new Response('a zip file');
     if (route === 'GET /paid') return Response.json(paidByYear());
     if (route === 'POST /transfers') return transfer(NewTransfer.parse(body));
     const taxBand = /^PUT \/allowances\/(\d+)\/tax-band$/.exec(route);

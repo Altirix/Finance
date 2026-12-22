@@ -1,53 +1,47 @@
 import type { Connection } from '@finance/core';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { api, connectionProblemText, problemText } from '../api/client';
-import { accountsChanged, connectionsChanged, connectionsQuery } from '../api/queries';
-import { useNavigate, useParams } from '../app/router';
+import { accountsChanged, connectionsChanged } from '../api/queries';
+import { useNavigate } from '../app/router';
 import { ActionRow, LinkRow, List, NavRow, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { timeText } from '../components/dates';
 import { EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { Notice } from '../components/Notice';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
-import { Toast, useToast } from '../components/Toast';
+import { Screen } from '../components/Screen';
+import { useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
-import { LoadProblem, Skeleton } from './parts';
+import { plural } from '../components/words';
+import { useReadsFollowed } from './RefreshParts';
+import { useConnection } from './useConnection';
 
 const addedText = (added: number): string =>
   added === 0
     ? 'There are no new accounts.'
-    : added === 1
-      ? '1 account was added.'
-      : `${added} accounts were added.`;
+    : `${plural(added, 'account')} ${added === 1 ? 'was' : 'were'} added.`;
 
 export function ConnectionPage() {
-  const titleId = useTitleId();
-  const { connectionId = '' } = useParams<'connectionId'>();
-  const list = useQuery(connectionsQuery);
-  const connection = list.data?.connections.find((c) => c.id === connectionId);
-  const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
+  const { list, connection, connector } = useConnection();
   const toast = useToast();
+  useReadsFollowed(list.data?.connections);
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title={connection?.name ?? 'Connection'} backTo="/more/connections" />
-      {connection !== undefined ? (
-        <ConnectionView
-          connection={connection}
-          manyAccounts={connector?.manyAccounts === true}
-          say={toast.show}
-        />
-      ) : list.isError ? (
-        <LoadProblem error={list.error} onRetry={() => void list.refetch()} />
-      ) : list.data !== undefined ? (
-        <Notice>This connection no longer exists.</Notice>
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen title={connection?.name ?? 'Connection'} backTo="/more/connections" toast={toast}>
+      <Loaded query={list}>
+        {() =>
+          connection === undefined ? (
+            <Notice>This connection no longer exists.</Notice>
+          ) : (
+            <ConnectionView
+              connection={connection}
+              manyAccounts={connector?.manyAccounts === true}
+              say={toast.show}
+            />
+          )
+        }
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -62,13 +56,6 @@ function ConnectionView(props: {
   const update = useTask(problemText);
   const look = useTask(problemText);
   const [removing, setRemoving] = useState(false);
-
-  // The end of a read brought new values: the accounts are asked for again.
-  const wasReading = useRef(reading);
-  useEffect(() => {
-    if (wasReading.current && !reading) void accountsChanged();
-    wasReading.current = reading;
-  }, [reading]);
 
   return (
     <div className="stack">

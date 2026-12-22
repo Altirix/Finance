@@ -13,37 +13,28 @@ import { useNavigate, useParams } from '../app/router';
 import { AmountInput } from '../components/AmountInput';
 import { Card, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
-import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { cleanAmountText } from '../components/money';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
+import { DateRow, FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { Loaded } from '../components/Loaded';
+import { SaveBar } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
-import { LoadProblem, Skeleton } from './parts';
 import { NotFound } from './NotFound';
-import '../styles/details-card.css';
-import '../styles/form-actions.css';
 
 const ELSEWHERE = 'elsewhere';
 
 /** Records a move of money between providers, which is neither growth nor a new payment. */
 export function TransferForm() {
-  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const accounts = useQuery(accountsQuery);
   const account = accounts.data?.find((a) => a.id === accountId);
   if (accounts.data !== undefined && account === undefined) return <NotFound />;
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Transfer" backTo={`/accounts/${accountId}`} />
-      {accounts.data !== undefined && account !== undefined ? (
-        <Form account={account} accounts={accounts.data} />
-      ) : accounts.isError ? (
-        <LoadProblem error={accounts.error} onRetry={() => void accounts.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Transfer" backTo={`/accounts/${accountId}`}>
+      <Loaded query={accounts}>
+        {(all) => (account === undefined ? null : <Form account={account} accounts={all} />)}
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -109,7 +100,7 @@ function Form({ account, accounts }: { account: Account; accounts: readonly Acco
         currency={account.currency}
         value={text}
         error={shown(errors.amount)}
-        onChange={(next) => setText(cleanAmountText(next))}
+        onChange={setText}
       />
       <Card id="transfer-details" title="Details">
         <Rows>
@@ -148,15 +139,12 @@ function Form({ account, accounts }: { account: Account; accounts: readonly Acco
           ) : null}
           {from === null ? null : (
             <>
-              <FieldRow
+              <DateRow
                 id="left"
-                name="left"
-                type="date"
                 label="Left on"
-                max={today()}
                 value={left}
                 error={shown(errors.left)}
-                onChange={(event) => setLeft(event.target.value)}
+                onChange={setLeft}
               />
               <SelectRow
                 id="emptied"
@@ -170,15 +158,12 @@ function Form({ account, accounts }: { account: Account; accounts: readonly Acco
             </>
           )}
           {to === null ? null : (
-            <FieldRow
+            <DateRow
               id="arrived"
-              name="arrived"
-              type="date"
               label="Arrived on"
-              max={today()}
               value={arrived}
               error={shown(errors.arrived)}
-              onChange={(event) => setArrived(event.target.value)}
+              onChange={setArrived}
             />
           )}
         </Rows>
@@ -196,16 +181,7 @@ function Form({ account, accounts }: { account: Account; accounts: readonly Acco
             ? 'A transfer does not use your pension allowance and does not count as growth.'
             : 'A transfer does not count as growth. Money that goes into an ISA or a pension is a payment there.'}
       </p>
-      <div className="form-actions">
-        {form.problem === null ? null : (
-          <p role="alert" className="form-actions__problem">
-            {form.problem}
-          </p>
-        )}
-        <button type="submit" className="button button--block" disabled={form.busy}>
-          {form.busy ? 'Saving' : 'Save transfer'}
-        </button>
-      </div>
+      <SaveBar form={form}>Save transfer</SaveBar>
     </form>
   );
 }

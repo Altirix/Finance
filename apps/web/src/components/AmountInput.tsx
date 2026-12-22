@@ -1,5 +1,5 @@
 import { FieldBlock } from './FieldBlock';
-import { currencySymbol } from './money';
+import { cleanAmountText, currencySymbol } from './money';
 import { SumField } from './SumField';
 import '../styles/money-field.css';
 import '../styles/money-hero.css';
@@ -33,7 +33,7 @@ export function AmountInput(props: AmountInputProps) {
             className="money-field"
             value={props.value}
             currency={props.currency}
-            onChange={props.onChange}
+            onChange={(text) => props.onChange(cleanAmountText(text))}
             onBlur={props.onBlur}
           >
             {(input, ref) => (

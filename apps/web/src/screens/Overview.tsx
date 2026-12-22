@@ -11,21 +11,23 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { accountsQuery, allowancesQuery, growthQuery } from '../api/queries';
-import { Link } from '../app/router';
+import { useNavigate } from '../app/router';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, NavRow, RowGroup } from '../components/Card';
-import { GaugeIcon, RefreshIcon } from '../components/icons';
+import { GaugeIcon } from '../components/icons';
+import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
+import { Screen } from '../components/Screen';
 import { ShareBar, type SharePart } from '../components/ShareBar';
-import { Toast, useToast } from '../components/Toast';
+import { useToast } from '../components/Toast';
+import { listNames, plural } from '../components/words';
 import { accountShares, groupParts, totalOf } from './account-groups';
 import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
-import { LoadProblem, Skeleton } from './parts';
 import { keptByHand } from './payment-text';
+import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
 /** Everything at a glance: the total, its split, how it grew and what can still be paid in. */
 export function Overview() {
@@ -33,47 +35,47 @@ export function Overview() {
   const { period, setPeriod, from } = usePeriod();
   const growth = useQuery(growthQuery(from));
   const toast = useToast();
+  const refresh = useRefresh(toast.show);
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Overview" />
-      {accounts.data !== undefined ? (
-        <OverviewParts
-          accounts={accounts.data}
-          growth={growth.data}
-          chart={
-            growth.data?.growth == null ? (
-              growth.isError ? (
-                <LoadProblem error={growth.error} onRetry={() => void growth.refetch()} />
-              ) : null
-            ) : (
-              <GrowthChart
-                growth={growth.data.growth}
-                currency={HOME_CURRENCY}
-                period={period}
-                onPeriod={setPeriod}
-                stale={growth.isPlaceholderData}
-              />
-            )
-          }
-        />
-      ) : accounts.isError ? (
-        <LoadProblem error={accounts.error} onRetry={() => void accounts.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen title="Overview" toast={toast}>
+      <Loaded query={accounts}>
+        {(data) => (
+          <OverviewParts
+            accounts={data}
+            refresh={refresh}
+            growth={growth.data}
+            chart={
+              growth.data?.growth == null ? (
+                growth.isError ? (
+                  <LoadProblem query={growth} />
+                ) : null
+              ) : (
+                <GrowthChart
+                  growth={growth.data.growth}
+                  currency={HOME_CURRENCY}
+                  period={period}
+                  onPeriod={setPeriod}
+                  stale={growth.isPlaceholderData}
+                />
+              )
+            }
+          />
+        )}
+      </Loaded>
+    </Screen>
   );
 }
 
 interface OverviewPartsProps {
   accounts: readonly Account[];
+  refresh: ReturnType<typeof useRefresh>;
   /** Undefined while it loads: the total does not wait for it. */
   growth: TotalGrowth | undefined;
   chart: ReactNode;
 }
 
-function OverviewParts({ accounts, growth, chart }: OverviewPartsProps) {
+function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps) {
+  const navigate = useNavigate();
   if (accounts.length === 0) return <NoAccounts />;
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
   const parts = groupParts(accounts, accountShares(accounts));
@@ -83,24 +85,19 @@ function OverviewParts({ accounts, growth, chart }: OverviewPartsProps) {
       <AmountHero
         label="Total value"
         action={
-          accounts.some(keptByHand) ? (
-            <Link
-              to="/overview/values/new"
-              className="icon-button icon-button--framed"
-              aria-label="Update values"
-            >
-              <RefreshIcon className="icon icon-button__icon" />
-            </Link>
-          ) : undefined
+          <RefreshButton
+            refresh={refresh}
+            label="Update values"
+            onType={accounts.some(keptByHand) ? () => navigate('/overview/values/new') : undefined}
+          />
         }
         sub={
-          foreign === 0
-            ? undefined
-            : `Without ${foreign === 1 ? '1 account' : `${foreign} accounts`} in another currency`
+          foreign === 0 ? undefined : `Without ${plural(foreign, 'account')} in another currency`
         }
       >
         <Money text={formatAmount(totalOf(accounts), HOME_CURRENCY)} />
       </AmountHero>
+      <RefreshProblems refresh={refresh} />
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}
       <Beside>
@@ -169,8 +166,7 @@ function UnpaidNote({ names }: { names: readonly string[] }) {
   if (names.length === 0) return null;
   return (
     <p className="empty-line">
-      No payments are recorded for {new Intl.ListFormat('en-GB').format(names)}, so every change in
-      value counts as growth.
+      No payments are recorded for {listNames(names)}, so every change in value counts as growth.
     </p>
   );
 }

@@ -9,22 +9,22 @@ import {
   type EntryKind,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, paymentsQuery } from '../api/queries';
 import { AmountInput } from '../components/AmountInput';
-import { BottomSheet } from '../components/BottomSheet';
-import { Card, Rows, SelectRow } from '../components/Card';
+import { ButtonRow, Card, Rows, SelectRow } from '../components/Card';
 import { dayText, today } from '../components/dates';
-import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
+import { AmountRow, DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
+import { LoadProblem } from '../components/Loaded';
+import { LongRows } from '../components/LongRows';
+import { amountToInputText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
-import { useModal } from '../components/useModal';
+import { SaveRow } from '../components/SaveRow';
+import { Sheet } from '../components/Sheet';
 import { useSubmit, type Submit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
-import { LoadProblem } from './parts';
 import { otherSide, paymentKindName } from './payment-text';
-import '../styles/details-card.css';
 
 const PAYMENTS_SHOWN = 6;
 const INTEREST_SHOWN = 3;
@@ -39,7 +39,7 @@ export function PaymentsCard({
 }) {
   const payments = useQuery(paymentsQuery(account.id));
   if (payments.isError) {
-    return <LoadProblem error={payments.error} onRetry={() => void payments.refetch()} />;
+    return <LoadProblem query={payments} />;
   }
   const rows = (payments.data ?? []).filter((p) => p.kind !== 'interest');
   if (rows.length === 0) return null;
@@ -90,42 +90,18 @@ interface PaymentRowsProps {
 }
 
 function PaymentRows({ account, rows, count, onOpen }: PaymentRowsProps) {
-  const [all, setAll] = useState(false);
-  if (rows.length === 0) return null;
-  const shown = all ? rows : rows.slice(0, count);
   return (
-    <>
-      <Rows>
-        {shown.map((payment) => {
-          const other = otherSide(payment);
-          return (
-            <li key={payment.id}>
-              <button
-                type="button"
-                className="split-line link-row value-row"
-                onClick={() => onOpen(payment)}
-              >
-                <span className="split-line__who">
-                  <span className="split-line__name">{paymentKindName(payment.kind)}</span>
-                  <span className="split-line__sub">
-                    {dayText(payment.date)}
-                    {other === undefined ? null : ` · ${other}`}
-                  </span>
-                </span>
-                <span className="text-amount">
-                  {formatAmount(payment.amount, account.currency)}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </Rows>
-      {shown.length === rows.length ? null : (
-        <button type="button" className="button button--ghost" onClick={() => setAll(true)}>
-          Show all {rows.length}
-        </button>
+    <LongRows items={rows} limit={count}>
+      {(payment) => (
+        <ButtonRow
+          key={payment.id}
+          label={paymentKindName(payment.kind)}
+          sub={[dayText(payment.date), otherSide(payment)].filter(Boolean).join(' · ')}
+          value={formatAmount(payment.amount, account.currency)}
+          onClick={() => onOpen(payment)}
+        />
       )}
-    </>
+    </LongRows>
   );
 }
 
@@ -153,32 +129,6 @@ export function PaymentSheet({ payment, newKind, ...props }: OneSheetProps) {
   }
   return (
     <OnePaymentSheet {...props} payment={payment} newKind={takingOut ? 'withdrawal' : newKind} />
-  );
-}
-
-function DateCard(props: { value: string; error: string | null; onChange: (day: string) => void }) {
-  return (
-    <FieldRow
-      id="payment-date"
-      name="payment-date"
-      type="date"
-      label="Date"
-      max={today()}
-      value={props.value}
-      error={props.error}
-      onChange={(event) => props.onChange(event.target.value)}
-    />
-  );
-}
-
-function SaveButton({ form }: { form: Submit<string> }) {
-  return (
-    <>
-      <FieldError>{form.problem}</FieldError>
-      <button type="submit" className="button button--block" disabled={form.busy}>
-        {form.busy ? 'Saving' : 'Save'}
-      </button>
-    </>
   );
 }
 
@@ -218,7 +168,6 @@ function RemoveButton({
 }
 
 function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneSheetProps) {
-  const titleId = useId();
   const { currency } = account;
   const usual = paymentKindsOf(account.type);
   // A connection or file can take a transfer for a payment, so an existing one can become either.
@@ -249,14 +198,10 @@ function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneShee
       onDone(kind === 'interest' ? 'Interest saved.' : 'Payment saved.');
     };
   });
-  const modal = useModal(onClose, form.busy);
   const dayProblem = form.attempted ? badDay : null;
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
+    <Sheet
       title={`${payment === null ? 'Add' : 'Edit'} ${what}`}
-      closeLabel="Close"
       busy={form.busy}
       onClose={onClose}
     >
@@ -268,7 +213,7 @@ function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneShee
           value={text}
           error={form.attempted ? amountError : null}
           autoFocus
-          onChange={(next) => setText(cleanAmountText(next))}
+          onChange={setText}
         />
         <Card id="payment-details" title="Details">
           <Rows>
@@ -280,7 +225,13 @@ function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneShee
               name={paymentKindName}
               onChange={setKind}
             />
-            <DateCard value={date} error={dayProblem} onChange={setDate} />
+            <DateRow
+              id="payment-date"
+              label="Date"
+              value={date}
+              error={dayProblem}
+              onChange={setDate}
+            />
           </Rows>
         </Card>
         <FieldProblems
@@ -292,12 +243,12 @@ function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneShee
             with a date in that year. For a joint account, enter only your share.
           </p>
         ) : null}
-        <SaveButton form={form} />
+        <SaveRow form={form} />
         {payment?.removable === true ? (
           <RemoveButton form={form} account={account} payment={payment} onDone={onDone} />
         ) : null}
       </form>
-    </BottomSheet>
+    </Sheet>
   );
 }
 
@@ -308,18 +259,9 @@ function LinkedTransferSheet({
   onClose,
   onDone,
 }: SheetProps & { payment: Payment }) {
-  const titleId = useId();
   const form = useSubmit(problemText, () => null);
-  const modal = useModal(onClose, form.busy);
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
-      title={paymentKindName(payment.kind)}
-      closeLabel="Close"
-      busy={form.busy}
-      onClose={onClose}
-    >
+    <Sheet title={paymentKindName(payment.kind)} busy={form.busy} onClose={onClose}>
       <div className="stack">
         <p>
           {formatAmount(Math.abs(payment.amount), account.currency)} · {dayText(payment.date)}
@@ -335,7 +277,7 @@ function LinkedTransferSheet({
           <RemoveButton form={form} account={account} payment={payment} onDone={onDone} />
         ) : null}
       </div>
-    </BottomSheet>
+    </Sheet>
   );
 }
 
@@ -371,7 +313,6 @@ function PensionPaymentSheet({
   onDone,
   onTakeOut,
 }: SheetProps & { onTakeOut: () => void }) {
-  const titleId = useId();
   const { currency } = account;
   const payments = useQuery(paymentsQuery(account.id)).data ?? [];
   const [typed, setTyped] = useState<Partial<PensionTexts>>({});
@@ -408,39 +349,33 @@ function PensionPaymentSheet({
       onDone('Payment saved.');
     };
   });
-  const modal = useModal(onClose, form.busy);
   const shown = (error: string | null) => (form.attempted ? error : null);
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
-      title="Add payment"
-      closeLabel="Close"
-      busy={form.busy}
-      onClose={onClose}
-    >
+    <Sheet title="Add payment" busy={form.busy} onClose={onClose}>
       <form noValidate className="stack" onSubmit={form.onSubmit}>
         <Card id="pension-payment" title={repeated ? 'Same as last time' : 'Paid in'}>
           <Rows>
             {fields.map(({ id, kind, label, text, error }) => (
-              <FieldRow
+              <AmountRow
                 key={id}
                 id={id}
-                name={id}
                 label={label}
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="0.00"
                 unit={currency}
                 value={text}
                 error={
                   shown(error) ??
                   (kind === 'contribution' && nothing ? shown('Enter an amount') : null)
                 }
-                onChange={(event) => set(kind, cleanAmountText(event.target.value))}
+                onChange={(next) => set(kind, next)}
               />
             ))}
-            <DateCard value={date} error={shown(badDay)} onChange={setDate} />
+            <DateRow
+              id="payment-date"
+              label="Date"
+              value={date}
+              error={shown(badDay)}
+              onChange={setDate}
+            />
           </Rows>
         </Card>
         <FieldProblems
@@ -469,7 +404,7 @@ function PensionPaymentSheet({
             </button>
           </div>
         ) : null}
-        <SaveButton form={form} />
+        <SaveRow form={form} />
         <button
           type="button"
           className="button button--ghost"
@@ -479,6 +414,6 @@ function PensionPaymentSheet({
           I took money out
         </button>
       </form>
-    </BottomSheet>
+    </Sheet>
   );
 }
