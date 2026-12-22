@@ -82,7 +82,8 @@ it('takes a typed fee and charge back', async () => {
   state.accountFees.set(other, { rate: '1', most: null, fixed: 0 });
   state.fundCharges.set(FUND.instrumentId, '0.1');
   const user = open();
-  await user.click(await screen.findByRole('button', { name: /Sample ISANo yearly fee/ }));
+  await user.click(await screen.findByRole('button', { name: /No yearly fee/ }));
+  await user.click(screen.getByRole('button', { name: /Sample ISA.*Change/ }));
   expect(screen.getByLabelText('At most')).toHaveValue('10.00');
   await user.click(screen.getByRole('button', { name: 'Use the published fee' }));
   expect(await screen.findByRole('button', { name: /Sample ISA0\.25%/ })).toBeVisible();
@@ -125,7 +126,7 @@ it('shows in the forecast what fees take', async () => {
   open('/more/forecast');
   const row = await screen.findByRole('link', { name: /Fees/ });
   expect(row).toHaveTextContent(/10\.00% a year.*usual balance at 51.*−£.1,000/);
-  expect(await card('When you stop work, at 51')).toHaveTextContent(/Usual.*£.9,000/);
+  expect(await card('Usual balances at 51')).toHaveTextContent(/£.9,000/);
 
   state.accountFees.clear();
   state.accounts.get(isa)!.account.institution = 'trading212';

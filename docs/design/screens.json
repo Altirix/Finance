@@ -158,7 +158,7 @@
       "id": "account-value",
       "name": "Update value",
       "path": "/accounts/{Stocks ISA}",
-      "press": "Type in a value"
+      "press": ["Type in a value"]
     },
     {
       "id": "account-debt",
@@ -177,7 +177,7 @@
       "id": "account-goal-edit",
       "name": "Change a goal",
       "path": "/accounts/{Lifetime ISA}",
-      "press": "Change the goal An amount to reach by a day"
+      "press": ["Change the goal An amount to reach by a day"]
     },
     {
       "id": "account-edit",
@@ -211,7 +211,7 @@
       "id": "mix-target",
       "name": "Target mix",
       "path": "/holdings",
-      "press": "Target 70% shares, 15% bonds and 15% cash Change"
+      "press": ["Target 70% shares, 15% bonds and 15% cash Change"]
     },
     {
       "id": "holding",
@@ -235,19 +235,13 @@
       "id": "overlap",
       "name": "Overlap",
       "path": "/holdings/overlap",
-      "heights": {
-        "phone": 2560,
-        "desktop": 1500
-      }
+      "heights": { "phone": 1500, "desktop": 1300 }
     },
     {
       "id": "forecast",
       "name": "Forecast",
       "path": "/more/forecast",
-      "heights": {
-        "phone": 1800,
-        "desktop": 1200
-      }
+      "heights": { "phone": 1700, "desktop": 1650 }
     },
     {
       "id": "forecast-empty",
@@ -263,7 +257,7 @@
       "id": "forecast-plan",
       "name": "Forecast, making a plan",
       "path": "/more/forecast",
-      "press": "Make a plan",
+      "press": ["Make a plan"],
       "answers": {
         "/forecast": {
           "plan": null
@@ -286,7 +280,7 @@
       "id": "fees-account",
       "name": "Yearly fee of an account",
       "path": "/more/fees",
-      "press": "Lifetime ISA 0.25% a year, the published fee £ 12.80"
+      "press": ["Lifetime ISA 0.25% a year, the published fee £ 12.80"]
     },
     {
       "id": "tax",
@@ -348,10 +342,7 @@
       "id": "savers",
       "name": "Regular savers",
       "path": "/more/savers",
-      "heights": {
-        "phone": 2150,
-        "desktop": 1800
-      }
+      "heights": { "phone": 1400, "desktop": 1300 }
     },
     {
       "id": "savers-empty",
@@ -368,16 +359,13 @@
       "id": "saver-new",
       "name": "Add a regular saver",
       "path": "/more/savers",
-      "press": "Add saver"
+      "press": ["Add saver"]
     },
     {
       "id": "spending",
       "name": "Spending",
       "path": "/more/spending",
-      "heights": {
-        "phone": 2000,
-        "desktop": 1800
-      }
+      "heights": { "phone": 1250, "desktop": 1050 }
     },
     {
       "id": "spending-empty",
@@ -400,10 +388,11 @@
       "id": "spending-payment",
       "name": "Category of a payment",
       "path": "/more/spending",
-      "press": "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00",
-      "heights": {
-        "desktop": 1800
-      }
+      "press": [
+        "All payments 14 payments",
+        "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00"
+      ],
+      "heights": { "desktop": 1050 }
     },
     {
       "id": "spending-rules",
@@ -414,16 +403,13 @@
       "id": "bills",
       "name": "Bills",
       "path": "/more/bills",
-      "heights": {
-        "phone": 1500,
-        "desktop": 1300
-      }
+      "heights": { "phone": 1400, "desktop": 1200 }
     },
     {
       "id": "bill-new",
       "name": "Add a bill",
       "path": "/more/bills",
-      "press": "Add bill"
+      "press": ["Add bill"]
     },
     {
       "id": "connections",

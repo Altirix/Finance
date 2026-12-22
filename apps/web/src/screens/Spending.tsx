@@ -1,9 +1,4 @@
-import {
-  HOME_CURRENCY,
-  spendingCategoryLabel,
-  type SpendingAnswer,
-  type SpendingCategory,
-} from '@finance/core';
+import { HOME_CURRENCY, spendingCategoryLabel, type SpendingAnswer } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { spendingQuery } from '../api/queries';
@@ -13,31 +8,26 @@ import { AmountHero, Money } from '../components/AmountHero';
 import { Card, PlainRows, Row, Rows } from '../components/Card';
 import { dayText, monthText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { EditIcon, PlusIcon, WalletIcon } from '../components/icons';
+import { PlusIcon, WalletIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { formatAmount } from '../components/money';
 import { Picker, Pickers } from '../components/Picker';
+import { RowSheet } from '../components/RowSheet';
 import { Screen } from '../components/Screen';
-import { Sheet } from '../components/Sheet';
-import { useToast } from '../components/Toast';
+import { useEditing } from '../components/useEditing';
 import { plural } from '../components/words';
 import { CategorySheet } from './SpendingForms';
 
 type Payment = SpendingAnswer['payments'][number];
-type Open =
-  { kind: 'category'; category: SpendingCategory | null } | { kind: 'payment'; payment: Payment };
-
-const PAYMENTS_SHOWN = 10;
+const PAYMENTS_SHOWN = 20;
 const amountText = (amount: number) => formatAmount(amount, HOME_CURRENCY);
 
 /** What the bank accounts paid in a month, by category. */
 export function Spending() {
   const [month, setMonth] = useState<string | null>(null);
   const answer = useQuery(spendingQuery(month));
-  const [open, setOpen] = useState<Open | null>(null);
-  const toast = useToast();
-  const close = () => setOpen(null);
+  const { editing, edit, toast, sheet } = useEditing<Payment>();
   return (
     <Screen title="Spending" backTo="/more" toast={toast}>
       <Loaded query={answer}>
@@ -46,31 +36,9 @@ export function Spending() {
             {data.months.length === 0 ? (
               <NoPayments />
             ) : (
-              <Month answer={data} onMonth={setMonth} onOpen={setOpen} />
+              <Month answer={data} onMonth={setMonth} onOpen={edit} />
             )}
-            {open?.kind === 'category' ? (
-              <Sheet title={spendingCategoryLabel(open.category)} onClose={close}>
-                <Card id="category-payments" title={monthText(data.month)}>
-                  <Rows>
-                    {data.payments
-                      .filter((p) => p.category === open.category)
-                      .map((p) => (
-                        <PaymentRow key={p.id} payment={p} onOpen={setOpen} />
-                      ))}
-                  </Rows>
-                </Card>
-              </Sheet>
-            ) : null}
-            {open?.kind === 'payment' ? (
-              <CategorySheet
-                payment={open.payment}
-                onClose={close}
-                onDone={(message) => {
-                  close();
-                  toast.show(message);
-                }}
-              />
-            ) : null}
+            {editing === null ? null : <CategorySheet payment={editing} {...sheet} />}
           </>
         )}
       </Loaded>
@@ -97,7 +65,7 @@ function NoPayments() {
 interface MonthProps {
   answer: SpendingAnswer;
   onMonth: (month: string) => void;
-  onOpen: (what: Open) => void;
+  onOpen: (payment: Payment) => void;
 }
 
 function Month({ answer, onMonth, onOpen }: MonthProps) {
@@ -128,32 +96,31 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
         ) : (
           <Rows>
             {categories.map(({ category, amount, count }) => (
-              <Row
+              <PaymentsRow
                 key={category}
                 label={spendingCategoryLabel(category)}
                 sub={plural(count, 'payment')}
                 value={amountText(amount)}
-                onClick={() => onOpen({ kind: 'category', category })}
+                month={month}
+                payments={payments.filter((p) => p.category === category)}
+                onOpen={onOpen}
               />
             ))}
           </Rows>
         )}
       </Card>
       <PlainRows>
-        <Row
-          to="/more/spending/rules"
-          Icon={EditIcon}
-          label="Rules"
-          sub="Sort payments by their name"
-        />
+        {payments.length === 0 ? null : (
+          <PaymentsRow
+            label="All payments"
+            sub={plural(payments.length, 'payment')}
+            month={month}
+            payments={payments}
+            onOpen={onOpen}
+          />
+        )}
+        <Row to="/more/spending/rules" label="Rules" sub="Sort payments by their name" />
       </PlainRows>
-      {payments.length === 0 ? null : (
-        <Card id="payments" title="Payments" count={payments.length}>
-          <LongRows key={month} items={payments} limit={PAYMENTS_SHOWN}>
-            {(p) => <PaymentRow key={p.id} payment={p} onOpen={onOpen} />}
-          </LongRows>
-        </Card>
-      )}
       <About>
         <p>
           Money moved between your own accounts, or into savings, is not spending. A refund comes
@@ -167,15 +134,38 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
   );
 }
 
-function PaymentRow({ payment, onOpen }: { payment: Payment; onOpen: (what: Open) => void }) {
-  const { payee, date, category, accountName, amount } = payment;
+interface PaymentsRowProps {
+  label: string;
+  sub: string;
+  value?: string;
+  month: string;
+  payments: readonly Payment[];
+  onOpen: (payment: Payment) => void;
+}
+
+/** A row that opens some of the month's payments. A press on one of them picks its category. */
+function PaymentsRow({ month, payments, onOpen, ...row }: PaymentsRowProps) {
   return (
-    <Row
-      label={payee}
-      sub={`${dayText(date)} · ${spendingCategoryLabel(category)} · ${accountName}`}
-      value={amountText(amount)}
-      onClick={() => onOpen({ kind: 'payment', payment })}
-    />
+    <RowSheet {...row}>
+      {(close) => (
+        <Card id="payments" title={monthText(month)}>
+          <LongRows items={payments} limit={PAYMENTS_SHOWN}>
+            {(payment) => (
+              <Row
+                key={payment.id}
+                label={payment.payee}
+                sub={`${dayText(payment.date)} · ${spendingCategoryLabel(payment.category)} · ${payment.accountName}`}
+                value={amountText(payment.amount)}
+                onClick={() => {
+                  close();
+                  onOpen(payment);
+                }}
+              />
+            )}
+          </LongRows>
+        </Card>
+      )}
+    </RowSheet>
   );
 }
 

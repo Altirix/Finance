@@ -298,34 +298,26 @@ const POT_NAMES: Record<ForecastPot, string> = {
   cash: 'Cash',
 };
 
+/** The chart says how good or poor it can get by then. */
 function WhenYouStop(props: { futures: Futures; plan: ForecastInput; pots: PotAmounts }) {
   const { futures, plan, pots } = props;
-  const { atStop, potsAtStop } = futures;
+  const { potsAtStop } = futures;
   return (
-    <>
-      <Card id="forecast-stop" title={`When you stop work, at ${plan.stopAge}`}>
-        <Rows>
-          <Row label="Good" sub="1 in 10 futures has more" value={rough(atStop.high)} />
-          <Row label="Usual" sub="Half have more, half have less" value={rough(atStop.middle)} />
-          <Row label="Poor" sub="1 in 10 futures has less" value={rough(atStop.low)} />
-        </Rows>
-      </Card>
-      <Card id="forecast-pots" title={`Usual balances at ${plan.stopAge}`}>
-        <Rows>
-          {[...FORECAST_POTS]
-            .reverse()
-            .map((pot) =>
-              pots[pot] === 0 && potsAtStop[pot] === 0 ? null : (
-                <Row
-                  key={pot}
-                  label={POT_NAMES[pot]}
-                  sub={`${rough(pots[pot])} now`}
-                  value={rough(potsAtStop[pot])}
-                />
-              ),
-            )}
-        </Rows>
-      </Card>
-    </>
+    <Card id="forecast-pots" title={`Usual balances at ${plan.stopAge}`}>
+      <Rows>
+        {[...FORECAST_POTS]
+          .reverse()
+          .map((pot) =>
+            pots[pot] === 0 && potsAtStop[pot] === 0 ? null : (
+              <Row
+                key={pot}
+                label={POT_NAMES[pot]}
+                sub={`${rough(pots[pot])} now`}
+                value={rough(potsAtStop[pot])}
+              />
+            ),
+          )}
+      </Rows>
+    </Card>
   );
 }

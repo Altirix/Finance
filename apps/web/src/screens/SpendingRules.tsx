@@ -1,13 +1,12 @@
 import { spendingCategoryLabel, type CategoryRuleList } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { spendingRulesQuery } from '../api/queries';
 import { Card, Row, Rows } from '../components/Card';
 import { PlusIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { Screen } from '../components/Screen';
-import { useToast } from '../components/Toast';
+import { useEditing } from '../components/useEditing';
 import { RuleSheet } from './SpendingForms';
 
 type Rule = CategoryRuleList['rules'][number];
@@ -15,15 +14,14 @@ type Rule = CategoryRuleList['rules'][number];
 /** The texts that give a payment its category. */
 export function SpendingRules() {
   const rules = useQuery(spendingRulesQuery);
-  const [editing, setEditing] = useState<{ rule: Rule | null } | null>(null);
-  const toast = useToast();
+  const { editing, edit, toast, sheet } = useEditing<{ rule: Rule | null }>();
   return (
     <Screen title="Rules" backTo="/more/spending" toast={toast}>
       <Loaded query={rules}>
         {(data) => (
           <div className="stack">
             <MainActions grow>
-              <button type="button" className="button" onClick={() => setEditing({ rule: null })}>
+              <button type="button" className="button" onClick={() => edit({ rule: null })}>
                 <PlusIcon className="icon" />
                 Add rule
               </button>
@@ -41,7 +39,7 @@ export function SpendingRules() {
                       key={rule.id}
                       label={rule.text}
                       value={spendingCategoryLabel(rule.category)}
-                      onClick={() => setEditing({ rule })}
+                      onClick={() => edit({ rule })}
                     />
                   ))}
                 </Rows>
@@ -54,16 +52,7 @@ export function SpendingRules() {
           </div>
         )}
       </Loaded>
-      {editing === null ? null : (
-        <RuleSheet
-          rule={editing.rule}
-          onClose={() => setEditing(null)}
-          onDone={(message) => {
-            setEditing(null);
-            toast.show(message);
-          }}
-        />
-      )}
+      {editing === null ? null : <RuleSheet rule={editing.rule} {...sheet} />}
     </Screen>
   );
 }

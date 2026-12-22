@@ -698,7 +698,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Category of a payment
 
-`/more/spending`, after pressing "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00"
+`/more/spending`, after pressing "All payments 14 payments", then "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00"
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
