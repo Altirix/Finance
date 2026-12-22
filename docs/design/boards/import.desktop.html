@@ -146,11 +146,11 @@
                     </button>
                   </div>
                   <section class="growth" aria-labelledby="growth-title">
-                    <div class="growth__head">
-                      <h2 id="growth-title" class="text-meta text-caps growth__title">Growth</h2>
-                      <p class="growth__sum">
-                        <span class="change" data-change="gain">+£ 224.00 +3.5%</span>
-                      </p>
+                    <div class="section-label__line">
+                      <h2 id="growth-title" class="text-meta text-caps section-label">Growth</h2>
+                      <span class="text-amount"
+                        ><span class="change" data-change="gain">+£ 224.00 +3.5%</span></span
+                      >
                     </div>
                     <fieldset class="segments">
                       <legend class="sr-only">Period</legend>
@@ -296,12 +296,12 @@
                       <ul class="split-card__rows">
                         <li>
                           <a
-                            href="/holdings/00000000-0000-4000-8000-000000000009"
+                            href="/holdings/00000000-0000-4000-8000-000000000012"
                             class="split-line link-row"
                             ><span class="split-line__who"
                               ><span class="split-line__name">Example World ETF</span
                               ><span class="split-line__sub">65 EXWD</span></span
-                            ><span class="link-row__value"
+                            ><span class="text-amount split-line__amount"
                               ><span class="row-figures"
                                 ><span class="text-amount row-figures__value">£ 6,624.00</span
                                 ><span class="text-meta row-figures__change"
@@ -311,7 +311,7 @@
                                 ></span
                               ></span
                             ><svg
-                              class="icon link-row__chevron"
+                              class="icon split-line__arrow"
                               viewBox="0 0 24 24"
                               width="24"
                               height="24"
@@ -334,19 +334,49 @@
                     <div class="split-card">
                       <ul class="split-card__rows">
                         <li>
-                          <button type="button" class="split-line link-row value-row">
+                          <button type="button" class="split-line link-row">
                             <span class="split-line__who"
                               ><span class="split-line__name">Taken out</span
                               ><span class="split-line__sub">10 Nov 2025</span></span
-                            ><span class="text-amount">−£ 1,500.00</span>
+                            ><span class="text-amount split-line__amount">−£ 1,500.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path>
+                            </svg>
                           </button>
                         </li>
                         <li>
-                          <button type="button" class="split-line link-row value-row">
+                          <button type="button" class="split-line link-row">
                             <span class="split-line__who"
                               ><span class="split-line__name">Paid in</span
                               ><span class="split-line__sub">10 Nov 2024</span></span
-                            ><span class="text-amount">£ 6,000.00</span>
+                            ><span class="text-amount split-line__amount">£ 6,000.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path>
+                            </svg>
                           </button>
                         </li>
                       </ul>
@@ -357,11 +387,26 @@
                     <div class="split-card">
                       <ul class="split-card__rows">
                         <li>
-                          <button type="button" class="split-line link-row value-row">
+                          <button type="button" class="split-line link-row">
                             <span class="split-line__who"
                               ><span class="split-line__name">Interest</span
                               ><span class="split-line__sub">25 Nov 2026</span></span
-                            ><span class="text-amount">£ 12.64</span>
+                            ><span class="text-amount split-line__amount">£ 12.64</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path>
+                            </svg>
                           </button>
                         </li>
                       </ul>

@@ -10,11 +10,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../api/client';
 import { mixChanged, mixQuery } from '../api/queries';
-import { ButtonRow, Card, LinkRow, Row, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { FieldSheet, type SheetProps } from '../components/FieldSheet';
-import { Figure } from '../components/MoneyRow';
 import { shareText } from '../components/ShareBar';
-import { pounds, PoundsRow } from '../components/TaxParts';
+import { pounds } from '../components/TaxParts';
 import { listNames } from '../components/words';
 import { readPercent } from './amount-text';
 
@@ -44,27 +43,29 @@ export function MixCard({ onEdit }: { onEdit: (target: MixTarget | null) => void
         {target === null || total === 0 ? null : next === null ? (
           <Row label="On target" sub="No part is more than 1% of the total away" />
         ) : (
-          <Row label="Add to next" sub={`${pounds(next.gap)} below your target`}>
-            <Figure>{mixPartName(next.part)}</Figure>
-          </Row>
+          <Row
+            label="Add to next"
+            sub={`${pounds(next.gap)} below your target`}
+            value={mixPartName(next.part)}
+          />
         )}
         {rows.map((row) => (
-          <PoundsRow
+          <Row
             key={row.part}
             label={mixPartName(row.part)}
             sub={rowText(row)}
-            amount={row.amount}
+            value={pounds(row.amount)}
           />
         ))}
         {unsorted === 0 ? null : (
-          <LinkRow
+          <Row
             to="/holdings/overlap"
             label="Not sorted yet"
             sub="Choose a fund like it"
-            value={<Figure>{pounds(unsorted)}</Figure>}
+            value={pounds(unsorted)}
           />
         )}
-        <ButtonRow
+        <Row
           label="Target"
           sub={target === null ? 'The split you want' : targetText(target)}
           value={target === null ? 'Set' : 'Change'}

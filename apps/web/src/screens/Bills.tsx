@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { accountsQuery, billsQuery } from '../api/queries';
 import { AmountHero, Money } from '../components/AmountHero';
-import { ButtonRow, Card, Row, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { PlusIcon, ReceiptIcon } from '../components/icons';
@@ -17,7 +17,6 @@ import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
-import { MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { RowFigures } from '../components/RowFigures';
 import { Screen } from '../components/Screen';
@@ -125,11 +124,10 @@ function Upcoming({ account, bills }: { account: AccountBills; bills: readonly B
       <Card id={`upcoming-${id}`} title={name}>
         <Rows>
           {balance === null ? null : (
-            <MoneyRow
+            <Row
               label="Balance"
               sub={dayText(balance.date)}
-              amount={balance.amount}
-              currency={currency}
+              value={formatAmount(balance.amount, currency)}
             />
           )}
         </Rows>
@@ -142,12 +140,13 @@ function Upcoming({ account, bills }: { account: AccountBills; bills: readonly B
                 key={`${billId}-${date}`}
                 label={nameIn(bills)(billId)}
                 sub={date < today() ? `${dayText(date)}, not in the balance yet` : dayText(date)}
-              >
-                <RowFigures
-                  value={formatAmount(amount, currency)}
-                  note={after === null ? undefined : `${formatAmount(after, currency)} left`}
-                />
-              </Row>
+                value={
+                  <RowFigures
+                    value={formatAmount(amount, currency)}
+                    note={after === null ? undefined : `${formatAmount(after, currency)} left`}
+                  />
+                }
+              />
             )}
           </LongRows>
         )}
@@ -175,7 +174,7 @@ function Found({ answer, all, onEdit }: ListProps) {
       <Card id="found-bills" title="Found in your payments" count={found.length}>
         <LongRows items={found} limit={FOUND_SHOWN}>
           {(bill) => (
-            <ButtonRow
+            <Row
               key={`${bill.accountId}-${bill.text}-${bill.amount}`}
               label={bill.name}
               sub={`${billPeriodLabel(bill.every)} · ${nameIn(all)(bill.accountId)}`}
@@ -199,7 +198,7 @@ function AllBills({ answer, all, onEdit }: ListProps) {
           const { id, name, every, accountId, amount, last } = bill;
           const currency = currencyIn(all, accountId);
           return (
-            <ButtonRow
+            <Row
               key={id}
               label={name}
               sub={[

@@ -4,12 +4,12 @@ import { useMemo } from 'react';
 import { feesQuery } from '../api/queries';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { ButtonRow, Card, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { Loaded } from '../components/Loaded';
 import { formatShare } from '../components/money';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
-import { OtherCurrency, pounds, PoundsRow } from '../components/TaxParts';
+import { OtherCurrency, pounds } from '../components/TaxParts';
 import { useEditing } from '../components/useEditing';
 import { listNames } from '../components/words';
 import { AccountFeeSheet, FundChargeSheet } from './FeeForms';
@@ -67,7 +67,7 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
       <Card id="platform-fees" title="Platforms and pensions" count={pounds(fees.platform)}>
         <Rows>
           {fees.accounts.map((account) => (
-            <ButtonRow
+            <Row
               key={account.id}
               label={account.name}
               sub={platformText(account)}
@@ -81,7 +81,7 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
         <Card id="fund-charges" title="Funds" count={pounds(fees.fundCharges)}>
           <Rows>
             {fees.funds.map((fund) => (
-              <ButtonRow
+              <Row
                 key={fund.instrumentId}
                 label={fund.name}
                 sub={
@@ -100,15 +100,15 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
         <Beside>
           <Card id="fees-paid" title="Taken in the last 12 months">
             <Rows>
-              <PoundsRow
+              <Row
                 label="From your accounts"
                 sub="Fees that your providers list"
-                amount={fees.charged}
+                value={pounds(fees.charged)}
               />
-              <PoundsRow
+              <Row
                 label="On orders"
                 sub="Dealing fees and stamp duty"
-                amount={fees.dealing}
+                value={pounds(fees.dealing)}
               />
             </Rows>
           </Card>

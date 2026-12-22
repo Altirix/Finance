@@ -14,7 +14,7 @@ import { gainsQuery, positionsQuery } from '../api/queries';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { LinkRow, List, PlainRows, Rows } from '../components/Card';
+import { List, PlainRows, Row, Rows } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
@@ -76,7 +76,7 @@ function GainsLink() {
     return (
       <Beside>
         <PlainRows>
-          <LinkRow
+          <Row
             to="/holdings/gains"
             label="Gains"
             sub="Realised, unrealised and dividends, by tax year"
@@ -90,7 +90,7 @@ function GainsLink() {
     <Beside>
       {gains.data === undefined ? null : (
         <AllGains {...gains.data} title="Gains">
-          <LinkRow to="/holdings/gains" label="By tax year" />
+          <Row to="/holdings/gains" label="By tax year" />
         </AllGains>
       )}
       <PlainRows>
@@ -101,7 +101,7 @@ function GainsLink() {
 }
 
 const OverlapLink = () => (
-  <LinkRow
+  <Row
     to="/holdings/overlap"
     label="Overlap"
     sub="The companies, countries and sectors inside your funds"

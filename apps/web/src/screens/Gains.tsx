@@ -10,13 +10,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { gainsQuery } from '../api/queries';
 import { Beside } from '../components/Beside';
-import { Card, LinkRow, List, Row, Rows } from '../components/Card';
+import { Card, List, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
-import { MoneyRow } from '../components/MoneyRow';
 import { Screen } from '../components/Screen';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { GainSplit, GainValue, unknownText } from './GainParts';
@@ -72,7 +71,7 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
         <List id="year-holdings" title={`Holdings in ${taxYearName(year)}`}>
           <Rows>
             {moved.map(({ instrumentId, name, held, sums }) => (
-              <LinkRow
+              <Row
                 key={instrumentId}
                 to={`/holdings/${instrumentId}`}
                 label={name}
@@ -97,11 +96,10 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
               />
             ))}
             {other === 0 ? null : (
-              <MoneyRow
+              <Row
                 label="Other dividends"
                 sub="Not linked to a holding by the provider"
-                amount={other}
-                currency={HOME_CURRENCY}
+                value={formatAmount(other, HOME_CURRENCY)}
               />
             )}
           </Rows>
@@ -145,13 +143,15 @@ function YearSide(props: { id: string; title: string; years: readonly YearGains[
   return (
     <Card id={props.id} title={props.title}>
       <Rows>
-        <Row label="Realised" sub={unknownText(sums)}>
-          <GainValue amount={sums.realised} currency={HOME_CURRENCY} />
-        </Row>
+        <Row
+          label="Realised"
+          sub={unknownText(sums)}
+          value={<GainValue amount={sums.realised} currency={HOME_CURRENCY} />}
+        />
         {sums.proceeds === 0 ? null : (
-          <MoneyRow label="Sold for" amount={sums.proceeds} currency={HOME_CURRENCY} />
+          <Row label="Sold for" value={formatAmount(sums.proceeds, HOME_CURRENCY)} />
         )}
-        <MoneyRow label="Dividends" amount={sums.dividends} currency={HOME_CURRENCY} />
+        <Row label="Dividends" value={formatAmount(sums.dividends, HOME_CURRENCY)} />
       </Rows>
     </Card>
   );

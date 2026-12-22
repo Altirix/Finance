@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, pricesQuery } from '../api/queries';
 import { useParams } from '../app/router';
-import { ButtonRow, Card, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { FieldRow } from '../components/FieldRow';
@@ -60,7 +60,7 @@ function PricesView({ ready, items, notify }: AccountPrices & { notify: (m: stri
       <Card id="price-list" title="Holdings">
         <Rows>
           {items.map((item) => (
-            <ButtonRow
+            <Row
               key={item.instrumentId}
               label={item.name}
               sub={statusOf(item)}
@@ -181,7 +181,7 @@ function ListingSheet({ item, onClose, onDone }: ListingSheetProps) {
             <Card id="results" title="Results">
               <Rows>
                 {found.map((listing) => (
-                  <ButtonRow
+                  <Row
                     key={`${listing.code} ${listing.currency}`}
                     label={listing.name}
                     sub={listing.isin === null ? listing.code : `${listing.code} · ${listing.isin}`}

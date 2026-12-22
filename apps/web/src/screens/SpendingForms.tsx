@@ -14,10 +14,10 @@ import { spendingChanged } from '../api/queries';
 import { Card, Row, Rows, SelectRow } from '../components/Card';
 import { dayText } from '../components/dates';
 import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { MoneyRow } from '../components/MoneyRow';
 import { RemoveButton, SaveRow } from '../components/SaveRow';
 import { Sheet } from '../components/Sheet';
 import { useSubmit } from '../components/useSubmit';
+import { formatAmount } from '../components/money';
 
 interface SheetProps {
   onClose: () => void;
@@ -65,11 +65,10 @@ export function CategorySheet({
       <form noValidate className="stack" onSubmit={form.onSubmit}>
         <Card id="payment-facts" title="Payment">
           <Rows>
-            <MoneyRow
+            <Row
               label={payment.accountName}
               sub={dayText(payment.date)}
-              amount={payment.amount}
-              currency={HOME_CURRENCY}
+              value={formatAmount(payment.amount, HOME_CURRENCY)}
             />
             {payment.detail === null ? null : <Row label="Details" sub={payment.detail} />}
           </Rows>

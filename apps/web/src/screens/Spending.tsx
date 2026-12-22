@@ -9,14 +9,13 @@ import { useState } from 'react';
 import { spendingQuery } from '../api/queries';
 import { Link } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
-import { ButtonRow, Card, NavRow, PlainRows, Rows, SelectRow } from '../components/Card';
+import { Card, PlainRows, Row, Rows, SelectRow } from '../components/Card';
 import { dayText, monthText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { EditIcon, PlusIcon, WalletIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { formatAmount } from '../components/money';
-import { MoneyRow } from '../components/MoneyRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
@@ -116,7 +115,7 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
             name={monthText}
             onChange={onMonth}
           />
-          <MoneyRow label="Income" amount={income} currency={HOME_CURRENCY} />
+          <Row label="Income" value={formatAmount(income, HOME_CURRENCY)} />
         </Rows>
       </Card>
       <Card id="categories" title="By category">
@@ -125,7 +124,7 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
         ) : (
           <Rows>
             {categories.map(({ category, amount, count }) => (
-              <ButtonRow
+              <Row
                 key={category}
                 label={spendingCategoryLabel(category)}
                 sub={plural(count, 'payment')}
@@ -137,14 +136,12 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
         )}
       </Card>
       <PlainRows>
-        <li>
-          <NavRow
-            to="/more/spending/rules"
-            Icon={EditIcon}
-            label="Rules"
-            sub="Sort payments by their name"
-          />
-        </li>
+        <Row
+          to="/more/spending/rules"
+          Icon={EditIcon}
+          label="Rules"
+          sub="Sort payments by their name"
+        />
       </PlainRows>
       {payments.length === 0 ? null : (
         <Card id="payments" title="Payments" count={payments.length}>
@@ -167,7 +164,7 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
 function PaymentRow({ payment, onOpen }: { payment: Payment; onOpen: (what: Open) => void }) {
   const { payee, date, category, accountName, amount } = payment;
   return (
-    <ButtonRow
+    <Row
       label={payee}
       sub={`${dayText(date)} · ${spendingCategoryLabel(category)} · ${accountName}`}
       value={amountText(amount)}

@@ -2,7 +2,7 @@ import { spendingCategoryLabel, type CategoryRuleList } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { spendingRulesQuery } from '../api/queries';
-import { ButtonRow, Card, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { PlusIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
@@ -37,7 +37,7 @@ export function SpendingRules() {
               ) : (
                 <Rows>
                   {data.map((rule) => (
-                    <ButtonRow
+                    <Row
                       key={rule.id}
                       label={rule.text}
                       value={spendingCategoryLabel(rule.category)}

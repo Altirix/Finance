@@ -7,7 +7,7 @@
   border-radius: 2px;
 }
 
-.paid-year {
+button.paid-year {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-2) var(--space-3);

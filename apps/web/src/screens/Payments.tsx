@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, paymentsQuery } from '../api/queries';
 import { AmountInput } from '../components/AmountInput';
-import { ButtonRow, Card, Rows, SelectRow } from '../components/Card';
+import { Card, Row, Rows, SelectRow } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { AmountRow, DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import { LoadProblem } from '../components/Loaded';
@@ -93,7 +93,7 @@ function PaymentRows({ account, rows, count, onOpen }: PaymentRowsProps) {
   return (
     <LongRows items={rows} limit={count}>
       {(payment) => (
-        <ButtonRow
+        <Row
           key={payment.id}
           label={paymentKindName(payment.kind)}
           sub={[dayText(payment.date), otherSide(payment)].filter(Boolean).join(' · ')}

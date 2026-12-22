@@ -1,14 +1,13 @@
-import { useId, type ComponentType, type ReactNode } from 'react';
-import { Link, useLocation } from '../app/router';
+import { type ComponentType, type ReactNode } from 'react';
+import { useLocation } from '../app/router';
 import { ChildLink } from './ChildLink';
 import { Dropdown } from './Dropdown';
 import { ChevronRightIcon } from './icons';
 import '../styles/split-card.css';
 
 /*
- * The shared card pieces: a card under a mono caps name,
- * label/value rows, More-style navigation rows and a segmented tab
- * row. Screens build forms and lists from these instead of their own markup.
+ * The shared card pieces: a card or a list under a mono caps name, and the rows in it. Screens
+ * build forms and lists from these instead of their own markup.
  */
 
 interface CardProps {
@@ -103,37 +102,60 @@ export function Rows({ label, children }: { label?: string; children: ReactNode 
 }
 
 interface RowProps {
-  /** A mark before the label, as on More rows. */
+  /** A mark before the label. Rows with one have no lines between them. */
   Icon?: ComponentType<{ className?: string }>;
-  /** A mark of its own in place of the icon. */
-  lead?: ReactNode;
   label: ReactNode;
   sub?: ReactNode;
-  className?: string;
-  children?: ReactNode;
+  /** The figure or word on the right. */
+  value?: ReactNode;
+  /** The page that the row opens. Back returns here. */
+  to?: string;
+  /** What a press does, most often opening a sheet. */
+  onClick?: () => void;
+  /** The press does its work here and opens nothing, such as a download: no arrow. */
+  here?: boolean;
+  /** Red: a step that removes something, such as Delete account. */
+  danger?: boolean;
+  disabled?: boolean;
 }
 
-/** One row: the label (and its second line) on the left, the value on the right. */
-export function Row({ Icon, lead, label, sub, className, children }: RowProps) {
-  return (
-    <li className={className === undefined ? 'split-line' : `split-line ${className}`}>
-      {lead ?? (Icon === undefined ? null : <Icon className="icon more__row-icon" />)}
+/**
+ * The one row of the app: the label and its second line on the left, the value on the right. An
+ * arrow means that it opens something. No arrow and no icon means that it only shows.
+ */
+export function Row({ Icon, label, sub, value, to, onClick, ...how }: RowProps) {
+  const { here = false, danger = false, disabled } = how;
+  // On a wide window the page opens in a panel beside this list: its row stays marked.
+  const { pathname } = useLocation();
+  const inside = (
+    <>
+      {Icon === undefined ? null : <Icon className="icon split-line__icon" />}
       {whoLines(label, sub)}
-      {children}
+      {value === undefined ? null : <span className="text-amount split-line__amount">{value}</span>}
+      {here || (to ?? onClick) === undefined ? null : (
+        <ChevronRightIcon className="icon split-line__arrow" />
+      )}
+    </>
+  );
+  const look = danger ? 'split-line link-row link-row--danger' : 'split-line link-row';
+  if (to !== undefined) {
+    const current = pathname === to || pathname.startsWith(`${to}/`);
+    return (
+      <li>
+        <ChildLink to={to} className={look} aria-current={current ? 'true' : undefined}>
+          {inside}
+        </ChildLink>
+      </li>
+    );
+  }
+  if (onClick === undefined) return <li className="split-line">{inside}</li>;
+  return (
+    <li>
+      <button type="button" className={look} disabled={disabled} onClick={onClick}>
+        {inside}
+      </button>
     </li>
   );
-}
-
-interface LinkRowProps {
-  to: string;
-  /** The row's tile or icon before the label. */
-  lead?: ReactNode;
-  label: ReactNode;
-  sub?: ReactNode;
-  /** The value on the right, before the ›. */
-  value?: ReactNode;
-  /** The link's name when the visible words are not enough ("Edit Stocks ISA"). */
-  name?: string;
 }
 
 /** A row's label and its muted second line. */
@@ -146,172 +168,22 @@ function whoLines(label: ReactNode, sub?: ReactNode) {
   );
 }
 
-/** A row of a list in a card that opens the item. */
-export function LinkRow({ to, lead, label, sub, value, name }: LinkRowProps) {
+/** A row that a control lies over: the press picks. */
+function PickRow(props: { id: string; label: ReactNode; sub?: ReactNode; children: ReactNode }) {
   return (
-    <li>
-      <Link className="split-line link-row" to={to} aria-label={name}>
-        {lead}
-        {whoLines(label, sub)}
-        {value === undefined ? null : <span className="link-row__value">{value}</span>}
-        <ChevronRightIcon className="icon link-row__chevron" />
-      </Link>
+    <li className="split-line pick-row">
+      {whoLines(<label htmlFor={props.id}>{props.label}</label>, props.sub)}
+      {props.children}
     </li>
   );
 }
 
-interface ButtonRowProps {
-  label: ReactNode;
-  sub?: ReactNode;
-  /** The figure or word on the right. */
-  value: ReactNode;
-  disabled?: boolean;
-  onClick: () => void;
-}
-
-/** A row of a list in a card that opens the item in a sheet, or picks it. */
-export function ButtonRow({ label, sub, value, disabled, onClick }: ButtonRowProps) {
-  return (
-    <li>
-      <button
-        type="button"
-        className="split-line link-row value-row"
-        disabled={disabled}
-        onClick={onClick}
-      >
-        {whoLines(label, sub)}
-        <span className="text-amount">{value}</span>
-      </button>
-    </li>
-  );
-}
-
-/** A list of More-style rows under its name. */
+/** A list of rows that go somewhere, under its name. */
 export function RowGroup(props: { id: string; heading: string; children: ReactNode }) {
   return (
     <List id={props.id} title={props.heading}>
       <Rows>{props.children}</Rows>
     </List>
-  );
-}
-
-interface RowTextProps {
-  label: ReactNode;
-  sub?: ReactNode;
-  /** A short value before the end mark, such as "GBP" or "None". */
-  value?: ReactNode;
-  /**
-   * The mark on the left; without it an empty slot keeps the text in line with the rows above.
-   * null: no slot, for a card whose rows have no marks at all.
-   */
-  Icon?: ComponentType<{ className?: string }> | null;
-  /**
-   * The icon in a 40px round tile, for a short list of ways to start something: `primary` fills it with the accent, for the way most people take.
-   */
-  tile?: 'primary' | 'plain';
-  /** A mark of its own in place of the icon. */
-  lead?: ReactNode;
-}
-
-interface NavRowProps extends RowTextProps {
-  to: string;
-  /** Shown muted and not a link. */
-  disabled?: boolean;
-  /** Red: opens a step that removes something, such as Delete account. */
-  danger?: boolean;
-}
-
-/** The icon, label, second line and value of a More-style row. */
-function RowText({
-  label,
-  sub,
-  value,
-  subId,
-  Icon,
-  tile,
-  lead,
-}: RowTextProps & { subId?: string }) {
-  return (
-    <>
-      {lead !== undefined ? (
-        lead
-      ) : Icon === null ? null : Icon === undefined ? (
-        <span className="more__row-icon" aria-hidden="true" />
-      ) : tile === undefined ? (
-        <Icon className="icon more__row-icon" />
-      ) : (
-        <span className={`more__row-tile more__row-tile--${tile}`} aria-hidden="true">
-          <Icon className="icon" />
-        </span>
-      )}
-      <span className="more__row-text">
-        <span className="more__row-label">{label}</span>
-        {sub === undefined ? null : (
-          <span id={subId} className="more__row-sub">
-            {sub}
-          </span>
-        )}
-      </span>
-      {value === undefined ? null : <span className="more__row-value">{value}</span>}
-    </>
-  );
-}
-
-/** A row that opens another screen: icon, label, second line, ›. */
-export function NavRow({ to, disabled, danger, ...text }: NavRowProps) {
-  // On a wide window the page opens in a panel beside this list: its row stays marked.
-  const { pathname } = useLocation();
-  const current = pathname === to || pathname.startsWith(`${to}/`);
-  if (disabled === true) {
-    return (
-      <span className="more__row more__row--disabled" aria-disabled="true">
-        <RowText {...text} />
-        <ChevronRightIcon className="icon more__row-chevron" />
-      </span>
-    );
-  }
-  return (
-    // Back on the opened screen returns here, also where its fixed parent is another screen.
-    <ChildLink
-      to={to}
-      className={danger === true ? 'more__row more__row--danger' : 'more__row'}
-      aria-current={current ? 'true' : undefined}
-    >
-      <RowText {...text} />
-      <ChevronRightIcon className="icon more__row-chevron" />
-    </ChildLink>
-  );
-}
-
-interface ActionRowProps extends RowTextProps {
-  /** The mark on the right: › by default, a download arrow for a file, none for a step done here. */
-  End?: ComponentType<{ className?: string }> | null;
-  /** Red: a step that removes something, such as Delete account. */
-  danger?: boolean;
-  disabled?: boolean;
-  /** The button's name when the label alone does not say what it does; the sub line describes it. */
-  name?: string;
-  onClick: () => void;
-}
-
-/** A More-style row that does something on this screen, such as a download or opening a sheet. */
-export function ActionRow(props: ActionRowProps) {
-  const { End = ChevronRightIcon, name, danger, disabled, onClick, ...text } = props;
-  const subId = useId();
-  return (
-    <button
-      type="button"
-      className={
-        danger ? 'more__row more__row--button more__row--danger' : 'more__row more__row--button'
-      }
-      disabled={disabled}
-      aria-label={name}
-      aria-describedby={name === undefined || text.sub === undefined ? undefined : subId}
-      onClick={onClick}
-    >
-      <RowText {...text} subId={subId} />
-      {End === null ? null : <End className="icon more__row-chevron" />}
-    </button>
   );
 }
 
@@ -329,7 +201,7 @@ interface FileRowProps {
 /** A card row that picks files: "Files · Choose files ›". A native file input over the row picks. */
 export function FileRow({ id, label, sub, value, accept, disabled, onFiles }: FileRowProps) {
   return (
-    <Row label={<label htmlFor={id}>{label}</label>} sub={sub} className="pick-row">
+    <PickRow id={id} label={label} sub={sub}>
       <span className="pick-row__value" aria-hidden="true">
         {value} ›
       </span>
@@ -347,7 +219,7 @@ export function FileRow({ id, label, sub, value, accept, disabled, onFiles }: Fi
           if (files.length > 0) onFiles(files);
         }}
       />
-    </Row>
+    </PickRow>
   );
 }
 
@@ -396,12 +268,8 @@ function Choice<T extends string>(props: SelectRowProps<T> & { valueClass: strin
 /** A card row whose value is a choice: "Period · All ▾". The row opens the app's dropdown. */
 export function SelectRow<T extends string>(props: SelectRowProps<T>) {
   return (
-    <Row
-      label={<label htmlFor={props.id}>{props.label}</label>}
-      sub={props.sub}
-      className="pick-row"
-    >
+    <PickRow id={props.id} label={props.label} sub={props.sub}>
       <Choice {...props} valueClass="pick-row__value" />
-    </Row>
+    </PickRow>
   );
 }

@@ -1,20 +1,16 @@
 import type { AllowanceAnswer, YearGains } from '@finance/core';
 import type { ReactNode } from 'react';
 import { Card, Row, Rows } from '../components/Card';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { plural } from '../components/words';
 import { Change } from './GrowthParts';
+import { formatAmount } from '../components/money';
 
 type Sums = Omit<YearGains, 'year' | 'sheltered'>;
 
 /** A gain at the end of a row, or that it is not known. */
 export function GainValue({ amount, currency }: { amount: number | null; currency: string }) {
-  return (
-    <Figure>
-      {amount === null ? 'Not known' : <Change amount={amount} currency={currency} />}
-    </Figure>
-  );
+  return amount === null ? 'Not known' : <Change amount={amount} currency={currency} />;
 }
 
 /** What sales left out of a realised gain, or nothing. */
@@ -55,21 +51,28 @@ export function GainSplit(props: GainSplitProps) {
   return (
     <Card id={props.id} title={props.title}>
       <Rows>
-        <Row label="Realised" sub={unknownText(sums) ?? 'From what you sold'}>
-          <GainValue amount={sums.realised} currency={currency} />
-        </Row>
+        <Row
+          label="Realised"
+          sub={unknownText(sums) ?? 'From what you sold'}
+          value={<GainValue amount={sums.realised} currency={currency} />}
+        />
         {unrealised === undefined ? null : (
-          <Row label="Unrealised" sub={unrealised.note ?? 'On what you still hold'}>
-            <GainValue amount={unrealised.amount} currency={currency} />
-          </Row>
-        )}
-        <MoneyRow label="Dividends" amount={sums.dividends} currency={currency} />
-        <Row label="Total">
-          <GainValue
-            amount={known ? parts.reduce<number>((sum, part) => sum + (part ?? 0), 0) : null}
-            currency={currency}
+          <Row
+            label="Unrealised"
+            sub={unrealised.note ?? 'On what you still hold'}
+            value={<GainValue amount={unrealised.amount} currency={currency} />}
           />
-        </Row>
+        )}
+        <Row label="Dividends" value={formatAmount(sums.dividends, currency)} />
+        <Row
+          label="Total"
+          value={
+            <GainValue
+              amount={known ? parts.reduce<number>((sum, part) => sum + (part ?? 0), 0) : null}
+              currency={currency}
+            />
+          }
+        />
         {props.children}
       </Rows>
     </Card>

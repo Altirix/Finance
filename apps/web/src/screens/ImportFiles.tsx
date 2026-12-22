@@ -136,9 +136,7 @@ function Report({ report }: { report: ImportReport }) {
               }
             />
           ))}
-          <Row label="Orders" sub={knownText(orders.known)}>
-            <span className="text-amount">{orders.added} new</span>
-          </Row>
+          <Row label="Orders" sub={knownText(orders.known)} value={<>{orders.added} new</>} />
           <Row
             label="Payments and fees"
             sub={
@@ -146,9 +144,8 @@ function Report({ report }: { report: ImportReport }) {
                 ? knownText(cashFlows.known)
                 : `${cashFlows.typed} you typed in already`
             }
-          >
-            <span className="text-amount">{cashFlows.added} new</span>
-          </Row>
+            value={<>{cashFlows.added} new</>}
+          />
         </Rows>
       </Card>
       {added(report) === 0 ? <Notice>Everything in these files is already here.</Notice> : null}
@@ -174,11 +171,7 @@ function Report({ report }: { report: ImportReport }) {
       {holdings.length === 0 ? null : (
         <Card id="held" title="Held after this import">
           <LongRows items={holdings} limit={ROWS_SHOWN}>
-            {(holding) => (
-              <Row key={holding.name} label={holding.name}>
-                <span className="text-amount">{holding.quantity}</span>
-              </Row>
-            )}
+            {(holding) => <Row key={holding.name} label={holding.name} value={holding.quantity} />}
           </LongRows>
         </Card>
       )}

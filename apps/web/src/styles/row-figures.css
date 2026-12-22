@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  font-weight: var(--weight-text);
   line-height: var(--leading-snug);
 }
 
@@ -30,14 +31,5 @@
 
   .app-desk:not(.app-desk--form) > .app-desk__main .plain-list .row-figures__value {
     grid-column: 3;
-  }
-
-  /* The columns take room from the name: a long one goes on a second line, not out of sight. */
-  .app-desk:not(.app-desk--form)
-    > .app-desk__main
-    .plain-list
-    .split-line__who:has(+ .link-row__value > .row-figures)
-    > .split-line__name {
-    white-space: normal;
   }
 }

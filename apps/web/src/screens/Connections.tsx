@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { connectionProblemText } from '../api/client';
 import { connectionsQuery } from '../api/queries';
 import { Link } from '../app/router';
-import { LinkRow, List, Rows } from '../components/Card';
+import { List, Row, Rows } from '../components/Card';
 import { timeText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { LinkIcon, PlusIcon } from '../components/icons';
@@ -72,12 +72,7 @@ function ConnectionRows(props: { ready: boolean; connections: readonly Connectio
       <List id="connections" title="Read every day">
         <Rows>
           {connections.map((c) => (
-            <LinkRow
-              key={c.id}
-              to={`/more/connections/${c.id}`}
-              label={c.name}
-              sub={statusText(c)}
-            />
+            <Row key={c.id} to={`/more/connections/${c.id}`} label={c.name} sub={statusText(c)} />
           ))}
         </Rows>
       </List>

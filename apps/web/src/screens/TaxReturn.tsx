@@ -10,13 +10,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { allowancesQuery } from '../api/queries';
 import { shownYearPath, useShownYear } from '../app/shown-year';
 import { Beside } from '../components/Beside';
-import { Card, NavRow, Row, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { Loaded } from '../components/Loaded';
-import { Figure } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
-import { PoundsRow } from '../components/TaxParts';
+import { pounds } from '../components/TaxParts';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { listNames } from '../components/words';
 import { MustReport, unknownText } from './GainParts';
@@ -81,22 +80,22 @@ function Figures({ answer, onYear }: { answer: AllowanceAnswer; onYear: (year: n
       )}
       <Card id="return-interest" title="Interest">
         <Rows>
-          <PoundsRow
+          <Row
             label="Untaxed UK interest"
             sub={namesText(interest.accounts.map((a) => a.name))}
-            amount={interest.total}
+            value={pounds(interest.total)}
           />
         </Rows>
       </Card>
       <Card id="return-dividends" title="Dividends">
         <Rows>
-          {taxReturn.dividends.length === 0 ? <PoundsRow label="Dividends" amount={0} /> : null}
+          {taxReturn.dividends.length === 0 ? <Row label="Dividends" value={pounds(0)} /> : null}
           {taxReturn.dividends.map(({ place, amount, payers }) => (
-            <PoundsRow
+            <Row
               key={place}
               label={DIVIDEND_LABELS[place]}
               sub={namesText(payers)}
-              amount={amount}
+              value={pounds(amount)}
             />
           ))}
         </Rows>
@@ -104,33 +103,28 @@ function Figures({ answer, onYear }: { answer: AllowanceAnswer; onYear: (year: n
       {taxReturn.gains.map((part) => (
         <Card key={part.place} id={`return-${part.place}`} title={GAIN_TITLES[part.place]}>
           <Rows>
-            <Row label="Number of disposals">
-              <Figure>{part.disposals}</Figure>
-            </Row>
-            <PoundsRow label="Disposal proceeds" amount={part.proceeds} />
-            <PoundsRow label="Allowable costs" amount={part.costs} />
-            <PoundsRow label="Gains in the year" sub="Before losses" amount={part.gains} />
-            <PoundsRow label="Losses in the year" amount={part.losses} />
+            <Row label="Number of disposals" value={part.disposals} />
+            <Row label="Disposal proceeds" value={pounds(part.proceeds)} />
+            <Row label="Allowable costs" value={pounds(part.costs)} />
+            <Row label="Gains in the year" sub="Before losses" value={pounds(part.gains)} />
+            <Row label="Losses in the year" value={pounds(part.losses)} />
           </Rows>
         </Card>
       ))}
       <Card id="return-losses" title="Capital gains">
         <Rows>
-          {taxReturn.gains.length === 0 ? <PoundsRow label="Gains" amount={0} /> : null}
-          <PoundsRow
+          {taxReturn.gains.length === 0 ? <Row label="Gains" value={pounds(0)} /> : null}
+          <Row
             label="Losses used"
             sub="Brought forward from earlier years"
-            amount={report.earlier.used}
+            value={pounds(report.earlier.used)}
           />
-          <PoundsRow label="Losses to carry forward" amount={report.carriedForward} />
-          <li>
-            <NavRow
-              to={shownYearPath('/allowances/gains', year)}
-              Icon={null}
-              label="Capital gains report"
-              sub="Each sale, for the computations to send along"
-            />
-          </li>
+          <Row label="Losses to carry forward" value={pounds(report.carriedForward)} />
+          <Row
+            to={shownYearPath('/allowances/gains', year)}
+            label="Capital gains report"
+            sub="Each sale, for the computations to send along"
+          />
         </Rows>
       </Card>
       <p className="text-meta">

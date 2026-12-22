@@ -13,13 +13,12 @@ import { instrumentQuery } from '../api/queries';
 import { useParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, LinkRow, Row, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { formatAmount, formatChange } from '../components/money';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Screen } from '../components/Screen';
 import { GainSplit, GainValue, unknownText } from './GainParts';
 import { Change } from './GrowthParts';
@@ -73,17 +72,11 @@ function HoldingView(detail: InstrumentDetail) {
         {positions.length === 0 ? null : (
           <Card id="facts" title="Your holding">
             <Rows>
-              <Row label="Quantity">
-                <span className="split-line__amount">
-                  {symbol === null ? quantity : `${quantity} ${symbol}`}
-                </span>
-              </Row>
+              <Row label="Quantity" value={symbol === null ? quantity : `${quantity} ${symbol}`} />
               {cost === null ? (
-                <Row label="Cost">
-                  <span className="split-line__amount">Not known</span>
-                </Row>
+                <Row label="Cost" value={'Not known'} />
               ) : (
-                <MoneyRow label="Cost" amount={cost} currency={currency} />
+                <Row label="Cost" value={formatAmount(cost, currency)} />
               )}
             </Rows>
           </Card>
@@ -103,18 +96,12 @@ function HoldingView(detail: InstrumentDetail) {
           <Card id="held-in" title="Held in">
             <Rows>
               {positions.map((p) => (
-                <LinkRow
+                <Row
                   key={p.accountId}
                   to={`/accounts/${p.accountId}`}
                   label={p.accountName}
                   sub={p.quantity}
-                  value={
-                    p.value === null ? (
-                      'No value'
-                    ) : (
-                      <Figure>{formatAmount(p.value, currency)}</Figure>
-                    )
-                  }
+                  value={p.value === null ? 'No value' : formatAmount(p.value, currency)}
                 />
               ))}
             </Rows>
@@ -142,12 +129,13 @@ function GainYears({ years, currency }: { years: readonly YearGains[]; currency:
                 unknownText(sums) ??
                 `${formatChange(sums.realised, currency)} realised · ${formatAmount(sums.dividends, currency)} dividends`
               }
-            >
-              <GainValue
-                amount={sums.unknownSales > 0 ? null : sums.realised + sums.dividends}
-                currency={currency}
-              />
-            </Row>
+              value={
+                <GainValue
+                  amount={sums.unknownSales > 0 ? null : sums.realised + sums.dividends}
+                  currency={currency}
+                />
+              }
+            />
           );
         })}
       </Rows>
@@ -161,12 +149,11 @@ function Orders({ orders, currency }: { orders: readonly Order[]; currency: stri
     <Card id="orders" title="Orders">
       <LongRows items={orders} limit={ORDERS_SHOWN}>
         {(order) => (
-          <MoneyRow
+          <Row
             key={order.id}
             label={`${order.side === 'buy' ? 'Bought' : 'Sold'} ${order.quantity}`}
             sub={`${dayText(order.date)} · ${order.accountName}`}
-            amount={order.total}
-            currency={currency}
+            value={formatAmount(order.total, currency)}
           />
         )}
       </LongRows>

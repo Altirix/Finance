@@ -10,19 +10,14 @@ import { api, problemText } from '../api/client';
 import { accountsChanged } from '../api/queries';
 import { SelectRow } from './Card';
 import { formatAmount } from './money';
-import { MoneyRow } from './MoneyRow';
 import { FieldError, Notice } from './Notice';
 import { useTask } from './useTask';
 import { plural } from './words';
 
 /* What the screens about tax and allowances share. */
 
-export const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
-
 /** These rules are in pounds only. */
-export const PoundsRow = (props: { label: string; sub?: string; amount: number }) => (
-  <MoneyRow {...props} currency={ALLOWANCE_CURRENCY} />
-);
+export const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
 
 const BAND_NAMES: Record<TaxBand | 'unknown', string> = {
   unknown: 'Choose',

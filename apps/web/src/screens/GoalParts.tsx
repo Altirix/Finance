@@ -10,13 +10,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../api/client';
 import { goalsChanged, goalsQuery } from '../api/queries';
-import { Card, NavRow, Row, RowGroup, Rows } from '../components/Card';
+import { Card, Row, RowGroup, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { FieldSheet, type SheetField, type SheetProps } from '../components/FieldSheet';
 import { TargetIcon } from '../components/icons';
 import { Meter } from '../components/Meter';
 import { amountToInputText, formatAmount } from '../components/money';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { readAmount, readRateUpTo } from './amount-text';
 
@@ -54,15 +53,14 @@ export function Goals() {
   return (
     <RowGroup id="goals" heading="Goals">
       {goals.map((goal) => (
-        <li key={goal.accountId}>
-          <NavRow
-            to={`/accounts/${goal.accountId}`}
-            Icon={TargetIcon}
-            label={goal.name}
-            sub={stateText(goal)}
-            value={<span className="text-amount">{partText(goal)}</span>}
-          />
-        </li>
+        <Row
+          key={goal.accountId}
+          to={`/accounts/${goal.accountId}`}
+          Icon={TargetIcon}
+          label={goal.name}
+          sub={stateText(goal)}
+          value={partText(goal)}
+        />
       ))}
     </RowGroup>
   );
@@ -75,43 +73,41 @@ export function GoalCard({ goal, type }: { goal: Goal; type: Account['type'] }) 
     <Card id="goal" title="Goal" count={goal.name}>
       <Meter limit={target} used={value} color={`var(--color-group-${accountGroupOf(type)})`} />
       <Rows>
-        <MoneyRow
+        <Row
           label={state === 'reached' ? 'Reached' : 'So far'}
           sub={`${partText(goal)} of ${amountText(target)}`}
-          amount={value}
-          currency={currency}
+          value={formatAmount(value, currency)}
         />
         {needed === null ? null : (
           <>
             {expected === null || pace === null ? (
-              <Row label="Paid in a month" sub={`Known after ${MIN_PACE_MONTHS} months of values`}>
-                <Figure>Not yet</Figure>
-              </Row>
+              <Row
+                label="Paid in a month"
+                sub={`Known after ${MIN_PACE_MONTHS} months of values`}
+                value={'Not yet'}
+              />
             ) : (
               <>
-                <MoneyRow
+                <Row
                   label={state === 'on_track' ? 'On track' : 'Behind'}
                   sub={`What you would have on ${dayText(goal.date)}`}
-                  amount={expected}
-                  currency={currency}
+                  value={formatAmount(expected, currency)}
                 />
-                <MoneyRow
+                <Row
                   label="Paid in a month"
                   sub={own === null ? 'On average lately' : 'On average lately, with the 25% bonus'}
-                  amount={pace}
-                  currency={currency}
+                  value={formatAmount(pace, currency)}
                 />
               </>
             )}
-            <MoneyRow
+            <Row
               label="Needed a month"
               sub={
                 own === null
                   ? `Until ${dayText(goal.date)}`
                   : `${amountText(own)} from you, the rest is the bonus`
               }
-              amount={needed}
-              currency={currency}
+              value={formatAmount(needed, currency)}
             />
           </>
         )}
