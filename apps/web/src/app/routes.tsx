@@ -9,6 +9,7 @@ import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
 import { Holdings } from '../screens/Holdings';
 import { ImportFiles } from '../screens/ImportFiles';
+import { MoneyInOut } from '../screens/MoneyInOut';
 import { More } from '../screens/More';
 import { NotFound } from '../screens/NotFound';
 import { Prices } from '../screens/Prices';
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },
           { path: '/accounts/values/new', element: <ValuesForm /> },
+          { path: '/accounts/paid', element: <MoneyInOut /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/import', element: <ImportFiles /> },
           { path: '/accounts/:accountId/prices', element: <Prices /> },

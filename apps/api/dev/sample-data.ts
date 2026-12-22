@@ -1,4 +1,4 @@
-import type { AccountType, InstitutionId } from '@finance/core';
+import type { AccountType, EntryKind, InstitutionId } from '@finance/core';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
@@ -186,6 +186,19 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     date: dayBefore(today, 20),
     payments: [{ kind: 'interest', amount: 1_264 }],
   });
+  const pay = (accountId: string, kind: EntryKind, days: number, amount: number) =>
+    addPayments(db, accountId, { date: dayBefore(today, days), payments: [{ kind, amount }] });
+  for (const [days, paid] of [
+    [430, 480_000],
+    [765, 300_000],
+  ] as const) {
+    await pay(isa, 'contribution', days, paid);
+    await pay(pension, 'contribution', days, 192_000);
+    await pay(pension, 'employer_contribution', days, 288_000);
+    await pay(pension, 'tax_relief', days, 48_000);
+  }
+  await pay(funds, 'contribution', 765, 600_000);
+  await pay(funds, 'withdrawal', 400, -150_000);
   await addTransfer(db, {
     from: { accountId: oldPension, date: dayBefore(today, 35) },
     to: { accountId: pension, date: dayBefore(today, 33) },

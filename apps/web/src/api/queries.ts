@@ -15,6 +15,8 @@ export const connectionsQuery = queryOptions({
 });
 export const paymentsQuery = (id: string) =>
   queryOptions({ queryKey: ['accounts', id, 'payments'], queryFn: () => api.payments(id) });
+/** Under `accounts` for the same reason as the allowances below. */
+export const paidQuery = queryOptions({ queryKey: ['accounts', 'paid'], queryFn: api.paid });
 /** Under `accounts`, as every payment and account change can move an allowance. */
 export const allowancesQuery = (year: number | null) =>
   queryOptions({
