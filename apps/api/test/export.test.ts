@@ -82,15 +82,13 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
     .insert(schema.prices)
     .values({ instrumentId: fund.id, date: '2026-12-10', price: '95.25', currency: 'GBP' });
   await db.insert(schema.fxRates).values({ currency: 'USD', date: '2026-12-10', perPound: '1.25' });
-  await db
-    .insert(schema.taxYears)
-    .values({
-      year: 2026,
-      pensionLimit: 'standard',
-      pensionTotalMinor: 100,
-      taxBand: 'basic',
-      earlierLossesMinor: 250,
-    });
+  await db.insert(schema.taxYears).values({
+    year: 2026,
+    pensionLimit: 'standard',
+    pensionTotalMinor: 100,
+    taxBand: 'basic',
+    earlierLossesMinor: 250,
+  });
   const [connection] = await db
     .insert(schema.connections)
     .values({ connector: 'kraken', label: 'My Kraken', sealedCredentials: 'v1.sealed-key' })
