@@ -186,13 +186,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <RowGroup id="manage" heading="Manage">
           {connected ? (
             <li>
-              <ActionRow
-                Icon={EditIcon}
-                End={null}
-                label="Type in a value"
-                sub="For a day that was not read"
-                onClick={typeValue}
-              />
+              <ActionRow Icon={EditIcon} End={null} label="Type in a value" onClick={typeValue} />
             </li>
           ) : null}
           {FILE_INSTITUTIONS.has(account.institution) ? (
