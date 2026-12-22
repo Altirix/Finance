@@ -42,7 +42,6 @@ export const PAYMENT_KINDS = [
   'transfer_in',
   'transfer_out',
 ] as const satisfies readonly CashFlowKind[];
-export type PaymentKind = (typeof PAYMENT_KINDS)[number];
 
 /** What the person can record and correct: payments, and the interest that may be taxed. */
 export const ENTRY_KINDS = [

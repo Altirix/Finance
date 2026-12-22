@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, INSTITUTION_IDS } from '../accounts';
+import { CONNECTION_PROBLEMS } from '../connections';
 import { FIRST_TAX_YEAR, PENSION_LIMIT_KINDS } from '../allowances';
 import { isIsoDay } from '../dates';
 import { TAX_BANDS } from '../interest';
-import { DATA_SOURCES, ENTRY_KINDS, INSTRUMENT_KINDS, isMoneyOut } from '../ledger';
+import { DATA_SOURCES, INSTRUMENT_KINDS, isMoneyOut, ORDER_SIDES, ENTRY_KINDS } from '../ledger';
 import { isCurrencyCode } from '../money/currency';
 import { MAX_MINOR_AMOUNT } from '../money/limits';
 
@@ -17,6 +18,9 @@ export const Currency = z.string().refine(isCurrencyCode, 'Use a currency code, 
 export const MinorAmount = z.int().min(-MAX_MINOR_AMOUNT).max(MAX_MINOR_AMOUNT);
 
 export const MAX_ACCOUNT_NAME = 60;
+/** The currency of the totals. Accounts in another one are left out until rates are stored. */
+export const HOME_CURRENCY = 'GBP';
+
 const AccountName = z.string().trim().min(1).max(MAX_ACCOUNT_NAME);
 
 export const SignIn = z.strictObject({ password: z.string().min(1).max(200) });
@@ -96,6 +100,173 @@ export const AccountDetail = z.object({
   holdings: z.array(Holding),
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
+
+const Credentials = z.record(z.string().max(40), z.string().trim().min(1).max(500));
+
+export const NewConnection = z.strictObject({
+  connector: z.string().max(40),
+  /** Names the connection, and its account when it reads only one. */
+  name: AccountName,
+  type: z.enum(ACCOUNT_TYPES),
+  credentials: Credentials,
+  /** An account that is here already and goes on with this connection; null makes a new one. */
+  accountId: z.uuid().nullable(),
+});
+export type NewConnection = z.infer<typeof NewConnection>;
+
+export const NewCredentials = z.strictObject({ credentials: Credentials });
+export type NewCredentials = z.infer<typeof NewCredentials>;
+
+/** A provider that can be connected, and what to type in. */
+export const ConnectorInfo = z.object({
+  id: z.string(),
+  name: z.string(),
+  usualType: z.enum(ACCOUNT_TYPES),
+  credentials: z.array(z.object({ key: z.string(), label: z.string(), secret: z.boolean() })),
+  /** How to make a view-only key, one step a line. */
+  steps: z.array(z.string()),
+});
+export type ConnectorInfo = z.infer<typeof ConnectorInfo>;
+
+export const Connection = z.object({
+  id: z.uuid(),
+  connector: z.string(),
+  name: z.string(),
+  accounts: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  /** When its accounts were last read, as an ISO instant. */
+  lastReadAt: z.string().nullable(),
+  /** Why the last read failed, or null. */
+  problem: z.enum(CONNECTION_PROBLEMS).nullable(),
+  reading: z.boolean(),
+});
+export type Connection = z.infer<typeof Connection>;
+
+export const ConnectionList = z.object({
+  /** False until the server has the key that encrypts credentials. */
+  ready: z.boolean(),
+  connectors: z.array(ConnectorInfo),
+  connections: z.array(Connection),
+});
+export type ConnectionList = z.infer<typeof ConnectionList>;
+
+/** The sums of growth.ts, in the currency of the account (or in pounds for all of them). */
+export const GrowthSummary = z.object({
+  /** The first and last day the sums cover. */
+  from: IsoDay,
+  to: IsoDay,
+  /** Each account's value at the start, or its first one when it came later. */
+  start: MinorAmount,
+  /** Put in less taken out, without the government bonus. */
+  paidIn: MinorAmount,
+  bonus: MinorAmount,
+  /** Dividends and interest. Already part of `gain`. */
+  income: MinorAmount,
+  /** Fees and taxes, above zero. Already taken off `gain`. */
+  costs: MinorAmount,
+  gain: MinorAmount,
+  /** `start + paidIn + bonus + gain`. */
+  value: MinorAmount,
+  /** 0.05 is 5% over the whole time, whatever was paid in and when. Null when unknown. */
+  returned: z.number().nullable(),
+  /** The same as a rate for each year; null for a year or less. */
+  yearly: z.number().nullable(),
+  /** False when an account has no payment recorded, so a payment looks like growth. */
+  hasPayments: z.boolean(),
+});
+export type GrowthSummary = z.infer<typeof GrowthSummary>;
+
+export const GrowthPoint = z.object({
+  date: IsoDay,
+  value: MinorAmount,
+  /** The starting value and the payments since: what it would be worth with no growth. */
+  added: MinorAmount,
+});
+export type GrowthPoint = z.infer<typeof GrowthPoint>;
+
+export const Growth = z.object({ summary: GrowthSummary, points: z.array(GrowthPoint) });
+export type Growth = z.infer<typeof Growth>;
+
+/** The growth of one account; null when it has no value, or is a bank account. */
+export const AccountGrowth = z.object({ growth: Growth.nullable() });
+
+export const TotalGrowth = z.object({
+  /** Every investment account in pounds together. */
+  growth: Growth.nullable(),
+  accounts: z.array(z.object({ id: z.uuid(), summary: GrowthSummary })),
+});
+export type TotalGrowth = z.infer<typeof TotalGrowth>;
+
+/** What one account holds of an instrument. */
+export const Position = Holding.extend({
+  accountId: z.uuid(),
+  accountName: z.string(),
+  currency: Currency,
+});
+export type Position = z.infer<typeof Position>;
+export const PositionList = z.object({ positions: z.array(Position) });
+
+export const Order = z.object({
+  id: z.uuid(),
+  accountName: z.string(),
+  side: z.enum(ORDER_SIDES),
+  date: IsoDay,
+  quantity: z.string(),
+  unitPrice: z.string(),
+  priceCurrency: Currency,
+  /** In the account's currency, fees included. */
+  total: MinorAmount,
+});
+export type Order = z.infer<typeof Order>;
+
+/** What one holding, or several, gained in a tax year (allowances.ts). */
+export const YearGains = z.object({
+  year: z.int(),
+  /** In ISAs and pensions, where gains are not taxed. The rest is a row of its own. */
+  sheltered: z.boolean(),
+  /** Made by selling: what the sales brought in, less what those units had cost. */
+  realised: MinorAmount,
+  /** What the sales brought in, those of unknown cost included. */
+  proceeds: MinorAmount,
+  dividends: MinorAmount,
+  /** Sales left out of `realised`, because orders before them are missing. */
+  unknownSales: z.int().min(0),
+});
+export type YearGains = z.infer<typeof YearGains>;
+
+export const HoldingGains = z.object({
+  /** On what is still held; null when a cost or a value is not known. */
+  unrealised: MinorAmount.nullable(),
+  /** HMRC's share matching gave another cost than the average, so part of the gain moved. */
+  matched: z.boolean(),
+  /** Newest first. A year in which nothing happened is not here. */
+  years: z.array(YearGains),
+});
+export type HoldingGains = z.infer<typeof HoldingGains>;
+
+/** The gains of every holding in pounds, those sold included. */
+export const GainsAnswer = z.object({
+  holdings: z.array(
+    HoldingGains.extend({ instrumentId: z.uuid(), name: z.string(), held: z.boolean() }),
+  ),
+  /** Dividends that the provider did not link to a holding. */
+  otherDividends: z.array(YearGains),
+});
+export type GainsAnswer = z.infer<typeof GainsAnswer>;
+
+export const InstrumentDetail = z.object({
+  name: z.string(),
+  symbol: z.string().nullable(),
+  /** Every amount is in it. Accounts in another currency are left out. */
+  currency: Currency,
+  /** Empty when it was all sold. */
+  positions: z.array(Position),
+  /** Oldest first. The cost is null on a day that it was not known. */
+  history: z.array(z.object({ date: IsoDay, value: MinorAmount, cost: MinorAmount.nullable() })),
+  /** Newest first. */
+  orders: z.array(Order),
+  gains: HoldingGains,
+});
+export type InstrumentDetail = z.infer<typeof InstrumentDetail>;
 
 const MAX_AT_ONCE = 100;
 const PositiveAmount = MinorAmount.min(1);
@@ -253,8 +424,73 @@ export const AllowanceAnswer = z.object({
   }),
 });
 export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;
+/** What a file import did, or would do when it is only a preview. */
+export const ImportReport = z.object({
+  files: z.array(
+    z.object({
+      name: z.string(),
+      /** Such as "AJ Bell transaction history". */
+      kind: z.string(),
+      from: IsoDay.nullable(),
+      to: IsoDay.nullable(),
+      /** Rows that are left out because the app does not know their kind. */
+      skipped: z.array(z.object({ line: z.int(), text: z.string() })),
+    }),
+  ),
+  /** `known`: already stored, so nothing is added. */
+  orders: z.object({ added: z.int(), known: z.int() }),
+  /** `typed`: left out, because the same payment was typed in by hand. */
+  cashFlows: z.object({ added: z.int(), known: z.int(), typed: z.int() }),
+  /** What the account holds after the import, from all orders stored. */
+  holdings: z.array(z.object({ name: z.string(), quantity: z.string() })),
+  /** Sold more than was bought: orders from before the files are missing. */
+  incomplete: z.array(z.string()),
+});
+export type ImportReport = z.infer<typeof ImportReport>;
+
+/** All files of one import together. */
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+export const MAX_IMPORT_FILES = 20;
+
+/** Where a price service finds the price of an instrument. */
+export const PriceListing = z.strictObject({
+  /** The service's code, such as "EXWD.LSE". */
+  code: z.string().regex(/^[\w.&-]{1,40}$/),
+  name: z.string().max(200),
+  /** As the service quotes it: GBX is pence. */
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  isin: z.string().max(12).nullable(),
+});
+export type PriceListing = z.infer<typeof PriceListing>;
+
+export const AccountPrices = z.object({
+  /** False: the server has no key for the price service. */
+  ready: z.boolean(),
+  /** What the account holds and where its price comes from. */
+  items: z.array(
+    z.object({
+      instrumentId: z.uuid(),
+      name: z.string(),
+      listing: z.string().nullable(),
+      latest: z.object({ date: IsoDay, price: z.string(), currency: Currency }).nullable(),
+    }),
+  ),
+});
+export type AccountPrices = z.infer<typeof AccountPrices>;
+export const ListingSearch = z.object({ listings: z.array(PriceListing) });
+/** Another instrument here with the same ISIN, which is then the same fund under another name. */
+export const ListingChosen = z.object({
+  same: z.object({ instrumentId: z.uuid(), name: z.string() }).nullable(),
+});
+export type ListingChosen = z.infer<typeof ListingChosen>;
+export const JoinInstruments = z.strictObject({ into: z.uuid() });
 
 export const ERROR_CODES = [
+  ...CONNECTION_PROBLEMS,
+  'connections_off',
+  'already_connected',
+  'cannot_link',
+  'other_account',
   'invalid_request',
   'signed_out',
   'wrong_password',
@@ -264,6 +500,9 @@ export const ERROR_CODES = [
   'date_in_future',
   'transfer_mismatch',
   'tapered_limit_range',
+  'file_problem',
+  'account_connected',
+  'prices_unavailable',
   'cross_origin',
   'http_error',
   'internal_error',

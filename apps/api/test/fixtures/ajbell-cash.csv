@@ -1,0 +1,11 @@
+Date,Description,Reference,Settlement date,Receipt (GBP),Payment (GBP),Balance (GBP)
+15/12/2026,Sale 10 Example Mining PLC,1005 / 1,17/12/2026,60,0,685.84
+14/12/2026,Dividend 5   EXAMPLE GLOBAL,1004 / 1,-,2.12,0,625.84
+14/12/2026,FX Charge (0.50%),1004 / 2,-,0,-0.02,623.72
+11/12/2026,Shares Custody Charge - Nov 2026,-,-,0,-3.55,623.74
+10/12/2026,Purchase 30 Example Mining PLC,1003 / 1,14/12/2026,0,-150,627.29
+02/12/2026,Purchase 5 Example Global UCITS ETF GBP,1002 / 1,04/12/2026,0,-222.71,777.29
+01/12/2026,Mystery adjustment,-,-,0,-0.00,1000
+01/12/2026,Subscription,-,-,500,0,1000
+01/12/2026,Subscription,-,-,500,0,500
+01/12/2026,* BALANCE B/F *,-,-,0,0,0

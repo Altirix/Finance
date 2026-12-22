@@ -1,0 +1,36 @@
+/* Growth on the accounts and account screens (screens/GrowthParts). */
+.change[data-change='gain'] {
+  color: var(--color-success);
+}
+
+.change[data-change='loss'] {
+  color: var(--color-error);
+}
+
+.growth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.growth__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.growth__title,
+.growth__sum {
+  margin: 0;
+}
+
+.growth__title {
+  font-weight: var(--weight-text);
+}
+
+.growth__sum {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

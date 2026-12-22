@@ -1,5 +1,5 @@
 {
-  "id": "9fce6c78-61cc-40b6-ac00-cff3eb0c1db8",
+  "id": "709744ca-c945-40f8-a793-4f70252cf59b",
   "prevId": "b7396417-cf11-47e9-949f-c68aa9243db5",
   "version": "7",
   "dialect": "postgresql",
@@ -110,6 +110,59 @@
           "value": "\"accounts\".\"currency\" ~ '^[A-Z]{3}$'"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.cash_balances": {
+      "name": "cash_balances",
+      "schema": "",
+      "columns": {
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_minor": {
+          "name": "amount_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cash_balances_account_id_accounts_id_fk": {
+          "name": "cash_balances_account_id_accounts_id_fk",
+          "tableFrom": "cash_balances",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cash_balances_account_id_date_pk": {
+          "name": "cash_balances_account_id_date_pk",
+          "columns": [
+            "account_id",
+            "date"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.cash_flows": {
@@ -682,6 +735,61 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.instrument_aliases": {
+      "name": "instrument_aliases",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "instrument_aliases_instrument": {
+          "name": "instrument_aliases_instrument",
+          "columns": [
+            {
+              "expression": "instrument_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "instrument_aliases_instrument_id_instruments_id_fk": {
+          "name": "instrument_aliases_instrument_id_instruments_id_fk",
+          "tableFrom": "instrument_aliases",
+          "tableTo": "instruments",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.instruments": {
       "name": "instruments",
       "schema": "",
@@ -958,6 +1066,68 @@
       },
       "isRLSEnabled": false
     },
+    "public.price_listings": {
+      "name": "price_listings",
+      "schema": "",
+      "columns": {
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isin": {
+          "name": "isin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checked_on": {
+          "name": "checked_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "price_listings_instrument_id_instruments_id_fk": {
+          "name": "price_listings_instrument_id_instruments_id_fk",
+          "tableFrom": "price_listings",
+          "tableTo": "instruments",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "price_listings_whole": {
+          "name": "price_listings_whole",
+          "value": "(\"price_listings\".\"code\" is null) = (\"price_listings\".\"currency\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.prices": {
       "name": "prices",
       "schema": "",
@@ -1080,12 +1250,6 @@
           "type": "bigint",
           "primaryKey": false,
           "notNull": false
-        },
-        "tax_band": {
-          "name": "tax_band",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -1097,10 +1261,6 @@
         "tax_years_pension_limit": {
           "name": "tax_years_pension_limit",
           "value": "\"tax_years\".\"pension_limit\" in ('standard', 'tapered', 'drawn')"
-        },
-        "tax_years_tax_band": {
-          "name": "tax_years_tax_band",
-          "value": "\"tax_years\".\"tax_band\" in ('basic', 'higher', 'additional')"
         },
         "tax_years_tapered": {
           "name": "tax_years_tapered",

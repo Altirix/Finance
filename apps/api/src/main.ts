@@ -1,9 +1,13 @@
 import { createApp } from './app';
 import { readPasswordHash } from './auth/owner';
 import { loadConfig } from './config';
+import { startDailyUpdate } from './connections/daily';
+import { createConnections } from './connections/service';
 import { createDbClient } from './db/client';
 import { runMigrations, startErrorLabel } from './db/migrate';
 import { makeLog } from './log';
+import { eodhd } from './prices/eodhd';
+import { priceJob } from './prices/timer';
 import { serveUntilStopped } from './serve';
 
 async function main(): Promise<void> {
@@ -16,14 +20,31 @@ async function main(): Promise<void> {
   if ((await readPasswordHash(db)) === null) {
     log('warn', 'no password is set, so nobody can sign in: run the set-password command');
   }
+  if (config.credentialsKey === null) {
+    log('warn', 'CREDENTIALS_KEY is not set, so no provider can be connected');
+  }
+  const now = () => new Date();
+  const connections = createConnections({ db, log, now, sealKey: config.credentialsKey });
+  const prices = config.eodhdKey === null ? null : eodhd(config.eodhdKey);
+  const daily = startDailyUpdate({
+    log,
+    jobs: [connections.readDue, priceJob({ db, log, now, prices })],
+  });
   const app = createApp({
     db,
+    connections,
     log,
-    now: () => new Date(),
+    now,
+    prices,
     publicOrigin: config.publicOrigin,
     trustedProxyHops: config.trustedProxyHops,
   });
-  serveUntilStopped(app, { host: config.host, port: config.port, log, close });
+  const closeAll = async () => {
+    daily.stop();
+    await connections.stop();
+    await close();
+  };
+  serveUntilStopped(app, { host: config.host, port: config.port, log, close: closeAll });
 }
 
 main().catch((err: unknown) => {
