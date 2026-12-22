@@ -31,8 +31,9 @@ const FLAT: ForecastPlan = {
   countCrypto: false,
 };
 
-const run = (plan: Partial<ForecastPlan>, pots: Partial<PotAmounts>) => {
-  const found = forecast({ ...FLAT, ...plan }, { ...NONE, ...pots }, TODAY);
+/** Ten futures are enough when all are the same. */
+const run = (plan: Partial<ForecastPlan>, pots: Partial<PotAmounts>, runs = 10) => {
+  const found = forecast({ ...FLAT, ...plan }, { ...NONE, ...pots }, TODAY, runs);
   if (found === null) throw new Error('no forecast');
   return found;
 };
@@ -135,6 +136,12 @@ describe('a forecast without ups and downs', () => {
     expect(found.shortAge).toBe(57);
   });
 
+  it('stops work on the birthday, also halfway through a year of the chart', () => {
+    const plan = { bornOn: '1976-06-15', stopAge: 51, otherMonthly: 100_00 };
+    // Six months short of 51.
+    expect(run(plan, {}).atStop.middle).toBe(600_00);
+  });
+
   it('grows investments by the yearly rate, and cash not at all', () => {
     const found = run(
       { growth: '4', spending: 0, stopAge: 59 },
@@ -148,6 +155,8 @@ describe('a forecast without ups and downs', () => {
     const pension = run({}, { open: 60_000_00, pension: 500_000_00 });
     // The money outside the pension is gone at 55; the pension opens at 57.
     expect(pension).toMatchObject({ lasts: 0, locked: 1, shortAge: 55 });
+    // The pension is still there afterwards, less what is spent from 57 on.
+    expect(pension.years[10]?.middle).toBe(464_000_00);
     expect(run({ pensionAge: 55 }, { open: 60_000_00, pension: 60_000_00 }).lasts).toBe(1);
     expect(run({ untilAge: 61 }, { open: 120_000_00, lifetime: 12_000_00 }).lasts).toBe(1);
     expect(run({ untilAge: 61 }, { open: 119_000_00, lifetime: 13_000_00 }).locked).toBe(1);
@@ -180,7 +189,7 @@ describe('a forecast without ups and downs', () => {
 
 describe('a forecast with ups and downs', () => {
   const plan = { growth: '4', swing: '15', stopAge: 59, spending: 30_000_00 };
-  const found = run(plan, { open: 100_000_00 });
+  const found = run(plan, { open: 100_000_00 }, 1000);
 
   it('spreads around the usual growth as much as the swing says', () => {
     const { low, middle, high } = found.years[9]!;
@@ -193,17 +202,17 @@ describe('a forecast with ups and downs', () => {
   });
 
   it('gives the same answer each time', () => {
-    expect(run(plan, { open: 100_000_00 })).toEqual(found);
+    expect(run(plan, { open: 100_000_00 }, 1000)).toEqual(found);
   });
 
   it('gives advice that holds, and no better one', () => {
     const long = { ...plan, stopAge: 52, untilAge: 85, otherMonthly: 1_000_00 };
     const pots = { open: 400_000_00 };
-    const first = run(long, pots);
+    const first = run(long, pots, 200);
     expect(first.lasts).toBeLessThan(0.9);
     expect(first.shortAge).not.toBeNull();
     const { mostSpending, earliestStop } = first;
-    const lasts = (change: Partial<ForecastPlan>) => run({ ...long, ...change }, pots).lasts;
+    const lasts = (change: Partial<ForecastPlan>) => run({ ...long, ...change }, pots, 200).lasts;
     expect(lasts({ spending: mostSpending })).toBeGreaterThanOrEqual(0.9);
     expect(lasts({ spending: mostSpending + 100_00 })).toBeLessThan(0.9);
     expect(lasts({ stopAge: earliestStop! })).toBeGreaterThanOrEqual(0.9);

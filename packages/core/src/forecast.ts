@@ -127,11 +127,11 @@ function randomFrom(seed: number): () => number {
 }
 
 /** What investments are multiplied by in each month of each future, one future after another. */
-function monthlyGrowth(months: number, growth: string, swing: string): Float64Array {
+function monthlyGrowth(runs: number, months: number, growth: string, swing: string): Float64Array {
   const usual = Math.log(1 + Number(growth) / 100) / 12;
   const spread = Number(swing) / 100 / Math.sqrt(12);
   const random = randomFrom(1);
-  const factors = new Float64Array(FORECAST_RUNS * months);
+  const factors = new Float64Array(runs * months);
   const mirror = factors.length / 2;
   for (let i = 0; i < mirror; i += 1) {
     // Box and Muller's way from even to normally distributed numbers.
@@ -226,12 +226,13 @@ function follow(
  * futures that can still differ.
  */
 function lastSure(
+  runs: number,
   low: number,
   high: number,
   runsShort: (n: number, run: number) => boolean,
 ): number | null {
-  const allowed = Math.round(FORECAST_RUNS * (1 - FORECAST_SURE));
-  let open = Array.from({ length: FORECAST_RUNS }, (_, run) => run);
+  const allowed = Math.round(runs * (1 - FORECAST_SURE));
+  let open = Array.from({ length: runs }, (_, run) => run);
   let failed = 0;
   let [good, bad] = [low - 1, high + 1];
   while (bad - good > 1) {
@@ -263,8 +264,13 @@ function spreadOf(amounts: Float64Array): Spread {
 const totalOf = (pots: Readonly<PotAmounts>) =>
   pots.cash + pots.open + pots.lifetime + pots.pension;
 
-/** Null when the person has reached the last age of the plan already. */
-export function forecast(plan: ForecastPlan, pots: PotAmounts, today: string): Forecast | null {
+/** Null when the person has reached the last age of the plan already. `runs`: fewer, for a test. */
+export function forecast(
+  plan: ForecastPlan,
+  pots: PotAmounts,
+  today: string,
+  runs = FORECAST_RUNS,
+): Forecast | null {
   const age = ageInMonths(plan.bornOn, today);
   const until = (years: number) => years * 12 - age;
   const months = until(plan.untilAge);
@@ -281,14 +287,14 @@ export function forecast(plan: ForecastPlan, pots: PotAmounts, today: string): F
     lifetimeFrom: until(LIFETIME_ISA_AGE),
     pensionFrom: until(plan.pensionAge),
   };
-  const factors = monthlyGrowth(months, plan.growth, plan.swing);
+  const factors = monthlyGrowth(runs, months, plan.growth, plan.swing);
   const stop = Math.max(0, course.stop);
 
-  const eachRun = () => new Float64Array(FORECAST_RUNS);
+  const eachRun = () => new Float64Array(runs);
   const marks = Array.from({ length: Math.floor(months / 12) + 1 }, eachRun);
   const atStop = eachRun();
   const potsAtStop = { cash: eachRun(), open: eachRun(), lifetime: eachRun(), pension: eachRun() };
-  const ends = Array.from({ length: FORECAST_RUNS }, (_, run) =>
+  const ends = Array.from({ length: runs }, (_, run) =>
     follow(course, factors, run, (month, now) => {
       const mark = month % 12 === 0 ? marks[month / 12] : undefined;
       if (mark !== undefined) mark[run] = totalOf(now);
@@ -299,23 +305,23 @@ export function forecast(plan: ForecastPlan, pots: PotAmounts, today: string): F
   );
 
   const shorts = ends.flatMap((e) => e.short ?? []).sort((a, b) => a - b);
-  const oneInTen = shorts[Math.round(FORECAST_RUNS * LOW) - 1];
+  const oneInTen = shorts[Math.round(runs * LOW) - 1];
   const runsShort = (changed: Partial<Course>, run: number) =>
     follow({ ...course, ...changed }, factors, run).short !== null;
   const stopSpread = spreadOf(atStop);
   // More than this a year empties nine futures out of ten in the first one.
   const tooMuch = Math.ceil((2 * stopSpread.high + plan.statePension) / HUNDRED_POUNDS);
-  const mostHundreds = lastSure(1, tooMuch, (hundreds, run) =>
+  const mostHundreds = lastSure(runs, 1, tooMuch, (hundreds, run) =>
     runsShort({ spending: (hundreds * HUNDRED_POUNDS) / 12 }, run),
   );
   const ageNow = Math.floor(age / 12);
   // Counted down from the last age: the later work stops, the easier it is.
-  const yearsEarlier = lastSure(1, plan.untilAge - ageNow, (years, run) =>
+  const yearsEarlier = lastSure(runs, 1, plan.untilAge - ageNow, (years, run) =>
     runsShort({ stop: until(plan.untilAge - years) }, run),
   );
   return {
-    lasts: 1 - shorts.length / FORECAST_RUNS,
-    locked: ends.filter((e) => e.locked).length / FORECAST_RUNS,
+    lasts: 1 - shorts.length / runs,
+    locked: ends.filter((e) => e.locked).length / runs,
     shortAge: oneInTen === undefined ? null : Math.floor((age + oneInTen) / 12),
     years: marks.map((amounts, year) => ({
       date: monthsBefore(today, -12 * year),
