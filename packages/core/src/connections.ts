@@ -8,6 +8,10 @@ export const CONNECTION_PROBLEMS = [
   'key_lacks_access',
   /** The stored key cannot be decrypted: the server's own key changed. */
   'key_unreadable',
+  /** The provider is no longer signed in to a broker that it reads for you. */
+  'sign_in_again',
+  /** The key works, but there is nothing for it to read. */
+  'no_accounts',
   /** Too many requests. */
   'busy',
   'unreachable',

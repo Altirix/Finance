@@ -27,6 +27,16 @@ There are two kinds:
 - **Use `context.fetch`, `context.signal` and `context.wait`,** not the global `fetch` or a timer, so tests can answer and a read can be stopped. `send` in `http.ts` does this and names the common problems.
 - **Look back a little.** On a later read, start some days before the last one: orders fill and payments clear late. The same `ref` adds nothing twice.
 
+## SnapTrade
+
+[`snaptrade.ts`](../apps/api/src/providers/snaptrade.ts) reads AJ Bell and Robinhood, which have no API for their customers, through [SnapTrade](https://docs.snaptrade.com). The person signs in to the brokers there, and gives Finance a Personal API key.
+
+- **Several accounts, one key** (`manyAccounts`). Each keeps the broker's name and is added on the first read. The daily read adds none, so a deleted account stays away; "Add new accounts" does.
+- **A signed-out broker** gives an account with `problem: 'sign_in_again'` and no data. The other accounts are read as usual.
+- **In pounds.** Dollars are turned into pounds with Kraken's public price, of now for a value and of the moment for an order. What a holding in dollars cost is left unknown, and is worked out from the orders.
+- **No ISIN.** A fund that you also hold at another provider shows as two instruments, and HMRC's matching treats them apart.
+- **Another broker** of SnapTrade is a line in `BROKERS` and one in `INSTITUTIONS`.
+
 ## When it fails
 
 - A connector throws `ConnectorError` with one of the problems in `packages/core/src/connections.ts`. After `busy` in the history, the app waits and asks again. The message is logged, so it must hold no key and nothing from the answer.

@@ -79,7 +79,11 @@ export interface ProviderAccount {
   name: string;
   /** An id of INSTITUTIONS in @finance/core. */
   institution: string;
+  /** When the provider tells. Left out, it is the usual one of the institution. */
+  type?: AccountType | undefined;
   data: AccountData;
+  /** This account could not be read, while others could. Its `data` is then empty. */
+  problem?: ConnectionProblem;
 }
 
 /** A key or secret the person types in to connect. */
@@ -120,6 +124,8 @@ export interface Connector {
   id: string;
   name: string;
   usualType: AccountType;
+  /** One key reads several accounts, and more can come later. They keep the provider's names. */
+  manyAccounts?: boolean;
   credentials: readonly CredentialField[];
   /** How to make a view-only key, one step a line. The person reads them. */
   steps: readonly string[];

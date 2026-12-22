@@ -2,7 +2,7 @@
 
 A private app for one person that shows how investments have grown over time, across ISAs, pensions and other accounts. It shares the look of [Balance](https://github.com/Altirix/balance).
 
-You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key. Reading files comes next.
+You can sign in, add accounts by hand, record what each one is worth on a day, and what was paid in or transferred. It shows the growth of each account and of all of them together, apart from what you paid in, and the gain on each fund, share and coin, realised and unrealised, by tax year. It also shows what is left of the ISA and pension allowances of a tax year. Trading 212, Kraken and Binance are read for you every day with a view-only key, and AJ Bell and Robinhood through [SnapTrade](https://snaptrade.com). Reading files comes next.
 
 ## Run it on your computer
 
@@ -55,7 +55,8 @@ Then open More, Connections. The page says how to make a view-only key at each p
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
-- The server must reach `live.trading212.com`, `api.kraken.com` and `api.binance.com`. Binance also needs Kraken's public prices, to turn dollars into pounds.
+- The server must reach `live.trading212.com`, `api.snaptrade.com`, `api.kraken.com` and `api.binance.com`. Binance and Robinhood also need Kraken's public prices, to turn dollars into pounds.
+- AJ Bell and Robinhood have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 
 ## Check a change
 

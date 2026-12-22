@@ -51,10 +51,26 @@ export const CONNECTORS: ConnectorInfo[] = [
     id: 'trading212',
     name: 'Trading 212',
     usualType: 'isa_stocks',
+    manyAccounts: false,
     credentials: KEYS,
     steps: ['Make a made-up key.'],
   },
-  { id: 'kraken', name: 'Kraken', usualType: 'crypto', credentials: KEYS, steps: ['Make one.'] },
+  {
+    id: 'kraken',
+    name: 'Kraken',
+    usualType: 'crypto',
+    manyAccounts: false,
+    credentials: KEYS,
+    steps: ['Make one.'],
+  },
+  {
+    id: 'snaptrade',
+    name: 'Two brokers',
+    usualType: 'general',
+    manyAccounts: true,
+    credentials: KEYS,
+    steps: ['Make one.'],
+  },
 ];
 
 /** Stands in for the API in memory. The screens reach it through `fetch`, as they do the real one. */
@@ -66,6 +82,8 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     offline: false,
     accounts: new Map<string, Stored>(),
     connectionsReady: true,
+    /** What the next look for new accounts finds. */
+    newAccounts: 0,
     connections: [] as Connection[],
     /** What the last form sent, keys included. */
     connected: null as NewConnection | null,
@@ -125,6 +143,11 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     if (route.startsWith('DELETE ')) {
       state.connections = state.connections.filter((c) => c.id !== id);
       return done();
+    }
+    if (route.endsWith('/accounts')) {
+      const added = state.newAccounts;
+      state.newAccounts = 0;
+      return Response.json({ added });
     }
     if (route.endsWith('/read')) {
       state.connections = state.connections.map((c) => (c.id === id ? { ...c, reading: true } : c));

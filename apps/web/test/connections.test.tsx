@@ -107,3 +107,39 @@ it('says what the server needs before anything can be connected', async () => {
   expect(await screen.findByText(/CREDENTIALS_KEY/)).toBeVisible();
   expect(screen.queryByRole('link', { name: 'Add connection' })).toBeNull();
 });
+
+it('asks for no account type when one key reads several accounts', async () => {
+  const { state } = installFakeApi();
+  const user = open('/more/connections/new');
+  expect(await screen.findByLabelText('Type')).toBeVisible();
+  await user.click(screen.getByLabelText('Provider'));
+  await user.click(screen.getByRole('option', { name: 'Two brokers' }));
+  expect(screen.queryByLabelText('Type')).toBeNull();
+  expect(screen.getByText(/Check the type of each one/)).toBeVisible();
+  await user.type(screen.getByLabelText('API key'), 'made-up-key');
+  await user.type(screen.getByLabelText('Secret key'), 'made-up-secret');
+  await user.click(screen.getByRole('button', { name: 'Connect' }));
+  expect(await screen.findByRole('heading', { name: 'Two brokers' })).toBeVisible();
+  expect(state.connected).toMatchObject({ connector: 'snaptrade', accountId: null });
+});
+
+it('looks for new accounts, and says how many it added', async () => {
+  const { state } = installFakeApi();
+  state.connections = [{ ...CONNECTION, connector: 'snaptrade', problem: 'sign_in_again' }];
+  state.newAccounts = 2;
+  const user = open(PAGE);
+  expect(await screen.findByText(/Sign in to it again at/)).toBeVisible();
+  const button = screen.getByRole('button', { name: /Add new accounts/ });
+  await user.click(button);
+  expect(await screen.findByText('2 accounts were added.')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Add new accounts/ }));
+  expect(await screen.findByText('There are no new accounts.')).toBeVisible();
+});
+
+it('looks for no accounts when a key opens only one', async () => {
+  const { state } = installFakeApi();
+  state.connections = [CONNECTION];
+  open(PAGE);
+  expect(await screen.findByRole('button', { name: 'Disconnect' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: /Add new accounts/ })).toBeNull();
+});
