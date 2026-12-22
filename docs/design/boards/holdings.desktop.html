@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Holdings, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--wide">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/accounts" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar">
+              <h1 id="screen-title" class="page-header__title">Holdings</h1>
+            </div>
+            <nav class="header-tabs" aria-label="Main">
+              <ul class="header-tabs__list">
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
+                <li>
+                  <a href="/holdings" class="header-tabs__link active" aria-current="page"
+                    >Holdings</a
+                  >
+                </li>
+                <li><a href="/allowances" class="header-tabs__link">Allowances</a></li>
+                <li><a href="/more" class="header-tabs__link">More</a></li>
+              </ul>
+            </nav>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <div class="app-desk">
+            <div class="app-desk__main">
+              <section aria-labelledby="screen-title">
+                <div class="stack">
+                  <div class="amount-hero-text">
+                    <p class="amount-hero__label">Value of holdings</p>
+                    <p class="amount-hero__amount">
+                      <span class="amount-hero__sign">£ </span>20,917.82
+                    </p>
+                    <p class="amount-hero__sub">
+                      <span class="change" data-change="gain">+£ 2,248.44 +12.0%</span> on what you
+                      paid
+                    </p>
+                  </div>
+                  <section class="card-section" aria-labelledby="kind-funds">
+                    <h2 id="kind-funds" class="text-meta text-caps section-label">
+                      Funds and ETFs
+                    </h2>
+                    <div class="plain-list">
+                      <ul class="split-card__rows">
+                        <li>
+                          <a
+                            href="/holdings/00000000-0000-4000-8000-000000000009"
+                            class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Example World ETF</span
+                              ><span class="split-line__sub">149 EXWD</span></span
+                            ><span class="link-row__value"
+                              ><span class="row-figures"
+                                ><span class="text-amount row-figures__value">£ 15,772.44</span
+                                ><span class="text-meta row-figures__change"
+                                  ><span class="change" data-change="gain"
+                                    >+£ 1,987.29 +14.4%</span
+                                  ></span
+                                ><span class="text-meta row-figures__note">75%</span></span
+                              ></span
+                            ><svg
+                              class="icon link-row__chevron"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                        <li>
+                          <a
+                            href="/holdings/00000000-0000-4000-8000-000000000010"
+                            class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Example UK Shares ETF</span
+                              ><span class="split-line__sub">386 EXUK</span></span
+                            ><span class="link-row__value"
+                              ><span class="row-figures"
+                                ><span class="text-amount row-figures__value">£ 5,145.38</span
+                                ><span class="text-meta row-figures__change"
+                                  ><span class="change" data-change="gain"
+                                    >+£ 261.15 +5.3%</span
+                                  ></span
+                                ><span class="text-meta row-figures__note">25%</span></span
+                              ></span
+                            ><svg
+                              class="icon link-row__chevron"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </div>
+            <aside class="app-side">
+              <div class="app-side__block">
+                <section class="card-section" aria-labelledby="all-gains">
+                  <h2 id="all-gains" class="text-meta text-caps section-label">Gains</h2>
+                  <div class="split-card">
+                    <ul class="split-card__rows">
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Realised</span
+                          ><span class="split-line__sub">From what you sold</span></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 75.72</span></span
+                        >
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Unrealised</span
+                          ><span class="split-line__sub">On what you still hold</span></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 2,368.44</span></span
+                        >
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Dividends</span></span
+                        ><span class="text-amount split-line__amount">£ 126.00</span>
+                      </li>
+                      <li class="split-line">
+                        <span class="split-line__who"
+                          ><span class="split-line__name">Total</span></span
+                        ><span class="text-amount split-line__amount"
+                          ><span class="change" data-change="gain">+£ 2,570.16</span></span
+                        >
+                      </li>
+                      <li>
+                        <a href="/holdings/gains" class="split-line link-row"
+                          ><span class="split-line__who"
+                            ><span class="split-line__name">By tax year</span></span
+                          ><svg
+                            class="icon link-row__chevron"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path></svg
+                        ></a>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

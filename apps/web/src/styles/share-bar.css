@@ -60,6 +60,25 @@
   font-weight: 500;
 }
 
+/* One part to a line, as a small table: name, amount, percentage. */
+.share-bar__legend--lines {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.share-bar__legend--lines .share-bar__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 4ch;
+  gap: var(--space-3);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-bar__legend--lines .share-bar__name {
+  color: var(--color-text);
+  text-align: start;
+}
+
 /* Forced colours drop backgrounds: keep the parts apart. */
 @media (forced-colors: active) {
   .share-bar__part::before,

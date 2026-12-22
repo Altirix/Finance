@@ -75,6 +75,18 @@ describe('accounts', () => {
     expect(await screen.findByRole('link', { name: /My ISA/ })).toHaveTextContent('1,500.50');
   });
 
+  it('takes a sum as the value and saves its total', async () => {
+    const { state } = installFakeApi();
+    const user = open('/accounts/new');
+    await user.type(await screen.findByLabelText('Value'), '12.50+8');
+    expect(screen.getByText(/^= £.?20\.50$/)).toBeVisible();
+    await user.type(screen.getByLabelText('Name'), 'My ISA');
+    expect(screen.getByLabelText('Value')).toHaveValue('20.50');
+    await user.click(screen.getByRole('button', { name: 'Add account' }));
+    await screen.findByRole('heading', { name: 'My ISA' });
+    expect([...state.accounts.values()][0]).toMatchObject({ values: [{ amount: 2050 }] });
+  });
+
   it('shows what share of the total each account and group is', async () => {
     const { add } = installFakeApi();
     add({ ...ISA, name: 'First ISA', value: { date: '2026-01-05', amount: 50_000 } });

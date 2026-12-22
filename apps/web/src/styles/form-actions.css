@@ -58,7 +58,8 @@ html:has(.app-shell--sheet .form-actions) {
 .app-main:has(
   > * > .form-actions:last-child,
   > * > form:last-child > .form-actions:last-child,
-  > .app-desk > .app-desk__main > * > .form-actions:last-child
+  > .app-desk > .app-desk__main > * > .form-actions:last-child,
+  > .app-desk > .desk-panel--form > * > .form-actions:last-child
 ) {
   padding-bottom: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
 }
@@ -71,26 +72,35 @@ html:has(.app-shell--sheet .form-actions) {
   );
 }
 
+.desk-panel--form > :has(> form > .form-actions, > .form-actions:last-child) {
+  flex: 1;
+}
+
 /* A screen kept mounted while hidden stays hidden. */
-:is(.app-main, .app-desk__main)
+:is(.app-main, .app-desk__main, .desk-panel--form)
   > :not([hidden]):has(> .form-actions:last-child, > form:last-child > .form-actions:last-child),
-:is(.app-main, .app-desk__main)
+:is(.app-main, .app-desk__main, .desk-panel--form)
   > *
   > form:not([hidden]):last-child:has(> .form-actions:last-child) {
   display: flex;
   flex-direction: column;
 }
 
-:is(.app-main, .app-desk__main) > * > form:last-child:has(> .form-actions:last-child) {
+:is(.app-main, .app-desk__main, .desk-panel--form)
+  > *
+  > form:last-child:has(> .form-actions:last-child) {
   flex: 1;
 }
 
-:is(.app-main, .app-desk__main) > :has(> .form-actions:last-child) > *,
-:is(.app-main, .app-desk__main) > * > form:last-child:has(> .form-actions:last-child) > * {
+:is(.app-main, .app-desk__main, .desk-panel--form) > :has(> .form-actions:last-child) > *,
+:is(.app-main, .app-desk__main, .desk-panel--form)
+  > *
+  > form:last-child:has(> .form-actions:last-child)
+  > * {
   min-width: 0;
 }
 
-:is(.app-main, .app-desk__main) .form-actions {
+:is(.app-main, .app-desk__main, .desk-panel--form) .form-actions {
   margin-top: auto;
 }
 
@@ -98,9 +108,17 @@ html:has(.app-shell--sheet .form-actions) {
    the screen, so a bar with a top line reads as a box. It fades in over the content instead,
    in the page's colour. The modal panel is a card of its own and keeps its bar. */
 @media (min-width: 641px) {
-  .form-actions {
+  .form-actions,
+  .app-shell--sheet .form-actions {
     padding-top: var(--space-6);
     border-top: 0;
     background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-6));
+  }
+}
+
+/* On a desktop window the button follows the form, not the far bottom edge of a tall window. */
+@media (min-width: 960px) {
+  .app-shell--sheet .app-main .form-actions {
+    margin-top: 0;
   }
 }

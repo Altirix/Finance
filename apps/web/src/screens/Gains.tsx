@@ -7,8 +7,9 @@ import {
   type YearGains,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { gainsQuery } from '../api/queries';
+import { Beside } from '../components/Beside';
 import { Card, LinkRow, List, Row, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
@@ -49,8 +50,6 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
       />
     );
   }
-  const known = holdings.filter((h) => h.unrealised !== null);
-  const missing = holdings.length - known.length;
   const inYear = (items: readonly YearGains[]) => items.filter((y) => y.year === year);
   const moved = holdings
     .map((h) => ({ ...h, sums: sumYears(inYear(h.years)) }))
@@ -58,16 +57,9 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
   const other = sumYears(inYear(otherDividends)).dividends;
   return (
     <div className="stack">
-      <GainSplit
-        id="all-gains"
-        title="All time"
-        sums={sumYears(all)}
-        unrealised={{
-          amount: known.length === 0 && missing > 0 ? null : known.reduce(addUnrealised, 0),
-          note: missing === 0 ? undefined : `Without ${missing} of unknown cost or value`,
-        }}
-        currency={HOME_CURRENCY}
-      />
+      <Beside>
+        <AllGains holdings={holdings} otherDividends={otherDividends} />
+      </Beside>
       <Card id="tax-year" title="Tax year">
         <Rows>
           <SelectRow
@@ -136,6 +128,27 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
         accounts together. Accounts in another currency are left out.
       </p>
     </div>
+  );
+}
+
+/** Every gain so far in its parts. */
+export function AllGains(props: GainsAnswer & { title?: string; children?: ReactNode }) {
+  const { holdings, otherDividends, title = 'All time' } = props;
+  const known = holdings.filter((h) => h.unrealised !== null);
+  const missing = holdings.length - known.length;
+  return (
+    <GainSplit
+      id="all-gains"
+      title={title}
+      sums={sumYears([...holdings.flatMap((h) => h.years), ...otherDividends])}
+      unrealised={{
+        amount: known.length === 0 && missing > 0 ? null : known.reduce(addUnrealised, 0),
+        note: missing === 0 ? undefined : `Without ${missing} of unknown cost or value`,
+      }}
+      currency={HOME_CURRENCY}
+    >
+      {props.children}
+    </GainSplit>
   );
 }
 

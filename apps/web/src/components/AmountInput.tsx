@@ -1,5 +1,6 @@
 import { FieldBlock } from './FieldBlock';
 import { currencySymbol } from './money';
+import { SumField } from './SumField';
 import '../styles/money-field.css';
 import '../styles/money-hero.css';
 
@@ -14,7 +15,10 @@ interface AmountInputProps {
   onBlur?: () => void;
 }
 
-/** The big typed amount at the top of a form: caps label, symbol, then the digits over a line. */
+/**
+ * The big typed amount at the top of a form: caps label, symbol, then the digits over a line. It
+ * takes a sum such as "12.50+8" (SumField).
+ */
 export function AmountInput(props: AmountInputProps) {
   return (
     <div className="amount-hero money-hero">
@@ -25,24 +29,33 @@ export function AmountInput(props: AmountInputProps) {
         ask={{ value: props.value, text: '0.00' }}
       >
         {(aria) => (
-          <div className="money-field">
-            <span className="money-field__prefix" aria-hidden="true">
-              {currencySymbol(props.currency)}
-            </span>
-            <input
-              id={props.id}
-              name={props.id}
-              className="input money-field__input"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0.00"
-              autoFocus={props.autoFocus}
-              value={props.value}
-              onChange={(event) => props.onChange(event.target.value)}
-              onBlur={props.onBlur}
-              {...aria}
-            />
-          </div>
+          <SumField
+            className="money-field"
+            value={props.value}
+            currency={props.currency}
+            onChange={props.onChange}
+            onBlur={props.onBlur}
+          >
+            {(input, ref) => (
+              <>
+                <span className="money-field__prefix" aria-hidden="true">
+                  {currencySymbol(props.currency)}
+                </span>
+                <input
+                  {...input}
+                  ref={ref}
+                  id={props.id}
+                  name={props.id}
+                  className="input money-field__input"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0.00"
+                  autoFocus={props.autoFocus}
+                  {...aria}
+                />
+              </>
+            )}
+          </SumField>
         )}
       </FieldBlock>
     </div>

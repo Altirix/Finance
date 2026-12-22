@@ -161,6 +161,34 @@
   gap: var(--space-4);
 }
 
+/* One part of a screen moved here (components/Beside), empty until its data is in. */
+.app-side__block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.app-side__block:empty,
 .app-side[hidden] {
   display: none;
+}
+
+/* The narrowest desktop windows: the side column gives way, so the chart and the rows keep room. */
+@media (max-width: 1119.98px) {
+  .app-desk {
+    --size-side: 320px;
+
+    gap: var(--space-6);
+  }
+}
+
+/* The chart has the width for more height. */
+.app-desk__main .history-chart__plot {
+  height: 320px;
+}
+
+/* The periods keep a control's width instead of the whole column's. */
+.app-desk__main .growth > .segments {
+  justify-self: start;
+  width: 20rem;
 }

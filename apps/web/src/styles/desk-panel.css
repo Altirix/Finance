@@ -1,0 +1,54 @@
+/*
+ * A screen opened as a panel on a wide window (components/DeskPanel.tsx), as in Balance: a frame
+ * with its own bar on top and the footer at its bottom edge, beside the page. The page takes 40%
+ * and the panel 60%, with no scrim, so the page stays in view and in reach.
+ */
+.desk-panel {
+  --size-nav-space: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The panel's bar: the header pill's look, kept on top while the panel scrolls. */
+.desk-panel > .desk-panel__bar {
+  flex: none;
+  min-height: var(--size-header);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-header-bg);
+}
+
+.app-desk.app-desk--form {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+/* Level with the top of the page beside it, where it stays while the page scrolls; it fills the
+   window down to 12px from the bottom edge and scrolls itself, so its footer stays at
+   the bottom. */
+.desk-panel--form {
+  --desk-form-top: calc(var(--size-header-space) + var(--space-6) + env(safe-area-inset-top));
+  position: sticky;
+  top: var(--desk-form-top);
+  height: calc(100dvh - var(--desk-form-top) - var(--space-3));
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-6) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+
+.desk-panel--form > .desk-panel__bar {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  /* The panel's colour around the bar's top half and the gap above it, so what scrolls under the
+     bar does not show above it or past its round ends. */
+  box-shadow: 0 calc(var(--space-3) * -1) 0 var(--space-3) var(--color-bg);
+}
+
+.desk-panel--form .form-actions {
+  bottom: 0;
+}

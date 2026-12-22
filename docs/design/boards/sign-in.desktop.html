@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sign in, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--entry">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/accounts" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar" hidden=""></div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-main--bare app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <h1 id="screen-title">Sign in</h1>
+            <form class="stack" novalidate="">
+              <div class="field">
+                <label class="field__label" for="password">Password</label
+                ><input
+                  id="password"
+                  class="input"
+                  autocomplete="current-password"
+                  type="password"
+                  value=""
+                  name="password"
+                />
+              </div>
+              <button type="submit" class="button button--block">Sign in</button>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

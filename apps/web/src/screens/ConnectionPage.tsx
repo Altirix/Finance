@@ -10,6 +10,7 @@ import { timeText } from '../components/dates';
 import { EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { Notice } from '../components/Notice';
+import { useTitleId } from '../components/HeaderSlot';
 import { PageHeader } from '../components/PageHeader';
 import { Toast, useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
@@ -23,13 +24,14 @@ const addedText = (added: number): string =>
       : `${added} accounts were added.`;
 
 export function ConnectionPage() {
+  const titleId = useTitleId();
   const { connectionId = '' } = useParams<'connectionId'>();
   const list = useQuery(connectionsQuery);
   const connection = list.data?.connections.find((c) => c.id === connectionId);
   const connector = list.data?.connectors.find((c) => c.id === connection?.connector);
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
+    <section aria-labelledby={titleId}>
       <PageHeader title={connection?.name ?? 'Connection'} backTo="/more/connections" />
       {connection !== undefined ? (
         <ConnectionView

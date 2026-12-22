@@ -1,0 +1,123 @@
+{
+  "sizes": {
+    "phone": {
+      "width": 390,
+      "height": 902
+    },
+    "desktop": {
+      "width": 1280,
+      "height": 1080
+    }
+  },
+  "drift": {
+    "allowed": 0.5,
+    "accepted": {
+      "more.phone.dark": {
+        "max": 1,
+        "why": "The board is drawn once for both themes, so its row still says \"Use the dark theme\"."
+      }
+    }
+  },
+  "screens": [
+    {
+      "id": "sign-in",
+      "name": "Sign in",
+      "path": "/",
+      "answers": {
+        "/session": {
+          "signedIn": false,
+          "ready": true
+        }
+      }
+    },
+    {
+      "id": "accounts",
+      "name": "Accounts",
+      "path": "/accounts",
+      "heights": {
+        "phone": 2640,
+        "desktop": 1640
+      }
+    },
+    {
+      "id": "accounts-empty",
+      "name": "Accounts, none yet",
+      "path": "/accounts",
+      "answers": {
+        "/accounts": {
+          "accounts": []
+        },
+        "/growth": {
+          "growth": null,
+          "accounts": []
+        }
+      }
+    },
+    {
+      "id": "account-new",
+      "name": "Add account",
+      "path": "/accounts/new"
+    },
+    {
+      "id": "account",
+      "name": "Account",
+      "path": "/accounts/{Stocks ISA}",
+      "heights": {
+        "phone": 2900,
+        "desktop": 1500
+      }
+    },
+    {
+      "id": "account-value",
+      "name": "Update value",
+      "path": "/accounts/{Stocks ISA}",
+      "press": "Update value"
+    },
+    {
+      "id": "account-edit",
+      "name": "Edit account",
+      "path": "/accounts/{Stocks ISA}/edit"
+    },
+    {
+      "id": "holdings",
+      "name": "Holdings",
+      "path": "/holdings"
+    },
+    {
+      "id": "holding",
+      "name": "Holding",
+      "path": "/holdings/{Example World ETF}",
+      "heights": {
+        "phone": 2000,
+        "desktop": 1360
+      }
+    },
+    {
+      "id": "gains",
+      "name": "Gains",
+      "path": "/holdings/gains",
+      "heights": {
+        "phone": 1260
+      }
+    },
+    {
+      "id": "more",
+      "name": "More",
+      "path": "/more"
+    }
+  ],
+  "withoutBoard": {
+    "/": "Sends you to Accounts.",
+    "*": "Page not found, from Balance.",
+    "/accounts/values/new": "Its board comes with its desktop layout.",
+    "/accounts/paid": "Its board comes with its desktop layout.",
+    "/accounts/:accountId/import": "Its board comes with its desktop layout.",
+    "/accounts/:accountId/prices": "Its board comes with its desktop layout.",
+    "/accounts/:accountId/transfer/new": "Its board comes with its desktop layout.",
+    "/allowances": "Its board comes with its desktop layout.",
+    "/more/connections": "Its board comes with its desktop layout.",
+    "/more/connections/new": "Its board comes with its desktop layout.",
+    "/more/connections/:connectionId": "Its board comes with its desktop layout.",
+    "/more/connections/:connectionId/edit": "Its board comes with its desktop layout."
+  }
+}

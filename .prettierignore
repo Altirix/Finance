@@ -3,3 +3,5 @@ dist
 .data
 apps/api/drizzle
 apps/web/src/assets
+docs/design/README.md
+docs/design/fixture.json

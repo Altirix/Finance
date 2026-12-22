@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ChildLink } from '../components/ChildLink';
 import { ChevronRightIcon } from '../components/icons';
 import { formatAmount } from '../components/money';
+import { RowFigures } from '../components/RowFigures';
 import { Change } from './GrowthParts';
 
 interface HoldingRowProps {
@@ -25,18 +26,18 @@ export function HoldingRow({ holding, currency, note }: HoldingRowProps) {
             {symbol === null ? quantity : `${quantity} ${symbol}`}
           </span>
         </span>
-        <span className="link-row__value split-line__part">
-          <span className="text-amount">
-            {value === null ? 'No value' : formatAmount(value, currency)}
-          </span>
-          <span className="text-meta">
-            {grown === null ? (
-              'Cost not known'
-            ) : (
-              <Change amount={grown.gain} currency={currency} returned={grown.returned} />
-            )}
-          </span>
-          {note === undefined ? null : <span className="text-meta">{note}</span>}
+        <span className="link-row__value">
+          <RowFigures
+            value={value === null ? 'No value' : formatAmount(value, currency)}
+            change={
+              grown === null ? (
+                'Cost not known'
+              ) : (
+                <Change amount={grown.gain} currency={currency} returned={grown.returned} />
+              )
+            }
+            note={note}
+          />
         </span>
         <ChevronRightIcon className="icon link-row__chevron" />
       </ChildLink>
