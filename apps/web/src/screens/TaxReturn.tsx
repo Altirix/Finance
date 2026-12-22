@@ -46,7 +46,7 @@ export function TaxReturn() {
   const [year, setYear] = useShownYear();
   const answer = useQuery({ ...allowancesQuery(year), placeholderData: keepPreviousData });
   return (
-    <Screen title="Tax return figures" backTo="/allowances">
+    <Screen title="Tax return figures" backTo="/tax">
       <Loaded query={answer}>{(data) => <Figures answer={data} onYear={setYear} />}</Loaded>
     </Screen>
   );
@@ -122,8 +122,8 @@ function Figures({ answer, onYear }: { answer: AllowanceAnswer; onYear: (year: n
           />
           <Row label="Losses to carry forward" value={pounds(report.carriedForward)} />
           <Row
-            to={shownYearPath('/allowances/gains', year)}
-            label="Capital gains report"
+            to={shownYearPath('/holdings/gains', year)}
+            label="Gains"
             sub="Each sale, for the computations to send along"
           />
         </Rows>

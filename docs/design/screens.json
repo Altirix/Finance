@@ -227,7 +227,8 @@
       "name": "Gains",
       "path": "/holdings/gains",
       "heights": {
-        "phone": 1260
+        "phone": 2080,
+        "desktop": 1700
       }
     },
     {
@@ -288,26 +289,47 @@
       "press": "Lifetime ISA 0.25% a year, the published fee £ 12.80"
     },
     {
-      "id": "allowances",
-      "name": "Allowances",
-      "path": "/allowances",
+      "id": "tax",
+      "name": "Tax",
+      "path": "/tax",
       "heights": {
-        "phone": 2960,
-        "desktop": 1800
+        "phone": 1200,
+        "desktop": 1000
       }
     },
     {
-      "id": "capital-gains",
-      "name": "Capital gains report",
-      "path": "/allowances/gains",
+      "id": "tax-isas",
+      "name": "All ISAs in the tax year",
+      "path": "/tax/isas"
+    },
+    {
+      "id": "tax-lifetime",
+      "name": "Lifetime ISA in the tax year",
+      "path": "/tax/lifetime"
+    },
+    {
+      "id": "tax-pensions",
+      "name": "Pensions in the tax year",
+      "path": "/tax/pensions",
       "heights": {
-        "phone": 1700
+        "phone": 1200,
+        "desktop": 1100
       }
+    },
+    {
+      "id": "tax-interest",
+      "name": "Interest in the tax year",
+      "path": "/tax/interest"
+    },
+    {
+      "id": "tax-dividends",
+      "name": "Dividends in the tax year",
+      "path": "/tax/dividends"
     },
     {
       "id": "tax-return",
       "name": "Tax return figures",
-      "path": "/allowances/return",
+      "path": "/tax/return",
       "heights": {
         "phone": 1700,
         "desktop": 1300

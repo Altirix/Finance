@@ -21,7 +21,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | What the whole screen shows: a month, an account, an index    | `Picker` in `Pickers`, first on the screen                                              |
 | The tax year to show, and the tax band                        | `TaxYearPicker`, `TaxBandPicker` in `Pickers`; `taxYearDays` for its first and last day |
 | How the figures are worked out, and what they leave out       | `About`, last on the screen; what the person must act on is a `Notice`                  |
-| Tax bands, allowances and estimated tax                       | `TaxParts`: `pounds`, `TaxText`, `OtherCurrency`                                        |
+| Tax bands, allowances and estimated tax                       | `TaxParts`: `pounds`, `TaxText`, `OtherCurrency`, and `LimitRow` for what is left       |
 
 ## Card or list
 

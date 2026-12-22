@@ -1,4 +1,4 @@
-# Allowances
+# Allowances and tax
 
 The sums are in [`packages/core/src/allowances.ts`](../packages/core/src/allowances.ts), with no I/O. The API gives them every payment and what is in `tax_years`.
 
@@ -66,7 +66,7 @@ The sums are in [`packages/core/src/capital-gains.ts`](../packages/core/src/capi
 
 ## Tax return figures
 
-The screen shows one tax year in the words of the Self Assessment return, to copy from. The split is in [`packages/core/src/tax-return.ts`](../packages/core/src/tax-return.ts); the sums are the ones above.
+Tax return figures shows one tax year in the words of the Self Assessment return, to copy from. The split is in [`packages/core/src/tax-return.ts`](../packages/core/src/tax-return.ts); the sums are the ones above.
 
 - **Interest** is all "untaxed UK interest". Each account is taken to be in the UK.
 - **Dividends** are placed by the first two letters of the ISIN, the country of registration, and the kind of holding. `GB` shares are dividends from UK companies, `GB` funds are [other dividends](https://assets.publishing.service.gov.uk/media/6a9ea8a5df4246cf45e469e0/SA150_Notes_2026.pdf), and every other country is foreign. Many ETFs are Irish, so theirs are foreign. With no ISIN the person places it.

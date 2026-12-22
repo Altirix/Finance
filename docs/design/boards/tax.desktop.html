@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tax, desktop</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell app-shell--wide">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <a href="/overview" class="app-brand"
+              ><svg
+                class="app-brand__mark"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 17l6-6 4 4 8-9M15 6h6v6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              ><span class="app-brand__name">Finance</span></a
+            >
+            <div class="screen-bar"><h1 id="screen-title" class="page-header__title">Tax</h1></div>
+            <nav class="header-tabs" aria-label="Main">
+              <ul class="header-tabs__list">
+                <li><a href="/overview" class="header-tabs__link">Overview</a></li>
+                <li><a href="/accounts" class="header-tabs__link">Accounts</a></li>
+                <li><a href="/holdings" class="header-tabs__link">Holdings</a></li>
+                <li><a href="/tax" class="header-tabs__link active" aria-current="page">Tax</a></li>
+                <li><a href="/more" class="header-tabs__link">More</a></li>
+              </ul>
+            </nav>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <div class="app-desk">
+            <div class="app-desk__main">
+              <section aria-labelledby="screen-title">
+                <div class="stack">
+                  <div class="pickers">
+                    <div class="picker">
+                      <button
+                        id="year"
+                        type="button"
+                        role="combobox"
+                        class="picker__button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Tax year"
+                      >
+                        2026-27 <span aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+                    <div class="picker">
+                      <button
+                        id="tax-band"
+                        type="button"
+                        role="combobox"
+                        class="picker__button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Your income tax band"
+                      >
+                        Higher rate <span aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="amount-hero-text">
+                    <p class="amount-hero__label">Estimated tax so far</p>
+                    <p class="amount-hero__amount">
+                      <span class="amount-hero__sign">£ </span>105.30
+                    </p>
+                    <p class="amount-hero__sub">On dividends and gains</p>
+                  </div>
+                  <p class="notice notice--warning">
+                    You may have to report this year to HMRC, even if no tax is due: your gains
+                    before losses are above the tax-free amount.
+                  </p>
+                  <section class="card-section" aria-labelledby="left-to-pay-in">
+                    <h2 id="left-to-pay-in" class="text-meta text-caps section-label">
+                      Left to pay in
+                    </h2>
+                    <div class="plain-list">
+                      <ul class="split-card__rows">
+                        <li>
+                          <a href="/tax/isas" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">All ISAs</span
+                              ><span class="split-line__sub"
+                                >£ 5,000.00 of £ 20,000.00 used</span
+                              ></span
+                            ><span class="text-amount split-line__amount">£ 15,000.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                            ><span class="allowance-bar" aria-hidden="true"
+                              ><span
+                                class="allowance-bar__used"
+                                style="width: 25%; color: var(--color-group-isas)"
+                              ></span></span
+                          ></a>
+                        </li>
+                        <li>
+                          <a href="/tax/lifetime" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Lifetime ISA</span
+                              ><span class="split-line__sub"
+                                >£ 1,000.00 of £ 4,000.00 used</span
+                              ></span
+                            ><span class="text-amount split-line__amount">£ 3,000.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                            ><span class="allowance-bar" aria-hidden="true"
+                              ><span
+                                class="allowance-bar__used"
+                                style="width: 25%; color: var(--color-group-isas)"
+                              ></span></span
+                          ></a>
+                        </li>
+                        <li>
+                          <a href="/tax/pensions" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Pensions</span
+                              ><span class="split-line__sub"
+                                >£ 2,920.00 of £ 60,000.00 used</span
+                              ></span
+                            ><span class="text-amount split-line__amount">£ 57,080.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                            ><span class="allowance-bar" aria-hidden="true"
+                              ><span
+                                class="allowance-bar__used"
+                                style="width: 4.86667%; color: var(--color-group-pensions)"
+                              ></span></span
+                          ></a>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="left-tax-free">
+                    <h2 id="left-tax-free" class="text-meta text-caps section-label">
+                      Left tax-free
+                    </h2>
+                    <div class="plain-list">
+                      <ul class="split-card__rows">
+                        <li>
+                          <a href="/tax/interest" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Interest</span
+                              ><span class="split-line__sub">£ 334.87 of £ 500.00 used</span></span
+                            ><span class="text-amount split-line__amount">£ 165.13</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                            ><span class="allowance-bar" aria-hidden="true"
+                              ><span
+                                class="allowance-bar__used"
+                                style="width: 66.974%; color: var(--color-group-cash)"
+                              ></span></span
+                          ></a>
+                        </li>
+                        <li>
+                          <a href="/tax/dividends" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Dividends</span
+                              ><span class="split-line__sub">£ 620.00 of £ 500.00 used</span></span
+                            ><span class="text-amount split-line__amount">£ 0.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                            ><span class="allowance-bar" aria-hidden="true"
+                              ><span
+                                class="allowance-bar__used"
+                                style="width: 100%; color: var(--color-group-cash)"
+                              ></span></span
+                          ></a>
+                        </li>
+                        <li>
+                          <a href="/holdings/gains" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Capital gains</span
+                              ><span class="split-line__sub"
+                                >£ 3,380.00 of £ 3,000.00 used</span
+                              ></span
+                            ><span class="text-amount split-line__amount">£ 0.00</span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                            ><span class="allowance-bar" aria-hidden="true"
+                              ><span
+                                class="allowance-bar__used"
+                                style="width: 100%; color: var(--color-group-investments)"
+                              ></span></span
+                          ></a>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <section class="card-section" aria-labelledby="for-hmrc">
+                    <h2 id="for-hmrc" class="text-meta text-caps section-label">For HMRC</h2>
+                    <div class="plain-list">
+                      <ul class="split-card__rows">
+                        <li>
+                          <a href="/tax/return" class="split-line link-row"
+                            ><span class="split-line__who"
+                              ><span class="split-line__name">Tax return figures</span
+                              ><span class="split-line__sub"
+                                >In the words and order of the return</span
+                              ></span
+                            ><svg
+                              class="icon split-line__arrow"
+                              viewBox="0 0 24 24"
+                              width="24"
+                              height="24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path d="m9 6 6 6-6 6"></path></svg
+                          ></a>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+                  <div class="plain-list">
+                    <ul class="split-card__rows">
+                      <li>
+                        <button type="button" class="split-line link-row">
+                          <span class="split-line__who"
+                            ><span class="split-line__name">About these figures</span></span
+                          ><svg
+                            class="icon split-line__arrow"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path d="m9 6 6 6-6 6"></path>
+                          </svg>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <aside class="app-side" hidden=""></aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

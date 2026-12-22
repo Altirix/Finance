@@ -29,6 +29,8 @@ function open(path: string) {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
   return userEvent.setup();
 }
+/** The name of a card on a page about one tax year. */
+const NOW = taxYearName(thisYear);
 const card = (name: string) => within(screen.getByRole('region', { name }));
 
 beforeEach(() => queryClient.clear());
@@ -135,21 +137,24 @@ describe('allowances', () => {
     const lifetime = add(LIFETIME);
     pay(lifetime, { amount: 100_000 });
     pay(lifetime, { kind: 'government_bonus', amount: 25_000 });
-    open('/allowances');
-    expect(await screen.findByRole('region', { name: 'All ISAs' })).toHaveTextContent(
+    const user = open('/tax');
+    await user.click(await screen.findByRole('link', { name: /All ISAs.*19,000\.00/ }));
+    expect(await screen.findByRole('region', { name: NOW })).toHaveTextContent(
       /Left to pay in£.19,000\.00/,
     );
-    expect(screen.getByRole('region', { name: 'Lifetime ISA' })).toHaveTextContent(
+    await user.click(screen.getByRole('link', { name: 'Back' }));
+    await user.click(await screen.findByRole('link', { name: /Lifetime ISA/ }));
+    expect(await screen.findByText('Not a payment and not growth')).toBeVisible();
+    expect(screen.getByRole('region', { name: NOW })).toHaveTextContent(
       /Left to pay in£.3,000\.00/,
     );
-    expect(card('Lifetime ISA').getByText('Not a payment and not growth')).toBeVisible();
   });
 
   it('counts an earlier year once its total is given', async () => {
     const { state, add, pay } = installFakeApi();
     const id = add(PENSION);
     pay(id, { amount: 500_000, date: taxYearStart(thisYear - 1) });
-    const user = open('/allowances');
+    const user = open('/tax/pensions');
     const region = await screen.findByRole('region', { name: 'Unused from earlier years' });
     expect(region).toHaveTextContent(/Left in total.*£.60,000\.00/);
     await user.click(
@@ -168,7 +173,7 @@ describe('allowances', () => {
   it('asks for the amount of a lower limit', async () => {
     const { state, add } = installFakeApi();
     add(PENSION);
-    const user = open('/allowances');
+    const user = open('/tax/pensions');
     await user.click(await screen.findByRole('button', { name: /Your limit/ }));
     await user.click(await screen.findByLabelText('Limit'));
     await user.click(screen.getByRole('option', { name: 'Lower: high income' }));
@@ -234,17 +239,22 @@ describe('interest', () => {
     const { state, add, pay } = installFakeApi();
     pay(add(SAVINGS), { kind: 'interest', amount: 62_000 });
     pay(add(LIFETIME), { kind: 'interest', amount: 9_900 });
-    const user = open('/allowances');
-    const region = await screen.findByRole('region', { name: 'Taxable interest' });
-    expect(region).toHaveTextContent(/Interest earned£.620\.00/);
-    expect(region).not.toHaveTextContent('Tax-free interest left');
+    const user = open('/tax');
+    expect(
+      await screen.findByRole('link', { name: /Interest.*620\.00 earned.*Not known/ }),
+    ).toBeVisible();
+    expect(screen.getByText('Choose your tax band to see it')).toBeVisible();
 
     await user.click(screen.getByLabelText('Your income tax band'));
     await user.click(screen.getByRole('option', { name: 'Basic rate' }));
-    await vi.waitFor(() => expect(region).toHaveTextContent(/Tax-free interest left£.380\.00/));
+    expect(await screen.findByRole('link', { name: /Interest.*380\.00/ })).toBeVisible();
+    expect(screen.getByText('On dividends and gains')).toBeVisible();
     await user.click(screen.getByLabelText('Your income tax band'));
     await user.click(screen.getByRole('option', { name: 'Higher rate' }));
+    expect(await screen.findByText(/120\.00 of interest may be taxed too/)).toBeVisible();
+    await user.click(screen.getByRole('link', { name: /Interest/ }));
     expect(await screen.findByText(/120\.00 is above your allowance/)).toBeVisible();
+    expect(screen.getByText('Interest earned')).toBeVisible();
     expect(state.taxBands.get(thisYear)).toBe('higher');
   });
 });
@@ -278,31 +288,32 @@ describe('dividends and capital gains', () => {
       { ...paid, accountId: add(GENERAL), amount: 70_000, payer: null },
       { ...paid, accountId: add(LIFETIME), amount: 9_900, payer: null },
     ];
-    const user = open('/allowances');
-    const region = await screen.findByRole('region', { name: 'Taxable dividends' });
+    const user = open('/tax');
+    await user.click(await screen.findByRole('link', { name: /Dividends/ }));
+    const region = await screen.findByRole('region', { name: NOW });
     expect(region).toHaveTextContent(/Dividends received.*£.700\.00/);
-    expect(region).toHaveTextContent(/£.200\.00 is above your allowance and may be taxed\.$/);
+    expect(region).toHaveTextContent(/may be taxed\.$/);
+    await user.click(screen.getByRole('link', { name: 'Back' }));
     await chooseBand(user, 'Additional rate');
-    await vi.waitFor(() =>
-      expect(region).toHaveTextContent(/Estimated tax: £.78\.70, 39\.35% of £.200\.00/),
-    );
+    expect(await screen.findByText(/78\.70/)).toBeVisible();
+    await user.click(screen.getByRole('link', { name: /Dividends/ }));
+    expect(await screen.findByText(/Estimated tax: £.78\.70, 39\.35% of £.200\.00/)).toBeVisible();
   });
 
-  it('leads from the year shown to its report and back', async () => {
+  it('leads from the year shown to its gains and back', async () => {
     const { state } = installFakeApi();
     state.sales = [holding([sale(900_000, 400_000, taxYearStart(thisYear - 1))])];
-    const user = open('/allowances');
+    const user = open('/tax');
     await user.click(await screen.findByLabelText('Tax year'));
     await user.click(screen.getByRole('option', { name: taxYearName(thisYear - 1) }));
-    await user.click(await screen.findByRole('link', { name: /report.*1 sale/ }));
+    await user.click(await screen.findByRole('link', { name: /Capital gains.*5,000\.00 of/ }));
     expect(await screen.findByRole('region', { name: /Sales/ })).toHaveTextContent(
       /10 sold for £.9,000\.00, cost £.4,000\.00/,
     );
     expect(screen.getByLabelText('Tax year')).toHaveTextContent(taxYearName(thisYear - 1));
     await user.click(screen.getByRole('link', { name: 'Back' }));
-    expect(await screen.findByRole('region', { name: 'Capital gains' })).toHaveTextContent(
-      /£.2,000\.00 may be taxed/,
-    );
+    expect(await screen.findByText('Estimated tax')).toBeVisible();
+    expect(screen.getByLabelText('Tax year')).toHaveTextContent(taxYearName(thisYear - 1));
   });
 
   it('works out the tax and takes the losses that the person gives', async () => {
@@ -314,7 +325,7 @@ describe('dividends and capital gains', () => {
       ),
     ];
     state.otherSellers = 1;
-    const user = open('/allowances/gains');
+    const user = open('/holdings/gains');
     const tax = await screen.findByRole('region', { name: 'Tax' });
     expect(tax).toHaveTextContent(/Taxable gain£.1,600\.00/);
     expect(tax).toHaveTextContent(/Estimated tax.*Not known/);
@@ -363,7 +374,7 @@ describe('dividends and capital gains', () => {
       holding([], [{ side: 'sell', date: last, quantity: '3', total: 5_000 }]),
     ];
     state.otherSellers = 1;
-    const user = open(`/allowances?year=${thisYear - 1}`);
+    const user = open(`/tax?year=${thisYear - 1}`);
     await user.click(await screen.findByRole('link', { name: /Tax return figures/ }));
 
     expect(await screen.findByRole('region', { name: 'Interest' })).toHaveTextContent(
@@ -382,14 +393,14 @@ describe('dividends and capital gains', () => {
     expect(screen.getByText(/Accounts in another currency are not counted/)).toBeVisible();
     expect(screen.queryByText(/can still change/)).toBeNull();
 
-    await user.click(screen.getByRole('link', { name: /Capital gains report/ }));
+    await user.click(screen.getByRole('link', { name: /Gains.*Each sale/ }));
     expect(await screen.findByRole('region', { name: /Sales/ })).toBeVisible();
     expect(screen.getByLabelText('Tax year')).toHaveTextContent(taxYearName(thisYear - 1));
   });
 
   it('gives noughts for a year with nothing in it, and says when it is not over', async () => {
     installFakeApi();
-    open('/allowances/return');
+    open('/tax/return');
     expect(await screen.findByText(/can still change/)).toBeVisible();
     expect(screen.getByRole('region', { name: 'Dividends' })).toHaveTextContent(/£.0\.00/);
     expect(screen.getByRole('region', { name: 'Capital gains' })).toHaveTextContent(/Gains£.0\.00/);
@@ -397,9 +408,15 @@ describe('dividends and capital gains', () => {
 
   it('says so when nothing was sold', async () => {
     installFakeApi();
-    open('/allowances/gains');
+    open('/holdings/gains');
     expect(await screen.findByText(/Nothing was sold outside ISAs/)).toBeVisible();
   });
+});
+
+it('says when a row of the tax page has nothing behind it', async () => {
+  installFakeApi();
+  open('/tax/lifetime');
+  expect(await screen.findByText('There is no Lifetime ISA here.')).toBeVisible();
 });
 
 it('shows on the overview what is left for the kinds of account there are', async () => {
@@ -409,5 +426,5 @@ it('shows on the overview what is left for the kinds of account there are', asyn
   const left = await screen.findByRole('region', { name: 'Left to pay in this tax year' });
   expect(within(left).queryByText('Pensions')).toBeNull();
   await user.click(within(left).getByRole('link', { name: /ISAs/ }));
-  expect(await screen.findByRole('heading', { name: 'Allowances' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Tax' })).toBeVisible();
 });

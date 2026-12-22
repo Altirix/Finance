@@ -143,7 +143,8 @@ export function Row({ Icon, label, sub, value, meter, to, onClick, ...how }: Row
   );
   const look = danger ? 'split-line link-row link-row--danger' : 'split-line link-row';
   if (to !== undefined) {
-    const current = pathname === to || pathname.startsWith(`${to}/`);
+    const [page] = to.split('?');
+    const current = pathname === page || pathname.startsWith(`${page}/`);
     return (
       <li>
         <ChildLink to={to} className={look} aria-current={current ? 'true' : undefined}>

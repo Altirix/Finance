@@ -63,8 +63,8 @@ it('leads from each reminder to where it is dealt with', async () => {
     [/^Everyday will not cover Rent.*300\.00 too little/, '/more/bills'],
     [/^Old saver has ended/, '/more/savers'],
     [/^Open saver ends/, '/more/savers'],
-    [/5,000\.00 of ISA allowance left/, '/allowances'],
-    [/1,000\.00 of Lifetime ISA allowance left.*bonus of .*250\.00/, '/allowances'],
+    [/5,000\.00 of ISA allowance left/, '/tax'],
+    [/1,000\.00 of Lifetime ISA allowance left.*bonus of .*250\.00/, '/tax'],
   ] as const) {
     expect(list.getByRole('link', { name })).toHaveAttribute('href', to);
   }
