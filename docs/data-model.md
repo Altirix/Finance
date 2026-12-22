@@ -29,6 +29,8 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `cash_balances`      | The cash in an account at the end of a day, as a file says.                                   |
 | `instrument_aliases` | Another key of an instrument, after two names turned out to be one fund.                      |
 | `fx_rates`           | How much of a currency one pound bought on a day.                                             |
+| `benchmark_prices`   | A closing price of a fund that stands for an index ([benchmark.md](benchmark.md)).            |
+| `benchmark_choice`   | The index to compare with. No row until prices were read or one was picked.                   |
 | `tax_years`          | What only the person knows about a tax year: their pension limit, pension total and tax band. |
 
 ## What counts as growth

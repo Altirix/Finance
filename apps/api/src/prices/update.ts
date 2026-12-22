@@ -90,7 +90,7 @@ async function listingFor(db: Database, source: PriceSource, item: Wanted, today
 }
 
 /** The day to ask from: after the last one stored, and never before the history of the service. */
-const startAfter = (last: string | null, today: string) => {
+export const startAfter = (last: string | null, today: string) => {
   const oldest = addDays(today, -HISTORY_DAYS);
   const next = last === null ? oldest : addDays(last, 1);
   return next > oldest ? next : oldest;

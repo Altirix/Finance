@@ -37,11 +37,16 @@ interface GrowthStep extends ValueOnDay {
   gain: number;
   /** The money that was at work on average, which the gain is a percentage of. */
   capital: number;
+  /** Each payment of the step on its own day: `paidIn` and `bonus` together. */
+  moved: readonly { date: string; amount: number }[];
 }
 
 export interface AccountHistory {
-  /** The first recorded value. Growth before it is not known. */
-  start: ValueOnDay;
+  /**
+   * The first recorded value. Growth before it is not known. For a period, `date` is its first day
+   * and `recordedOn` the day of the value it starts with.
+   */
+  start: ValueOnDay & { recordedOn?: string };
   steps: GrowthStep[];
   /** Whether any payment in or out is recorded. Without one, a payment looks like growth. */
   hasPayments: boolean;
@@ -87,7 +92,7 @@ export function accountHistory(
     if (byOrders && made.length > 0) hasPayments = true;
     const moved = byOrders
       ? made.map((o) => ({ date: o.date, amount: o.side === 'buy' ? o.total : -o.total }))
-      : external.filter(inStep);
+      : external.filter(inStep).map(({ date, amount }) => ({ date, amount }));
     const added = total(moved, (m) => m.amount);
     const bonus = byOrders ? 0 : ofKinds('government_bonus');
     const step = {
@@ -99,6 +104,7 @@ export function accountHistory(
       costs: total(made, (o) => o.fees) - ofKinds('fee', 'tax'),
       gain: now.value - before.value - added,
       capital: averageCapital(before, now.date, moved),
+      moved,
     };
     before = now;
     return step;
@@ -205,9 +211,10 @@ export function growthOf(
 }
 
 /** The part of a history after `from`, which starts with the value the account had on that day. */
-function since(history: AccountHistory, from: string | null): AccountHistory {
+export function since(history: AccountHistory, from: string | null): AccountHistory {
   if (from === null || history.start.date > from) return history;
   const at = history.steps.filter((step) => step.date <= from).length;
-  const { value } = history.steps[at - 1] ?? history.start;
-  return { ...history, start: { date: from, value }, steps: history.steps.slice(at) };
+  const { value, date } = history.steps[at - 1] ?? history.start;
+  const start = { date: from, value, recordedOn: date };
+  return { ...history, start, steps: history.steps.slice(at) };
 }

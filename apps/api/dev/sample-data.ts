@@ -1,4 +1,10 @@
-import type { AccountType, EntryKind, InstitutionId } from '@finance/core';
+import {
+  DEFAULT_BENCHMARK,
+  type AccountType,
+  type EntryKind,
+  type InstitutionId,
+} from '@finance/core';
+import { benchmarkPrices } from '../src/db/schema/index';
 import { createAccount, setManualValue } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { addPayments, addTransfer } from '../src/db/payments';
@@ -240,4 +246,12 @@ export async function addSampleData(db: Database, today: string): Promise<void> 
     },
   );
   await setManualValue(db, coins, dayBefore(today, 5), 189_400);
+  // A year of a made-up index: the price service needs a key, which a sample has not.
+  await db.insert(benchmarkPrices).values(
+    Array.from({ length: 366 }, (_, day) => ({
+      benchmark: DEFAULT_BENCHMARK,
+      date: dayBefore(today, 365 - day),
+      price: (priceOn(8 + day / 7, 10_000, 0.12, 0.04) / 100).toFixed(2),
+    })),
+  );
 }

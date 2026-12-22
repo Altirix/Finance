@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Benchmark, phone</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-shell">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <header class="app-header">
+          <div class="app-header__inner app-column">
+            <div class="screen-bar">
+              <a
+                href="/accounts"
+                class="icon-button icon-button--framed screen-bar__back"
+                aria-label="Back"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 6-6 6 6 6"></path></svg
+              ></a>
+              <h1 id="screen-title" class="page-header__title">Benchmark</h1>
+            </div>
+          </div>
+        </header>
+        <main id="main" class="app-main app-column" tabindex="-1">
+          <section aria-labelledby="screen-title">
+            <div class="stack">
+              <div class="amount-hero-text" data-tone="loss">
+                <p class="amount-hero__label">Behind the FTSE All-World</p>
+                <p class="amount-hero__amount"><span class="amount-hero__sign">£ </span>2,979.26</p>
+                <p class="amount-hero__sub">
+                  Against the same payments in the index since 16 Dec 2025
+                </p>
+              </div>
+              <fieldset class="segments">
+                <legend class="sr-only">Period</legend>
+                <label class="segments__option"
+                  ><input
+                    class="segments__input"
+                    aria-label="1 month"
+                    type="radio"
+                    name="_r_0_"
+                    value="on"
+                  /><span>1M</span></label
+                ><label class="segments__option"
+                  ><input
+                    class="segments__input"
+                    aria-label="3 months"
+                    type="radio"
+                    name="_r_0_"
+                    value="on"
+                  /><span>3M</span></label
+                ><label class="segments__option"
+                  ><input
+                    class="segments__input"
+                    aria-label="1 year"
+                    type="radio"
+                    name="_r_0_"
+                    value="on"
+                  /><span>1Y</span></label
+                ><label class="segments__option"
+                  ><input
+                    class="segments__input"
+                    aria-label="All time"
+                    type="radio"
+                    checked=""
+                    name="_r_0_"
+                    value="on"
+                  /><span>All</span></label
+                >
+              </fieldset>
+              <div aria-busy="false">
+                <figure class="history-chart" aria-label="Your investments and the index">
+                  <div class="history-chart__head">
+                    <dl class="history-chart__figures">
+                      <div>
+                        <dt class="text-meta">
+                          <span
+                            class="history-chart__key history-chart__key--value"
+                            aria-hidden="true"
+                          ></span
+                          >Today
+                        </dt>
+                        <dd class="text-amount">£ 57,319.16</dd>
+                      </div>
+                      <div>
+                        <dt class="text-meta">
+                          <span
+                            class="history-chart__key history-chart__key--base"
+                            aria-hidden="true"
+                          ></span
+                          >In the index
+                        </dt>
+                        <dd class="text-amount">£ 60,298.42</dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <div class="history-chart__frame">
+                    <div
+                      class="history-chart__plot"
+                      role="slider"
+                      tabindex="0"
+                      aria-label="Your investments and the index: day"
+                      aria-valuemin="0"
+                      aria-valuemax="60"
+                      aria-valuenow="60"
+                      aria-valuetext="Today, value £ 57,319.16, in the index £ 60,298.42, ahead −£ 2,979.26"
+                    >
+                      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="history-chart__grid" d="M0 100H100"></path>
+                        <path class="history-chart__grid" d="M0 75H100"></path>
+                        <path class="history-chart__grid" d="M0 50H100"></path>
+                        <path class="history-chart__grid" d="M0 25H100"></path>
+                        <path class="history-chart__grid" d="M0 0H100"></path>
+                        <path
+                          class="history-chart__gap"
+                          d="M0.000 87.103L1.923 87.179L3.846 87.256L5.769 87.317L7.692 86.858L9.341 63.733L9.615 63.701L11.538 63.671L13.462 63.607L15.385 63.011L17.308 62.898L19.231 62.784L21.154 62.686L23.077 62.111L25.000 62.074L26.923 62.089L28.846 62.147L30.769 61.745L32.692 61.883L34.066 60.408L34.615 60.521L36.538 60.675L38.462 60.306L40.385 60.402L42.308 52.452L44.231 52.449L45.055 47.549L46.154 46.987L48.077 46.870L50.000 46.717L51.923 46.538L53.846 45.861L55.769 45.686L57.692 45.549L58.791 41.943L59.615 41.805L61.538 41.251L63.462 41.248L65.385 41.282L67.033 36.532L67.308 36.590L69.231 36.156L71.154 36.207L73.077 36.237L75.000 36.217L76.923 35.654L78.846 35.546L80.769 35.390L82.692 35.208L83.516 34.928L84.615 34.190L86.538 33.987L88.462 33.805L90.385 38.563L91.758 30.581L92.308 29.992L94.231 29.957L96.154 29.986L98.077 30.062L98.626 28.732L100.000 28.351L100.000 24.627L98.626 25.026L98.077 27.052L96.154 26.983L94.231 26.962L92.308 26.994L91.758 27.575L90.385 36.425L88.462 32.009L86.538 32.173L84.615 32.358L83.516 33.043L82.692 33.755L80.769 33.928L78.846 34.076L76.923 34.189L75.000 34.756L73.077 34.784L71.154 34.779L69.231 34.749L67.308 35.208L67.033 35.171L65.385 39.921L63.462 39.903L61.538 39.911L59.615 40.454L58.791 40.533L57.692 45.335L55.769 45.447L53.846 45.583L51.923 46.230L50.000 46.374L48.077 46.504L46.154 46.605L45.055 47.166L44.231 52.066L42.308 52.085L40.385 60.061L38.462 59.999L36.538 60.409L34.615 60.303L34.066 60.194L32.692 61.824L30.769 61.725L28.846 62.151L26.923 62.110L25.000 62.103L23.077 62.132L21.154 62.692L19.231 62.774L17.308 62.867L15.385 62.961L13.462 63.541L11.538 63.602L9.615 63.635L9.341 63.642L7.692 86.767L5.769 87.247L3.846 87.206L1.923 87.155L0.000 87.103Z"
+                        ></path>
+                        <path
+                          class="history-chart__base"
+                          d="M0.000 87.103L1.923 87.155L3.846 87.206L5.769 87.247L7.692 86.767L9.341 63.642L9.615 63.635L11.538 63.602L13.462 63.541L15.385 62.961L17.308 62.867L19.231 62.774L21.154 62.692L23.077 62.132L25.000 62.103L26.923 62.110L28.846 62.151L30.769 61.725L32.692 61.824L34.066 60.194L34.615 60.303L36.538 60.409L38.462 59.999L40.385 60.061L42.308 52.085L44.231 52.066L45.055 47.166L46.154 46.605L48.077 46.504L50.000 46.374L51.923 46.230L53.846 45.583L55.769 45.447L57.692 45.335L58.791 40.533L59.615 40.454L61.538 39.911L63.462 39.903L65.385 39.921L67.033 35.171L67.308 35.208L69.231 34.749L71.154 34.779L73.077 34.784L75.000 34.756L76.923 34.189L78.846 34.076L80.769 33.928L82.692 33.755L83.516 33.043L84.615 32.358L86.538 32.173L88.462 32.009L90.385 36.425L91.758 27.575L92.308 26.994L94.231 26.962L96.154 26.983L98.077 27.052L98.626 25.026L100.000 24.627"
+                        ></path>
+                        <path
+                          class="history-chart__line"
+                          d="M0.000 87.103L1.923 87.179L3.846 87.256L5.769 87.317L7.692 86.858L9.341 63.733L9.615 63.701L11.538 63.671L13.462 63.607L15.385 63.011L17.308 62.898L19.231 62.784L21.154 62.686L23.077 62.111L25.000 62.074L26.923 62.089L28.846 62.147L30.769 61.745L32.692 61.883L34.066 60.408L34.615 60.521L36.538 60.675L38.462 60.306L40.385 60.402L42.308 52.452L44.231 52.449L45.055 47.549L46.154 46.987L48.077 46.870L50.000 46.717L51.923 46.538L53.846 45.861L55.769 45.686L57.692 45.549L58.791 41.943L59.615 41.805L61.538 41.251L63.462 41.248L65.385 41.282L67.033 36.532L67.308 36.590L69.231 36.156L71.154 36.207L73.077 36.237L75.000 36.217L76.923 35.654L78.846 35.546L80.769 35.390L82.692 35.208L83.516 34.928L84.615 34.190L86.538 33.987L88.462 33.805L90.385 38.563L91.758 30.581L92.308 29.992L94.231 29.957L96.154 29.986L98.077 30.062L98.626 28.732L100.000 28.351"
+                        ></path></svg
+                      ><span class="history-chart__dot" style="left: 100%; top: 28.3511%"></span>
+                    </div>
+                    <div class="history-chart__scale" aria-hidden="true">
+                      <span style="top: 100%">£0</span><span style="top: 75%">£20K</span
+                      ><span style="top: 50%">£40K</span><span style="top: 25%">£60K</span
+                      ><span style="top: 0%">£80K</span>
+                    </div>
+                    <div class="history-chart__days" aria-hidden="true">
+                      <span>16 Dec 2025</span><span>Today</span>
+                    </div>
+                  </div>
+                  <details class="history-chart__more">
+                    <summary>Show as a table</summary>
+                    <table aria-labelledby="_r_1_">
+                      <caption id="_r_1_">
+                        Your investments and the index, the last value of each month
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Day</th>
+                          <th scope="col">Value</th>
+                          <th scope="col">In the index</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">Today</th>
+                          <td>£ 57,319.16</td>
+                          <td>£ 60,298.42</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">24 Nov 2026</th>
+                          <td>£ 56,034.18</td>
+                          <td>£ 58,430.75</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">27 Oct 2026</th>
+                          <td>£ 52,810.68</td>
+                          <td>£ 54,261.64</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">29 Sept 2026</th>
+                          <td>£ 51,563.51</td>
+                          <td>£ 52,739.56</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">25 Aug 2026</th>
+                          <td>£ 51,075.51</td>
+                          <td>£ 52,200.87</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">28 Jul 2026</th>
+                          <td>£ 46,998.99</td>
+                          <td>£ 48,071.01</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">30 Jun 2026</th>
+                          <td>£ 43,311.39</td>
+                          <td>£ 43,533.53</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">29 May 2026</th>
+                          <td>£ 41,960.71</td>
+                          <td>£ 42,267.43</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">28 Apr 2026</th>
+                          <td>£ 31,460.09</td>
+                          <td>£ 31,673.01</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">31 Mar 2026</th>
+                          <td>£ 30,282.61</td>
+                          <td>£ 30,279.01</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">24 Feb 2026</th>
+                          <td>£ 29,773.07</td>
+                          <td>£ 29,781.00</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">27 Jan 2026</th>
+                          <td>£ 29,062.85</td>
+                          <td>£ 29,118.49</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">30 Dec 2025</th>
+                          <td>£ 10,195.03</td>
+                          <td>£ 10,235.16</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </details>
+                </figure>
+              </div>
+              <section class="card-section" aria-labelledby="benchmark-choice">
+                <h2 id="benchmark-choice" class="text-meta text-caps section-label">
+                  Compare with
+                </h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line pick-row">
+                      <span class="split-line__who"
+                        ><span class="split-line__name"><label for="benchmark">Index</label></span
+                        ><span class="split-line__sub">Vanguard FTSE All-World (VWRP)</span></span
+                      ><span class="pick-row__value" aria-hidden="true">FTSE All-World ▾</span
+                      ><button
+                        id="benchmark"
+                        type="button"
+                        role="combobox"
+                        class="pick-row__input"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        FTSE All-World
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="benchmark-figures">
+                <h2 id="benchmark-figures" class="text-meta text-caps section-label">
+                  Side by side
+                </h2>
+                <div class="split-card">
+                  <ul class="split-card__rows">
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Your investments</span
+                        ><span class="split-line__sub">Today</span></span
+                      ><span class="text-amount split-line__amount">£ 57,319.16</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">In the index</span
+                        ><span class="split-line__sub">With the same payments</span></span
+                      ><span class="text-amount split-line__amount">£ 60,298.42</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Your return</span
+                        ><span class="split-line__sub">Whatever was paid in, and when</span></span
+                      ><span class="text-amount split-line__amount">+3.5%</span>
+                    </li>
+                    <li class="split-line">
+                      <span class="split-line__who"
+                        ><span class="split-line__name">Return of the index</span></span
+                      ><span class="text-amount split-line__amount">+10.5%</span>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <section class="card-section" aria-labelledby="benchmark-accounts">
+                <h2 id="benchmark-accounts" class="text-meta text-caps section-label">
+                  Ahead or behind
+                </h2>
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000001"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Stocks ISA</span
+                          ><span class="split-line__sub">+9.8% · index +10.1%</span></span
+                        ><span class="link-row__value"
+                          ><span class="change" data-change="loss">−£ 16.79</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000002"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Work pension</span
+                          ><span class="split-line__sub">+3.6% · index +12.4%</span></span
+                        ><span class="link-row__value"
+                          ><span class="change" data-change="loss">−£ 1,775.90</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000003"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Old pension</span
+                          ><span class="split-line__sub">+4.6% · index +11.9%</span></span
+                        ><span class="link-row__value"
+                          ><span class="change" data-change="loss">−£ 284.68</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000004"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Lifetime ISA</span
+                          ><span class="split-line__sub">+1.7% · index +5.7%</span></span
+                        ><span class="link-row__value"
+                          ><span class="change" data-change="loss">−£ 169.42</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000005"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Fund account</span
+                          ><span class="split-line__sub">+3.5% · index +8.9%</span></span
+                        ><span class="link-row__value"
+                          ><span class="change" data-change="loss">−£ 345.25</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                    <li>
+                      <a
+                        href="/accounts/00000000-0000-4000-8000-000000000006"
+                        class="split-line link-row"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Coins</span
+                          ><span class="split-line__sub">−11.9% · index +6.1%</span></span
+                        ><span class="link-row__value"
+                          ><span class="change" data-change="loss">−£ 387.22</span></span
+                        ><svg
+                          class="icon link-row__chevron"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+              <p class="empty-line">
+                Prices of the index are known from 15 Dec 2025, so nothing before that day is
+                compared.
+              </p>
+              <p class="empty-line">
+                No payments are recorded for Coins, so money paid in there counts as doing better
+                than the index.
+              </p>
+            </div>
+          </section>
+        </main>
+        <nav class="bottom-nav" aria-label="Main">
+          <ul class="bottom-nav__list">
+            <li class="bottom-nav__item">
+              <a href="/accounts" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                  ></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg
+                ><span class="bottom-nav__label">Accounts</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/holdings" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M21 12c.6 0 1-.4 1-1a9 9 0 0 0-9-9c-.6 0-1 .4-1 1v8a1 1 0 0 0 1 1z"
+                  ></path>
+                  <path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path></svg
+                ><span class="bottom-nav__label">Holdings</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/allowances" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m12 14 4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg
+                ><span class="bottom-nav__label">Allowances</span></a
+              >
+            </li>
+            <li class="bottom-nav__item">
+              <a href="/more" class="bottom-nav__link"
+                ><svg
+                  class="bottom-nav__icon"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg
+                ><span class="bottom-nav__label">More</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>

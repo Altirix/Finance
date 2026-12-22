@@ -23,7 +23,7 @@ import { Beside } from '../components/Beside';
 import { Card, LinkRow, List, NavRow, PlainRows, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
-import { HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
+import { ChartIcon, HistoryIcon, PlusIcon, RefreshIcon, WalletIcon } from '../components/icons';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
 import { PageHeader } from '../components/PageHeader';
@@ -151,7 +151,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
   const shares = accountShares(accounts);
   const parts = groupParts(accounts, shares);
   const actions = <MainActions grow={!wide}>{addAccount}</MainActions>;
-  const paid = (
+  const more = (
     <PlainRows>
       <li>
         <NavRow
@@ -159,6 +159,14 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
           Icon={HistoryIcon}
           label="Money in and out"
           sub="Paid in and taken out each tax year"
+        />
+      </li>
+      <li>
+        <NavRow
+          to="/benchmark"
+          Icon={ChartIcon}
+          label="Benchmark"
+          sub="Your investments beside an index"
         />
       </li>
     </PlainRows>
@@ -191,7 +199,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} />}</Beside>
       {chart}
       {wide ? null : actions}
-      {wide ? null : paid}
+      {wide ? null : more}
       {ACCOUNT_GROUPS.map((group) => (
         <GroupList
           key={group}
@@ -205,7 +213,7 @@ function AccountSections({ accounts, growth, chart }: AccountSectionsProps) {
         {growth?.growth == null ? null : (
           <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
         )}
-        {wide ? paid : null}
+        {wide ? more : null}
       </Beside>
       {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
         <p className="empty-line">Growth leaves out bank and savings accounts.</p>

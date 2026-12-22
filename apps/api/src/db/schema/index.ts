@@ -1,5 +1,6 @@
 import type {
   AccountType,
+  BenchmarkId,
   CashFlowKind,
   DataSource,
   InstrumentKind,
@@ -9,6 +10,7 @@ import type {
 } from '@finance/core';
 import {
   ACCOUNT_TYPES,
+  BENCHMARK_IDS,
   CASH_FLOW_KINDS,
   DATA_SOURCES,
   INSTRUMENT_KINDS,
@@ -318,6 +320,37 @@ export const fxRates = pgTable(
     primaryKey({ columns: [t.currency, t.date] }),
     check('fx_rates_currency', currencyShape(t.currency)),
     check('fx_rates_positive', sql`${t.perPound} > 0`),
+  ],
+);
+
+/** Closing prices of the funds that stand for an index (BENCHMARKS in @finance/core). */
+export const benchmarkPrices = pgTable(
+  'benchmark_prices',
+  {
+    benchmark: text('benchmark').$type<BenchmarkId>().notNull(),
+    date: day('date').notNull(),
+    /** As quoted, so pounds for one fund and pence for another: only its change is used. */
+    price: decimal('price').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.benchmark, t.date] }),
+    check('benchmark_prices_benchmark', oneOf(t.benchmark, BENCHMARK_IDS)),
+    check('benchmark_prices_positive', sql`${t.price} > 0`),
+  ],
+);
+
+/** The index the person compares with: a single row, and none until they pick another. */
+export const benchmarkChoice = pgTable(
+  'benchmark_choice',
+  {
+    id: smallint('id').primaryKey().default(1),
+    benchmark: text('benchmark').$type<BenchmarkId>().notNull(),
+    /** The London day its prices were last asked for. Null: not yet. */
+    checkedOn: day('checked_on'),
+  },
+  (t) => [
+    check('benchmark_choice_single_row', sql`${t.id} = 1`),
+    check('benchmark_choice_benchmark', oneOf(t.benchmark, BENCHMARK_IDS)),
   ],
 );
 

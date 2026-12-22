@@ -876,6 +876,409 @@
     }
    ]
   },
+  "/benchmark": {
+   "benchmark": "all_world",
+   "ready": true,
+   "pricesFrom": "2025-12-15",
+   "total": {
+    "summary": {
+     "from": "2025-12-16",
+     "to": "2026-12-15",
+     "value": 5731916,
+     "indexValue": 6029842,
+     "returned": 0.03477409663238351,
+     "indexReturned": 0.10470345399896352,
+     "hasPayments": false
+    },
+    "points": [
+     {
+      "date": "2025-12-16",
+      "value": 1031763,
+      "indexValue": 1031763
+     },
+     {
+      "date": "2025-12-23",
+      "value": 1025665,
+      "indexValue": 1027590
+     },
+     {
+      "date": "2025-12-30",
+      "value": 1019503,
+      "indexValue": 1023516
+     },
+     {
+      "date": "2026-01-06",
+      "value": 1014601,
+      "indexValue": 1020237
+     },
+     {
+      "date": "2026-01-13",
+      "value": 1051343,
+      "indexValue": 1058647
+     },
+     {
+      "date": "2026-01-19",
+      "value": 2901343,
+      "indexValue": 2908647
+     },
+     {
+      "date": "2026-01-20",
+      "value": 2903914,
+      "indexValue": 2909164
+     },
+     {
+      "date": "2026-01-27",
+      "value": 2906285,
+      "indexValue": 2911849
+     },
+     {
+      "date": "2026-02-03",
+      "value": 2911474,
+      "indexValue": 2916702
+     },
+     {
+      "date": "2026-02-10",
+      "value": 2959151,
+      "indexValue": 2963104
+     },
+     {
+      "date": "2026-02-17",
+      "value": 2968195,
+      "indexValue": 2970602
+     },
+     {
+      "date": "2026-02-24",
+      "value": 2977307,
+      "indexValue": 2978100
+     },
+     {
+      "date": "2026-03-03",
+      "value": 2985127,
+      "indexValue": 2984634
+     },
+     {
+      "date": "2026-03-10",
+      "value": 3031111,
+      "indexValue": 3029454
+     },
+     {
+      "date": "2026-03-17",
+      "value": 3034061,
+      "indexValue": 3031782
+     },
+     {
+      "date": "2026-03-24",
+      "value": 3032851,
+      "indexValue": 3031228
+     },
+     {
+      "date": "2026-03-31",
+      "value": 3028261,
+      "indexValue": 3027901
+     },
+     {
+      "date": "2026-04-07",
+      "value": 3060361,
+      "indexValue": 3062025
+     },
+     {
+      "date": "2026-04-14",
+      "value": 3049329,
+      "indexValue": 3054114
+     },
+     {
+      "date": "2026-04-19",
+      "value": 3167329,
+      "indexValue": 3184499
+     },
+     {
+      "date": "2026-04-21",
+      "value": 3158357,
+      "indexValue": 3175785
+     },
+     {
+      "date": "2026-04-28",
+      "value": 3146009,
+      "indexValue": 3167301
+     },
+     {
+      "date": "2026-05-05",
+      "value": 3175491,
+      "indexValue": 3200077
+     },
+     {
+      "date": "2026-05-12",
+      "value": 3167841,
+      "indexValue": 3195098
+     },
+     {
+      "date": "2026-05-19",
+      "value": 3803807,
+      "indexValue": 3833202
+     },
+     {
+      "date": "2026-05-26",
+      "value": 3804071,
+      "indexValue": 3834743
+     },
+     {
+      "date": "2026-05-29",
+      "value": 4196071,
+      "indexValue": 4226743
+     },
+     {
+      "date": "2026-06-02",
+      "value": 4241019,
+      "indexValue": 4271603
+     },
+     {
+      "date": "2026-06-09",
+      "value": 4250413,
+      "indexValue": 4279684
+     },
+     {
+      "date": "2026-06-16",
+      "value": 4262609,
+      "indexValue": 4290090
+     },
+     {
+      "date": "2026-06-23",
+      "value": 4276999,
+      "indexValue": 4301599
+     },
+     {
+      "date": "2026-06-30",
+      "value": 4331139,
+      "indexValue": 4353353
+     },
+     {
+      "date": "2026-07-07",
+      "value": 4345089,
+      "indexValue": 4364206
+     },
+     {
+      "date": "2026-07-14",
+      "value": 4356045,
+      "indexValue": 4373165
+     },
+     {
+      "date": "2026-07-18",
+      "value": 4644545,
+      "indexValue": 4757383
+     },
+     {
+      "date": "2026-07-21",
+      "value": 4655606,
+      "indexValue": 4763693
+     },
+     {
+      "date": "2026-07-28",
+      "value": 4699899,
+      "indexValue": 4807101
+     },
+     {
+      "date": "2026-08-04",
+      "value": 4700141,
+      "indexValue": 4807750
+     },
+     {
+      "date": "2026-08-11",
+      "value": 4697428,
+      "indexValue": 4806321
+     },
+     {
+      "date": "2026-08-17",
+      "value": 5077428,
+      "indexValue": 5186321
+     },
+     {
+      "date": "2026-08-18",
+      "value": 5072824,
+      "indexValue": 5183334
+     },
+     {
+      "date": "2026-08-25",
+      "value": 5107551,
+      "indexValue": 5220087
+     },
+     {
+      "date": "2026-09-01",
+      "value": 5103429,
+      "indexValue": 5217683
+     },
+     {
+      "date": "2026-09-08",
+      "value": 5101034,
+      "indexValue": 5217282
+     },
+     {
+      "date": "2026-09-15",
+      "value": 5102634,
+      "indexValue": 5219553
+     },
+     {
+      "date": "2026-09-22",
+      "value": 5147702,
+      "indexValue": 5264896
+     },
+     {
+      "date": "2026-09-29",
+      "value": 5156351,
+      "indexValue": 5273956
+     },
+     {
+      "date": "2026-10-06",
+      "value": 5168816,
+      "indexValue": 5285761
+     },
+     {
+      "date": "2026-10-13",
+      "value": 5183342,
+      "indexValue": 5299626
+     },
+     {
+      "date": "2026-10-16",
+      "value": 5205742,
+      "indexValue": 5356551
+     },
+     {
+      "date": "2026-10-20",
+      "value": 5264831,
+      "indexValue": 5411376
+     },
+     {
+      "date": "2026-10-27",
+      "value": 5281068,
+      "indexValue": 5426164
+     },
+     {
+      "date": "2026-11-03",
+      "value": 5295607,
+      "indexValue": 5439263
+     },
+     {
+      "date": "2026-11-10",
+      "value": 4914996,
+      "indexValue": 5086012
+     },
+     {
+      "date": "2026-11-15",
+      "value": 5553496,
+      "indexValue": 5793999
+     },
+     {
+      "date": "2026-11-17",
+      "value": 5600640,
+      "indexValue": 5840478
+     },
+     {
+      "date": "2026-11-24",
+      "value": 5603418,
+      "indexValue": 5843075
+     },
+     {
+      "date": "2026-12-01",
+      "value": 5601148,
+      "indexValue": 5841344
+     },
+     {
+      "date": "2026-12-08",
+      "value": 5595070,
+      "indexValue": 5835860
+     },
+     {
+      "date": "2026-12-10",
+      "value": 5701470,
+      "indexValue": 5997924
+     },
+     {
+      "date": "2026-12-15",
+      "value": 5731916,
+      "indexValue": 6029842
+     }
+    ]
+   },
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Stocks ISA",
+     "summary": {
+      "from": "2025-12-16",
+      "to": "2026-12-15",
+      "value": 1688116,
+      "indexValue": 1689795,
+      "returned": 0.09778223380610096,
+      "indexReturned": 0.1008164403995464,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Work pension",
+     "summary": {
+      "from": "2026-01-19",
+      "to": "2026-11-15",
+      "value": 2680000,
+      "indexValue": 2857590,
+      "returned": 0.036239668822222626,
+      "indexReturned": 0.1235113140353723,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Old pension",
+     "summary": {
+      "from": "2026-05-29",
+      "to": "2026-11-10",
+      "value": 0,
+      "indexValue": 28468,
+      "returned": 0.04591836734693877,
+      "indexReturned": 0.11854081632653068,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Lifetime ISA",
+     "summary": {
+      "from": "2026-08-17",
+      "to": "2026-12-10",
+      "value": 512000,
+      "indexValue": 528942,
+      "returned": 0.016615067079463364,
+      "indexReturned": 0.056828276573787306,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "Fund account",
+     "summary": {
+      "from": "2026-05-19",
+      "to": "2026-10-16",
+      "value": 662400,
+      "indexValue": 696925,
+      "returned": 0.03499999999999992,
+      "indexReturned": 0.08894531249999993,
+      "hasPayments": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "name": "Coins",
+     "summary": {
+      "from": "2026-07-18",
+      "to": "2026-12-10",
+      "value": 189400,
+      "indexValue": 228122,
+      "returned": -0.11906976744186049,
+      "indexReturned": 0.06103255813953479,
+      "hasPayments": false
+     }
+    }
+   ]
+  },
   "/allowances": {
    "years": [
     2026,
@@ -2340,9 +2743,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000032",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-10-31",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2350,9 +2753,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000033",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2360,9 +2763,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000034",
-     "kind": "employer_contribution",
+     "kind": "tax_relief",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2370,6 +2773,16 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000035",
+     "kind": "employer_contribution",
+     "date": "2026-10-01",
+     "amount": 24000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000036",
      "kind": "contribution",
      "date": "2026-10-01",
      "amount": 16000,
@@ -2379,20 +2792,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000036",
+     "id": "00000000-0000-4000-8000-000000000037",
      "kind": "tax_relief",
      "date": "2026-10-01",
      "amount": 4000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000037",
-     "kind": "employer_contribution",
-     "date": "2026-10-01",
-     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2480,6 +2883,26 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000046",
+     "kind": "contribution",
+     "date": "2025-10-11",
+     "amount": 192000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000047",
+     "kind": "tax_relief",
+     "date": "2025-10-11",
+     "amount": 48000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000048",
      "kind": "employer_contribution",
      "date": "2025-10-11",
      "amount": 288000,
@@ -2489,30 +2912,10 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000047",
-     "kind": "contribution",
-     "date": "2025-10-11",
-     "amount": 192000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000048",
-     "kind": "tax_relief",
-     "date": "2025-10-11",
-     "amount": 48000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
      "id": "00000000-0000-4000-8000-000000000049",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2024-11-10",
-     "amount": 192000,
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -2520,9 +2923,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000050",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2024-11-10",
-     "amount": 48000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,

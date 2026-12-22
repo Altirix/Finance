@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
+import type { BenchmarkAnswer } from '@finance/core';
 import { drizzle } from 'drizzle-orm/pglite';
 import { createApp } from '../src/app';
 import { setPassword } from '../src/auth/owner';
@@ -27,6 +28,7 @@ const PATHS = [
   '/holdings',
   '/gains',
   '/paid',
+  '/benchmark',
   '/allowances',
   '/connections',
   '/accounts/:account',
@@ -92,6 +94,8 @@ for (const pattern of PATHS) {
   const paths = key === undefined ? [pattern] : each[key].map((id) => pattern.replace(key, id));
   for (const path of paths) answers[steady(path)] = JSON.parse(steady(await get(path)));
 }
+// The sample has a year of index prices, as a server with a key has.
+(answers['/benchmark'] as BenchmarkAnswer).ready = true;
 await connections.stop();
 await client.close();
 

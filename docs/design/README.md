@@ -168,6 +168,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/gains.desktop.dark.board.webp" width="420" alt="Gains, desktop, dark: board"></td><td><img src="pictures/gains.desktop.dark.app.webp" width="420" alt="Gains, desktop, dark: app"></td></tr>
 </table>
 
+## Benchmark
+
+`/benchmark`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/benchmark.phone.light.board.webp" width="240" alt="Benchmark, phone, light: board"></td><td><img src="pictures/benchmark.phone.light.app.webp" width="240" alt="Benchmark, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/benchmark.phone.dark.board.webp" width="240" alt="Benchmark, phone, dark: board"></td><td><img src="pictures/benchmark.phone.dark.app.webp" width="240" alt="Benchmark, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/benchmark.desktop.light.board.webp" width="420" alt="Benchmark, desktop, light: board"></td><td><img src="pictures/benchmark.desktop.light.app.webp" width="420" alt="Benchmark, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/benchmark.desktop.dark.board.webp" width="420" alt="Benchmark, desktop, dark: board"></td><td><img src="pictures/benchmark.desktop.dark.app.webp" width="420" alt="Benchmark, desktop, dark: app"></td></tr>
+</table>
+
 ## More
 
 `/more`

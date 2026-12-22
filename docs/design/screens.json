@@ -101,6 +101,15 @@
       }
     },
     {
+      "id": "benchmark",
+      "name": "Benchmark",
+      "path": "/benchmark",
+      "heights": {
+        "phone": 1840,
+        "desktop": 1300
+      }
+    },
+    {
       "id": "more",
       "name": "More",
       "path": "/more"

@@ -78,6 +78,10 @@ Files say what you hold, not what it is worth today. Prices come from [EODHD](ht
 
 InvestEngine holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
 
+## Prices of an index
+
+The Benchmark page compares your investments with the same payments in an index fund. Its prices need the same `EODHD_API_KEY`, and one request a day. The first read gives one year; the app keeps every price, so the comparison grows longer from there.
+
 ## Check a change
 
 ```sh
@@ -118,6 +122,7 @@ The first command is needed once.
 - [docs/design](docs/design/README.md): the design board of every screen beside the built screen, and [how to change one](docs/design/design-map.md).
 - [docs/data-model.md](docs/data-model.md): what is stored, and the rules for money and dates.
 - [docs/gains.md](docs/gains.md): how gains and returns are worked out, with an example.
+- [docs/benchmark.md](docs/benchmark.md): how the comparison with an index works, with an example.
 - [docs/allowances.md](docs/allowances.md): how ISA, pension and savings interest allowances are worked out, and adding a tax year.
 - [docs/money-in-and-out.md](docs/money-in-and-out.md): what counts as paid in, taken out and transferred.
 - [docs/adding-a-provider.md](docs/adding-a-provider.md): how a new provider or file format plugs in.
