@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACCOUNT_TYPES,
   hasTaxableInterest,
+  paymentKindsOf,
   summarizeInterest,
   type AccountType,
 } from '../src/index';
@@ -68,5 +69,10 @@ describe('taxable interest', () => {
   ] as const)('gives the %s rate its allowance', (band, limit, left) => {
     const { allowance } = summarizeInterest(2026, ACCOUNTS, [interest('savings', 60_000)], band);
     expect(allowance).toEqual({ limit, used: 60_000, left });
+  });
+
+  it('can be recorded only where it can be taxed', () => {
+    expect(paymentKindsOf('savings')).toEqual(['contribution', 'withdrawal', 'interest']);
+    expect(paymentKindsOf('isa_cash')).toEqual(['contribution', 'withdrawal']);
   });
 });
