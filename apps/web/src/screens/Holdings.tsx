@@ -11,13 +11,12 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { gainsQuery, positionsQuery } from '../api/queries';
-import { useWide } from '../app/wide';
 import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { List, PlainRows, Row, Rows } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
-import { HoldingsIcon } from '../components/icons';
+import { HoldingsIcon, OverlapIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
@@ -59,6 +58,14 @@ export function Holdings() {
   const mix = (
     <Beside>
       <MixCard onEdit={(target) => edit({ target })} />
+      <PlainRows>
+        <Row
+          to="/holdings/overlap"
+          Icon={OverlapIcon}
+          label="Overlap"
+          sub="The companies, countries and sectors inside your funds"
+        />
+      </PlainRows>
     </Beside>
   );
   return (
@@ -69,45 +76,23 @@ export function Holdings() {
   );
 }
 
-/** The way to the gains: a row on a phone; beside a wide page, the gains so far and the row. */
-function GainsLink() {
-  const wide = useWide();
-  const gains = useQuery({ ...gainsQuery, enabled: wide });
-  if (!wide || gains.isError) {
+/** The gains so far, and the way to them by tax year. */
+function GainsCard() {
+  const gains = useQuery(gainsQuery);
+  if (gains.isError) {
     return (
-      <Beside>
-        <PlainRows>
-          <Row
-            to="/holdings/gains"
-            label="Gains"
-            sub="Realised, unrealised and dividends, by tax year"
-          />
-          <OverlapLink />
-        </PlainRows>
-      </Beside>
+      <PlainRows>
+        <Row to="/holdings/gains" label="Gains" />
+      </PlainRows>
     );
   }
+  if (gains.data === undefined) return null;
   return (
-    <Beside>
-      {gains.data === undefined ? null : (
-        <AllGains {...gains.data} title="Gains">
-          <Row to="/holdings/gains" label="By tax year" />
-        </AllGains>
-      )}
-      <PlainRows>
-        <OverlapLink />
-      </PlainRows>
-    </Beside>
+    <AllGains {...gains.data} title="Gains">
+      <Row to="/holdings/gains" label="By tax year" />
+    </AllGains>
   );
 }
-
-const OverlapLink = () => (
-  <Row
-    to="/holdings/overlap"
-    label="Overlap"
-    sub="The companies, countries and sectors inside your funds"
-  />
-);
 
 interface HoldingListProps {
   positions: readonly Position[];
@@ -155,7 +140,6 @@ function HoldingList({ positions, mix }: HoldingListProps) {
       >
         <Money text={formatAmount(total, HOME_CURRENCY)} />
       </AmountHero>
-      <GainsLink />
       {KIND_GROUPS.map(({ id, name, kinds }) => {
         const rows = held.filter((h) => kinds.includes(h.kind));
         if (rows.length === 0) return null;
@@ -177,6 +161,9 @@ function HoldingList({ positions, mix }: HoldingListProps) {
           </List>
         );
       })}
+      <Beside>
+        <GainsCard />
+      </Beside>
       {mix}
       {foreign ? (
         <About>

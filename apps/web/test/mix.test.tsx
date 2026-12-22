@@ -16,21 +16,30 @@ function open(amounts: MixAnswer['amounts'], target: MixTarget | null = null, un
   render(<App router={createMemoryRouter(routes, { initialEntries: ['/holdings'] })} />);
   return { state, user: userEvent.setup() };
 }
-const rows = async () =>
-  within(await screen.findByRole('region', { name: 'Mix' }))
+const texts = (list: HTMLElement) =>
+  within(list)
     .getAllByRole('listitem')
     .map((row) => row.textContent);
+/** The parts of the split, then the rows under it. */
+const mix = async () => {
+  const [parts, ...rows] = within(await screen.findByRole('region', { name: 'Mix' }))
+    .getAllByRole('list')
+    .map(texts);
+  return { parts, rows: rows.flat() };
+};
 
 beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 it('takes a target, and says what to add to next', async () => {
   const { state, user } = open({ ...NONE, shares: 7_000_00, cash: 3_000_00 });
-  expect(await rows()).toEqual([
-    expect.stringMatching(/^Shares70%£.7,000\.00$/),
-    expect.stringMatching(/^Cash30%£.3,000\.00$/),
-    'TargetThe split you wantSet',
-  ]);
+  expect(await mix()).toEqual({
+    parts: [
+      expect.stringMatching(/^Shares £.7,000\.00 70%$/),
+      expect.stringMatching(/^Cash £.3,000\.00 30%$/),
+    ],
+    rows: ['TargetThe split you wantSet'],
+  });
 
   await user.click(screen.getByRole('button', { name: /Target/ }));
   await user.type(screen.getByLabelText('Shares'), '80');
@@ -48,13 +57,17 @@ it('takes a target, and says what to add to next', async () => {
 
   expect(await screen.findByText('Target saved.')).toBeVisible();
   expect(state.mixTarget).toEqual({ shares: 80, bonds: 10, cash: 10, crypto: 0 });
-  expect(await rows()).toEqual([
-    expect.stringMatching(/^Add to next£.1,000\.00 below your targetShares$/),
-    expect.stringMatching(/^Shares70%, target 80%£.7,000\.00$/),
-    expect.stringMatching(/^BondsNone yet, target 10%£.0\.00$/),
-    expect.stringMatching(/^Cash30%, target 10%£.3,000\.00$/),
-    'Target80% shares, 10% bonds and 10% cashChange',
-  ]);
+  expect(await mix()).toEqual({
+    parts: [
+      expect.stringMatching(/^Shares, target 80% £.7,000\.00 70%$/),
+      expect.stringMatching(/^Bonds, target 10% £.0\.00 0%$/),
+      expect.stringMatching(/^Cash, target 10% £.3,000\.00 30%$/),
+    ],
+    rows: [
+      expect.stringMatching(/^Add to next£.1,000\.00 below your targetShares$/),
+      'Target80% shares, 10% bonds and 10% cashChange',
+    ],
+  });
 });
 
 it('says so when everything is on target, and lets the target go', async () => {
@@ -62,21 +75,20 @@ it('says so when everything is on target, and lets the target go', async () => {
     { ...NONE, shares: 8_010_00, cash: 1_990_00 },
     { ...NONE, shares: 80, cash: 20 },
   );
-  expect((await rows()).slice(0, 2)).toEqual([
-    'On targetNo part is more than 1% of the total away',
-    expect.stringMatching(/^Shares80%, target 80%£.8,010\.00$/),
-  ]);
+  const { parts, rows } = await mix();
+  expect(parts?.[0]).toMatch(/^Shares, target 80% £.8,010\.00 80%$/);
+  expect(rows[0]).toBe('On targetNo part is more than 1% of the total away');
   await user.click(screen.getByRole('button', { name: /Target/ }));
   expect(screen.getByLabelText('Cash')).toHaveValue('20');
   await user.click(screen.getByRole('button', { name: 'Remove the target' }));
   expect(await screen.findByText('Target saved.')).toBeVisible();
   expect(state.mixTarget).toBeNull();
-  expect((await rows())[0]).toMatch(/^Shares/);
+  expect((await mix()).parts?.[0]).toMatch(/^Shares £/);
 });
 
 it('leads to the overlap page for a pension that is not sorted', async () => {
   open(NONE, { ...NONE, shares: 100 }, 5_000_00);
-  expect((await rows())[0]).toMatch(/^Shares/);
+  expect((await mix()).parts?.[0]).toMatch(/^Shares, target 100% £.0/);
   expect(screen.queryByText('On target')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Not sorted yet.*5,000\.00/ })).toHaveAttribute(
     'href',

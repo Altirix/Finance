@@ -46,10 +46,21 @@ function HoldingView(detail: InstrumentDetail) {
       <AmountHero
         label={positions.length === 0 ? 'Not held any more' : 'Value'}
         sub={
-          grown === null ? undefined : (
+          positions.length === 0 ? undefined : (
             <>
-              <Change amount={grown.gain} currency={currency} returned={grown.returned} /> on what
-              you paid
+              {grown === null ? (
+                cost === null ? (
+                  'Cost not known'
+                ) : (
+                  `Cost ${formatAmount(cost, currency)}`
+                )
+              ) : (
+                <>
+                  <Change amount={grown.gain} currency={currency} returned={grown.returned} /> on
+                  the {formatAmount(cost ?? 0, currency)} you paid
+                </>
+              )}
+              {` · ${symbol === null ? quantity : `${quantity} ${symbol}`}`}
             </>
           )
         }
@@ -69,18 +80,6 @@ function HoldingView(detail: InstrumentDetail) {
         />
       )}
       <Beside>
-        {positions.length === 0 ? null : (
-          <Card id="facts" title="Your holding">
-            <Rows>
-              <Row label="Quantity" value={symbol === null ? quantity : `${quantity} ${symbol}`} />
-              {cost === null ? (
-                <Row label="Cost" value={'Not known'} />
-              ) : (
-                <Row label="Cost" value={formatAmount(cost, currency)} />
-              )}
-            </Rows>
-          </Card>
-        )}
         <GainSplit
           id="gains"
           title="Gains"

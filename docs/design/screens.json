@@ -150,7 +150,7 @@
       "name": "Account",
       "path": "/accounts/{Stocks ISA}",
       "heights": {
-        "phone": 2900,
+        "phone": 1800,
         "desktop": 1500
       }
     },
@@ -204,7 +204,7 @@
       "name": "Holdings",
       "path": "/holdings",
       "heights": {
-        "phone": 1200
+        "phone": 1320
       }
     },
     {

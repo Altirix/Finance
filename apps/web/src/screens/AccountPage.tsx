@@ -2,21 +2,19 @@ import {
   holdsMoney,
   type Account,
   type DailyValue,
-  type EntryKind,
   type Holding,
   type Payment,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountGrowthQuery, accountQuery, accountsChanged, queryClient } from '../api/queries';
-import { Link, useNavigate, useParams } from '../app/router';
+import { accountGrowthQuery, accountQuery, accountsChanged } from '../api/queries';
+import { Link, useParams } from '../app/router';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { Beside } from '../components/Beside';
-import { Card, Row, RowGroup, Rows } from '../components/Card';
-import { ConfirmSheet } from '../components/ConfirmSheet';
+import { Card, List, Row, RowGroup, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import { HistoryChart } from '../components/HistoryChart';
@@ -27,11 +25,9 @@ import {
   PlusIcon,
   TargetIcon,
   TransferIcon,
-  TrashIcon,
   UploadIcon,
 } from '../components/icons';
 import { Loaded, LoadProblem } from '../components/Loaded';
-import { LongRows } from '../components/LongRows';
 import { MainActions } from '../components/MainActions';
 import { amountToInputText, formatAmount } from '../components/money';
 import { RemoveButton, SaveRow } from '../components/SaveRow';
@@ -39,19 +35,16 @@ import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
-import { accountSub, ownAmount, placeOf, valueWord } from './account-groups';
+import { accountSub, ownAmount, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 import { GoalCard, GoalSheet, useGoal } from './GoalParts';
 import { GrowthChart, HowItGrewRow, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
-import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
+import { History, PaymentSheet } from './Payments';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
 /** The providers whose exported files the app can read. */
 const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine', 'freetrade']);
-
-/** Older values stay closed until asked for: an account read daily has hundreds. */
-const VALUES_SHOWN = 10;
 
 export function AccountPage() {
   const { accountId = '' } = useParams<'accountId'>();
@@ -83,9 +76,8 @@ export function AccountPage() {
 
 type OpenSheet =
   | { kind: 'value'; value: DailyValue | null }
-  | { kind: 'payment'; payment: Payment | null; newKind?: EntryKind }
-  | { kind: 'goal' }
-  | { kind: 'delete' };
+  | { kind: 'payment'; payment: Payment | null }
+  | { kind: 'goal' };
 
 interface AccountViewProps {
   account: Account;
@@ -95,7 +87,6 @@ interface AccountViewProps {
 }
 
 function AccountView({ account, values, holdings, notify }: AccountViewProps) {
-  const navigate = useNavigate();
   const wide = useWide();
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const refresh = useRefresh(notify, account.id);
@@ -137,88 +128,61 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         {account.latest === null ? undefined : <Money text={shown(account.latest.amount)} />}
       </AmountHero>
       <RefreshProblems refresh={refresh} />
-      {wide ? actions : null}
+      {actions}
       {money ? <AccountGrowth account={account} /> : null}
       {money ? null : <ValueChart account={account} values={values} />}
-      {wide ? null : actions}
       <Beside>
         {goal === undefined || !money ? null : <GoalCard goal={goal} type={account.type} />}
       </Beside>
       {holdings.length === 0 ? null : (
-        <Card id="holdings" title="Holdings">
+        <List id="holdings" title="Holdings">
           <Rows>
             {holdings.map((h) => (
               <HoldingRow key={h.instrumentId} holding={h} currency={account.currency} />
             ))}
           </Rows>
-        </Card>
+        </List>
       )}
-      {money ? (
-        <>
-          <PaymentsCard
-            account={account}
-            onOpen={(payment) => setSheet({ kind: 'payment', payment })}
-          />
-          <InterestCard
-            account={account}
-            onOpen={(payment) => setSheet({ kind: 'payment', payment })}
-            onAdd={() => setSheet({ kind: 'payment', payment: null, newKind: 'interest' })}
-          />
-        </>
-      ) : null}
+      <History
+        account={account}
+        values={values}
+        onPayment={(payment) => setSheet({ kind: 'payment', payment })}
+        onValue={(value) => setSheet({ kind: 'value', value })}
+      />
       <Beside>
-        {values.length === 0 ? null : (
-          <Card id="values" title="Values">
-            <LongRows items={values} limit={VALUES_SHOWN}>
-              {(value) => (
+        {money || connected ? (
+          <RowGroup id="manage" heading="Manage">
+            {connected ? <Row Icon={EditIcon} label="Type in a value" onClick={typeValue} /> : null}
+            {FILE_INSTITUTIONS.has(account.institution) ? (
+              <>
+                <Row Icon={UploadIcon} label="Import files" to={`/accounts/${account.id}/import`} />
+                <Row Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
+              </>
+            ) : null}
+            {money ? (
+              <>
                 <Row
-                  key={value.date}
-                  label={dayText(value.date)}
-                  value={shown(value.amount)}
-                  onClick={() => setSheet({ kind: 'value', value })}
+                  Icon={TargetIcon}
+                  label={goal === undefined ? 'Set a goal' : 'Change the goal'}
+                  sub="An amount to reach by a day"
+                  onClick={() => setSheet({ kind: 'goal' })}
                 />
-              )}
-            </LongRows>
-          </Card>
-        )}
-        <RowGroup id="manage" heading="Manage">
-          {connected ? <Row Icon={EditIcon} label="Type in a value" onClick={typeValue} /> : null}
-          {FILE_INSTITUTIONS.has(account.institution) ? (
-            <>
-              <Row Icon={UploadIcon} label="Import files" to={`/accounts/${account.id}/import`} />
-              <Row Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
-            </>
-          ) : null}
-          {money ? (
-            <>
-              <Row
-                Icon={TargetIcon}
-                label={goal === undefined ? 'Set a goal' : 'Change the goal'}
-                sub="An amount to reach by a day"
-                onClick={() => setSheet({ kind: 'goal' })}
-              />
-              <Row
-                to={`/more/paid?account=${account.id}`}
-                Icon={HistoryIcon}
-                label="Money in and out"
-                sub="Paid in and taken out each tax year"
-              />
-              <Row
-                to={`/accounts/${account.id}/transfer/new`}
-                Icon={TransferIcon}
-                label="Record a transfer"
-                sub="A move from or to another provider"
-              />
-            </>
-          ) : null}
-          <Row
-            Icon={TrashIcon}
-            here
-            danger
-            label="Delete account"
-            onClick={() => setSheet({ kind: 'delete' })}
-          />
-        </RowGroup>
+                <Row
+                  to={`/more/paid?account=${account.id}`}
+                  Icon={HistoryIcon}
+                  label="Money in and out"
+                  sub="Paid in and taken out each tax year"
+                />
+                <Row
+                  to={`/accounts/${account.id}/transfer/new`}
+                  Icon={TransferIcon}
+                  label="Record a transfer"
+                  sub="A move from or to another provider"
+                />
+              </>
+            ) : null}
+          </RowGroup>
+        ) : null}
       </Beside>
       {sheet?.kind === 'value' ? (
         <ValueSheet
@@ -246,40 +210,12 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         <PaymentSheet
           account={account}
           payment={sheet.payment}
-          newKind={sheet.newKind ?? 'contribution'}
           onClose={close}
           onDone={(message) => {
             close();
             notify(message);
           }}
         />
-      ) : null}
-      {sheet?.kind === 'delete' ? (
-        <ConfirmSheet
-          portal
-          title="Delete this account?"
-          closeLabel="Keep the account"
-          name={account.name}
-          meta={placeOf(account)}
-          yes="Delete account"
-          failed="The account was not deleted. Try again."
-          onClose={close}
-          onYes={async () => {
-            await api.deleteAccount(account.id);
-            await navigate('/accounts', {
-              replace: true,
-              state: { notice: `${account.name} was deleted.` },
-            });
-            queryClient.removeQueries({ queryKey: accountQuery(account.id).queryKey });
-            await accountsChanged();
-          }}
-        >
-          <p>
-            {money
-              ? 'Its values, holdings, payments and history go too. This cannot be undone.'
-              : 'Its values go too. If you sold it or paid it off, add a value of 0 instead to keep its history.'}
-          </p>
-        </ConfirmSheet>
       ) : null}
     </div>
   );
@@ -317,14 +253,7 @@ function AccountGrowth({ account }: { account: Account }) {
           stale={query.isPlaceholderData}
         />
       )}
-      <Beside>
-        {growth == null ? null : <HowItGrewRow account={account.id} />}
-        {growth == null || growth.summary.hasPayments || growth.summary.gain === 0 ? null : (
-          <p className="empty-line">
-            No payments are recorded here, so every change in value counts as growth.
-          </p>
-        )}
-      </Beside>
+      <Beside>{growth == null ? null : <HowItGrewRow account={account.id} />}</Beside>
     </>
   );
 }

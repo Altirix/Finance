@@ -137,7 +137,7 @@ it('keeps a debt a debt when it is edited', async () => {
 
 it('says how to keep the history of a sold home', async () => {
   const { home } = withHome();
-  const user = open(`/accounts/${home}`);
+  const user = open(`/accounts/${home}/edit`);
   await user.click(await screen.findByRole('button', { name: 'Delete account' }));
   expect(screen.getByText(/add a value of 0 instead/)).toBeVisible();
 });

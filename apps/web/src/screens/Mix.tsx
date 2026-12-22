@@ -12,7 +12,7 @@ import { api } from '../api/client';
 import { mixChanged, mixQuery } from '../api/queries';
 import { Card, Row, Rows } from '../components/Card';
 import { FieldSheet, type SheetProps } from '../components/FieldSheet';
-import { shareText } from '../components/ShareBar';
+import { ShareBar, type SharePart } from '../components/ShareBar';
 import { pounds } from '../components/TaxParts';
 import { listNames } from '../components/words';
 import { readPercent } from './amount-text';
@@ -24,11 +24,22 @@ const targetText = (target: MixTarget) =>
     ),
   );
 
-/** "70%, target 80%" */
-function rowText({ share, target }: MixRow): string {
-  const now = share === null ? 'None yet' : shareText(share);
-  return target === null ? now : `${now}, target ${target}%`;
-}
+/** The colours of the account groups that hold most of each. */
+const COLORS: Record<MixPart, string> = {
+  shares: 'var(--color-group-investments)',
+  bonds: 'var(--color-group-pensions)',
+  cash: 'var(--color-group-cash)',
+  crypto: 'var(--color-group-crypto)',
+};
+
+const barPart = ({ part, amount, share, target }: MixRow): SharePart => ({
+  id: part,
+  name: target === null ? mixPartName(part) : `${mixPartName(part)}, target ${target}%`,
+  amount,
+  share: share ?? 0,
+  amountText: pounds(amount),
+  color: COLORS[part],
+});
 
 /** What the money is in, beside the split the person wants, and what to add to next. */
 export function MixCard({ onEdit }: { onEdit: (target: MixTarget | null) => void }) {
@@ -39,6 +50,7 @@ export function MixCard({ onEdit }: { onEdit: (target: MixTarget | null) => void
   if (total === 0 && unsorted === 0) return null;
   return (
     <Card id="mix" title="Mix">
+      <ShareBar label="What your money is in" parts={rows.map(barPart)} amounts />
       <Rows>
         {target === null || total === 0 ? null : next === null ? (
           <Row label="On target" sub="No part is more than 1% of the total away" />
@@ -49,14 +61,6 @@ export function MixCard({ onEdit }: { onEdit: (target: MixTarget | null) => void
             value={mixPartName(next.part)}
           />
         )}
-        {rows.map((row) => (
-          <Row
-            key={row.part}
-            label={mixPartName(row.part)}
-            sub={rowText(row)}
-            value={pounds(row.amount)}
-          />
-        ))}
         {unsorted === 0 ? null : (
           <Row
             to="/holdings/overlap"

@@ -2,9 +2,11 @@ import {
   accountGroupOf,
   basicRateRelief,
   hasTaxableInterest,
+  holdsMoney,
   isMoneyOut,
   paymentKindsOf,
   type Account,
+  type DailyValue,
   type Payment,
   type EntryKind,
 } from '@finance/core';
@@ -13,7 +15,7 @@ import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, paymentsQuery } from '../api/queries';
 import { AmountInput } from '../components/AmountInput';
-import { Card, Row, Rows, SelectRow } from '../components/Card';
+import { Card, List, Row, Rows, SelectRow } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { AmountRow, DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import { LoadProblem } from '../components/Loaded';
@@ -21,87 +23,77 @@ import { LongRows } from '../components/LongRows';
 import { amountToInputText, formatAmount } from '../components/money';
 import { FieldError } from '../components/Notice';
 import { RemoveButton, SaveRow } from '../components/SaveRow';
+import { Segments } from '../components/Segments';
 import { Sheet } from '../components/Sheet';
 import { useSubmit, type Submit } from '../components/useSubmit';
+import { ownAmount } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 import { otherSide, paymentKindName } from './payment-text';
 
-const PAYMENTS_SHOWN = 6;
-const INTEREST_SHOWN = 3;
+const SHOWN = 5;
 
-/** What was paid in, added and moved. Nothing is drawn while there is none. */
-export function PaymentsCard({
-  account,
-  onOpen,
-}: {
+const VIEWS = { payments: 'Payments', interest: 'Interest', values: 'Values' } as const;
+type View = keyof typeof VIEWS;
+
+interface HistoryProps {
   account: Account;
-  onOpen: (payment: Payment) => void;
-}) {
-  const payments = useQuery(paymentsQuery(account.id));
-  if (payments.isError) {
-    return <LoadProblem query={payments} />;
-  }
-  const rows = (payments.data ?? []).filter((p) => p.kind !== 'interest');
-  if (rows.length === 0) return null;
-  return (
-    <Card id="payments" title="Payments">
-      <PaymentRows account={account} rows={rows} count={PAYMENTS_SHOWN} onOpen={onOpen} />
-    </Card>
-  );
+  /** Every recorded value, newest first. */
+  values: readonly DailyValue[];
+  onPayment: (payment: Payment) => void;
+  onValue: (value: DailyValue) => void;
 }
 
 /**
- * Interest on its own, as some accounts pay it every day. It is always here for an account whose
- * interest can be taxed, with a way to add it.
+ * What was recorded for an account, one kind at a time: money paid in, added and moved, interest,
+ * and values. Interest is apart, as some accounts pay it every day. A home or a debt has values only.
  */
-export function InterestCard({
-  account,
-  onOpen,
-  onAdd,
-}: {
-  account: Account;
-  onOpen: (payment: Payment) => void;
-  onAdd: () => void;
-}) {
-  // PaymentsCard reads the same list and says so when it cannot be loaded.
-  const rows = (useQuery(paymentsQuery(account.id)).data ?? []).filter(
-    (p) => p.kind === 'interest',
-  );
-  const taxable = hasTaxableInterest(account.type);
-  if (rows.length === 0 && !taxable) return null;
+export function History({ account, values, onPayment, onValue }: HistoryProps) {
+  const query = useQuery({ ...paymentsQuery(account.id), enabled: holdsMoney(account.type) });
+  const [picked, setPicked] = useState<View | null>(null);
+  if (query.isError) return <LoadProblem query={query} />;
+  const all = query.data ?? [];
+  const interest = all.filter((p) => p.kind === 'interest');
+  const payments = all.filter((p) => p.kind !== 'interest');
+  const counts = { payments: payments.length, interest: interest.length, values: values.length };
+  const views = (Object.keys(VIEWS) as View[]).filter((id) => counts[id] > 0);
+  const view = picked !== null && views.includes(picked) ? picked : views[0];
+  if (view === undefined) return null;
   return (
-    <Card id="interest" title="Interest">
-      <PaymentRows account={account} rows={rows} count={INTEREST_SHOWN} onOpen={onOpen} />
-      {taxable ? (
-        <button type="button" className="button button--ghost" onClick={onAdd}>
-          Add interest
-        </button>
-      ) : null}
-    </Card>
-  );
-}
-
-interface PaymentRowsProps {
-  account: Account;
-  rows: readonly Payment[];
-  /** How many are shown before the rest is asked for. */
-  count: number;
-  onOpen: (payment: Payment) => void;
-}
-
-function PaymentRows({ account, rows, count, onOpen }: PaymentRowsProps) {
-  return (
-    <LongRows items={rows} limit={count}>
-      {(payment) => (
-        <Row
-          key={payment.id}
-          label={paymentKindName(payment.kind)}
-          sub={[dayText(payment.date), otherSide(payment)].filter(Boolean).join(' · ')}
-          value={formatAmount(payment.amount, account.currency)}
-          onClick={() => onOpen(payment)}
+    <List id="history" title={views.length === 1 ? VIEWS[view] : 'History'}>
+      {views.length === 1 ? null : (
+        <Segments
+          label="Shown in the history"
+          value={view}
+          options={views}
+          text={(id) => VIEWS[id]}
+          onChange={setPicked}
         />
       )}
-    </LongRows>
+      {view === 'values' ? (
+        <LongRows key={view} items={values} limit={SHOWN}>
+          {(value) => (
+            <Row
+              key={value.date}
+              label={dayText(value.date)}
+              value={formatAmount(ownAmount(account.type, value.amount), account.currency)}
+              onClick={() => onValue(value)}
+            />
+          )}
+        </LongRows>
+      ) : (
+        <LongRows key={view} items={view === 'interest' ? interest : payments} limit={SHOWN}>
+          {(payment) => (
+            <Row
+              key={payment.id}
+              label={paymentKindName(payment.kind)}
+              sub={[dayText(payment.date), otherSide(payment)].filter(Boolean).join(' · ')}
+              value={formatAmount(payment.amount, account.currency)}
+              onClick={() => onPayment(payment)}
+            />
+          )}
+        </LongRows>
+      )}
+    </List>
   );
 }
 
@@ -113,12 +105,10 @@ interface SheetProps {
 
 interface OneSheetProps extends SheetProps {
   payment: Payment | null;
-  /** The kind a new one starts with. */
-  newKind: EntryKind;
 }
 
 /** Adds a payment or interest, or corrects or removes one. */
-export function PaymentSheet({ payment, newKind, ...props }: OneSheetProps) {
+export function PaymentSheet({ payment, ...props }: OneSheetProps) {
   const pension = accountGroupOf(props.account.type) === 'pensions';
   const [takingOut, setTakingOut] = useState(false);
   if (payment === null && pension && !takingOut) {
@@ -128,7 +118,11 @@ export function PaymentSheet({ payment, newKind, ...props }: OneSheetProps) {
     return <LinkedTransferSheet {...props} payment={payment} />;
   }
   return (
-    <OnePaymentSheet {...props} payment={payment} newKind={takingOut ? 'withdrawal' : newKind} />
+    <OnePaymentSheet
+      {...props}
+      payment={payment}
+      newKind={takingOut ? 'withdrawal' : 'contribution'}
+    />
   );
 }
 
@@ -163,7 +157,16 @@ function RemovePayment({
   );
 }
 
-function OnePaymentSheet({ account, payment, newKind, onClose, onDone }: OneSheetProps) {
+function OnePaymentSheet({
+  account,
+  payment,
+  newKind,
+  onClose,
+  onDone,
+}: OneSheetProps & {
+  /** The kind a new one starts with. */
+  newKind: EntryKind;
+}) {
   const { currency } = account;
   const usual = paymentKindsOf(account.type);
   // A connection or file can take a transfer for a payment, so an existing one can become either.

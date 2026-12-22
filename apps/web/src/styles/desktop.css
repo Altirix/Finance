@@ -188,7 +188,7 @@
 }
 
 /* The periods keep a control's width instead of the whole column's. */
-.app-desk__main :is(.growth, .stack) > .segments {
+.app-desk__main :is(.growth, .stack, .plain-list) > .segments {
   justify-self: start;
   width: 20rem;
 }

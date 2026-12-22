@@ -158,7 +158,7 @@ describe('accounts', () => {
 
   it('deletes an account only after a second yes', async () => {
     const { state, add } = installFakeApi();
-    const user = open(`/accounts/${add(ISA)}`);
+    const user = open(`/accounts/${add(ISA)}/edit`);
     await user.click(await screen.findByRole('button', { name: 'Delete account' }));
     expect(state.accounts.size).toBe(1);
     const sheet = await screen.findByRole('alertdialog');

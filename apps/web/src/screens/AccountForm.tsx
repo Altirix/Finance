@@ -15,19 +15,21 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountQuery, accountsChanged } from '../api/queries';
+import { accountQuery, accountsChanged, queryClient } from '../api/queries';
 import { useNavigate, useParams } from '../app/router';
 import { navigateUp } from '../app/up';
 import { AmountInput } from '../components/AmountInput';
-import { Card, Rows, SelectRow } from '../components/Card';
+import { Card, PlainRows, Row, Rows, SelectRow } from '../components/Card';
+import { ConfirmSheet } from '../components/ConfirmSheet';
 import { today } from '../components/dates';
 import { DateRow, FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { TrashIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { amountToInputText } from '../components/money';
 import { SaveBar } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
-import { ownAmount, typeGroups, valueWord } from './account-groups';
+import { ownAmount, placeOf, typeGroups, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 
 const CURRENCIES = ['GBP', 'USD', 'EUR'] as const;
@@ -200,6 +202,47 @@ export function AccountForm({ account }: { account?: Account }) {
         />
         <SaveBar form={form}>{account === undefined ? 'Add account' : 'Save'}</SaveBar>
       </form>
+      {account === undefined ? null : <DeleteAccount account={account} />}
     </Screen>
+  );
+}
+
+/** Takes an account away for good, once the person is sure. */
+function DeleteAccount({ account }: { account: Account }) {
+  const navigate = useNavigate();
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <PlainRows>
+        <Row Icon={TrashIcon} here danger label="Delete account" onClick={() => setAsking(true)} />
+      </PlainRows>
+      {asking ? (
+        <ConfirmSheet
+          portal
+          title="Delete this account?"
+          closeLabel="Keep the account"
+          name={account.name}
+          meta={placeOf(account)}
+          yes="Delete account"
+          failed="The account was not deleted. Try again."
+          onClose={() => setAsking(false)}
+          onYes={async () => {
+            await api.deleteAccount(account.id);
+            await navigate('/accounts', {
+              replace: true,
+              state: { notice: `${account.name} was deleted.` },
+            });
+            queryClient.removeQueries({ queryKey: accountQuery(account.id).queryKey });
+            await accountsChanged();
+          }}
+        >
+          <p>
+            {holdsMoney(account.type)
+              ? 'Its values, holdings, payments and history go too. This cannot be undone.'
+              : 'Its values go too. If you sold it or paid it off, add a value of 0 instead to keep its history.'}
+          </p>
+        </ConfirmSheet>
+      ) : null}
+    </>
   );
 }

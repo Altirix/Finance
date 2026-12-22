@@ -82,7 +82,7 @@ describe('importing files', () => {
   it('is offered only where the app can read the files', async () => {
     const { add } = installFakeApi();
     open(`/accounts/${add({ ...ACCOUNT, institution: 'kraken', type: 'crypto' })}`);
-    await screen.findByRole('button', { name: 'Delete account' });
+    await screen.findByRole('button', { name: /Set a goal/ });
     expect(screen.queryByRole('link', { name: 'Import files' })).toBeNull();
   });
 });

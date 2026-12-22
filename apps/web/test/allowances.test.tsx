@@ -195,21 +195,39 @@ describe('interest', () => {
     const { state, add } = installFakeApi();
     const id = add(SAVINGS);
     const user = open(`/accounts/${id}`);
-    await user.click(await screen.findByRole('button', { name: 'Add interest' }));
+    await user.click(await screen.findByRole('button', { name: 'Add payment' }));
+    await user.click(screen.getByLabelText('Kind'));
+    await user.click(screen.getByRole('option', { name: 'Interest' }));
     await user.type(screen.getByLabelText('Amount'), '12.34');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await vi.waitFor(() =>
       expect(state.accounts.get(id)?.payments).toMatchObject([{ kind: 'interest', amount: 1_234 }]),
     );
-    expect(await card('Interest').findByText(/12\.34/)).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Payments' })).toBeNull();
+    await user.click(await screen.findByRole('radio', { name: 'Interest' }));
+    expect(screen.getByText(/12\.34/)).toBeVisible();
+    expect(screen.queryByRole('radio', { name: 'Payments' })).toBeNull();
+  });
+
+  it('has its own part of the history, beside the payments', async () => {
+    const { add, pay } = installFakeApi();
+    const id = add(SAVINGS);
+    pay(id, { kind: 'interest', amount: 1_234 });
+    pay(id, { kind: 'contribution', amount: 50_000 });
+    const user = open(`/accounts/${id}`);
+    expect(await screen.findByText(/500\.00/)).toBeVisible();
+    expect(screen.queryByText(/12\.34/)).toBeNull();
+    await user.click(screen.getByRole('radio', { name: 'Interest' }));
+    expect(screen.getByText(/12\.34/)).toBeVisible();
+    expect(screen.queryByText(/500\.00/)).toBeNull();
   });
 
   it('is not asked for in an ISA', async () => {
     const { add } = installFakeApi();
-    open(`/accounts/${add(LIFETIME)}`);
-    expect(await screen.findByRole('button', { name: 'Add payment' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Add interest' })).toBeNull();
+    const user = open(`/accounts/${add(LIFETIME)}`);
+    await user.click(await screen.findByRole('button', { name: 'Add payment' }));
+    await user.click(screen.getByLabelText('Kind'));
+    expect(screen.getByRole('option', { name: 'Paid in' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Interest' })).toBeNull();
   });
 
   it('measures the year against the allowance of the tax band that is chosen', async () => {

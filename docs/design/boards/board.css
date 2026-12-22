@@ -277,7 +277,7 @@
 .app-desk__main .history-chart__plot {
   height: 320px;
 }
-.app-desk__main :is(.growth, .stack) > .segments {
+.app-desk__main :is(.growth, .stack, .plain-list) > .segments {
   justify-self: start;
   width: 20rem;
 }
@@ -681,150 +681,6 @@ button.link-row:has(> .split-line__icon),
 li:first-child > button.link-row {
   border-top-width: 0px;
 }
-.details-card__row {
-  justify-content: space-between;
-}
-.details-card__input {
-  min-height: 24px;
-  min-width: 0px;
-  padding: 0px;
-  border: 0px;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  text-align: right;
-}
-.details-card__input {
-  flex: 1 1 0%;
-  width: 100%;
-}
-.details-card__input::placeholder {
-  color: var(--color-text-muted);
-}
-.details-card__input:focus-visible {
-  outline: none;
-}
-.split-line:has(.details-card__input:focus-visible) {
-  box-shadow: inset 0 -2px 0 var(--color-focus);
-}
-.details-card__field {
-  display: flex;
-  flex: 1 1 0%;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  min-width: 0px;
-}
-.details-card__unit {
-  flex: 0 0 auto;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-.details-card__row--error .details-card__input,
-.details-card__row--error .details-card__input::placeholder {
-  color: var(--color-error);
-}
-.details-card__problems {
-  display: flex;
-  flex-direction: column;
-  margin: var(--space-2) 0 0;
-  color: var(--color-error);
-  line-height: var(--leading-body);
-  text-align: center;
-}
-.details-card__input:disabled {
-  color: var(--color-text-muted);
-}
-.form-actions {
-  position: sticky;
-  bottom: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
-  z-index: 5;
-  margin-inline: calc(var(--space-6) * -1);
-  padding: var(--space-2) var(--space-6);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-bg);
-}
-form:has(:is(input, select, textarea):focus) .form-actions {
-  position: static;
-}
-@media (max-height: 480px) {
-  .form-actions {
-    position: static;
-  }
-}
-html:has(.form-actions) {
-  scroll-padding-bottom: calc(var(--size-nav-space) + 5rem + env(safe-area-inset-bottom));
-}
-.app-shell--sheet .form-actions {
-  bottom: 0px;
-  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
-  background: var(--color-surface);
-}
-.app-shell--wide .form-actions {
-  padding-bottom: var(--space-3);
-}
-html:has(.app-shell--sheet .form-actions) {
-  scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
-}
-.form-actions__problem {
-  margin: 0 0 var(--space-2);
-  color: var(--color-error);
-  text-align: center;
-}
-.app-main:has(
-  > * > .form-actions:last-child,
-  > * > form:last-child > .form-actions:last-child,
-  > .app-desk > .app-desk__main > * > .form-actions:last-child,
-  > .app-desk > .desk-panel--form > * > .form-actions:last-child
-) {
-  padding-bottom: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
-}
-:is(.app-main, .app-desk__main)
-  > :has(> .form-actions:last-child, > form:last-child > .form-actions:last-child) {
-  min-height: calc(
-    100dvh - var(--size-header-space) - env(safe-area-inset-top) - var(--space-6) -
-      var(--size-nav-space) - env(safe-area-inset-bottom)
-  );
-}
-.desk-panel--form > :has(> form > .form-actions, > .form-actions:last-child) {
-  flex: 1 1 0%;
-}
-:is(.app-main, .app-desk__main, .desk-panel--form)
-  > :not([hidden]):has(> .form-actions:last-child, > form:last-child > .form-actions:last-child),
-:is(.app-main, .app-desk__main, .desk-panel--form)
-  > *
-  > form:not([hidden]):last-child:has(> .form-actions:last-child) {
-  display: flex;
-  flex-direction: column;
-}
-:is(.app-main, .app-desk__main, .desk-panel--form)
-  > *
-  > form:last-child:has(> .form-actions:last-child) {
-  flex: 1 1 0%;
-}
-:is(.app-main, .app-desk__main, .desk-panel--form) > :has(> .form-actions:last-child) > *,
-:is(.app-main, .app-desk__main, .desk-panel--form)
-  > *
-  > form:last-child:has(> .form-actions:last-child)
-  > * {
-  min-width: 0px;
-}
-:is(.app-main, .app-desk__main, .desk-panel--form) .form-actions {
-  margin-top: auto;
-}
-@media (min-width: 641px) {
-  .form-actions,
-  .app-shell--sheet .form-actions {
-    padding-top: var(--space-6);
-    border-top: 0px;
-    background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-6));
-  }
-}
-@media (min-width: 960px) {
-  .app-shell--sheet .app-main .form-actions {
-    margin-top: 0px;
-  }
-}
 .sheet-backdrop {
   position: fixed;
   inset: 0px;
@@ -972,6 +828,150 @@ div.delete-sheet__body > p {
 .delete-sheet__yes .icon {
   width: 16px;
   height: 16px;
+}
+.details-card__row {
+  justify-content: space-between;
+}
+.details-card__input {
+  min-height: 24px;
+  min-width: 0px;
+  padding: 0px;
+  border: 0px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: right;
+}
+.details-card__input {
+  flex: 1 1 0%;
+  width: 100%;
+}
+.details-card__input::placeholder {
+  color: var(--color-text-muted);
+}
+.details-card__input:focus-visible {
+  outline: none;
+}
+.split-line:has(.details-card__input:focus-visible) {
+  box-shadow: inset 0 -2px 0 var(--color-focus);
+}
+.details-card__field {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0px;
+}
+.details-card__unit {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.details-card__row--error .details-card__input,
+.details-card__row--error .details-card__input::placeholder {
+  color: var(--color-error);
+}
+.details-card__problems {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
+  color: var(--color-error);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+.details-card__input:disabled {
+  color: var(--color-text-muted);
+}
+.form-actions {
+  position: sticky;
+  bottom: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
+  z-index: 5;
+  margin-inline: calc(var(--space-6) * -1);
+  padding: var(--space-2) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+form:has(:is(input, select, textarea):focus) .form-actions {
+  position: static;
+}
+@media (max-height: 480px) {
+  .form-actions {
+    position: static;
+  }
+}
+html:has(.form-actions) {
+  scroll-padding-bottom: calc(var(--size-nav-space) + 5rem + env(safe-area-inset-bottom));
+}
+.app-shell--sheet .form-actions {
+  bottom: 0px;
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+}
+.app-shell--wide .form-actions {
+  padding-bottom: var(--space-3);
+}
+html:has(.app-shell--sheet .form-actions) {
+  scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+.form-actions__problem {
+  margin: 0 0 var(--space-2);
+  color: var(--color-error);
+  text-align: center;
+}
+.app-main:has(
+  > * > .form-actions:last-child,
+  > * > form:last-child > .form-actions:last-child,
+  > .app-desk > .app-desk__main > * > .form-actions:last-child,
+  > .app-desk > .desk-panel--form > * > .form-actions:last-child
+) {
+  padding-bottom: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
+}
+:is(.app-main, .app-desk__main)
+  > :has(> .form-actions:last-child, > form:last-child > .form-actions:last-child) {
+  min-height: calc(
+    100dvh - var(--size-header-space) - env(safe-area-inset-top) - var(--space-6) -
+      var(--size-nav-space) - env(safe-area-inset-bottom)
+  );
+}
+.desk-panel--form > :has(> form > .form-actions, > .form-actions:last-child) {
+  flex: 1 1 0%;
+}
+:is(.app-main, .app-desk__main, .desk-panel--form)
+  > :not([hidden]):has(> .form-actions:last-child, > form:last-child > .form-actions:last-child),
+:is(.app-main, .app-desk__main, .desk-panel--form)
+  > *
+  > form:not([hidden]):last-child:has(> .form-actions:last-child) {
+  display: flex;
+  flex-direction: column;
+}
+:is(.app-main, .app-desk__main, .desk-panel--form)
+  > *
+  > form:last-child:has(> .form-actions:last-child) {
+  flex: 1 1 0%;
+}
+:is(.app-main, .app-desk__main, .desk-panel--form) > :has(> .form-actions:last-child) > *,
+:is(.app-main, .app-desk__main, .desk-panel--form)
+  > *
+  > form:last-child:has(> .form-actions:last-child)
+  > * {
+  min-width: 0px;
+}
+:is(.app-main, .app-desk__main, .desk-panel--form) .form-actions {
+  margin-top: auto;
+}
+@media (min-width: 641px) {
+  .form-actions,
+  .app-shell--sheet .form-actions {
+    padding-top: var(--space-6);
+    border-top: 0px;
+    background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-6));
+  }
+}
+@media (min-width: 960px) {
+  .app-shell--sheet .app-main .form-actions {
+    margin-top: 0px;
+  }
 }
 .history-chart {
   display: grid;
@@ -1207,6 +1207,9 @@ div.delete-sheet__body > p {
   opacity: 0;
   cursor: pointer;
 }
+.segments + .split-card__rows {
+  margin-top: var(--space-2);
+}
 .change[data-change='gain'] {
   color: var(--color-success);
 }
@@ -1316,6 +1319,9 @@ div.delete-sheet__body > p {
 .share-bar__legend--lines .share-bar__name {
   color: var(--color-text);
   text-align: start;
+}
+.share-bar + .split-card__rows {
+  margin-top: var(--space-3);
 }
 @media (forced-colors: active) {
   .share-bar__part::before,

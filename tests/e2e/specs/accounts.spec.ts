@@ -47,6 +47,7 @@ test('adds an account, updates its value, renames it and deletes it', async ({
   await page.reload();
   await expect(page.getByText('1,600.00').first()).toBeVisible();
 
+  await page.getByRole('link', { name: 'Edit account' }).click();
   await page.getByRole('button', { name: 'Delete account' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete account' }).click();
   await expect(page.getByText('Renamed ISA was deleted.')).toBeVisible();
