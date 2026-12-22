@@ -130,6 +130,8 @@ export interface Connector {
   usualType: AccountType;
   /** One key reads several accounts, and more can come later. They keep the provider's names. */
   manyAccounts?: boolean;
+  /** What is typed in is public, such as an address, so the form does not speak of a key. */
+  keyless?: boolean;
   /** Not tried with a real account yet: the form says so. Take it off after the first good read. */
   untested?: boolean;
   credentials: readonly CredentialField[];

@@ -1,4 +1,4 @@
-import type { Connection } from '@finance/core';
+import type { Connection, ConnectorInfo } from '@finance/core';
 import { useState } from 'react';
 import { api, connectionProblemText, problemText } from '../api/client';
 import { accountsChanged, connectionsChanged } from '../api/queries';
@@ -15,7 +15,7 @@ import { useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
 import { plural } from '../components/words';
 import { useReadsFollowed } from './RefreshParts';
-import { useConnection } from './useConnection';
+import { replaceText, useConnection } from './useConnection';
 
 const addedText = (added: number): string =>
   added === 0
@@ -33,11 +33,7 @@ export function ConnectionPage() {
           connection === undefined ? (
             <Notice>This connection no longer exists.</Notice>
           ) : (
-            <ConnectionView
-              connection={connection}
-              manyAccounts={connector?.manyAccounts === true}
-              say={toast.show}
-            />
+            <ConnectionView connection={connection} connector={connector} say={toast.show} />
           )
         }
       </Loaded>
@@ -47,10 +43,10 @@ export function ConnectionPage() {
 
 function ConnectionView(props: {
   connection: Connection;
-  manyAccounts: boolean;
+  connector: ConnectorInfo | undefined;
   say: (message: string) => void;
 }) {
-  const { connection, manyAccounts, say } = props;
+  const { connection, connector, say } = props;
   const { id, name, accounts, reading, problem, lastReadAt } = connection;
   const navigate = useNavigate();
   const update = useTask(problemText);
@@ -98,7 +94,7 @@ function ConnectionView(props: {
         </Rows>
       </List>
       <RowGroup id="manage" heading="Manage">
-        {manyAccounts ? (
+        {connector?.manyAccounts === true ? (
           <li>
             <ActionRow
               Icon={PlusIcon}
@@ -117,7 +113,11 @@ function ConnectionView(props: {
           </li>
         ) : null}
         <li>
-          <NavRow to={`/more/connections/${id}/edit`} Icon={EditIcon} label="Replace the key" />
+          <NavRow
+            to={`/more/connections/${id}/edit`}
+            Icon={EditIcon}
+            label={replaceText(connector)}
+          />
         </li>
         <li>
           <ActionRow
@@ -148,8 +148,9 @@ function ConnectionView(props: {
           }}
         >
           <p>
-            Finance deletes the key and stops reading. The accounts stay, with everything read so
-            far. Delete the key at the provider too.
+            {connector?.keyless === true
+              ? 'Finance deletes the addresses and stops reading. The account stays, with everything read so far.'
+              : 'Finance deletes the key and stops reading. The accounts stay, with everything read so far. Delete the key at the provider too.'}
           </p>
         </ConfirmSheet>
       ) : null}

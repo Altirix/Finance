@@ -1,6 +1,11 @@
 import { ajBellCash, ajBellTransactions } from './ajbell';
 import { alpaca } from './alpaca';
 import { binance } from './binance';
+import { bitcoin } from './bitcoin';
+import { bitpanda } from './bitpanda';
+import { coinbase } from './coinbase';
+import { ethereum } from './ethereum';
+import { exchanges } from './exchanges';
 import { etoro } from './etoro';
 import { freetradeActivity } from './freetrade';
 import { interactiveBrokers } from './interactivebrokers';
@@ -24,6 +29,11 @@ export const CONNECTORS: readonly Connector[] = [
   tastytrade,
   kraken,
   binance,
+  coinbase,
+  bitpanda,
+  ...exchanges,
+  bitcoin,
+  ethereum,
   starling,
   lunchFlow,
   wise,

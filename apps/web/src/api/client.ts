@@ -160,7 +160,7 @@ export const api = {
 
 /** Why a provider could not be read, and what to do about it. */
 const PROVIDER_PROBLEMS: Record<ConnectionProblem, string> = {
-  key_refused: 'The provider did not accept this key. Check it, or make a new one.',
+  key_refused: 'The provider did not accept what you entered. Check it, or make a new key.',
   key_too_powerful:
     'This key can trade or move money. Make one that can only read, and delete this one.',
   key_lacks_access: 'This key may not read everything that is needed. Check its permissions.',
