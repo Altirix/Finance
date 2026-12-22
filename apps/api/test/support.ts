@@ -72,7 +72,7 @@ export async function openTestDb(): Promise<Database> {
   shared ??= migrated();
   const db = await shared;
   await db.execute(
-    sql`truncate sessions, connections, accounts, instruments, prices, fx_rates, tax_years, benchmark_prices, benchmark_choice, saver_money, regular_savers, category_rules, account_fees, fund_charges cascade`,
+    sql`truncate sessions, connections, accounts, instruments, prices, fx_rates, tax_years, benchmark_prices, benchmark_choice, saver_money, regular_savers, category_rules, fund_lists, stand_ins, account_fees, fund_charges cascade`,
   );
   return db;
 }

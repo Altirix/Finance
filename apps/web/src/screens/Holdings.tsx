@@ -70,6 +70,7 @@ function GainsLink() {
             label="Gains"
             sub="Realised, unrealised and dividends, by tax year"
           />
+          <OverlapLink />
         </PlainRows>
       </Beside>
     );
@@ -81,9 +82,20 @@ function GainsLink() {
           <LinkRow to="/holdings/gains" label="By tax year" />
         </AllGains>
       )}
+      <PlainRows>
+        <OverlapLink />
+      </PlainRows>
     </Beside>
   );
 }
+
+const OverlapLink = () => (
+  <LinkRow
+    to="/holdings/overlap"
+    label="Overlap"
+    sub="The companies, countries and sectors inside your funds"
+  />
+);
 
 function HoldingList({ positions }: { positions: readonly Position[] }) {
   const held = byInstrument(positions.filter((p) => p.currency === HOME_CURRENCY));
