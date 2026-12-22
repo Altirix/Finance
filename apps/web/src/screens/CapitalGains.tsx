@@ -10,17 +10,16 @@ import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
 import { useShownYear } from '../app/shown-year';
 import { Beside } from '../components/Beside';
-import { ActionRow, Card, List, NavRow, Row, Rows } from '../components/Card';
+import { Card, List, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
 import { Loaded } from '../components/Loaded';
 import { Meter } from '../components/Meter';
 import { amountToInputText } from '../components/money';
-import { Figure } from '../components/MoneyRow';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
-import { OtherCurrency, pounds, PoundsRow, TaxBandRow, taxPartsText } from '../components/TaxParts';
+import { OtherCurrency, pounds, TaxBandRow, taxPartsText } from '../components/TaxParts';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
@@ -67,17 +66,20 @@ function ReportView({ answer, onYear, onSaved }: ReportViewProps) {
       <OtherCurrency count={report.notCounted}>but what they sold can be taxed too</OtherCurrency>
       <Card id="year-gains" title="Gains and losses">
         <Rows>
-          <PoundsRow
+          <Row
             label="Sold for"
             sub={unknownText({ unknownSales: report.unknownSales.length })}
-            amount={report.proceeds}
+            value={pounds(report.proceeds)}
           />
-          <PoundsRow label="Cost of what was sold" amount={report.costs} />
-          <PoundsRow label="Gains" amount={report.gains} />
-          <PoundsRow label="Losses" amount={report.losses} />
-          <Row label="Gains less losses">
-            <GainValue amount={report.gains - report.losses} currency={ALLOWANCE_CURRENCY} />
-          </Row>
+          <Row label="Cost of what was sold" value={pounds(report.costs)} />
+          <Row label="Gains" value={pounds(report.gains)} />
+          <Row label="Losses" value={pounds(report.losses)} />
+          <Row
+            label="Gains less losses"
+            value={
+              <GainValue amount={report.gains - report.losses} currency={ALLOWANCE_CURRENCY} />
+            }
+          />
         </Rows>
       </Card>
       <Sales report={report} year={year} />
@@ -112,33 +114,28 @@ function TaxCard({ report, onEdit }: { report: Report; onEdit: () => void }) {
     <Card id="year-tax" title="Tax">
       <Meter {...exempt} color="var(--color-group-investments)" />
       <Rows>
-        <PoundsRow
+        <Row
           label="Tax-free amount used"
           sub={`of ${pounds(exempt.limit)}`}
-          amount={exempt.limit - exempt.left}
+          value={pounds(exempt.limit - exempt.left)}
         />
-        <li>
-          <ActionRow
-            Icon={null}
-            label="Earlier losses"
-            sub={`${earlier.given ? 'You gave this' : 'From the sales here'}, ${pounds(earlier.used)} used`}
-            value={pounds(earlier.losses)}
-            onClick={onEdit}
-          />
-        </li>
-        <PoundsRow label="Taxable gain" amount={taxable} />
+        <Row
+          label="Earlier losses"
+          sub={`${earlier.given ? 'You gave this' : 'From the sales here'}, ${pounds(earlier.used)} used`}
+          value={pounds(earlier.losses)}
+          onClick={onEdit}
+        />
+        <Row label="Taxable gain" value={pounds(taxable)} />
         {tax === null ? (
-          <Row label="Estimated tax" sub="Choose your tax band to see it">
-            <Figure>Not known</Figure>
-          </Row>
+          <Row label="Estimated tax" sub="Choose your tax band to see it" value={'Not known'} />
         ) : (
-          <PoundsRow
+          <Row
             label="Estimated tax"
             sub={tax.parts.length === 0 ? undefined : taxPartsText(tax)}
-            amount={tax.amount}
+            value={pounds(tax.amount)}
           />
         )}
-        <PoundsRow label="Losses left for later years" amount={carriedForward} />
+        <Row label="Losses left for later years" value={pounds(carriedForward)} />
       </Rows>
     </Card>
   );
@@ -161,15 +158,13 @@ function Sales({ report, year }: { report: Report; year: number }) {
     <List id="year-sales" title="Sales" count={rows.length}>
       <Rows>
         {rows.map((s, i) => (
-          <li key={`${s.instrumentId} ${s.date} ${i}`}>
-            <NavRow
-              to={`/holdings/${s.instrumentId}`}
-              Icon={null}
-              label={s.name}
-              sub={`${dayText(s.date)} · ${s.quantity} sold for ${pounds(s.proceeds)}, ${s.costText}`}
-              value={<GainValue amount={s.gain} currency={ALLOWANCE_CURRENCY} />}
-            />
-          </li>
+          <Row
+            key={`${s.instrumentId} ${s.date} ${i}`}
+            to={`/holdings/${s.instrumentId}`}
+            label={s.name}
+            sub={`${dayText(s.date)} · ${s.quantity} sold for ${pounds(s.proceeds)}, ${s.costText}`}
+            value={<GainValue amount={s.gain} currency={ALLOWANCE_CURRENCY} />}
+          />
         ))}
       </Rows>
     </List>

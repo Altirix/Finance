@@ -19,7 +19,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                                  |
 | "Are you sure?"                                               | `ConfirmSheet`                                                                                |
 | The tax year to show                                          | `TaxYearCard`, with more rows about the year inside; `taxYearDays` for its first and last day |
-| Tax bands, allowances and estimated tax                       | `TaxParts`: `TaxBandRow`, `PoundsRow`, `TaxText`, `OtherCurrency`                             |
+| Tax bands, allowances and estimated tax                       | `TaxParts`: `TaxBandRow`, `pounds`, `TaxText`, `OtherCurrency`                                |
 
 ## Card or list
 
@@ -31,15 +31,17 @@ Ask whether it is one thing or several things of one kind, as in Balance.
 
 ## Rows
 
-| Need                                        | Part                                        |
-| ------------------------------------------- | ------------------------------------------- |
-| Says how much                               | `MoneyRow`                                  |
-| Says something else                         | `Row`, with `Figure` for a number           |
-| Opens another page                          | `LinkRow`; with an icon, `NavRow`           |
-| Opens a sheet, or picks this one            | `ButtonRow`; with an icon, `ActionRow`      |
-| Value, change and share at the end of a row | `RowFigures`                                |
-| More rows than fit                          | `LongRows`: the first ones, then "Show all" |
-| How much of a limit is used                 | `Meter`, above the rows with the amounts    |
+`Row` is the one row: an icon if it leads somewhere of its own kind, the label, a second line, and a value on the right. **An arrow means that it opens something.** A row with no arrow only shows, or does its work in place (`here`), such as a download.
+
+| Need                                        | Part                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Says something                              | `Row` with `value`: `formatAmount`, `pounds`, or a word             |
+| Opens another page                          | `Row` with `to`                                                     |
+| Opens a sheet                               | `Row` with `onClick`                                                |
+| Does something at once                      | `Row` with `onClick` and `here`; `danger` when it removes something |
+| Value, change and share at the end of a row | `RowFigures`, as the `value` of a `Row`                             |
+| More rows than fit                          | `LongRows`: the first ones, then "Show all"                         |
+| How much of a limit is used                 | `Meter`, above the rows with the amounts                            |
 
 ## Forms
 

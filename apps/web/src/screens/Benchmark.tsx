@@ -12,12 +12,11 @@ import { api, problemText } from '../api/client';
 import { accountsChanged, benchmarkQuery } from '../api/queries';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, LinkRow, List, Row, Rows, SelectRow } from '../components/Card';
+import { Card, List, Row, Rows, SelectRow } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { Loaded } from '../components/Loaded';
 import { formatAmount, formatPercent } from '../components/money';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
@@ -163,30 +162,28 @@ function Lead({ total, index }: { total: ComparisonSummary; index: string }) {
   );
 }
 
-const percent = (part: number | null) => (
-  <Figure>{part === null ? 'Not known' : formatPercent(part)}</Figure>
-);
+const percent = (part: number | null) => (part === null ? 'Not known' : formatPercent(part));
 
 function SideBySide({ total }: { total: ComparisonSummary }) {
   return (
     <Card id="benchmark-figures" title="Side by side">
       <Rows>
-        <MoneyRow
+        <Row
           label="Your investments"
           sub={dayText(total.to)}
-          amount={total.value}
-          currency={HOME_CURRENCY}
+          value={formatAmount(total.value, HOME_CURRENCY)}
         />
-        <MoneyRow
+        <Row
           label="In the index"
           sub="With the same payments"
-          amount={total.indexValue}
-          currency={HOME_CURRENCY}
+          value={formatAmount(total.indexValue, HOME_CURRENCY)}
         />
-        <Row label="Your return" sub="Whatever was paid in, and when">
-          {percent(total.returned)}
-        </Row>
-        <Row label="Return of the index">{percent(total.indexReturned)}</Row>
+        <Row
+          label="Your return"
+          sub="Whatever was paid in, and when"
+          value={percent(total.returned)}
+        />
+        <Row label="Return of the index" value={percent(total.indexReturned)} />
       </Rows>
     </Card>
   );
@@ -203,7 +200,7 @@ function AccountList({ accounts }: { accounts: readonly ComparedAccount[] }) {
     <List id="benchmark-accounts" title="Ahead or behind">
       <Rows>
         {sorted.map(({ id, name, summary: a }) => (
-          <LinkRow
+          <Row
             key={id}
             to={`/accounts/${id}`}
             label={name}

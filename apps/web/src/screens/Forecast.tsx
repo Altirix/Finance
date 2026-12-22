@@ -22,14 +22,13 @@ import { useMemo, useState } from 'react';
 import { accountsQuery, feesQuery, forecastQuery } from '../api/queries';
 import { AmountHero } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { ButtonRow, Card, LinkRow, Row, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryChart, type ChartPoint } from '../components/HistoryChart';
 import { HourglassIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount, formatRough, formatShare } from '../components/money';
-import { Figure } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useToast } from '../components/Toast';
@@ -124,7 +123,7 @@ function ForecastView({ accounts, costs, plan, onEdit }: ForecastViewProps) {
       <Beside>
         <Card id="forecast-plan" title="Your plan">
           <Rows>
-            <ButtonRow
+            <Row
               label="Spending a year"
               sub={
                 working
@@ -175,7 +174,7 @@ function FeesRow({ futures, feeShare, plan, pots }: FeesRowProps) {
   const usual = (f: Futures) => (working ? f.atStop.middle : (f.years.at(-1)?.middle ?? 0));
   const age = working ? plan.stopAge : plan.untilAge;
   return (
-    <LinkRow
+    <Row
       to="/overview/fees"
       label="Fees"
       sub={
@@ -183,11 +182,7 @@ function FeesRow({ futures, feeShare, plan, pots }: FeesRowProps) {
           ? 'What your platforms and funds charge comes off the growth'
           : `${formatShare(feeShare)} a year. They take this off your usual balance at ${age}`
       }
-      value={
-        free === null || futures === null ? undefined : (
-          <Figure>{rough(usual(futures) - usual(free))}</Figure>
-        )
-      }
+      value={free === null || futures === null ? undefined : rough(usual(futures) - usual(free))}
     />
   );
 }
@@ -198,14 +193,18 @@ function TaxRows({ plan }: { plan: ForecastInput }) {
   return (
     <>
       {before === null ? null : (
-        <Row label="Tax when pensions pay" sub="A year, once your other money is spent">
-          <Figure>{rough(before)}</Figure>
-        </Row>
+        <Row
+          label="Tax when pensions pay"
+          sub="A year, once your other money is spent"
+          value={rough(before)}
+        />
       )}
       {after === null ? null : (
-        <Row label="Tax with the State Pension" sub={`A year, from age ${plan.statePensionAge}`}>
-          <Figure>{rough(after)}</Figure>
-        </Row>
+        <Row
+          label="Tax with the State Pension"
+          sub={`A year, from age ${plan.statePensionAge}`}
+          value={rough(after)}
+        />
       )}
     </>
   );
@@ -265,17 +264,20 @@ function Safer(props: { futures: Futures; plan: ForecastInput; working: boolean 
         <Row
           label="Spend up to"
           sub={working ? `A year after tax, stopping work at ${plan.stopAge}` : 'A year after tax'}
-        >
-          <Figure>{rough(mostSpending)}</Figure>
-        </Row>
+          value={rough(mostSpending)}
+        />
         {working ? (
-          <Row label="Or stop work at" sub={`Spending ${rough(plan.spending)} a year`}>
-            <Figure>{earliestStop === null ? 'No age' : `Age ${earliestStop}`}</Figure>
-          </Row>
+          <Row
+            label="Or stop work at"
+            sub={`Spending ${rough(plan.spending)} a year`}
+            value={earliestStop === null ? 'No age' : `Age ${earliestStop}`}
+          />
         ) : null}
-        <Row label="With your plan now" sub="1 in 10 futures runs short by">
-          <Figure>{shortAge === null ? 'No age' : `Age ${shortAge}`}</Figure>
-        </Row>
+        <Row
+          label="With your plan now"
+          sub="1 in 10 futures runs short by"
+          value={shortAge === null ? 'No age' : `Age ${shortAge}`}
+        />
       </Rows>
     </Card>
   );
@@ -295,26 +297,25 @@ function WhenYouStop(props: { futures: Futures; plan: ForecastInput; pots: PotAm
     <>
       <Card id="forecast-stop" title={`When you stop work, at ${plan.stopAge}`}>
         <Rows>
-          <Row label="Good" sub="1 in 10 futures has more">
-            <Figure>{rough(atStop.high)}</Figure>
-          </Row>
-          <Row label="Usual" sub="Half have more, half have less">
-            <Figure>{rough(atStop.middle)}</Figure>
-          </Row>
-          <Row label="Poor" sub="1 in 10 futures has less">
-            <Figure>{rough(atStop.low)}</Figure>
-          </Row>
+          <Row label="Good" sub="1 in 10 futures has more" value={rough(atStop.high)} />
+          <Row label="Usual" sub="Half have more, half have less" value={rough(atStop.middle)} />
+          <Row label="Poor" sub="1 in 10 futures has less" value={rough(atStop.low)} />
         </Rows>
       </Card>
       <Card id="forecast-pots" title={`Usual balances at ${plan.stopAge}`}>
         <Rows>
-          {[...FORECAST_POTS].reverse().map((pot) =>
-            pots[pot] === 0 && potsAtStop[pot] === 0 ? null : (
-              <Row key={pot} label={POT_NAMES[pot]} sub={`${rough(pots[pot])} now`}>
-                <Figure>{rough(potsAtStop[pot])}</Figure>
-              </Row>
-            ),
-          )}
+          {[...FORECAST_POTS]
+            .reverse()
+            .map((pot) =>
+              pots[pot] === 0 && potsAtStop[pot] === 0 ? null : (
+                <Row
+                  key={pot}
+                  label={POT_NAMES[pot]}
+                  sub={`${rough(pots[pot])} now`}
+                  value={rough(potsAtStop[pot])}
+                />
+              ),
+            )}
         </Rows>
       </Card>
     </>

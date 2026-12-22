@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { saversQuery } from '../api/queries';
 import { AmountHero, Money } from '../components/AmountHero';
-import { ButtonRow, Card, Row, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { monthText, today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { CalendarIcon, PlusIcon } from '../components/icons';
@@ -18,7 +18,6 @@ import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { MainActions } from '../components/MainActions';
 import { formatAmount, formatChange } from '../components/money';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useEditing } from '../components/useEditing';
@@ -102,7 +101,7 @@ function Planner({ answer, onEdit }: { answer: SaversAnswer; onEdit: (what: Edit
       <ThisMonth plan={plan} nameOf={nameOf} />
       <Card id="saver-money" title="Your savings">
         <Rows>
-          <ButtonRow
+          <Row
             label="Ready to pay in"
             sub={`${amountText(money.monthly)} more each month, ${rateText(money.easyRate)} in easy access`}
             value={amountText(money.available)}
@@ -116,7 +115,7 @@ function Planner({ answer, onEdit }: { answer: SaversAnswer; onEdit: (what: Edit
         ) : (
           <Rows>
             {savers.map((saver, i) => (
-              <ButtonRow
+              <Row
                 key={saver.id}
                 label={saver.name}
                 sub={saverText(saver, plan.savers[i])}
@@ -138,9 +137,8 @@ function Planner({ answer, onEdit }: { answer: SaversAnswer; onEdit: (what: Edit
                 ...payments.map((p) => `${nameOf(p.id)} ${amountText(p.amount)}`),
                 `${amountText(left)} left in easy access`,
               ].join(' · ')}
-            >
-              <Figure>{amountText(payments.reduce((sum, p) => sum + p.amount, 0))}</Figure>
-            </Row>
+              value={amountText(payments.reduce((sum, p) => sum + p.amount, 0))}
+            />
           )}
         </LongRows>
       </Card>
@@ -160,13 +158,12 @@ function AllowanceCard({ plan }: { plan: SaverPlan }) {
   return (
     <Card id="saver-taxable" title="Towards your savings allowance">
       <Rows>
-        <MoneyRow label="From the savers" amount={savers} currency={HOME_CURRENCY} />
-        <MoneyRow label="From easy access" amount={easy} currency={HOME_CURRENCY} />
-        <MoneyRow
+        <Row label="From the savers" value={formatAmount(savers, HOME_CURRENCY)} />
+        <Row label="From easy access" value={formatAmount(easy, HOME_CURRENCY)} />
+        <Row
           label="In all"
           sub={`Tax-free up to ${amountText(SAVINGS_ALLOWANCE.basic)} at the basic rate, ${amountText(SAVINGS_ALLOWANCE.higher)} at the higher rate`}
-          amount={total}
-          currency={HOME_CURRENCY}
+          value={formatAmount(total, HOME_CURRENCY)}
         />
       </Rows>
       <Notice tone="warning">
@@ -185,9 +182,9 @@ function ThisMonth({ plan, nameOf }: { plan: SaverPlan; nameOf: (id: string) => 
       <Card id="saver-now" title={`Pay in this month · ${monthText(now.month)}`}>
         <Rows>
           {now.payments.map((p) => (
-            <MoneyRow key={p.id} label={nameOf(p.id)} amount={p.amount} currency={HOME_CURRENCY} />
+            <Row key={p.id} label={nameOf(p.id)} value={formatAmount(p.amount, HOME_CURRENCY)} />
           ))}
-          <MoneyRow label="Keep in easy access" amount={now.left} currency={HOME_CURRENCY} />
+          <Row label="Keep in easy access" value={formatAmount(now.left, HOME_CURRENCY)} />
         </Rows>
       </Card>
       {plan.roomNow === 0 ? null : (

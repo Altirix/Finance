@@ -1,10 +1,9 @@
 import { monthsBefore, type Growth, type GrowthSummary, type WorthPoint } from '@finance/core';
 import { useState } from 'react';
-import { Card, Row, Rows } from '../components/Card';
+import { Card, Row, Rows, SectionLabel } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { formatAmount, formatChange, formatPercent } from '../components/money';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Segments } from '../components/Segments';
 import '../styles/growth.css';
 
@@ -86,14 +85,16 @@ export function GrowthChart(props: GrowthChartProps) {
   const { summary, points } = growth;
   return (
     <section className="growth" aria-labelledby="growth-title">
-      <div className="growth__head">
-        <h2 id="growth-title" className="text-meta text-caps growth__title">
-          Growth
-        </h2>
-        <p className="growth__sum">
-          <Change amount={summary.gain} currency={currency} returned={summary.returned} />
-        </p>
-      </div>
+      <SectionLabel
+        id="growth-title"
+        action={
+          <span className="text-amount">
+            <Change amount={summary.gain} currency={currency} returned={summary.returned} />
+          </span>
+        }
+      >
+        Growth
+      </SectionLabel>
       <PeriodPicker period={props.period} onPeriod={props.onPeriod} />
       <div className={stale ? 'history-chart__stale' : undefined} aria-busy={stale}>
         {points.length < 2 ? (
@@ -139,19 +140,17 @@ export function GrowthDetails({ summary, currency }: { summary: GrowthSummary; c
   return (
     <Card id="growth-details" title="How it grew">
       <Rows>
-        <MoneyRow
+        <Row
           label="Starting value"
           sub={dayText(summary.from)}
-          amount={summary.start}
-          currency={currency}
+          value={formatAmount(summary.start, currency)}
         />
-        <MoneyRow
+        <Row
           label={summary.paidIn < 0 ? 'Taken out' : 'Paid in'}
-          amount={Math.abs(summary.paidIn)}
-          currency={currency}
+          value={formatAmount(Math.abs(summary.paidIn), currency)}
         />
         {summary.bonus === 0 ? null : (
-          <MoneyRow label="Government bonus" amount={summary.bonus} currency={currency} />
+          <Row label="Government bonus" value={formatAmount(summary.bonus, currency)} />
         )}
         <Row
           label="Growth"
@@ -165,26 +164,26 @@ export function GrowthDetails({ summary, currency }: { summary: GrowthSummary; c
                   ...(costs === 0 ? [] : [`${formatAmount(costs, currency)} fees, taxes`]),
                 ].join(' · ')
           }
-        >
-          <Figure>
-            <Change amount={summary.gain} currency={currency} />
-          </Figure>
-        </Row>
-        <MoneyRow
+          value={
+            <>
+              <Change amount={summary.gain} currency={currency} />
+            </>
+          }
+        />
+        <Row
           label="Value"
           sub={dayText(summary.to)}
-          amount={summary.value}
-          currency={currency}
+          value={formatAmount(summary.value, currency)}
         />
         {summary.returned === null ? null : (
-          <Row label="Return" sub="Whatever was paid in, and when">
-            <Figure>{formatPercent(summary.returned)}</Figure>
-          </Row>
+          <Row
+            label="Return"
+            sub="Whatever was paid in, and when"
+            value={formatPercent(summary.returned)}
+          />
         )}
         {summary.yearly === null ? null : (
-          <Row label="Return per year">
-            <Figure>{formatPercent(summary.yearly)}</Figure>
-          </Row>
+          <Row label="Return per year" value={formatPercent(summary.yearly)} />
         )}
       </Rows>
     </Card>

@@ -13,24 +13,12 @@
   gap: var(--space-3);
 }
 
-.growth__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-
-.growth__title,
-.growth__sum {
+/* The grid gap spaces the name from what follows. */
+.growth > .section-label__line {
   margin: 0;
+  padding-inline: 0;
 }
 
-.growth__title {
-  font-weight: var(--weight-text);
-}
-
-.growth__sum {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.growth > .section-label__line > .section-label {
+  padding: 0;
 }

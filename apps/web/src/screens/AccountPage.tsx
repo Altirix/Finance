@@ -15,7 +15,7 @@ import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { AmountInput } from '../components/AmountInput';
 import { Beside } from '../components/Beside';
-import { ActionRow, ButtonRow, Card, NavRow, RowGroup, Rows } from '../components/Card';
+import { Card, Row, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText, today } from '../components/dates';
 import { DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
@@ -171,7 +171,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           <Card id="values" title="Values">
             <LongRows items={values} limit={VALUES_SHOWN}>
               {(value) => (
-                <ButtonRow
+                <Row
                   key={value.date}
                   label={dayText(value.date)}
                   value={shown(value.amount)}
@@ -182,62 +182,42 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
           </Card>
         )}
         <RowGroup id="manage" heading="Manage">
-          {connected ? (
-            <li>
-              <ActionRow Icon={EditIcon} End={null} label="Type in a value" onClick={typeValue} />
-            </li>
-          ) : null}
+          {connected ? <Row Icon={EditIcon} label="Type in a value" onClick={typeValue} /> : null}
           {FILE_INSTITUTIONS.has(account.institution) ? (
             <>
-              <li>
-                <NavRow
-                  Icon={UploadIcon}
-                  label="Import files"
-                  to={`/accounts/${account.id}/import`}
-                />
-              </li>
-              <li>
-                <NavRow Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
-              </li>
+              <Row Icon={UploadIcon} label="Import files" to={`/accounts/${account.id}/import`} />
+              <Row Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
             </>
           ) : null}
           {money ? (
             <>
-              <li>
-                <ActionRow
-                  Icon={TargetIcon}
-                  label={goal === undefined ? 'Set a goal' : 'Change the goal'}
-                  sub="An amount to reach by a day"
-                  onClick={() => setSheet({ kind: 'goal' })}
-                />
-              </li>
-              <li>
-                <NavRow
-                  to={`/accounts/paid?account=${account.id}`}
-                  Icon={HistoryIcon}
-                  label="Money in and out"
-                  sub="Paid in and taken out each tax year"
-                />
-              </li>
-              <li>
-                <NavRow
-                  to={`/accounts/${account.id}/transfer/new`}
-                  Icon={TransferIcon}
-                  label="Record a transfer"
-                  sub="A move from or to another provider"
-                />
-              </li>
+              <Row
+                Icon={TargetIcon}
+                label={goal === undefined ? 'Set a goal' : 'Change the goal'}
+                sub="An amount to reach by a day"
+                onClick={() => setSheet({ kind: 'goal' })}
+              />
+              <Row
+                to={`/accounts/paid?account=${account.id}`}
+                Icon={HistoryIcon}
+                label="Money in and out"
+                sub="Paid in and taken out each tax year"
+              />
+              <Row
+                to={`/accounts/${account.id}/transfer/new`}
+                Icon={TransferIcon}
+                label="Record a transfer"
+                sub="A move from or to another provider"
+              />
             </>
           ) : null}
-          <li>
-            <ActionRow
-              Icon={TrashIcon}
-              End={null}
-              danger
-              label="Delete account"
-              onClick={() => setSheet({ kind: 'delete' })}
-            />
-          </li>
+          <Row
+            Icon={TrashIcon}
+            here
+            danger
+            label="Delete account"
+            onClick={() => setSheet({ kind: 'delete' })}
+          />
         </RowGroup>
       </Beside>
       {sheet?.kind === 'value' ? (

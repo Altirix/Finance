@@ -11,7 +11,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
-import { ActionRow, Card, NavRow, Row, Rows, SelectRow } from '../components/Card';
+import { Card, Row, Rows, SelectRow } from '../components/Card';
 import { shownYearPath, useShownYear } from '../app/shown-year';
 import { Beside } from '../components/Beside';
 import { today } from '../components/dates';
@@ -23,7 +23,7 @@ import { Notice } from '../components/Notice';
 import { SaveRow } from '../components/SaveRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
-import { pounds, PoundsRow, TaxBandRow, TaxText } from '../components/TaxParts';
+import { pounds, TaxBandRow, TaxText } from '../components/TaxParts';
 import { TaxYearCard } from '../components/TaxYearCard';
 import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
@@ -75,13 +75,7 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
       <Beside>
         <TaxYearCard year={year} years={years} onChange={onYear}>
           <TaxBandRow key={year} year={year} band={answer.interest.band} />
-          <li>
-            <NavRow
-              to={shownYearPath('/allowances/return', year)}
-              Icon={null}
-              label="Tax return figures"
-            />
-          </li>
+          <Row to={shownYearPath('/allowances/return', year)} label="Tax return figures" />
         </TaxYearCard>
       </Beside>
       {summary.limitsKnown ? null : (
@@ -98,12 +92,12 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
       <Card id="isa-allowance" title="All ISAs">
         <Meter {...isa} color="var(--color-group-isas)" />
         <Rows>
-          <PoundsRow label={leftLabel} amount={isa.left} />
-          <PoundsRow label="Paid in" sub={`of ${pounds(isa.limit)}`} amount={isa.used} />
+          <Row label={leftLabel} value={pounds(isa.left)} />
+          <Row label="Paid in" sub={`of ${pounds(isa.limit)}`} value={pounds(isa.used)} />
           {isa.accounts
             .filter((a) => a.used > 0)
             .map((a) => (
-              <PoundsRow key={a.id} label={a.name} amount={a.used} />
+              <Row key={a.id} label={a.name} value={pounds(a.used)} />
             ))}
         </Rows>
         <OverLimit {...isa} />
@@ -112,25 +106,25 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
         <Card id="lifetime-allowance" title="Lifetime ISA">
           <Meter {...lifetime} color="var(--color-group-isas)" />
           <Rows>
-            <PoundsRow
+            <Row
               label={leftLabel}
               sub={
                 lifetime.left < lifetime.limit - lifetime.used
                   ? 'Held down by your ISA total'
                   : undefined
               }
-              amount={lifetime.left}
+              value={pounds(lifetime.left)}
             />
-            <PoundsRow
+            <Row
               label="Paid in"
               sub={`of ${pounds(lifetime.limit)}, also in your ISA total`}
-              amount={lifetime.used}
+              value={pounds(lifetime.used)}
             />
-            <PoundsRow label="Bonus on these payments" sub="25%" amount={lifetime.bonusDue} />
-            <PoundsRow
+            <Row label="Bonus on these payments" sub="25%" value={pounds(lifetime.bonusDue)} />
+            <Row
               label="Bonus received this year"
               sub="Not a payment and not growth"
-              amount={lifetime.bonusReceived}
+              value={pounds(lifetime.bonusReceived)}
             />
           </Rows>
           <OverLimit {...lifetime} />
@@ -170,23 +164,20 @@ function PensionCards({
       <Card id="pension-allowance" title="Pensions">
         <Meter {...pension} color="var(--color-group-pensions)" />
         <Rows>
-          <PoundsRow label={leftLabel} sub="From this year's limit" amount={pension.left} />
-          <PoundsRow
+          <Row label={leftLabel} sub="From this year's limit" value={pounds(pension.left)} />
+          <Row
             label="Paid in"
             sub={`of ${pounds(pension.limit)}${pension.totalGiven ? ', the total you gave' : ''}`}
-            amount={pension.used}
+            value={pounds(pension.used)}
           />
-          <PoundsRow label="You" amount={pension.own} />
-          <PoundsRow label="Employer" amount={pension.employer} />
-          <PoundsRow label="Tax relief" amount={pension.relief} />
-          <li>
-            <ActionRow
-              Icon={null}
-              label="Your limit"
-              value={LIMIT_NAMES[pension.limitKind]}
-              onClick={() => onEdit(year)}
-            />
-          </li>
+          <Row label="You" value={pounds(pension.own)} />
+          <Row label="Employer" value={pounds(pension.employer)} />
+          <Row label="Tax relief" value={pounds(pension.relief)} />
+          <Row
+            label="Your limit"
+            value={LIMIT_NAMES[pension.limitKind]}
+            onClick={() => onEdit(year)}
+          />
         </Rows>
         {carries ? null : <OverLimit {...pension} />}
       </Card>
@@ -194,22 +185,18 @@ function PensionCards({
         <Card id="carried-forward" title="Unused from earlier years">
           <Rows>
             {pension.carried.map((c) => (
-              <li key={c.year}>
-                <ActionRow
-                  Icon={null}
-                  label={taxYearName(c.year)}
-                  sub={
-                    c.total === null ? 'Not counted yet' : `${pounds(c.total)} paid in that year`
-                  }
-                  value={c.total === null ? 'Add total' : pounds(c.unused)}
-                  onClick={() => onEdit(c.year)}
-                />
-              </li>
+              <Row
+                key={c.year}
+                label={taxYearName(c.year)}
+                sub={c.total === null ? 'Not counted yet' : `${pounds(c.total)} paid in that year`}
+                value={c.total === null ? 'Add total' : pounds(c.unused)}
+                onClick={() => onEdit(c.year)}
+              />
             ))}
-            <PoundsRow
+            <Row
               label={running ? 'Left in total' : 'Not used in total'}
               sub="This year's limit is used first, then the oldest year"
-              amount={pension.leftWithCarried}
+              value={pounds(pension.leftWithCarried)}
             />
           </Rows>
           {pension.used > pension.limit && pension.leftWithCarried === 0 ? (
@@ -278,18 +265,17 @@ function CapitalGainsCard({
     <Card id="gains-allowance" title="Capital gains">
       <Meter {...exempt} color="var(--color-group-investments)" />
       <Rows>
-        <PoundsRow label="Tax-free gains left" amount={exempt.left} />
-        <Row label="Gains less losses" sub={`of ${pounds(exempt.limit)} tax-free`}>
-          <GainValue amount={gains.gains - gains.losses} currency={ALLOWANCE_CURRENCY} />
-        </Row>
-        <li>
-          <NavRow
-            to={shownYearPath('/allowances/gains', year)}
-            Icon={null}
-            label="Capital gains report"
-            value={plural(count, 'sale')}
-          />
-        </li>
+        <Row label="Tax-free gains left" value={pounds(exempt.left)} />
+        <Row
+          label="Gains less losses"
+          sub={`of ${pounds(exempt.limit)} tax-free`}
+          value={<GainValue amount={gains.gains - gains.losses} currency={ALLOWANCE_CURRENCY} />}
+        />
+        <Row
+          to={shownYearPath('/allowances/gains', year)}
+          label="Capital gains report"
+          value={plural(count, 'sale')}
+        />
       </Rows>
       {taxable === 0 ? null : (
         <Notice tone="warning">

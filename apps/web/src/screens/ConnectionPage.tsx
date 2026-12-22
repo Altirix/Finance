@@ -4,7 +4,7 @@ import { api, connectionProblemText, problemText } from '../api/client';
 import { goTo } from '../api/leave';
 import { accountsChanged, connectionsChanged } from '../api/queries';
 import { useNavigate } from '../app/router';
-import { ActionRow, LinkRow, List, NavRow, RowGroup, Rows } from '../components/Card';
+import { List, Row, RowGroup, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { timeText } from '../components/dates';
 import { EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../components/icons';
@@ -91,60 +91,44 @@ function ConnectionView(props: {
       >
         <Rows>
           {accounts.map((account) => (
-            <LinkRow key={account.id} to={`/accounts/${account.id}`} label={account.name} />
+            <Row key={account.id} to={`/accounts/${account.id}`} label={account.name} />
           ))}
         </Rows>
       </List>
       <RowGroup id="manage" heading="Manage">
         {connector?.manyAccounts === true ? (
-          <li>
-            <ActionRow
-              Icon={PlusIcon}
-              End={null}
-              label={look.busy ? 'Looking for accounts' : 'Add new accounts'}
-              sub="Also brings back one that you deleted here"
-              disabled={look.busy || reading}
-              onClick={() =>
-                look.run(async () => {
-                  const added = await api.addNewAccounts(id);
-                  await Promise.all([connectionsChanged(), accountsChanged()]);
-                  say(addedText(added));
-                })
-              }
-            />
-          </li>
-        ) : null}
-        <li>
-          {connector?.signIn === true ? (
-            <ActionRow
-              Icon={EditIcon}
-              label="Sign in again"
-              disabled={leave.busy}
-              onClick={() =>
-                leave.run(async () => {
-                  const step = await api.signInAgain(id);
-                  if ('url' in step) goTo(step.url);
-                  else return 'The provider no longer lists this bank.';
-                })
-              }
-            />
-          ) : (
-            <NavRow
-              to={`/more/connections/${id}/edit`}
-              Icon={EditIcon}
-              label={replaceText(connector)}
-            />
-          )}
-        </li>
-        <li>
-          <ActionRow
-            Icon={TrashIcon}
-            End={null}
-            danger
-            label="Disconnect"
-            onClick={() => setRemoving(true)}
+          <Row
+            Icon={PlusIcon}
+            here
+            label={look.busy ? 'Looking for accounts' : 'Add new accounts'}
+            sub="Also brings back one that you deleted here"
+            disabled={look.busy || reading}
+            onClick={() =>
+              look.run(async () => {
+                const added = await api.addNewAccounts(id);
+                await Promise.all([connectionsChanged(), accountsChanged()]);
+                say(addedText(added));
+              })
+            }
           />
-        </li>
+        ) : null}
+        {connector?.signIn === true ? (
+          <Row
+            Icon={EditIcon}
+            label="Sign in again"
+            disabled={leave.busy}
+            onClick={() =>
+              leave.run(async () => {
+                const step = await api.signInAgain(id);
+                if ('url' in step) goTo(step.url);
+                else return 'The provider no longer lists this bank.';
+              })
+            }
+          />
+        ) : (
+          <Row to={`/more/connections/${id}/edit`} Icon={EditIcon} label={replaceText(connector)} />
+        )}
+        <Row Icon={TrashIcon} here danger label="Disconnect" onClick={() => setRemoving(true)} />
       </RowGroup>
       {removing ? (
         <ConfirmSheet

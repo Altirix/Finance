@@ -127,6 +127,19 @@
   transition: none;
 }
 
+/* Marked: its page is open in the panel beside the list. */
+.split-card :where(.link-row[aria-current='true'])::before,
+.plain-list :where(.link-row[aria-current='true'])::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .split-card :where(.link-row:not(:disabled)):hover::before,
+  .plain-list :where(.link-row:not(:disabled)):hover::before {
+    opacity: 1;
+  }
+}
+
 .split-line {
   display: flex;
   align-items: center;
@@ -145,9 +158,8 @@
 }
 
 .split-line__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  line-height: var(--leading-snug);
 }
 
 .split-line__sub {
@@ -167,9 +179,10 @@
   line-height: var(--leading-snug);
 }
 
-/* Divider rule: rows that lead with an icon (More-style) have no lines, and neither does the
+/* Divider rule: rows that lead with an icon have no lines, and neither does the
    add row under them. Text-only rows keep theirs. */
-.split-line:has(> .more__row-icon) {
+.split-line:has(> .split-line__icon) {
+  min-height: 54px;
   border-top: 0;
 }
 
@@ -184,16 +197,34 @@
   outline-offset: -2px;
 }
 
-.link-row__value {
-  flex: none;
-  font-size: var(--text-sm);
+.link-row:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
 }
 
-.link-row__chevron {
-  flex: none;
+/* Delete and Disconnect: label and icon in the error red. */
+.link-row.link-row--danger,
+.link-row--danger > .split-line__icon {
+  color: var(--color-error);
+}
+
+/* The arrow of a row that opens something. Two classes: `.icon` is loaded later and sets a size. */
+.icon.split-line__arrow {
   width: 14px;
   height: 14px;
   color: var(--color-text-muted);
+  stroke-width: 2.2;
+}
+
+.icon.split-line__icon {
+  width: 19px;
+  height: 19px;
+  margin-inline: var(--space-0-5);
+  stroke-width: 1.8;
+}
+
+.split-line__icon {
+  color: var(--color-accent-text);
 }
 
 /* A row whose value is a pick ("Period · All ▾", "File · Choose a CSV ›"): a native select or
@@ -221,26 +252,15 @@
   outline-offset: 2px;
 }
 
-/* An ActionRow inside a card: the card's row height and rules, no inset. */
-.split-line > .more__row {
-  flex: 1;
-  width: auto;
-  min-height: 46px;
-  margin-inline: 0;
-  padding-inline: 0;
-  border-radius: 0;
-}
-
 /* Rows that are links or buttons: the one focus ring, rounded like every other control, a little
    outside the row's text so it reads as the whole row. */
-.link-row:focus-visible,
-.more__row:focus-visible {
+.link-row:focus-visible {
   border-radius: var(--radius-cell);
   outline-offset: 4px;
 }
 
-/* A stored value as a button across its card: the day on the left, the amount on the right. */
-.value-row {
+/* A row that is a button. */
+button.link-row {
   width: 100%;
   padding: 0;
   border-width: 1px 0 0;
@@ -251,6 +271,8 @@
   cursor: pointer;
 }
 
-li:first-child > .value-row {
+.plain-list button.link-row,
+button.link-row:has(> .split-line__icon),
+li:first-child > button.link-row {
   border-top-width: 0;
 }

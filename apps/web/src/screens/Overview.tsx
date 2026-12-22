@@ -15,7 +15,7 @@ import { useNavigate } from '../app/router';
 import { useWide } from '../app/wide';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, NavRow, PlainRows, RowGroup } from '../components/Card';
+import { Card, PlainRows, Row, RowGroup } from '../components/Card';
 import { ChartIcon, GaugeIcon, HourglassIcon, PercentIcon } from '../components/icons';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
@@ -119,31 +119,25 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
         )}
         <PlainRows>
           {growth?.growth == null ? null : (
-            <li>
-              <NavRow
-                to="/overview/benchmark"
-                Icon={ChartIcon}
-                label="Benchmark"
-                sub="Your investments beside an index"
-              />
-            </li>
+            <Row
+              to="/overview/benchmark"
+              Icon={ChartIcon}
+              label="Benchmark"
+              sub="Your investments beside an index"
+            />
           )}
-          <li>
-            <NavRow
-              to="/overview/forecast"
-              Icon={HourglassIcon}
-              label="Forecast"
-              sub="How long your money could last"
-            />
-          </li>
-          <li>
-            <NavRow
-              to="/overview/fees"
-              Icon={PercentIcon}
-              label="Fees"
-              sub="What your investments cost a year"
-            />
-          </li>
+          <Row
+            to="/overview/forecast"
+            Icon={HourglassIcon}
+            label="Forecast"
+            sub="How long your money could last"
+          />
+          <Row
+            to="/overview/fees"
+            Icon={PercentIcon}
+            label="Fees"
+            sub="What your investments cost a year"
+          />
         </PlainRows>
       </Beside>
       <Goals />
@@ -189,15 +183,13 @@ type Allowance = Pick<AllowanceAnswer['summary']['isa'], 'limit' | 'used' | 'lef
 
 function AllowanceRow({ label, limit, used, left }: Allowance & { label: string }) {
   return (
-    <li>
-      <NavRow
-        to="/allowances"
-        Icon={GaugeIcon}
-        label={label}
-        sub={`${pounds(used)} of ${pounds(limit)} paid in`}
-        value={<span className="text-amount">{pounds(left)}</span>}
-      />
-    </li>
+    <Row
+      to="/allowances"
+      Icon={GaugeIcon}
+      label={label}
+      sub={`${pounds(used)} of ${pounds(limit)} paid in`}
+      value={pounds(left)}
+    />
   );
 }
 

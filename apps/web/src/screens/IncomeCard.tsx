@@ -1,9 +1,9 @@
 import type { AllowanceAnswer } from '@finance/core';
 import type { ReactNode } from 'react';
-import { Card, LinkRow, Rows } from '../components/Card';
+import { Card, Row, Rows } from '../components/Card';
 import { Meter } from '../components/Meter';
 import { Notice } from '../components/Notice';
-import { OtherCurrency, pounds, PoundsRow, TaxText } from '../components/TaxParts';
+import { OtherCurrency, pounds, TaxText } from '../components/TaxParts';
 
 type Allowance = AllowanceAnswer['dividends']['allowance'];
 type Tax = AllowanceAnswer['dividends']['tax'];
@@ -33,15 +33,15 @@ export function IncomeCard({ id, title, kind, earned, income, tax, children }: I
         {allowance === null ? null : <Meter {...allowance} color="var(--color-group-cash)" />}
         <Rows>
           {allowance === null ? null : (
-            <PoundsRow label={`Tax-free ${kind} left`} amount={allowance.left} />
+            <Row label={`Tax-free ${kind} left`} value={pounds(allowance.left)} />
           )}
-          <PoundsRow
+          <Row
             label={earned}
             sub={allowance === null ? undefined : `of ${pounds(allowance.limit)} tax-free`}
-            amount={total}
+            value={pounds(total)}
           />
           {accounts.map((a) => (
-            <LinkRow key={a.id} to={`/accounts/${a.id}`} label={a.name} value={pounds(a.amount)} />
+            <Row key={a.id} to={`/accounts/${a.id}`} label={a.name} value={pounds(a.amount)} />
           ))}
         </Rows>
         {allowance === null || total <= allowance.limit ? null : (

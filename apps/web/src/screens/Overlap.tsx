@@ -18,7 +18,6 @@ import { HoldingsIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
 import { formatAmount } from '../components/money';
-import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { shareText } from '../components/ShareBar';
@@ -64,9 +63,7 @@ function OverlapView(answer: OverlapAnswer) {
         <Card id="overlap-pairs" title="In the same companies">
           <LongRows items={pairs} limit={OTHERS_SHOWN}>
             {({ a, b, percent }) => (
-              <Row key={`${a} ${b}`} label={a} sub={`and ${b}`}>
-                <Figure>{shareText(percent)}</Figure>
-              </Row>
+              <Row key={`${a} ${b}`} label={a} sub={`and ${b}`} value={shareText(percent)} />
             )}
           </LongRows>
         </Card>
@@ -75,12 +72,11 @@ function OverlapView(answer: OverlapAnswer) {
         <Card id="overlap-companies" title="Largest companies">
           <LongRows items={companies} limit={COMPANIES_SHOWN}>
             {({ name, country, amount, parts: count }) => (
-              <MoneyRow
+              <Row
                 key={`${name} ${country}`}
                 label={name}
                 sub={`${share(amount)}${count < 2 ? '' : ` · held in ${count} places`}`}
-                amount={amount}
-                currency={HOME_CURRENCY}
+                value={formatAmount(amount, HOME_CURRENCY)}
               />
             )}
           </LongRows>
@@ -91,12 +87,11 @@ function OverlapView(answer: OverlapAnswer) {
           <Card id="overlap-countries" title="Countries">
             <LongRows items={countries} limit={OTHERS_SHOWN}>
               {({ country, amount }) => (
-                <MoneyRow
+                <Row
                   key={country}
                   label={countryName(country)}
                   sub={share(amount)}
-                  amount={amount}
-                  currency={HOME_CURRENCY}
+                  value={formatAmount(amount, HOME_CURRENCY)}
                 />
               )}
             </LongRows>
@@ -106,12 +101,11 @@ function OverlapView(answer: OverlapAnswer) {
           <Card id="overlap-sectors" title="Sectors">
             <LongRows items={sectors} limit={OTHERS_SHOWN}>
               {({ sector, amount }) => (
-                <MoneyRow
+                <Row
                   key={sector}
                   label={sectorName(sector)}
                   sub={share(amount)}
-                  amount={amount}
-                  currency={HOME_CURRENCY}
+                  value={formatAmount(amount, HOME_CURRENCY)}
                 />
               )}
             </LongRows>

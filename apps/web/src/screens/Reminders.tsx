@@ -2,7 +2,7 @@ import { ALLOWANCE_CURRENCY, lifetimeBonus, type Reminder } from '@finance/core'
 import { useQuery } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { remindersQuery } from '../api/queries';
-import { List, NavRow } from '../components/Card';
+import { List, Row } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { CalendarIcon, GaugeIcon, LinkIcon, ReceiptIcon } from '../components/icons';
 import { LongRows } from '../components/LongRows';
@@ -20,12 +20,11 @@ export function Reminders() {
         {(reminder) => {
           const row = rowOf(reminder);
           return (
-            <li key={`${row.to}-${row.label}`}>
-              <NavRow
-                {...row}
-                sub={'date' in reminder ? `${dayText(reminder.date)} · ${row.sub}` : row.sub}
-              />
-            </li>
+            <Row
+              key={`${row.to}-${row.label}`}
+              {...row}
+              sub={'date' in reminder ? `${dayText(reminder.date)} · ${row.sub}` : row.sub}
+            />
           );
         }}
       </LongRows>
@@ -35,7 +34,7 @@ export function Reminders() {
 
 function rowOf(
   reminder: Reminder,
-): Pick<ComponentProps<typeof NavRow>, 'to' | 'Icon'> & { label: string; sub: string } {
+): Pick<ComponentProps<typeof Row>, 'to' | 'Icon'> & { label: string; sub: string } {
   const pounds = (amount: number) => formatAmount(amount, ALLOWANCE_CURRENCY);
   switch (reminder.kind) {
     case 'connection_stopped':

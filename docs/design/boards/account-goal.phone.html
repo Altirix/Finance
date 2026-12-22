@@ -95,11 +95,11 @@
                 <p class="amount-hero__sub">AJ Bell · Lifetime ISA</p>
               </div>
               <section class="growth" aria-labelledby="growth-title">
-                <div class="growth__head">
-                  <h2 id="growth-title" class="text-meta text-caps growth__title">Growth</h2>
-                  <p class="growth__sum">
-                    <span class="change" data-change="gain">+£ 70.00 +1.7%</span>
-                  </p>
+                <div class="section-label__line">
+                  <h2 id="growth-title" class="text-meta text-caps section-label">Growth</h2>
+                  <span class="text-amount"
+                    ><span class="change" data-change="gain">+£ 70.00 +1.7%</span></span
+                  >
                 </div>
                 <fieldset class="segments">
                   <legend class="sr-only">Period</legend>
@@ -108,7 +108,7 @@
                       class="segments__input"
                       aria-label="1 month"
                       type="radio"
-                      name="_r_2_"
+                      name="_r_0_"
                       value="on"
                     /><span>1M</span></label
                   ><label class="segments__option"
@@ -116,7 +116,7 @@
                       class="segments__input"
                       aria-label="3 months"
                       type="radio"
-                      name="_r_2_"
+                      name="_r_0_"
                       value="on"
                     /><span>3M</span></label
                   ><label class="segments__option"
@@ -124,7 +124,7 @@
                       class="segments__input"
                       aria-label="1 year"
                       type="radio"
-                      name="_r_2_"
+                      name="_r_0_"
                       value="on"
                     /><span>1Y</span></label
                   ><label class="segments__option"
@@ -133,7 +133,7 @@
                       aria-label="All time"
                       type="radio"
                       checked=""
-                      name="_r_2_"
+                      name="_r_0_"
                       value="on"
                     /><span>All</span></label
                   >
@@ -160,14 +160,14 @@
                             class="segments__input"
                             type="radio"
                             checked=""
-                            name="_r_4_"
+                            name="_r_2_"
                             value="on"
                           /><span>Growth</span></label
                         ><label class="segments__option"
                           ><input
                             class="segments__input"
                             type="radio"
-                            name="_r_4_"
+                            name="_r_2_"
                             value="on"
                           /><span>Value</span></label
                         >
@@ -205,8 +205,8 @@
                     </div>
                     <details class="history-chart__more">
                       <summary>Show as a table</summary>
-                      <table aria-labelledby="_r_3_">
-                        <caption id="_r_3_">
+                      <table aria-labelledby="_r_1_">
+                        <caption id="_r_1_">
                           Growth over time, the last value of each month
                         </caption>
                         <thead>
@@ -339,19 +339,49 @@
                 <div class="split-card">
                   <ul class="split-card__rows">
                     <li>
-                      <button type="button" class="split-line link-row value-row">
+                      <button type="button" class="split-line link-row">
                         <span class="split-line__who"
                           ><span class="split-line__name">Government bonus</span
                           ><span class="split-line__sub">5 Dec 2026</span></span
-                        ><span class="text-amount">£ 250.00</span>
+                        ><span class="text-amount split-line__amount">£ 250.00</span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path>
+                        </svg>
                       </button>
                     </li>
                     <li>
-                      <button type="button" class="split-line link-row value-row">
+                      <button type="button" class="split-line link-row">
                         <span class="split-line__who"
                           ><span class="split-line__name">Paid in</span
                           ><span class="split-line__sub">26 Oct 2026</span></span
-                        ><span class="text-amount">£ 1,000.00</span>
+                        ><span class="text-amount split-line__amount">£ 1,000.00</span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path>
+                        </svg>
                       </button>
                     </li>
                   </ul>
@@ -362,17 +392,47 @@
                 <div class="split-card">
                   <ul class="split-card__rows">
                     <li>
-                      <button type="button" class="split-line link-row value-row">
+                      <button type="button" class="split-line link-row">
                         <span class="split-line__who"
                           ><span class="split-line__name">10 Dec 2026</span></span
-                        ><span class="text-amount">£ 5,120.00</span>
+                        ><span class="text-amount split-line__amount">£ 5,120.00</span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path>
+                        </svg>
                       </button>
                     </li>
                     <li>
-                      <button type="button" class="split-line link-row value-row">
+                      <button type="button" class="split-line link-row">
                         <span class="split-line__who"
                           ><span class="split-line__name">17 Aug 2026</span></span
-                        ><span class="text-amount">£ 3,800.00</span>
+                        ><span class="text-amount split-line__amount">£ 3,800.00</span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path>
+                        </svg>
                       </button>
                     </li>
                   </ul>
@@ -385,9 +445,9 @@
                     <li>
                       <a
                         href="/accounts/00000000-0000-4000-8000-000000000004/import"
-                        class="more__row"
+                        class="split-line link-row"
                         ><svg
-                          class="icon more__row-icon"
+                          class="icon split-line__icon"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -400,10 +460,10 @@
                           focusable="false"
                         >
                           <path d="M12 21V9M7 14l5-5 5 5M4 3h16"></path></svg
-                        ><span class="more__row-text"
-                          ><span class="more__row-label">Import files</span></span
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Import files</span></span
                         ><svg
-                          class="icon more__row-chevron"
+                          class="icon split-line__arrow"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -421,9 +481,9 @@
                     <li>
                       <a
                         href="/accounts/00000000-0000-4000-8000-000000000004/prices"
-                        class="more__row"
+                        class="split-line link-row"
                         ><svg
-                          class="icon more__row-icon"
+                          class="icon split-line__icon"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -436,10 +496,10 @@
                           focusable="false"
                         >
                           <path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"></path></svg
-                        ><span class="more__row-text"
-                          ><span class="more__row-label">Prices</span></span
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Prices</span></span
                         ><svg
-                          class="icon more__row-chevron"
+                          class="icon split-line__arrow"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -455,9 +515,9 @@
                       ></a>
                     </li>
                     <li>
-                      <button type="button" class="more__row more__row--button">
+                      <button type="button" class="split-line link-row">
                         <svg
-                          class="icon more__row-icon"
+                          class="icon split-line__icon"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -472,13 +532,11 @@
                           <path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"></path>
                           <path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"></path>
                           <path d="M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"></path></svg
-                        ><span class="more__row-text"
-                          ><span class="more__row-label">Change the goal</span
-                          ><span id="_r_0_" class="more__row-sub"
-                            >An amount to reach by a day</span
-                          ></span
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Change the goal</span
+                          ><span class="split-line__sub">An amount to reach by a day</span></span
                         ><svg
-                          class="icon more__row-chevron"
+                          class="icon split-line__arrow"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -497,9 +555,9 @@
                     <li>
                       <a
                         href="/accounts/paid?account=00000000-0000-4000-8000-000000000004"
-                        class="more__row"
+                        class="split-line link-row"
                         ><svg
-                          class="icon more__row-icon"
+                          class="icon split-line__icon"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -513,13 +571,13 @@
                         >
                           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                           <path d="M3 3v5h5M12 7v5l4 2"></path></svg
-                        ><span class="more__row-text"
-                          ><span class="more__row-label">Money in and out</span
-                          ><span class="more__row-sub"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Money in and out</span
+                          ><span class="split-line__sub"
                             >Paid in and taken out each tax year</span
                           ></span
                         ><svg
-                          class="icon more__row-chevron"
+                          class="icon split-line__arrow"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -537,9 +595,9 @@
                     <li>
                       <a
                         href="/accounts/00000000-0000-4000-8000-000000000004/transfer/new"
-                        class="more__row"
+                        class="split-line link-row"
                         ><svg
-                          class="icon more__row-icon"
+                          class="icon split-line__icon"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -553,13 +611,13 @@
                         >
                           <path d="M8 3 4 7l4 4M4 7h16"></path>
                           <path d="m16 21 4-4-4-4M20 17H4"></path></svg
-                        ><span class="more__row-text"
-                          ><span class="more__row-label">Record a transfer</span
-                          ><span class="more__row-sub"
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Record a transfer</span
+                          ><span class="split-line__sub"
                             >A move from or to another provider</span
                           ></span
                         ><svg
-                          class="icon more__row-chevron"
+                          class="icon split-line__arrow"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -575,9 +633,9 @@
                       ></a>
                     </li>
                     <li>
-                      <button type="button" class="more__row more__row--button more__row--danger">
+                      <button type="button" class="split-line link-row link-row--danger">
                         <svg
-                          class="icon more__row-icon"
+                          class="icon split-line__icon"
                           viewBox="0 0 24 24"
                           width="24"
                           height="24"
@@ -593,8 +651,8 @@
                             d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                           ></path>
                           <path d="M10 11v6M14 11v6"></path></svg
-                        ><span class="more__row-text"
-                          ><span class="more__row-label">Delete account</span></span
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">Delete account</span></span
                         >
                       </button>
                     </li>

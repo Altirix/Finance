@@ -83,8 +83,8 @@ export default tseslint.config(
       ),
       'no-restricted-syntax': [
         'error',
-        banClass('text-amount split-line__amount', 'MoneyRow or Figure'),
-        banClass('split-line link-row value-row', 'ButtonRow'),
+        banClass('text-amount split-line__amount', 'Row with `value`'),
+        banClass('split-line link-row', 'Row'),
         banClass('form-actions', 'SaveBar'),
         {
           selector: "JSXAttribute[name.name='type'] > Literal[value='date']",

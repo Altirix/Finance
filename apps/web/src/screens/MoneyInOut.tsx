@@ -14,13 +14,12 @@ import { inBackground } from '../app/background';
 import { useLocation, useNavigate, useSearchParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, Rows, SelectRow } from '../components/Card';
+import { Card, Row, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
-import { MoneyRow } from '../components/MoneyRow';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { taxYearDays } from '../components/TaxYearCard';
@@ -136,7 +135,7 @@ function Years(props: {
         <li key={y.year}>
           <button
             type="button"
-            className="split-line link-row value-row paid-year"
+            className="split-line link-row paid-year"
             onClick={() => props.onOpen(y.year)}
           >
             <span className="paid-year__name">
@@ -206,12 +205,11 @@ function YearSheet(props: {
           <Rows>
             {DETAILS.filter((d) => d.key === 'own' || d.key === 'out' || year[d.key] !== 0).map(
               (d) => (
-                <MoneyRow
+                <Row
                   key={d.key}
                   label={d.label}
                   sub={'sub' in d ? d.sub : undefined}
-                  amount={year[d.key]}
-                  currency={currency}
+                  value={formatAmount(year[d.key], currency)}
                 />
               ),
             )}
@@ -221,7 +219,7 @@ function YearSheet(props: {
           <Card key={a.id} id={`paid-year-${a.id}`} title={a.name}>
             <Rows>
               {a.parts.map((d) => (
-                <MoneyRow key={d.key} label={d.label} amount={a.own[d.key]} currency={currency} />
+                <Row key={d.key} label={d.label} value={formatAmount(a.own[d.key], currency)} />
               ))}
             </Rows>
           </Card>
