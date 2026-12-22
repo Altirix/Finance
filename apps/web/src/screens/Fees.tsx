@@ -23,7 +23,7 @@ export function Fees() {
   const answer = useQuery(feesQuery);
   const { editing, edit, toast, sheet } = useEditing<Editing>();
   return (
-    <Screen title="Fees" backTo="/overview" toast={toast}>
+    <Screen title="Fees" backTo="/more" toast={toast}>
       <Loaded query={answer}>
         {({ accounts }) => (
           <>

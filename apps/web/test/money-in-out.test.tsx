@@ -37,7 +37,7 @@ it('shows each tax year of all accounts, then of one', async () => {
   pay(isa, { kind: 'withdrawal', amount: -30_000 });
   pay(pension, { kind: 'employer_contribution', amount: 50_000 });
 
-  const user = open('/accounts');
+  const user = open('/more');
   await user.click(await screen.findByRole('link', { name: /Money in and out/ }));
   expect(await screen.findByText(/3,000\.00 paid in · £.300\.00 taken out/)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'About these figures' }));

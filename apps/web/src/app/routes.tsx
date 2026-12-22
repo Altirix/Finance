@@ -1,7 +1,6 @@
 import { AccountForm, EditAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
-import { Benchmark } from '../screens/Benchmark';
 import { Bills } from '../screens/Bills';
 import { CapitalGains } from '../screens/CapitalGains';
 import { ConnectionForm, ReplaceKey } from '../screens/ConnectionForm';
@@ -14,6 +13,7 @@ import { Forecast } from '../screens/Forecast';
 import { Gains } from '../screens/Gains';
 import { HoldingPage } from '../screens/HoldingPage';
 import { Holdings } from '../screens/Holdings';
+import { HowItGrew } from '../screens/HowItGrew';
 import { ImportFiles } from '../screens/ImportFiles';
 import { MoneyInOut } from '../screens/MoneyInOut';
 import { More } from '../screens/More';
@@ -43,12 +43,10 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <Navigate to="/overview" replace /> },
           { path: '/overview', element: <Overview /> },
-          { path: '/overview/forecast', element: <Forecast /> },
-          { path: '/overview/fees', element: <Fees /> },
+          { path: '/overview/growth', element: <HowItGrew /> },
           { path: '/overview/values/new', element: <ValuesForm /> },
           { path: '/accounts', element: <Accounts /> },
           { path: '/accounts/new', element: <AccountForm /> },
-          { path: '/accounts/paid', element: <MoneyInOut /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/import', element: <ImportFiles /> },
           { path: '/accounts/:accountId/prices', element: <Prices /> },
@@ -58,7 +56,6 @@ export const routes: RouteObject[] = [
           { path: '/holdings/overlap', element: <Overlap /> },
           { path: '/holdings/:instrumentId', element: <HoldingPage /> },
           { path: '/accounts/:accountId/transfer/new', element: <TransferForm /> },
-          { path: '/overview/benchmark', element: <Benchmark /> },
           { path: '/allowances', element: <Allowances /> },
           { path: '/allowances/gains', element: <CapitalGains /> },
           { path: '/allowances/return', element: <TaxReturn /> },
@@ -68,6 +65,9 @@ export const routes: RouteObject[] = [
           { path: '/more/connections/signed-in', element: <ConnectionReturn /> },
           { path: '/more/connections/:connectionId', element: <ConnectionPage /> },
           { path: '/more/connections/:connectionId/edit', element: <ReplaceKey /> },
+          { path: '/more/forecast', element: <Forecast /> },
+          { path: '/more/fees', element: <Fees /> },
+          { path: '/more/paid', element: <MoneyInOut /> },
           { path: '/more/spending', element: <Spending /> },
           { path: '/more/spending/rules', element: <SpendingRules /> },
           { path: '/more/bills', element: <Bills /> },

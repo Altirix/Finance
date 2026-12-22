@@ -115,7 +115,7 @@ InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give 
 
 ## Prices of an index
 
-The Benchmark page compares your investments with the same payments in an index fund. Its prices need the same `EODHD_API_KEY`, and one request a day. The first read gives one year; the app keeps every price, so the comparison grows longer from there.
+How it grew compares your investments with the same payments in an index fund. Its prices need the same `EODHD_API_KEY`, and one request a day. The first read gives one year; the app keeps every price, so the comparison grows longer from there.
 
 ## What is inside your funds
 

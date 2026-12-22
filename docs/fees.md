@@ -1,6 +1,6 @@
 # Fees
 
-The Fees page, under Overview, says what investments cost in a year at today's values. The sums are in [`packages/core/src/fees.ts`](../packages/core/src/fees.ts).
+The Fees page, under More, says what investments cost in a year at today's values. The sums are in [`packages/core/src/fees.ts`](../packages/core/src/fees.ts).
 
 ## What is added up
 

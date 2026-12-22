@@ -47,7 +47,7 @@ export function Forecast() {
   const toast = useToast();
   const edit = () => setEditing(true);
   return (
-    <Screen title="Forecast" backTo="/overview" toast={toast}>
+    <Screen title="Forecast" backTo="/more" toast={toast}>
       <Loaded query={accounts}>
         {(list) => (
           <Loaded query={answer}>
@@ -183,7 +183,7 @@ function FeesRow({ futures, feeShare, plan, pots }: FeesRowProps) {
   const age = working ? plan.stopAge : plan.untilAge;
   return (
     <Row
-      to="/overview/fees"
+      to="/more/fees"
       label="Fees"
       sub={
         free === null

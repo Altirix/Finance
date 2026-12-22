@@ -70,8 +70,9 @@ function addGrownIsa(api: ReturnType<typeof installFakeApi>) {
 describe('growth', () => {
   it('shows what an account grew by, apart from what was paid in', async () => {
     const id = addGrownIsa(installFakeApi());
-    open(`/accounts/${id}`);
-    const details = within(await screen.findByRole('region', { name: 'How it grew' }));
+    const user = open(`/accounts/${id}`);
+    await user.click(await screen.findByRole('link', { name: /How it grew/ }));
+    const details = within(await screen.findByRole('region', { name: 'Where it comes from' }));
     const rows = details.getAllByRole('listitem').map((row) => row.textContent);
     expect(rows[1]).toMatch(/^Paid in£.500\.00$/);
     expect(rows[2]).toMatch(/^Growth\+£.180\.00$/);
@@ -80,7 +81,7 @@ describe('growth', () => {
 
   it('reads the chart day by day with the arrow keys', async () => {
     const id = addGrownIsa(installFakeApi());
-    const user = open(`/accounts/${id}`);
+    const user = open(`/overview/growth?account=${id}`);
     const chart = await screen.findByRole('slider');
     expect(chart.getAttribute('aria-valuetext')).toMatch(/, growth \+£.180\.00$/);
     await user.click(screen.getByRole('radio', { name: 'Value' }));
@@ -100,7 +101,6 @@ describe('growth', () => {
     expect(growth.getAllByText(/180\.00/)[0]).toHaveAttribute('data-change', 'gain');
     await user.click(growth.getByRole('radio', { name: '3 months' }));
     await vi.waitFor(() => expect(growth.getAllByText(/\+£.80\.00/)[0]).toBeVisible());
-    expect(screen.getByRole('region', { name: 'How it grew' })).toHaveTextContent(/80\.00/);
     await user.click(growth.getByRole('radio', { name: '1 month' }));
     expect(await growth.findByText(/No new value was recorded/)).toBeVisible();
   });
@@ -112,8 +112,10 @@ describe('growth', () => {
     const bank = api.add({ ...ISA, name: 'Everyday', type: 'current' });
     api.state.accounts.get(bank)?.values.push({ date: ago(1), amount: 5, source: 'manual' });
     const user = open('/overview');
+    await user.click(await screen.findByRole('button', { name: 'About these figures' }));
     expect(await screen.findByText(/recorded for Sample ISA, so/)).toBeVisible();
     expect(screen.getByText('Growth leaves out bank and savings accounts.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     await user.click(screen.getByRole('link', { name: 'Accounts' }));
     expect(await screen.findByRole('link', { name: /Sample ISA/ })).toHaveTextContent('−£');
     expect(screen.getByRole('link', { name: /Everyday/ })).not.toHaveTextContent('−£');

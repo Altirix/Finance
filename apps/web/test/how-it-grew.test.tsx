@@ -23,7 +23,7 @@ const PRICES: IndexPrice[] = Array.from({ length: 121 }, (_, i) => ({
   price: i < 100 ? '100' : '110',
 }));
 
-function open(path = '/overview/benchmark') {
+function open(path = '/overview/growth') {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
   return userEvent.setup();
 }
@@ -40,21 +40,24 @@ function start(value: number, payments = [{ date: ago(90), amount: 100 }]) {
 beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
-describe('benchmark', () => {
+describe('how it grew', () => {
   it('opens from the overview and says how far ahead the investments are', async () => {
     start(115_000);
     const user = open('/overview');
-    await user.click(await screen.findByRole('link', { name: /Benchmark/ }));
-    expect(await screen.findByText('Ahead of the FTSE All-World')).toBeInTheDocument();
-    const figures = within(screen.getByRole('region', { name: 'Side by side' }));
+    await user.click(await screen.findByRole('link', { name: /How it grew/ }));
+    const figures = within(
+      await screen.findByRole('region', { name: 'Beside the FTSE All-World' }),
+    );
     const rows = figures.getAllByRole('listitem').map((row) => row.textContent);
-    expect(rows[0]).toContain('1,150.00');
-    expect(rows[1]).toContain('1,100.00');
-    expect(rows[2]).toContain('+15.0%');
-    expect(rows[3]).toContain('+10.0%');
+    expect(rows[0]).toMatch(/^Ahead.*\+£.50\.00$/);
+    expect(rows[1]).toContain('1,150.00');
+    expect(rows[2]).toContain('1,100.00');
+    expect(rows[3]).toContain('+15.0%');
+    expect(rows[4]).toContain('+10.0%');
     const account = screen.getByRole('link', { name: /Sample ISA/ });
     expect(account).toHaveTextContent('+15.0% · index +10.0%');
     expect(account).toHaveTextContent('+£ 50.00');
+    await user.click(screen.getByRole('radio', { name: 'Index' }));
     const chart = screen.getByRole('slider');
     fireEvent.keyDown(chart, { key: 'End' });
     expect(chart.getAttribute('aria-valuetext')).toContain('ahead +£\u202f50.00');
@@ -64,14 +67,14 @@ describe('benchmark', () => {
   it('says when they are behind, or level', async () => {
     const api = start(104_000, []);
     const user = open();
-    expect(await screen.findByText('Behind the FTSE All-World')).toBeInTheDocument();
+    expect(await screen.findByText('Behind')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About these figures' }));
     expect(screen.getByText(/No payments are recorded for Sample ISA/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     const [stored] = api.state.accounts.values();
     stored?.values.push({ date: TODAY, amount: 110_000, source: 'file' });
     await queryClient.invalidateQueries();
-    expect(await screen.findByText('Level with the FTSE All-World')).toBeInTheDocument();
+    expect(await screen.findByText('Level')).toBeInTheDocument();
   });
 
   it('lists the account that is furthest ahead first', async () => {
@@ -79,7 +82,9 @@ describe('benchmark', () => {
     const id = api.add({ ...ISA, name: 'Better ISA' });
     api.state.accounts.get(id)?.values.push({ date: ago(1), amount: 130_000, source: 'file' });
     open();
-    const list = within(await screen.findByRole('region', { name: 'Ahead or behind' }));
+    const list = within(
+      await screen.findByRole('region', { name: 'Ahead of the index or behind' }),
+    );
     const names = list.getAllByRole('link').map((row) => row.textContent);
     expect(names[0]).toContain('Better ISA');
     expect(names[1]).toContain('Sample ISA');
@@ -90,7 +95,7 @@ describe('benchmark', () => {
     const user = open();
     await user.click(await screen.findByRole('combobox', { name: 'Index' }));
     await user.click(screen.getByRole('option', { name: 'S&P 500' }));
-    expect(await screen.findByText('Ahead of the S&P 500')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Beside the S&P 500' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About these figures' }));
     expect(screen.getByText(/Vanguard S&P 500 \(VUAG\)/)).toBeInTheDocument();
     expect(api.state.benchmark).toBe('sp500');
@@ -123,8 +128,26 @@ describe('benchmark', () => {
     expect(await screen.findByText(/starts with the first value/)).toBeInTheDocument();
     api.add({ ...ISA, value: { date: TODAY, amount: 100_000 } });
     await queryClient.invalidateQueries();
-    expect(await screen.findByText('No new value was recorded in this time.')).toBeInTheDocument();
+    expect(await screen.findByText('The chart starts with the second value.')).toBeInTheDocument();
     expect(screen.getByText('Needs a second value')).toBeInTheDocument();
+  });
+
+  it('shows one account, by its address or the choice at the top', async () => {
+    const api = start(115_000);
+    const id = api.add({ ...ISA, name: 'Better ISA' });
+    api.state.accounts.get(id)?.values.push({ date: ago(1), amount: 130_000, source: 'file' });
+    const user = open();
+    const list = within(
+      await screen.findByRole('region', { name: 'Ahead of the index or behind' }),
+    );
+    await user.click(list.getByRole('link', { name: /Better ISA/ }));
+    const made = await screen.findByRole('region', { name: 'Where it comes from' });
+    await vi.waitFor(() => expect(made).toHaveTextContent(/Growth\+£.300\.00/));
+    expect(screen.getByRole('region', { name: /^Beside/ })).toHaveTextContent(/Ahead.*200\.00/);
+    expect(screen.queryByRole('radio', { name: 'Index' })).toBeNull();
+    await user.click(screen.getByLabelText('Account'));
+    await user.click(screen.getByRole('option', { name: 'All accounts' }));
+    expect(await screen.findByRole('radio', { name: 'Index' })).toBeVisible();
   });
 
   it('offers to try again when it could not be read', async () => {

@@ -277,7 +277,7 @@
 .app-desk__main .history-chart__plot {
   height: 320px;
 }
-.app-desk__main .growth > .segments {
+.app-desk__main :is(.growth, .stack) > .segments {
   justify-self: start;
   width: 20rem;
 }

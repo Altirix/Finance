@@ -35,7 +35,7 @@
       "name": "Overview",
       "path": "/overview",
       "heights": {
-        "phone": 1800
+        "phone": 1560
       }
     },
     {
@@ -91,6 +91,23 @@
       }
     },
     {
+      "id": "growth",
+      "name": "How it grew",
+      "path": "/overview/growth",
+      "heights": {
+        "phone": 2000,
+        "desktop": 1300
+      }
+    },
+    {
+      "id": "growth-account",
+      "name": "How it grew, one account",
+      "path": "/overview/growth?account={Stocks ISA}",
+      "heights": {
+        "phone": 1700
+      }
+    },
+    {
       "id": "values-new",
       "name": "Update values",
       "path": "/overview/values/new"
@@ -126,7 +143,7 @@
     {
       "id": "paid",
       "name": "Money in and out",
-      "path": "/accounts/paid"
+      "path": "/more/paid"
     },
     {
       "id": "account",
@@ -223,18 +240,9 @@
       }
     },
     {
-      "id": "benchmark",
-      "name": "Benchmark",
-      "path": "/overview/benchmark",
-      "heights": {
-        "phone": 1840,
-        "desktop": 1300
-      }
-    },
-    {
       "id": "forecast",
       "name": "Forecast",
-      "path": "/overview/forecast",
+      "path": "/more/forecast",
       "heights": {
         "phone": 1800,
         "desktop": 1200
@@ -243,7 +251,7 @@
     {
       "id": "forecast-empty",
       "name": "Forecast, no plan yet",
-      "path": "/overview/forecast",
+      "path": "/more/forecast",
       "answers": {
         "/forecast": {
           "plan": null
@@ -253,7 +261,7 @@
     {
       "id": "forecast-plan",
       "name": "Forecast, making a plan",
-      "path": "/overview/forecast",
+      "path": "/more/forecast",
       "press": "Make a plan",
       "answers": {
         "/forecast": {
@@ -268,7 +276,7 @@
     {
       "id": "fees",
       "name": "Fees",
-      "path": "/overview/fees",
+      "path": "/more/fees",
       "heights": {
         "phone": 1300
       }
@@ -276,7 +284,7 @@
     {
       "id": "fees-account",
       "name": "Yearly fee of an account",
-      "path": "/overview/fees",
+      "path": "/more/fees",
       "press": "Lifetime ISA 0.25% a year, the published fee £ 12.80"
     },
     {
@@ -308,7 +316,11 @@
     {
       "id": "more",
       "name": "More",
-      "path": "/more"
+      "path": "/more",
+      "heights": {
+        "phone": 1240,
+        "desktop": 1000
+      }
     },
     {
       "id": "savers",

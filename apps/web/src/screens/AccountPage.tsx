@@ -42,7 +42,7 @@ import { useSubmit } from '../components/useSubmit';
 import { accountSub, ownAmount, placeOf, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 import { GoalCard, GoalSheet, useGoal } from './GoalParts';
-import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
+import { GrowthChart, HowItGrewRow, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
 import { InterestCard, PaymentsCard, PaymentSheet } from './Payments';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
@@ -198,7 +198,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
                 onClick={() => setSheet({ kind: 'goal' })}
               />
               <Row
-                to={`/accounts/paid?account=${account.id}`}
+                to={`/more/paid?account=${account.id}`}
                 Icon={HistoryIcon}
                 label="Money in and out"
                 sub="Paid in and taken out each tax year"
@@ -318,9 +318,7 @@ function AccountGrowth({ account }: { account: Account }) {
         />
       )}
       <Beside>
-        {growth == null ? null : (
-          <GrowthDetails summary={growth.summary} currency={account.currency} />
-        )}
+        {growth == null ? null : <HowItGrewRow account={account.id} />}
         {growth == null || growth.summary.hasPayments || growth.summary.gain === 0 ? null : (
           <p className="empty-line">
             No payments are recorded here, so every change in value counts as growth.

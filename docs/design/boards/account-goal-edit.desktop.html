@@ -204,25 +204,6 @@
                               <dd class="text-amount">+£ 70.00</dd>
                             </div>
                           </dl>
-                          <fieldset class="segments">
-                            <legend class="sr-only">Shown in the chart</legend>
-                            <label class="segments__option"
-                              ><input
-                                class="segments__input"
-                                type="radio"
-                                checked=""
-                                name="_r_2_"
-                                value="on"
-                              /><span>Growth</span></label
-                            ><label class="segments__option"
-                              ><input
-                                class="segments__input"
-                                type="radio"
-                                name="_r_2_"
-                                value="on"
-                              /><span>Value</span></label
-                            >
-                          </fieldset>
                         </div>
                         <div class="history-chart__frame">
                           <div
@@ -344,48 +325,49 @@
             </div>
             <aside class="app-side">
               <div class="app-side__block">
-                <section class="card-section" aria-labelledby="growth-details">
-                  <h2 id="growth-details" class="text-meta text-caps section-label">How it grew</h2>
-                  <div class="split-card">
-                    <ul class="split-card__rows">
-                      <li class="split-line">
-                        <span class="split-line__who"
-                          ><span class="split-line__name">Starting value</span
-                          ><span class="split-line__sub">17 Aug 2026</span></span
-                        ><span class="text-amount split-line__amount">£ 3,800.00</span>
-                      </li>
-                      <li class="split-line">
-                        <span class="split-line__who"
-                          ><span class="split-line__name">Paid in</span></span
-                        ><span class="text-amount split-line__amount">£ 1,000.00</span>
-                      </li>
-                      <li class="split-line">
-                        <span class="split-line__who"
-                          ><span class="split-line__name">Government bonus</span></span
-                        ><span class="text-amount split-line__amount">£ 250.00</span>
-                      </li>
-                      <li class="split-line">
-                        <span class="split-line__who"
-                          ><span class="split-line__name">Growth</span></span
-                        ><span class="text-amount split-line__amount"
-                          ><span class="change" data-change="gain">+£ 70.00</span></span
+                <div class="plain-list">
+                  <ul class="split-card__rows">
+                    <li>
+                      <a
+                        href="/overview/growth?account=00000000-0000-4000-8000-000000000004"
+                        class="split-line link-row"
+                        ><svg
+                          class="icon split-line__icon"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
                         >
-                      </li>
-                      <li class="split-line">
-                        <span class="split-line__who"
-                          ><span class="split-line__name">Value</span
-                          ><span class="split-line__sub">10 Dec 2026</span></span
-                        ><span class="text-amount split-line__amount">£ 5,120.00</span>
-                      </li>
-                      <li class="split-line">
-                        <span class="split-line__who"
-                          ><span class="split-line__name">Return</span
-                          ><span class="split-line__sub">Whatever was paid in, and when</span></span
-                        ><span class="text-amount split-line__amount">+1.7%</span>
-                      </li>
-                    </ul>
-                  </div>
-                </section>
+                          <path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"></path></svg
+                        ><span class="split-line__who"
+                          ><span class="split-line__name">How it grew</span
+                          ><span class="split-line__sub"
+                            >Paid in, return and the index beside it</span
+                          ></span
+                        ><svg
+                          class="icon split-line__arrow"
+                          viewBox="0 0 24 24"
+                          width="24"
+                          height="24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m9 6 6 6-6 6"></path></svg
+                      ></a>
+                    </li>
+                  </ul>
+                </div>
               </div>
               <div class="app-side__block">
                 <section class="card-section" aria-labelledby="goal">
@@ -600,7 +582,7 @@
                       </li>
                       <li>
                         <a
-                          href="/accounts/paid?account=00000000-0000-4000-8000-000000000004"
+                          href="/more/paid?account=00000000-0000-4000-8000-000000000004"
                           class="split-line link-row"
                           ><svg
                             class="icon split-line__icon"
@@ -713,10 +695,10 @@
     </div>
 
     <div class="sheet-backdrop">
-      <div role="dialog" aria-modal="true" aria-labelledby="_r_3_" class="sheet">
+      <div role="dialog" aria-modal="true" aria-labelledby="_r_2_" class="sheet">
         <span class="sheet__grab" aria-hidden="true"></span>
         <div class="sheet__head">
-          <h2 id="_r_3_" class="sheet__title">Goal</h2>
+          <h2 id="_r_2_" class="sheet__title">Goal</h2>
           <button type="button" class="sheet__close" aria-label="Close">
             <svg
               class="icon"

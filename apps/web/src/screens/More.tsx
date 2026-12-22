@@ -3,12 +3,18 @@ import { forecastQuery, queryClient, saversQuery, sessionQuery } from '../api/qu
 import { Row, RowGroup } from '../components/Card';
 import {
   CalendarIcon,
+  ChartIcon,
   DownloadIcon,
+  HoldingsIcon,
+  HourglassIcon,
   LinkIcon,
   MoonIcon,
+  OverlapIcon,
+  PercentIcon,
   ReceiptIcon,
   SignOutIcon,
   SunIcon,
+  TransferIcon,
   WalletIcon,
 } from '../components/icons';
 import { today } from '../components/dates';
@@ -25,7 +31,45 @@ export function More() {
   return (
     <Screen title="More">
       <div className="stack">
-        <RowGroup id="tools" heading="Tools">
+        <RowGroup id="investments" heading="Investments">
+          <Row
+            to="/overview/growth"
+            Icon={ChartIcon}
+            label="How it grew"
+            sub="Paid in, return and the index beside it"
+          />
+          <Row
+            to="/holdings/gains"
+            Icon={HoldingsIcon}
+            label="Gains"
+            sub="What you sold and were paid, by tax year"
+          />
+          <Row
+            to="/more/forecast"
+            Icon={HourglassIcon}
+            label="Forecast"
+            sub="How long your money could last"
+          />
+          <Row
+            to="/more/fees"
+            Icon={PercentIcon}
+            label="Fees"
+            sub="What your investments cost a year"
+          />
+          <Row
+            to="/holdings/overlap"
+            Icon={OverlapIcon}
+            label="Overlap"
+            sub="What is inside your funds"
+          />
+        </RowGroup>
+        <RowGroup id="money" heading="Money">
+          <Row
+            to="/more/paid"
+            Icon={TransferIcon}
+            label="Money in and out"
+            sub="Paid in and taken out each tax year"
+          />
           <Row
             to="/more/spending"
             Icon={WalletIcon}
