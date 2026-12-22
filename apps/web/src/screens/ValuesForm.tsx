@@ -6,17 +6,15 @@ import { accountsChanged, accountsQuery, connectionsQuery } from '../api/queries
 import { useNavigate } from '../app/router';
 import { Card, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
-import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { cleanAmountText, formatAmount } from '../components/money';
+import { AmountRow, DateRow, FieldProblems, problemsOf } from '../components/FieldRow';
+import { Loaded } from '../components/Loaded';
+import { formatAmount } from '../components/money';
 import { Notice } from '../components/Notice';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
+import { SaveBar } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
-import { LoadProblem, Skeleton } from './parts';
 import { keptByHand } from './payment-text';
-import '../styles/details-card.css';
-import '../styles/form-actions.css';
 
 /** Pensions first: most of them have no connection at all. */
 const order = (account: Account) => {
@@ -26,19 +24,13 @@ const order = (account: Account) => {
 
 /** Types in what several accounts are worth, in one go. */
 export function ValuesForm() {
-  const titleId = useTitleId();
   const accounts = useQuery(accountsQuery);
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Update values" backTo="/accounts" />
-      {accounts.data !== undefined ? (
-        <Form accounts={accounts.data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />
-      ) : accounts.isError ? (
-        <LoadProblem error={accounts.error} onRetry={() => void accounts.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Update values" backTo="/accounts">
+      <Loaded query={accounts}>
+        {(data) => <Form accounts={data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />}
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -83,42 +75,34 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
       </Notice>
       <Card id="values-day" title="Day">
         <Rows>
-          <FieldRow
+          <DateRow
             id="values-date"
-            name="values-date"
-            type="date"
             label="Values on"
-            max={today()}
             value={date}
             error={shown(badDay)}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={setDate}
           />
         </Rows>
       </Card>
       <Card id="new-values" title="Values">
         <Rows>
           {accounts.map((account) => (
-            <FieldRow
+            <AmountRow
               key={account.id}
               id={`value-${account.id}`}
-              name={`value-${account.id}`}
               label={account.name}
               sub={
                 institutionName(account.institution) +
                 (account.latest === null ? '' : ` · ${dayText(account.latest.date)}`)
               }
-              inputMode="decimal"
-              autoComplete="off"
               placeholder={
                 account.latest === null
-                  ? '0.00'
+                  ? undefined
                   : formatAmount(account.latest.amount, account.currency)
               }
               value={texts[account.id] ?? ''}
               error={shown(errorOf(account.id))}
-              onChange={(event) =>
-                setTexts({ ...texts, [account.id]: cleanAmountText(event.target.value) })
-              }
+              onChange={(text) => setTexts({ ...texts, [account.id]: text })}
             />
           ))}
         </Rows>
@@ -134,16 +118,16 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
           })),
         ])}
       />
-      <div className="form-actions">
-        {form.problem !== null || (form.attempted && typed.length === 0) ? (
-          <p role="alert" className="form-actions__problem">
-            {form.problem ?? 'Enter at least one value.'}
-          </p>
-        ) : null}
-        <button type="submit" className="button button--block" disabled={form.busy}>
-          {form.busy ? 'Saving' : 'Save values'}
-        </button>
-      </div>
+      <SaveBar
+        form={{
+          busy: form.busy,
+          problem:
+            form.problem ??
+            (form.attempted && typed.length === 0 ? 'Enter at least one value.' : null),
+        }}
+      >
+        Save values
+      </SaveBar>
     </form>
   );
 }

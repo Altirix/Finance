@@ -1,32 +1,32 @@
 import {
   addedFor,
+  HOME_CURRENCY,
   isInPaidTotal,
-  taxYearEnd,
   taxYearName,
   taxYearOf,
-  taxYearStart,
   type PaidHistory,
   type PaidYear,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { paidQuery } from '../api/queries';
 import { inBackground } from '../app/background';
 import { useLocation, useNavigate, useSearchParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { BottomSheet } from '../components/BottomSheet';
-import { Card, Row, Rows, SelectRow } from '../components/Card';
-import { dayText, today } from '../components/dates';
+import { Card, Rows, SelectRow } from '../components/Card';
+import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
-import { useModal } from '../components/useModal';
-import { LoadProblem, Skeleton } from './parts';
+import { MoneyRow } from '../components/MoneyRow';
+import { Screen } from '../components/Screen';
+import { Sheet } from '../components/Sheet';
+import { taxYearDays } from '../components/TaxYearCard';
+import { listNames } from '../components/words';
 import '../styles/paid-years.css';
 
-const HOME_CURRENCY = 'GBP';
 const ALL = 'all';
 
 type PaidAccount = PaidHistory['accounts'][number];
@@ -35,16 +35,9 @@ type PaidAccount = PaidHistory['accounts'][number];
 export function MoneyInOut() {
   const history = useQuery(paidQuery);
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Money in and out" backTo="/accounts" />
-      {history.data !== undefined ? (
-        <History history={history.data} />
-      ) : history.isError ? (
-        <LoadProblem error={history.error} onRetry={() => void history.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Money in and out" backTo="/accounts">
+      <Loaded query={history}>{(data) => <History history={data} />}</Loaded>
+    </Screen>
   );
 }
 
@@ -199,8 +192,6 @@ function YearSheet(props: {
   onClose: () => void;
 }) {
   const { year, currency, onClose } = props;
-  const titleId = useId();
-  const modal = useModal(onClose, false);
   const rows = props.accounts.flatMap((a) => {
     const own = a.years.find((y) => y.year === year.year);
     if (own === undefined) return [];
@@ -208,26 +199,20 @@ function YearSheet(props: {
     return parts.length === 0 ? [] : [{ id: a.id, name: a.name, own, parts }];
   });
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
-      title={`Tax year ${taxYearName(year.year)}`}
-      closeLabel="Close"
-      onClose={onClose}
-    >
+    <Sheet title={`Tax year ${taxYearName(year.year)}`} onClose={onClose}>
       <div className="stack">
-        <p className="text-meta">
-          {dayText(taxYearStart(year.year))} to {dayText(taxYearEnd(year.year))}
-        </p>
+        <p className="text-meta">{taxYearDays(year.year)}</p>
         <Card id="paid-year-kinds" title="In and out">
           <Rows>
             {DETAILS.filter((d) => d.key === 'own' || d.key === 'out' || year[d.key] !== 0).map(
               (d) => (
-                <Row key={d.key} label={d.label} sub={'sub' in d ? d.sub : undefined}>
-                  <span className="text-amount split-line__amount">
-                    {formatAmount(year[d.key], currency)}
-                  </span>
-                </Row>
+                <MoneyRow
+                  key={d.key}
+                  label={d.label}
+                  sub={'sub' in d ? d.sub : undefined}
+                  amount={year[d.key]}
+                  currency={currency}
+                />
               ),
             )}
           </Rows>
@@ -236,21 +221,15 @@ function YearSheet(props: {
           <Card key={a.id} id={`paid-year-${a.id}`} title={a.name}>
             <Rows>
               {a.parts.map((d) => (
-                <Row key={d.key} label={d.label}>
-                  <span className="text-amount split-line__amount">
-                    {formatAmount(a.own[d.key], currency)}
-                  </span>
-                </Row>
+                <MoneyRow key={d.key} label={d.label} amount={a.own[d.key]} currency={currency} />
               ))}
             </Rows>
           </Card>
         ))}
       </div>
-    </BottomSheet>
+    </Sheet>
   );
 }
-
-const listNames = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
 /** What the total does not cover, so a missing payment is not read as none made. */
 function LeftOut({ accounts }: { accounts: readonly PaidAccount[] }) {
@@ -261,8 +240,8 @@ function LeftOut({ accounts }: { accounts: readonly PaidAccount[] }) {
     <>
       {silent.length === 0 ? null : (
         <p className="text-meta">
-          No payments are recorded for {listNames.format(silent.map((a) => a.name))}, so this may
-          not be everything you put in.
+          No payments are recorded for {listNames(silent.map((a) => a.name))}, so this may not be
+          everything you put in.
         </p>
       )}
       {bank ? <p className="text-meta">Bank and savings accounts are not in the total.</p> : null}

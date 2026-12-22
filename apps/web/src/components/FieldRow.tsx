@@ -1,4 +1,8 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
+import { today } from './dates';
+import { cleanAmountText } from './money';
+import '../styles/split-card.css';
+import '../styles/details-card.css';
 
 interface FieldRowProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
@@ -56,6 +60,50 @@ export function FieldRow({ id, label, sub, unit, error, ask, ...input }: FieldRo
         </span>
       ) : null}
     </li>
+  );
+}
+
+interface TypedRowProps {
+  /** The field's name in its form too, which `useSubmit` focuses. */
+  id: string;
+  label: ReactNode;
+  value: string;
+  error?: string | null;
+  onChange: (text: string) => void;
+}
+
+/** A row that takes a day, today at the latest. */
+export function DateRow({ id, onChange, ...row }: TypedRowProps) {
+  return (
+    <FieldRow
+      {...row}
+      id={id}
+      name={id}
+      type="date"
+      max={today()}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
+
+interface AmountRowProps extends TypedRowProps {
+  sub?: ReactNode;
+  unit?: string;
+  placeholder?: string;
+}
+
+/** A row that takes an amount. The one big amount of a form is an `AmountInput`. */
+export function AmountRow({ id, placeholder = '0.00', onChange, ...row }: AmountRowProps) {
+  return (
+    <FieldRow
+      {...row}
+      id={id}
+      name={id}
+      inputMode="decimal"
+      autoComplete="off"
+      placeholder={placeholder}
+      onChange={(event) => onChange(cleanAmountText(event.target.value))}
+    />
   );
 }
 

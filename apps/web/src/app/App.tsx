@@ -1,7 +1,7 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { queryClient, sessionQuery } from '../api/queries';
 import { SignIn } from '../screens/SignIn';
-import { LoadProblem } from '../screens/parts';
+import { LoadProblem } from '../components/Loaded';
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Outlet, RouterProvider, type Router } from './router';
@@ -25,7 +25,7 @@ export function SignedInOnly() {
       {session.data !== undefined ? (
         <SignIn ready={session.data.ready} />
       ) : session.isError ? (
-        <LoadProblem error={session.error} onRetry={() => void session.refetch()} />
+        <LoadProblem query={session} />
       ) : null}
     </AppShell>
   );

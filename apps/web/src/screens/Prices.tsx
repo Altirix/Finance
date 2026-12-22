@@ -1,45 +1,34 @@
 import type { AccountPrices, PriceListing } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, pricesQuery } from '../api/queries';
 import { useParams } from '../app/router';
-import { BottomSheet } from '../components/BottomSheet';
-import { Card, Rows } from '../components/Card';
+import { ButtonRow, Card, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { FieldRow } from '../components/FieldRow';
 import { ChartIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { currencySymbol } from '../components/money';
 import { FieldError, Notice } from '../components/Notice';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
-import { Toast, useToast } from '../components/Toast';
-import { useModal } from '../components/useModal';
+import { SaveRow } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
+import { Sheet } from '../components/Sheet';
+import { useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
-import { LoadProblem, Skeleton } from './parts';
-import '../styles/details-card.css';
 
 type Item = AccountPrices['items'][number];
 
 /** Where the daily price of each holding from files comes from. */
 export function Prices() {
-  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const prices = useQuery(pricesQuery(accountId));
   const toast = useToast();
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Prices" backTo={`/accounts/${accountId}`} />
-      {prices.data !== undefined ? (
-        <PricesView {...prices.data} notify={toast.show} />
-      ) : prices.isError ? (
-        <LoadProblem error={prices.error} onRetry={() => void prices.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    <Screen title="Prices" backTo={`/accounts/${accountId}`} toast={toast}>
+      <Loaded query={prices}>{(data) => <PricesView {...data} notify={toast.show} />}</Loaded>
+    </Screen>
   );
 }
 
@@ -71,24 +60,18 @@ function PricesView({ ready, items, notify }: AccountPrices & { notify: (m: stri
       <Card id="price-list" title="Holdings">
         <Rows>
           {items.map((item) => (
-            <li key={item.instrumentId}>
-              <button
-                type="button"
-                className="split-line link-row value-row"
-                disabled={!ready}
-                onClick={() => setOpen(item)}
-              >
-                <span className="split-line__who">
-                  <span className="split-line__name">{item.name}</span>
-                  <span className="split-line__sub">{statusOf(item)}</span>
-                </span>
-                <span className="text-amount">
-                  {item.latest === null
-                    ? 'None'
-                    : `${currencySymbol(item.latest.currency)} ${item.latest.price}`}
-                </span>
-              </button>
-            </li>
+            <ButtonRow
+              key={item.instrumentId}
+              label={item.name}
+              sub={statusOf(item)}
+              value={
+                item.latest === null
+                  ? 'None'
+                  : `${currencySymbol(item.latest.currency)} ${item.latest.price}`
+              }
+              disabled={!ready}
+              onClick={() => setOpen(item)}
+            />
           ))}
         </Rows>
       </Card>
@@ -114,12 +97,10 @@ interface ListingSheetProps {
 
 /** Finds an instrument at the price service, and offers to join two names of one fund. */
 function ListingSheet({ item, onClose, onDone }: ListingSheetProps) {
-  const titleId = useId();
   const [query, setQuery] = useState(item.name);
   const [found, setFound] = useState<PriceListing[] | null>(null);
   const [same, setSame] = useState<{ instrumentId: string; name: string } | null>(null);
   const task = useTask(problemText);
-  const modal = useModal(onClose, task.busy);
 
   const choose = (listing: PriceListing) =>
     task.run(async () => {
@@ -130,11 +111,8 @@ function ListingSheet({ item, onClose, onDone }: ListingSheetProps) {
     });
 
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
+    <Sheet
       title={same === null ? 'Find the price' : 'The same fund?'}
-      closeLabel="Close"
       busy={task.busy}
       onClose={onClose}
     >
@@ -194,41 +172,29 @@ function ListingSheet({ item, onClose, onDone }: ListingSheetProps) {
               />
             </Rows>
           </Card>
-          <FieldError>{task.problem}</FieldError>
-          <button type="submit" className="button button--block" disabled={task.busy}>
-            {task.busy ? 'Working' : 'Search'}
-          </button>
+          <SaveRow form={task} busyText="Working">
+            Search
+          </SaveRow>
           {found === null ? null : found.length === 0 ? (
             <Notice role="status">Nothing found. An ISIN from a factsheet works best.</Notice>
           ) : (
             <Card id="results" title="Results">
               <Rows>
                 {found.map((listing) => (
-                  <li key={`${listing.code} ${listing.currency}`}>
-                    <button
-                      type="button"
-                      className="split-line link-row value-row"
-                      disabled={task.busy}
-                      onClick={() => choose(listing)}
-                    >
-                      <span className="split-line__who">
-                        <span className="split-line__name">{listing.name}</span>
-                        <span className="split-line__sub">
-                          {listing.code}
-                          {listing.isin === null ? '' : ` · ${listing.isin}`}
-                        </span>
-                      </span>
-                      <span className="text-amount">
-                        {listing.currency === 'GBX' ? 'Pence' : listing.currency}
-                      </span>
-                    </button>
-                  </li>
+                  <ButtonRow
+                    key={`${listing.code} ${listing.currency}`}
+                    label={listing.name}
+                    sub={listing.isin === null ? listing.code : `${listing.code} · ${listing.isin}`}
+                    value={listing.currency === 'GBX' ? 'Pence' : listing.currency}
+                    disabled={task.busy}
+                    onClick={() => choose(listing)}
+                  />
                 ))}
               </Rows>
             </Card>
           )}
         </form>
       )}
-    </BottomSheet>
+    </Sheet>
   );
 }

@@ -61,8 +61,10 @@ function NamedSection({ id, title, count, action, className, children }: CardPro
 }
 
 /**
- * A card under its name, for something you fill in, one thing and its facts, or charts: the label
- * line, then whatever the screen puts in it (usually `Rows`). A list of things is a `List`.
+ * A card under its name. Card or no card: is it one thing, or several things of one kind? One
+ * thing gets a card: something you fill in, one record and its facts, or a chart. Several things
+ * are a `List`. A button never looks like a card. The label line, then whatever the screen puts in
+ * it (usually `Rows`).
  */
 export function Card({ className, ...props }: CardProps) {
   return (
@@ -74,8 +76,9 @@ export function Card({ className, ...props }: CardProps) {
 }
 
 /**
- * A list of several things of one kind under its name: plain rows on the page, no box and no lines between them, each row led by its
- * icon or tile.
+ * Several things of one kind under its name, each row standing on its own: plain rows on the page,
+ * no box and no lines between them, each row led by its icon or tile. Rows with nothing to lead
+ * them, such as bare numbers, stay in a `Card`.
  */
 export function List(props: Omit<CardProps, 'className'>) {
   return <NamedSection {...props} className="plain-list" />;
@@ -153,6 +156,32 @@ export function LinkRow({ to, lead, label, sub, value, name }: LinkRowProps) {
         {value === undefined ? null : <span className="link-row__value">{value}</span>}
         <ChevronRightIcon className="icon link-row__chevron" />
       </Link>
+    </li>
+  );
+}
+
+interface ButtonRowProps {
+  label: ReactNode;
+  sub?: ReactNode;
+  /** The figure or word on the right. */
+  value: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
+/** A row of a list in a card that opens the item in a sheet, or picks it. */
+export function ButtonRow({ label, sub, value, disabled, onClick }: ButtonRowProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        className="split-line link-row value-row"
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {whoLines(label, sub)}
+        <span className="text-amount">{value}</span>
+      </button>
     </li>
   );
 }
