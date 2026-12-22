@@ -31,14 +31,15 @@ interface AmountHeroProps {
 }
 
 export function AmountHero({ label, tone, sub, action, children }: AmountHeroProps) {
+  const amount = children === undefined ? null : <p className="amount-hero__amount">{children}</p>;
   return (
     <div className="amount-hero-text" data-tone={tone}>
       <p className="amount-hero__label">{label}</p>
-      {children === undefined ? null : action === undefined ? (
-        <p className="amount-hero__amount">{children}</p>
+      {action === undefined ? (
+        amount
       ) : (
         <div className="amount-hero__line">
-          <p className="amount-hero__amount">{children}</p>
+          {amount}
           {action}
         </div>
       )}

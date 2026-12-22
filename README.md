@@ -73,7 +73,7 @@ openssl rand -base64 32
 
 Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again.
 
-Then open More, Connections. The page says how to make a view-only key at each provider. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212 does not tell what a key can do, so leave everything about placing orders off there.
+Then open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken or Binance key that can trade or move money. Trading 212 does not tell what a key can do, so leave everything about placing orders off there.
 
 - Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.

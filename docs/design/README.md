@@ -122,7 +122,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Update value
 
-`/accounts/{Stocks ISA}`, after pressing "Update value"
+`/accounts/{Stocks ISA}`, after pressing "Type in a value"
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>

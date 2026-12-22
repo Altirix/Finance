@@ -2,7 +2,7 @@ import { ACCOUNT_GROUPS, accountGroupOf, institutionName, type Account } from '@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountsChanged, accountsQuery } from '../api/queries';
+import { accountsChanged, accountsQuery, connectionsQuery } from '../api/queries';
 import { useNavigate } from '../app/router';
 import { Card, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
@@ -44,6 +44,7 @@ export function ValuesForm() {
 
 function Form({ accounts }: { accounts: readonly Account[] }) {
   const navigate = useNavigate();
+  const reading = useQuery(connectionsQuery).data?.connections.some((c) => c.reading) === true;
   const [texts, setTexts] = useState<Readonly<Record<string, string>>>({});
   const [date, setDate] = useState(today);
   const badDay = dayError(date, today());
@@ -77,6 +78,9 @@ function Form({ accounts }: { accounts: readonly Account[] }) {
   }
   return (
     <form noValidate className="stack" onSubmit={form.onSubmit}>
+      <Notice role="status">
+        {reading && 'Your connected accounts are being read now. Type in the others here.'}
+      </Notice>
       <Card id="values-day" title="Day">
         <Rows>
           <FieldRow
