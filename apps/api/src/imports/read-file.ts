@@ -28,7 +28,7 @@ export function readImportFile(file: ImportFile, institution: string): ReadFile 
     }
     if (reader.provider !== institution) {
       throw new FileProblem(
-        `This is an ${reader.kind}, but the account is at ${institutionName(institution)}.`,
+        `This is a file of the kind ${reader.kind}, but the account is at ${institutionName(institution)}.`,
       );
     }
     return { name: file.name, reader, ...reader.read(table.rows) };

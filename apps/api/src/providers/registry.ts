@@ -1,11 +1,16 @@
 import { ajBellCash, ajBellTransactions } from './ajbell';
+import { alpaca } from './alpaca';
 import { binance } from './binance';
 import { coinbase } from './coinbase';
 import { bitpanda } from './bitpanda';
 import { exchanges } from './exchanges';
+import { etoro } from './etoro';
+import { freetradeActivity } from './freetrade';
+import { interactiveBrokers } from './interactivebrokers';
 import { investEngineTrades } from './investengine';
 import { kraken } from './kraken';
 import { snaptrade } from './snaptrade';
+import { tastytrade } from './tastytrade';
 import { trading212 } from './trading212';
 import type { Connector, FileReader } from './types';
 
@@ -13,6 +18,10 @@ import type { Connector, FileReader } from './types';
 export const CONNECTORS: readonly Connector[] = [
   trading212,
   snaptrade,
+  interactiveBrokers,
+  etoro,
+  alpaca,
+  tastytrade,
   kraken,
   binance,
   coinbase,
@@ -23,4 +32,5 @@ export const FILE_READERS: readonly FileReader[] = [
   investEngineTrades,
   ajBellTransactions,
   ajBellCash,
+  freetradeActivity,
 ];

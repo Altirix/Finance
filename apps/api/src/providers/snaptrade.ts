@@ -1,20 +1,23 @@
 import {
   addDecimals,
   divideDecimals,
+  institutionName,
   londonDay,
   MAX_ACCOUNT_NAME,
   multiplyDecimals,
   type AccountType,
   type CashFlowKind,
+  type ConnectionProblem,
+  type InstitutionId,
   type InstrumentKind,
 } from '@finance/core';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
+import { accountByAccount } from './account-history';
 import { mergeHoldings } from './holdings';
 import { readAnswer, send } from './http';
-import { krakenMarket } from './kraken-market';
+import { inPence, inPounds, ratesNow, ratesThen, type PastRate, type Rate } from './in-pounds';
 import { absolute, Decimal, inMajorUnits, isNegative, isZero, minorOf, POUNDS } from './numbers';
-import { pastPrices, poundPrice } from './pound-price';
 import {
   ConnectorError,
   type AccountData,
@@ -30,27 +33,41 @@ import {
 } from './types';
 
 /*
- * SnapTrade (https://docs.snaptrade.com) reads brokers that have no API of their own. The person
- * signs in to the brokers at SnapTrade, never here; Finance has a Personal API key, which reads
- * every broker connected there. Accounts are kept in pounds: Robinhood can say dollars.
+ * SnapTrade (https://docs.snaptrade.com) reads many brokers, most without an API of their own. The
+ * person signs in to them at SnapTrade, never here; Finance has a Personal API key, which reads
+ * every broker connected there. Accounts are kept in pounds: many brokers say dollars.
  */
 
 const ORIGIN = 'https://api.snaptrade.com';
 const ID = 'snaptrade';
 const NAME = 'SnapTrade';
 
-/** The brokers that are read, by SnapTrade's name for them without spaces and signs. */
-const BROKERS = new Map([
-  ['ajbell', { institution: 'ajbell', name: 'AJ Bell' }],
-  ['robinhood', { institution: 'robinhood', name: 'Robinhood' }],
+/**
+ * The brokers that Finance has a name for, by SnapTrade's name for them without spaces and signs.
+ * Any other broker is read too: its accounts are at "other", and named after it.
+ */
+const BROKERS = new Map<string, InstitutionId>([
+  ['ajbell', 'ajbell'],
+  ['robinhood', 'robinhood'],
+  ['interactivebrokers', 'interactivebrokers'],
+  ['ibkr', 'interactivebrokers'],
+  ['etoro', 'etoro'],
+  ['alpaca', 'alpaca'],
+  ['tastytrade', 'tastytrade'],
+  ['hargreaveslansdown', 'hargreaveslansdown'],
+  // Plain "Vanguard" is the American one.
+  ['vanguarduk', 'vanguarduk'],
+  ['degiro', 'degiro'],
+  ['xtb', 'xtb'],
+  ['trading212', 'trading212'],
+  ['kraken', 'kraken'],
+  ['binance', 'binance'],
 ]);
 
 /** The most that one page can have. */
 const PAGE_SIZE = 1000;
 /** A Personal key may ask 10 times a minute about one account. */
 const PAGE_PAUSE_MS = 7000;
-/** Looks this far back again: brokers list some transactions days late. */
-const OVERLAP_MS = 30 * 86_400_000;
 
 /** The signature of a request without a body. */
 export function snapTradeSignature(consumerKey: string, path: string, query: string): string {
@@ -106,8 +123,29 @@ const Accounts = z.object({
   ),
 });
 
-const brokerOf = (name: string | null | undefined) =>
-  BROKERS.get((name ?? '').toLowerCase().replace(/[^a-z]/g, ''));
+interface Broker {
+  institution: InstitutionId;
+  name: string;
+  /** What the ids of its accounts start with. */
+  key: string;
+}
+
+function brokerOf(brokerage: { slug?: string | null; name?: string | null }): Broker {
+  const keys = [brokerage.slug, brokerage.name].map((n) =>
+    (n ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''),
+  );
+  for (const key of keys) {
+    const institution = BROKERS.get(key);
+    if (institution !== undefined) {
+      return { institution, name: institutionName(institution), key: institution };
+    }
+  }
+  return {
+    institution: 'other',
+    name: brokerage.name || brokerage.slug || 'Broker',
+    key: keys.find((k) => k !== '') ?? 'other',
+  };
+}
 
 interface Listed {
   /** SnapTrade's id. It changes when the person connects the broker anew. */
@@ -117,36 +155,41 @@ interface Listed {
   institution: string;
   name: string;
   type: AccountType | undefined;
-  /** SnapTrade can no longer sign in, and answers with old data. */
-  signedOut: boolean;
+  /** SnapTrade can no longer sign in, and answers with old data; or it could trade. */
+  problem: ConnectionProblem | undefined;
   /** False while SnapTrade still collects the older transactions. */
   historyReady: boolean;
 }
 
-/** The accounts at the brokers of BROKERS. Others that are connected at SnapTrade are left out. */
+/** The investment accounts at every broker that is connected at SnapTrade. */
 async function listAccounts(context: ReadContext): Promise<Listed[]> {
   const logins = readAnswer(Logins, await get(context, '/authorizations'), 'connections');
   const { results } = readAnswer(Accounts, await get(context, '/accounts/all'), 'accounts');
   return results.flatMap((account) => {
     const login = logins.find((l) => l.id === account.connection_id);
-    const broker = brokerOf(login?.brokerage.slug) ?? brokerOf(login?.brokerage.name);
-    if (login === undefined || broker === undefined) return [];
+    if (login === undefined) return [];
     if (account.kind !== 'investment' || account.is_paper === true) return [];
-    if (login.type != null && login.type !== 'read') {
-      throw new ConnectorError('key_too_powerful', `A ${NAME} connection can trade`);
-    }
+    const broker = brokerOf(login.brokerage);
+    const canTrade = login.type != null && login.type !== 'read';
     const name = account.display_name?.trim() || account.masked_account_number || 'account';
     return [
       {
         id: account.id,
-        externalId: `${broker.institution}:${account.institution_account_id ?? account.id}`,
+        externalId: `${broker.key}:${account.institution_account_id ?? account.id}`,
         institution: broker.institution,
         name: (name.toLowerCase().includes(broker.name.toLowerCase())
           ? name
           : `${broker.name} ${name}`
         ).slice(0, MAX_ACCOUNT_NAME),
-        type: typeOf(`${account.raw_type ?? ''} ${account.display_name ?? ''}`),
-        signedOut: login.disabled === true,
+        type:
+          typeOf(`${account.raw_type ?? ''} ${account.display_name ?? ''}`) ??
+          // The usual account at "other" is one at a bank.
+          (broker.institution === 'other' ? 'general' : undefined),
+        problem: canTrade
+          ? 'key_too_powerful'
+          : login.disabled === true
+            ? 'sign_in_again'
+            : undefined,
         historyReady: account.sync_status?.transactions?.initial_sync_completed !== false,
       },
     ];
@@ -225,16 +268,6 @@ const Positions = z.object({
   data_freshness: Freshness,
 });
 
-/** What one unit of a currency is worth in pounds, or null when nothing says. */
-type Rate = (currency: string) => Promise<string | null>;
-
-/** An amount in pounds, as decimal text. */
-async function inPounds(amount: string, currency: string, rate: Rate): Promise<string | null> {
-  const major = inMajorUnits(amount, currency);
-  const pounds = await rate(major.currency);
-  return pounds === null ? null : multiplyDecimals(major.price, pounds);
-}
-
 async function readAccount(context: ReadContext, id: string, rate: Rate): Promise<AccountData> {
   const path = `/accounts/${encodeURIComponent(id)}`;
   const balances = readAnswer(Balances, await get(context, `${path}/balances/v2`), 'balances');
@@ -287,16 +320,13 @@ async function readAccount(context: ReadContext, id: string, rate: Rate): Promis
 const dayOf = (instant: string) => londonDay(new Date(instant));
 
 async function readNow(context: ReadContext): Promise<ProviderAccount[]> {
-  const market = krakenMarket(context);
-  const rate: Rate = (currency) => poundPrice(currency, market.now);
+  const rate = ratesNow(context);
   const read: ProviderAccount[] = [];
-  for (const { id, externalId, name, institution, type, signedOut } of await listAccounts(
-    context,
-  )) {
+  for (const { id, externalId, name, institution, type, problem } of await listAccounts(context)) {
     const facts = { externalId, name, institution, type };
     read.push(
-      signedOut
-        ? { ...facts, data: { currency: POUNDS }, problem: 'sign_in_again' }
+      problem !== undefined
+        ? { ...facts, data: { currency: POUNDS }, problem }
         : { ...facts, data: await readAccount(context, id, rate) },
     );
   }
@@ -369,7 +399,7 @@ async function addTransaction(
   data: { orders: ProviderOrder[]; cashFlows: ProviderCashFlow[] },
   item: Transaction,
   ref: string,
-  rateAt: (currency: string, at: Date) => Promise<string | null>,
+  rateAt: PastRate,
 ): Promise<void> {
   const at = new Date(item.date);
   const { amount, units, fee } = item;
@@ -379,10 +409,7 @@ async function addTransaction(
   const side = SIDES.get(item.type as 'BUY');
   const kind = side === undefined ? flowKind(item, amount) : null;
   if (side === undefined && kind === null) return;
-  const pounds = async (decimal: string) => {
-    const value = await inPounds(absolute(decimal), currency, (c) => rateAt(c, at));
-    return value === null ? null : minorOf(value);
-  };
+  const pounds = (decimal: string) => inPence(absolute(decimal), currency, (c) => rateAt(c, at));
   const total = await pounds(amount);
   if (total === null) return;
 
@@ -427,62 +454,45 @@ function refMaker(): (item: Transaction) => string {
   };
 }
 
-/**
- * `readTo` is when each account was last read to its end; `left` has the accounts that a read
- * under way still has to do.
- */
-const Cursor = z.object({
-  readTo: z.record(z.string(), z.number()),
-  left: z.array(z.string()).nullable(),
-});
+const readHistory = (context: HistoryContext): Promise<HistoryPart> =>
+  accountByAccount(context, async (externalId, startDate) => {
+    const account = (await listAccounts(context)).find((a) => a.externalId === externalId);
+    if (account === undefined || account.problem !== undefined) return null;
 
-/** One account in each part. */
-async function readHistory(context: HistoryContext): Promise<HistoryPart> {
-  const stored = Cursor.safeParse(context.cursor);
-  const { readTo, left } = stored.success ? stored.data : { readTo: {}, left: null };
-  const [externalId, ...rest] = left ?? context.accounts.map((a) => a.externalId);
-  const part = (accounts: HistoryPart['accounts'], done: Record<string, number>): HistoryPart => ({
-    accounts,
-    cursor: { readTo: done, left: rest.length === 0 ? null : rest },
-    more: rest.length > 0,
+    const rateAt = ratesThen(context);
+    const refOf = refMaker();
+    const data = { currency: POUNDS, orders: [], cashFlows: [] };
+    for (let offset = 0, more = true; more; offset += PAGE_SIZE) {
+      if (offset > 0) await context.wait(PAGE_PAUSE_MS);
+      const path = `/accounts/${encodeURIComponent(account.id)}/transactions`;
+      const query = {
+        ...(startDate === null ? {} : { startDate }),
+        offset: String(offset),
+        limit: String(PAGE_SIZE),
+      };
+      const page = readAnswer(Page, await get(context, path, query), 'transactions');
+      for (const item of page.data) await addTransaction(data, item, refOf(item), rateAt);
+      more = page.data.length > 0 && offset + PAGE_SIZE < page.pagination.total;
+    }
+    return { data, complete: account.historyReady };
   });
-  const account = (await listAccounts(context)).find((a) => a.externalId === externalId);
-  if (account === undefined || account.signedOut) return part([], readTo);
-
-  const last = readTo[account.externalId];
-  const from: Record<string, string> =
-    last === undefined ? {} : { startDate: new Date(last - OVERLAP_MS).toISOString().slice(0, 10) };
-  const rateAt = pastPrices(krakenMarket(context).at);
-  const refOf = refMaker();
-  const data = { currency: POUNDS, orders: [], cashFlows: [] };
-  for (let offset = 0, more = true; more; offset += PAGE_SIZE) {
-    if (offset > 0) await context.wait(PAGE_PAUSE_MS);
-    const path = `/accounts/${encodeURIComponent(account.id)}/transactions`;
-    const query = { ...from, offset: String(offset), limit: String(PAGE_SIZE) };
-    const page = readAnswer(Page, await get(context, path, query), 'transactions');
-    for (const item of page.data) await addTransaction(data, item, refOf(item), rateAt);
-    more = page.data.length > 0 && offset + PAGE_SIZE < page.pagination.total;
-  }
-  return part(
-    [{ externalId: account.externalId, data }],
-    account.historyReady ? { ...readTo, [account.externalId]: context.now.getTime() } : readTo,
-  );
-}
 
 export const snaptrade: Connector = {
   id: ID,
-  name: 'AJ Bell, Robinhood',
+  name: 'AJ Bell and others',
   usualType: 'general',
   manyAccounts: true,
+  untested: true,
   credentials: [
     { key: 'clientId', label: 'Client ID', secret: false },
     { key: 'consumerKey', label: 'Consumer key', secret: true },
   ],
   steps: [
     'Make a free SnapTrade Personal account at dashboard.snaptrade.com, and turn on two-factor sign-in.',
-    'Connect AJ Bell and Robinhood there, for reading only. You sign in to them at SnapTrade, which then sees your holdings and transactions. Finance never gets those sign-ins.',
+    'Connect your brokers there, for reading only. It has AJ Bell, Hargreaves Lansdown, Vanguard UK, Interactive Brokers, eToro, DEGIRO, XTB, Robinhood and more; the list is at snaptrade.com/brokerage-integrations.',
+    'You sign in to the brokers at SnapTrade, which then sees your holdings and transactions. Finance never gets those sign-ins.',
     'Open dashboard.snaptrade.com/api-key and make a Personal API key.',
-    'Copy the client ID and the consumer key. Finance reads AJ Bell and Robinhood with them, and leaves out every other broker.',
+    'Copy the client ID and the consumer key. Finance reads every broker you connected there, so leave out one that you connect here with its own key.',
   ],
   readNow,
   readHistory,
