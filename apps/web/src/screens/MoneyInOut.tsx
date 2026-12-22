@@ -34,7 +34,7 @@ type PaidAccount = PaidHistory['accounts'][number];
 export function MoneyInOut() {
   const history = useQuery(paidQuery);
   return (
-    <Screen title="Money in and out" backTo="/accounts">
+    <Screen title="Money in and out" backTo="/more">
       <Loaded query={history}>{(data) => <History history={data} />}</Loaded>
     </Screen>
   );

@@ -126,6 +126,12 @@ export const PercentIcon = lineIcon(
   'M20 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
 );
 
+/** Two circles that share a part. */
+export const OverlapIcon = lineIcon(
+  'M15 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',
+  'M21 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',
+);
+
 export const PlusIcon = lineIcon('M12 5v14M5 12h14');
 
 export const MoonIcon = lineIcon('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z');

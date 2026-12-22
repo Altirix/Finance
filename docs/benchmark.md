@@ -1,6 +1,6 @@
 # Comparison with an index
 
-The Benchmark page answers one question: would the same money have done better in a simple index fund? The sums are in [`packages/core/src/benchmark.ts`](../packages/core/src/benchmark.ts), on top of the growth sums ([gains.md](gains.md)).
+How it grew, under Overview, also answers one question: would the same money have done better in a simple index fund? The sums are in [`packages/core/src/benchmark.ts`](../packages/core/src/benchmark.ts), on top of the growth sums ([gains.md](gains.md)).
 
     ahead = value of the investments - value of the same payments in the index
 

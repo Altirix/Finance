@@ -13,7 +13,6 @@ import { goalsChanged, goalsQuery } from '../api/queries';
 import { Card, Row, RowGroup, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { FieldSheet, type SheetField, type SheetProps } from '../components/FieldSheet';
-import { TargetIcon } from '../components/icons';
 import { Meter } from '../components/Meter';
 import { amountToInputText, formatAmount } from '../components/money';
 import { Notice } from '../components/Notice';
@@ -46,20 +45,27 @@ function stateText({ state, date, needed, currency }: Goal): string {
   }
 }
 
+const goalMeter = ({ target, value }: Goal, type: Account['type'] | undefined) => ({
+  limit: target,
+  used: value,
+  color: type === undefined ? 'var(--color-primary)' : `var(--color-group-${accountGroupOf(type)})`,
+});
+
 /** Every goal on Overview. Each opens its account, where the rest is. */
-export function Goals() {
+export function Goals({ accounts }: { accounts: readonly Account[] }) {
   const goals = useQuery(goalsQuery).data?.goals ?? [];
   if (goals.length === 0) return null;
+  const types = new Map(accounts.map((a) => [a.id, a.type]));
   return (
     <RowGroup id="goals" heading="Goals">
       {goals.map((goal) => (
         <Row
           key={goal.accountId}
           to={`/accounts/${goal.accountId}`}
-          Icon={TargetIcon}
           label={goal.name}
           sub={stateText(goal)}
           value={partText(goal)}
+          meter={goalMeter(goal, types.get(goal.accountId))}
         />
       ))}
     </RowGroup>
@@ -71,7 +77,7 @@ export function GoalCard({ goal, type }: { goal: Goal; type: Account['type'] }) 
   const amountText = (amount: number) => formatAmount(amount, currency);
   return (
     <Card id="goal" title="Goal" count={goal.name}>
-      <Meter limit={target} used={value} color={`var(--color-group-${accountGroupOf(type)})`} />
+      <Meter {...goalMeter(goal, type)} />
       <Rows>
         <Row
           label={state === 'reached' ? 'Reached' : 'So far'}

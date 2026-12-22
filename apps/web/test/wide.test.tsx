@@ -61,26 +61,22 @@ beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('on a wide window', () => {
-  it('shows the split, its amounts and the growth beside the overview', async () => {
+  it('shows the split, its amounts and the way to the growth beside the overview', async () => {
     addAccounts(installFakeApi());
     widen();
     open('/overview');
     const side = await screen.findByRole('complementary');
-    await within(side).findByRole('heading', { name: 'How it grew' });
-    // The growth loads last and still comes after what was there.
-    expect(names(side)).toEqual(['Share of the total', 'How it grew']);
+    expect(await within(side).findByRole('link', { name: /How it grew/ })).toBeInTheDocument();
+    expect(names(side)).toEqual(['Share of the total']);
     expect(within(side).getByText(/£.?500\.00/)).toBeInTheDocument();
   });
 
-  it('keeps the accounts and their main action in the main column', async () => {
+  it('keeps the accounts and their main action in one column', async () => {
     addAccounts(installFakeApi());
     widen();
     open('/accounts');
-    const side = await screen.findByRole('complementary');
     expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
-    expect(within(side).getByRole('link', { name: /Money in and out/ })).toBeInTheDocument();
-    expect(within(side).queryByRole('link', { name: /Sample ISA/ })).toBeNull();
-    expect(within(side).queryByRole('link', { name: 'Add account' })).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Add account' })).toHaveLength(1);
   });
 
@@ -89,8 +85,8 @@ describe('on a wide window', () => {
     widen();
     open(`/accounts/${id}`);
     const side = await screen.findByRole('complementary');
-    await within(side).findByRole('heading', { name: 'How it grew' });
-    expect(names(side)).toEqual(['How it grew', 'Values', 'Manage']);
+    expect(await within(side).findByRole('link', { name: /How it grew/ })).toBeInTheDocument();
+    expect(names(side)).toEqual(['Values', 'Manage']);
     expect(screen.getByRole('heading', { name: 'Holdings' })).toBeInTheDocument();
     expect(within(side).queryByRole('heading', { name: 'Holdings' })).toBeNull();
   });
@@ -148,7 +144,13 @@ describe('a panel on a wide window', () => {
     for (const part of ['transfer/new', 'import', 'prices'])
       expect(pageBehind(`/accounts/a1/${part}`)).toBe('/accounts/a1');
     expect(pageBehind('/more/connections/c1')).toBe('/more');
-    for (const page of ['/accounts', '/accounts/a1', '/accounts/paid', '/holdings/gains', '/more'])
+    for (const page of [
+      '/accounts',
+      '/accounts/a1',
+      '/overview/growth',
+      '/holdings/gains',
+      '/more',
+    ])
       expect(pageBehind(page)).toBeNull();
   });
 });

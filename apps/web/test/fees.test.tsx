@@ -9,7 +9,7 @@ import { routes } from '../src/app/routes';
 import { today } from '../src/components/dates';
 import { installFakeApi } from './fake-api';
 
-function open(path = '/overview/fees') {
+function open(path = '/more/fees') {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
   return userEvent.setup();
 }
@@ -36,7 +36,7 @@ const FUND: Holding = {
 beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
-it('goes from the overview to the cost, and takes the fees that are missing', async () => {
+it('goes from More to the cost, and takes the fees that are missing', async () => {
   const { state, add } = installFakeApi();
   const isa = add(account('Sample ISA'), [FUND]);
   const pension = add(
@@ -44,7 +44,7 @@ it('goes from the overview to the cost, and takes the fees that are missing', as
   );
   add(account('Dollars', { currency: 'USD' }));
   state.feesPaid.set(isa, { charged: 24_00, dealing: 5_00 });
-  const user = open('/overview');
+  const user = open('/more');
   await user.click(await screen.findByRole('link', { name: /Fees/ }));
 
   expect(await screen.findByText('Cost a year, so far')).toBeVisible();
@@ -122,7 +122,7 @@ it('shows in the forecast what fees take', async () => {
   };
   state.forecast = plan;
   state.accountFees.set(isa, { rate: '10', most: null, fixed: 0 });
-  open('/overview/forecast');
+  open('/more/forecast');
   const row = await screen.findByRole('link', { name: /Fees/ });
   expect(row).toHaveTextContent(/10\.00% a year.*usual balance at 51.*−£.1,000/);
   expect(await card('When you stop work, at 51')).toHaveTextContent(/Usual.*£.9,000/);

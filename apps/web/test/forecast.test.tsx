@@ -10,7 +10,7 @@ import { today } from '../src/components/dates';
 import { formatRough } from '../src/components/money';
 import { installFakeApi } from './fake-api';
 
-function open(path = '/overview/forecast') {
+function open(path = '/more/forecast') {
   render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
   return userEvent.setup();
 }
@@ -45,10 +45,10 @@ const PLAN: ForecastInput = {
 beforeEach(() => queryClient.clear());
 afterEach(() => vi.unstubAllGlobals());
 
-it('goes from the overview to a first plan', async () => {
+it('goes from More to a first plan', async () => {
   const { state, add } = installFakeApi();
   add(account('Sample ISA', 'isa_stocks', 60_000_00));
-  const user = open('/overview');
+  const user = open('/more');
   await user.click(await screen.findByRole('link', { name: /Forecast/ }));
   await user.click(await screen.findByRole('button', { name: 'Make a plan' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));

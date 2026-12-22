@@ -9,10 +9,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { accountsQuery, growthQuery } from '../api/queries';
 import { useWide } from '../app/wide';
-import { Beside } from '../components/Beside';
-import { List, PlainRows, Row, Rows } from '../components/Card';
+import { List, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
-import { HistoryIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { MainActions } from '../components/MainActions';
 import { formatAmount } from '../components/money';
@@ -56,16 +54,6 @@ function AccountGroups({ accounts }: { accounts: readonly Account[] }) {
           accounts={accounts.filter((a) => accountGroupOf(a.type) === group)}
         />
       ))}
-      <Beside>
-        <PlainRows>
-          <Row
-            to="/accounts/paid"
-            Icon={HistoryIcon}
-            label="Money in and out"
-            sub="Paid in and taken out each tax year"
-          />
-        </PlainRows>
-      </Beside>
     </div>
   );
 }

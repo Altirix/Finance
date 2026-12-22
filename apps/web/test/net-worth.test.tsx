@@ -48,13 +48,15 @@ it('makes the total a net worth, and shows it over time', async () => {
   expect(screen.getByRole('list', { name: 'Share of what you own' })).toHaveTextContent(
     /Property.*%/,
   );
+  await user.click(await screen.findByRole('link', { name: /How it grew/ }));
   await user.click(await screen.findByRole('radio', { name: 'Net worth' }));
   const chart = within(screen.getByRole('figure', { name: 'Net worth over time' }));
   expect(chart.getByRole('slider')).toHaveAttribute(
     'aria-valuetext',
     expect.stringMatching(/value £.101,000\.00, you own £.301,000\.00, debts −£.200,000\.00$/),
   );
-  expect(screen.getByText(/leave out bank and savings accounts, what else you own/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'About these figures' }));
+  expect(screen.getByText(/leaves out bank and savings accounts, what else you own/)).toBeVisible();
 });
 
 it('says total value while there is no home or debt', async () => {

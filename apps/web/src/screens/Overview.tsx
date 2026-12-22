@@ -2,10 +2,8 @@ import {
   accountGroupOf,
   holdsMoney,
   HOME_CURRENCY,
-  tracksGrowth,
   type Account,
   type AllowanceAnswer,
-  type GrowthSummary,
   type TotalGrowth,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
@@ -13,19 +11,19 @@ import type { ReactNode } from 'react';
 import { accountsQuery, allowancesQuery, growthQuery } from '../api/queries';
 import { useNavigate } from '../app/router';
 import { useWide } from '../app/wide';
+import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
-import { Card, PlainRows, Row, RowGroup } from '../components/Card';
-import { ChartIcon, GaugeIcon, HourglassIcon, PercentIcon } from '../components/icons';
+import { Card, Row, RowGroup } from '../components/Card';
 import { Loaded, LoadProblem } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
 import { ShareBar, type SharePart } from '../components/ShareBar';
 import { useToast } from '../components/Toast';
-import { listNames, plural } from '../components/words';
+import { plural } from '../components/words';
 import { accountShares, groupParts, totalOf } from './account-groups';
 import { Goals } from './GoalParts';
-import { GrowthChart, GrowthDetails, usePeriod } from './GrowthParts';
+import { GrowthChart, GrowthNotes, HowItGrewRow, usePeriod } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
 import { Reminders } from './Reminders';
@@ -54,7 +52,6 @@ export function Overview() {
               ) : (
                 <GrowthChart
                   growth={growth.data.growth}
-                  worth={growth.data.worth}
                   currency={HOME_CURRENCY}
                   period={period}
                   onPeriod={setPeriod}
@@ -86,7 +83,6 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
   const owed = owned - totalOf(accounts);
   const foreign = accounts.filter((a) => a.currency !== HOME_CURRENCY).length;
   const parts = groupParts(accounts, accountShares(accounts));
-  const grown = new Map(growth?.accounts.map((a) => [a.id, a.summary]));
   return (
     <div className="stack">
       <AmountHero
@@ -113,43 +109,17 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
       <Reminders />
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} owes={more} />}</Beside>
       {chart}
-      <Beside>
-        {growth?.growth == null ? null : (
-          <GrowthDetails summary={growth.growth.summary} currency={HOME_CURRENCY} />
-        )}
-        <PlainRows>
-          {growth?.growth == null ? null : (
-            <Row
-              to="/overview/benchmark"
-              Icon={ChartIcon}
-              label="Benchmark"
-              sub="Your investments beside an index"
-            />
-          )}
-          <Row
-            to="/overview/forecast"
-            Icon={HourglassIcon}
-            label="Forecast"
-            sub="How long your money could last"
-          />
-          <Row
-            to="/overview/fees"
-            Icon={PercentIcon}
-            label="Fees"
-            sub="What your investments cost a year"
-          />
-        </PlainRows>
-      </Beside>
-      <Goals />
+      <Beside>{growth?.growth == null ? null : <HowItGrewRow />}</Beside>
+      <Goals accounts={accounts} />
       <LeftToPayIn accounts={accounts} />
-      {growth?.growth == null || accounts.every((a) => tracksGrowth(a.type)) ? null : (
-        <p className="empty-line">
+      <About>
+        <p>
           {more
-            ? 'Growth and value leave out bank and savings accounts, what else you own, and debts.'
-            : 'Growth leaves out bank and savings accounts.'}
+            ? 'Net worth is the last value of everything you own, less what you owe.'
+            : 'The total is the last value of every account.'}
         </p>
-      )}
-      <UnpaidNote names={accounts.filter((a) => paymentsMissing(grown.get(a.id))).map(nameOf)} />
+        <GrowthNotes accounts={accounts} growth={growth} />
+      </About>
     </div>
   );
 }
@@ -173,38 +143,27 @@ function LeftToPayIn({ accounts }: { accounts: readonly Account[] }) {
   const { isa, pension } = data.summary;
   return (
     <RowGroup id="left-to-pay-in" heading="Left to pay in this tax year">
-      {groups.has('isas') ? <AllowanceRow label="ISAs" {...isa} /> : null}
-      {groups.has('pensions') ? <AllowanceRow label="Pensions" {...pension} /> : null}
+      {groups.has('isas') ? <AllowanceRow label="ISAs" group="isas" {...isa} /> : null}
+      {groups.has('pensions') ? (
+        <AllowanceRow label="Pensions" group="pensions" {...pension} />
+      ) : null}
     </RowGroup>
   );
 }
 
 type Allowance = Pick<AllowanceAnswer['summary']['isa'], 'limit' | 'used' | 'left'>;
 
-function AllowanceRow({ label, limit, used, left }: Allowance & { label: string }) {
+function AllowanceRow(props: Allowance & { label: string; group: 'isas' | 'pensions' }) {
+  const { label, group, limit, used, left } = props;
   return (
     <Row
       to="/allowances"
-      Icon={GaugeIcon}
       label={label}
-      sub={`${pounds(used)} of ${pounds(limit)} paid in`}
+      sub={`${pounds(used)} of ${pounds(limit)} used`}
       value={pounds(left)}
+      meter={{ limit, used, color: `var(--color-group-${group})` }}
     />
   );
 }
 
 const pounds = (amount: number) => formatAmount(amount, HOME_CURRENCY);
-const nameOf = (account: Account) => account.name;
-
-/** The value changed, and no payment says how much of that was money put in. */
-const paymentsMissing = (summary: GrowthSummary | undefined) =>
-  summary !== undefined && !summary.hasPayments && summary.gain !== 0;
-
-function UnpaidNote({ names }: { names: readonly string[] }) {
-  if (names.length === 0) return null;
-  return (
-    <p className="empty-line">
-      No payments are recorded for {listNames(names)}, so every change in value counts as growth.
-    </p>
-  );
-}

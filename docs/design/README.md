@@ -72,6 +72,38 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/overview-reminders.desktop.dark.board.webp" width="420" alt="Overview, with reminders, desktop, dark: board"></td><td><img src="pictures/overview-reminders.desktop.dark.app.webp" width="420" alt="Overview, with reminders, desktop, dark: app"></td></tr>
 </table>
 
+## How it grew
+
+`/overview/growth`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/growth.phone.light.board.webp" width="240" alt="How it grew, phone, light: board"></td><td><img src="pictures/growth.phone.light.app.webp" width="240" alt="How it grew, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/growth.phone.dark.board.webp" width="240" alt="How it grew, phone, dark: board"></td><td><img src="pictures/growth.phone.dark.app.webp" width="240" alt="How it grew, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/growth.desktop.light.board.webp" width="420" alt="How it grew, desktop, light: board"></td><td><img src="pictures/growth.desktop.light.app.webp" width="420" alt="How it grew, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/growth.desktop.dark.board.webp" width="420" alt="How it grew, desktop, dark: board"></td><td><img src="pictures/growth.desktop.dark.app.webp" width="420" alt="How it grew, desktop, dark: app"></td></tr>
+</table>
+
+## How it grew, one account
+
+`/overview/growth?account={Stocks ISA}`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/growth-account.phone.light.board.webp" width="240" alt="How it grew, one account, phone, light: board"></td><td><img src="pictures/growth-account.phone.light.app.webp" width="240" alt="How it grew, one account, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/growth-account.phone.dark.board.webp" width="240" alt="How it grew, one account, phone, dark: board"></td><td><img src="pictures/growth-account.phone.dark.app.webp" width="240" alt="How it grew, one account, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/growth-account.desktop.light.board.webp" width="420" alt="How it grew, one account, desktop, light: board"></td><td><img src="pictures/growth-account.desktop.light.app.webp" width="420" alt="How it grew, one account, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/growth-account.desktop.dark.board.webp" width="420" alt="How it grew, one account, desktop, dark: board"></td><td><img src="pictures/growth-account.desktop.dark.app.webp" width="420" alt="How it grew, one account, desktop, dark: app"></td></tr>
+</table>
+
 ## Update values
 
 `/overview/values/new`
@@ -138,7 +170,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Money in and out
 
-`/accounts/paid`
+`/more/paid`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
@@ -376,25 +408,9 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/overlap.desktop.dark.board.webp" width="420" alt="Overlap, desktop, dark: board"></td><td><img src="pictures/overlap.desktop.dark.app.webp" width="420" alt="Overlap, desktop, dark: app"></td></tr>
 </table>
 
-## Benchmark
-
-`/overview/benchmark`
-
-<table>
-<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
-<tr><th>light</th><td><img src="pictures/benchmark.phone.light.board.webp" width="240" alt="Benchmark, phone, light: board"></td><td><img src="pictures/benchmark.phone.light.app.webp" width="240" alt="Benchmark, phone, light: app"></td></tr>
-<tr><th>dark</th><td><img src="pictures/benchmark.phone.dark.board.webp" width="240" alt="Benchmark, phone, dark: board"></td><td><img src="pictures/benchmark.phone.dark.app.webp" width="240" alt="Benchmark, phone, dark: app"></td></tr>
-</table>
-
-<table>
-<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
-<tr><th>light</th><td><img src="pictures/benchmark.desktop.light.board.webp" width="420" alt="Benchmark, desktop, light: board"></td><td><img src="pictures/benchmark.desktop.light.app.webp" width="420" alt="Benchmark, desktop, light: app"></td></tr>
-<tr><th>dark</th><td><img src="pictures/benchmark.desktop.dark.board.webp" width="420" alt="Benchmark, desktop, dark: board"></td><td><img src="pictures/benchmark.desktop.dark.app.webp" width="420" alt="Benchmark, desktop, dark: app"></td></tr>
-</table>
-
 ## Forecast
 
-`/overview/forecast`
+`/more/forecast`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
@@ -410,7 +426,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Forecast, no plan yet
 
-`/overview/forecast`
+`/more/forecast`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
@@ -426,7 +442,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Forecast, making a plan
 
-`/overview/forecast`, after pressing "Make a plan"
+`/more/forecast`, after pressing "Make a plan"
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
@@ -442,7 +458,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Fees
 
-`/overview/fees`
+`/more/fees`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
@@ -458,7 +474,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Yearly fee of an account
 
-`/overview/fees`, after pressing "Lifetime ISA 0.25% a year, the published fee £ 12.80"
+`/more/fees`, after pressing "Lifetime ISA 0.25% a year, the published fee £ 12.80"
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>

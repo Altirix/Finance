@@ -1,6 +1,6 @@
 # Forecast
 
-The Forecast page, under Overview, says how likely it is that the money lasts after the person stops work. The sums are in [`packages/core/src/forecast.ts`](../packages/core/src/forecast.ts). They run in the browser; the server only keeps the plan.
+The Forecast page, under More, says how likely it is that the money lasts after the person stops work. The sums are in [`packages/core/src/forecast.ts`](../packages/core/src/forecast.ts). They run in the browser; the server only keeps the plan.
 
 ## How it works
 
