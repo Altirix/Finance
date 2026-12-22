@@ -3,35 +3,35 @@ import {
   limitsOf,
   SAVINGS_ALLOWANCE,
   TAX_BANDS,
-  taxYearEnd,
   taxYearName,
   taxYearOf,
-  taxYearStart,
   type AllowanceAnswer,
   type PensionLimitKind,
   type TaxBand,
   type TaxYearChange,
 } from '@finance/core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useId, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, allowancesQuery } from '../api/queries';
-import { ActionRow, Card, LinkRow, Row, Rows, SelectRow } from '../components/Card';
+import { ActionRow, Card, LinkRow, Rows, SelectRow } from '../components/Card';
 import { Beside } from '../components/Beside';
-import { BottomSheet } from '../components/BottomSheet';
-import { dayText, today } from '../components/dates';
-import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { amountToInputText, cleanAmountText, formatAmount } from '../components/money';
+import { today } from '../components/dates';
+import { AmountRow, FieldProblems, problemsOf } from '../components/FieldRow';
+import { Loaded } from '../components/Loaded';
+import { Meter } from '../components/Meter';
+import { amountToInputText, formatAmount } from '../components/money';
+import { MoneyRow } from '../components/MoneyRow';
 import { FieldError, Notice } from '../components/Notice';
-import { PageHeader } from '../components/PageHeader';
-import { Toast, useToast } from '../components/Toast';
-import { useModal } from '../components/useModal';
+import { SaveRow } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
+import { Sheet } from '../components/Sheet';
+import { TaxYearCard } from '../components/TaxYearCard';
+import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { useTask } from '../components/useTask';
+import { plural } from '../components/words';
 import { readAmount } from './amount-text';
-import { LoadProblem, Skeleton } from './parts';
-import '../styles/allowance-bar.css';
-import '../styles/details-card.css';
 
 type Summary = AllowanceAnswer['summary'];
 
@@ -44,15 +44,10 @@ export function Allowances() {
   const [editing, setEditing] = useState<number | null>(null);
   const toast = useToast();
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Allowances" />
-      {answer.data !== undefined ? (
-        <AllowanceCards answer={answer.data} onYear={setYear} onEdit={setEditing} />
-      ) : answer.isError ? (
-        <LoadProblem error={answer.error} onRetry={() => void answer.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
+    <Screen title="Allowances" toast={toast}>
+      <Loaded query={answer}>
+        {(data) => <AllowanceCards answer={data} onYear={setYear} onEdit={setEditing} />}
+      </Loaded>
       {editing === null ? null : (
         <YearSheet
           year={editing}
@@ -63,8 +58,7 @@ export function Allowances() {
           }}
         />
       )}
-      <Toast message={toast.message} onDone={toast.clear} />
-    </section>
+    </Screen>
   );
 }
 
@@ -82,19 +76,7 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
   return (
     <div className="stack">
       <Beside>
-        <Card id="tax-year" title="Tax year">
-          <Rows>
-            <SelectRow
-              id="year"
-              label="Year"
-              sub={`${dayText(taxYearStart(year))} to ${dayText(taxYearEnd(year))}`}
-              value={String(year)}
-              options={years.map(String)}
-              name={(y) => taxYearName(Number(y))}
-              onChange={(y) => onYear(Number(y))}
-            />
-          </Rows>
-        </Card>
+        <TaxYearCard year={year} years={years} onChange={onYear} />
       </Beside>
       {summary.limitsKnown ? null : (
         <Notice tone="warning">
@@ -103,19 +85,19 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
       )}
       {notCounted === 0 ? null : (
         <Notice>
-          {notCounted === 1 ? '1 account is' : `${notCounted} accounts are`} in another currency and
+          {plural(notCounted, 'account')} {notCounted === 1 ? 'is' : 'are'} in another currency and
           not counted.
         </Notice>
       )}
       <Card id="isa-allowance" title="All ISAs">
         <Meter {...isa} color="var(--color-group-isas)" />
         <Rows>
-          <AmountRow label={leftLabel} amount={isa.left} />
-          <AmountRow label="Paid in" sub={`of ${pounds(isa.limit)}`} amount={isa.used} />
+          <PoundsRow label={leftLabel} amount={isa.left} />
+          <PoundsRow label="Paid in" sub={`of ${pounds(isa.limit)}`} amount={isa.used} />
           {isa.accounts
             .filter((a) => a.used > 0)
             .map((a) => (
-              <AmountRow key={a.id} label={a.name} amount={a.used} />
+              <PoundsRow key={a.id} label={a.name} amount={a.used} />
             ))}
         </Rows>
         <OverLimit {...isa} />
@@ -124,7 +106,7 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
         <Card id="lifetime-allowance" title="Lifetime ISA">
           <Meter {...lifetime} color="var(--color-group-isas)" />
           <Rows>
-            <AmountRow
+            <PoundsRow
               label={leftLabel}
               sub={
                 lifetime.left < lifetime.limit - lifetime.used
@@ -133,13 +115,13 @@ function AllowanceCards({ answer, onYear, onEdit }: AllowanceCardsProps) {
               }
               amount={lifetime.left}
             />
-            <AmountRow
+            <PoundsRow
               label="Paid in"
               sub={`of ${pounds(lifetime.limit)}, also in your ISA total`}
               amount={lifetime.used}
             />
-            <AmountRow label="Bonus on these payments" sub="25%" amount={lifetime.bonusDue} />
-            <AmountRow
+            <PoundsRow label="Bonus on these payments" sub="25%" amount={lifetime.bonusDue} />
+            <PoundsRow
               label="Bonus received this year"
               sub="Not a payment and not growth"
               amount={lifetime.bonusReceived}
@@ -180,15 +162,15 @@ function PensionCards({
       <Card id="pension-allowance" title="Pensions">
         <Meter {...pension} color="var(--color-group-pensions)" />
         <Rows>
-          <AmountRow label={leftLabel} sub="From this year's limit" amount={pension.left} />
-          <AmountRow
+          <PoundsRow label={leftLabel} sub="From this year's limit" amount={pension.left} />
+          <PoundsRow
             label="Paid in"
             sub={`of ${pounds(pension.limit)}${pension.totalGiven ? ', the total you gave' : ''}`}
             amount={pension.used}
           />
-          <AmountRow label="You" amount={pension.own} />
-          <AmountRow label="Employer" amount={pension.employer} />
-          <AmountRow label="Tax relief" amount={pension.relief} />
+          <PoundsRow label="You" amount={pension.own} />
+          <PoundsRow label="Employer" amount={pension.employer} />
+          <PoundsRow label="Tax relief" amount={pension.relief} />
           <li>
             <ActionRow
               Icon={null}
@@ -216,7 +198,7 @@ function PensionCards({
                 />
               </li>
             ))}
-            <AmountRow
+            <PoundsRow
               label={running ? 'Left in total' : 'Not used in total'}
               sub="This year's limit is used first, then the oldest year"
               amount={pension.leftWithCarried}
@@ -257,9 +239,9 @@ function InterestCard({ year, interest }: { year: number; interest: AllowanceAns
         {allowance === null ? null : <Meter {...allowance} color="var(--color-group-cash)" />}
         <Rows>
           {allowance === null ? null : (
-            <AmountRow label="Tax-free interest left" amount={allowance.left} />
+            <PoundsRow label="Tax-free interest left" amount={allowance.left} />
           )}
-          <AmountRow
+          <PoundsRow
             label="Interest earned"
             sub={allowance === null ? undefined : `of ${pounds(allowance.limit)} tax-free`}
             amount={total}
@@ -295,8 +277,8 @@ function InterestCard({ year, interest }: { year: number; interest: AllowanceAns
         )}
         {notCounted === 0 ? null : (
           <Notice>
-            Interest from {notCounted === 1 ? '1 account' : `${notCounted} accounts`} in another
-            currency is not counted, but it can be taxed too.
+            Interest from {plural(notCounted, 'account')} in another currency is not counted, but it
+            can be taxed too.
           </Notice>
         )}
       </Card>
@@ -309,23 +291,10 @@ function InterestCard({ year, interest }: { year: number; interest: AllowanceAns
   );
 }
 
-/** The bar only repeats the rows under it, so it is hidden from screen readers. */
-function Meter({ limit, used, color }: { limit: number; used: number; color: string }) {
-  const percent = limit === 0 ? 0 : Math.min(100, (used / limit) * 100);
-  return (
-    <div className="allowance-bar" aria-hidden="true">
-      <span className="allowance-bar__used" style={{ width: `${percent}%`, color }} />
-    </div>
-  );
-}
-
-function AmountRow({ label, sub, amount }: { label: ReactNode; sub?: ReactNode; amount: number }) {
-  return (
-    <Row label={label} sub={sub}>
-      <span className="text-amount split-line__amount">{pounds(amount)}</span>
-    </Row>
-  );
-}
+/** These rules are in pounds only. */
+const PoundsRow = (props: { label: string; sub?: string; amount: number }) => (
+  <MoneyRow {...props} currency={ALLOWANCE_CURRENCY} />
+);
 
 function OverLimit({ limit, used }: { limit: number; used: number }) {
   if (used <= limit) return null;
@@ -340,27 +309,14 @@ interface YearSheetProps {
 
 /** What only the person knows about a year: its pension limit and, once it is over, its total. */
 function YearSheet({ year, onClose, onDone }: YearSheetProps) {
-  const titleId = useId();
   const answer = useQuery(allowancesQuery(year));
   const [busy, setBusy] = useState(false);
-  const modal = useModal(onClose, busy);
   return (
-    <BottomSheet
-      modal={modal}
-      titleId={titleId}
-      title={`Pensions ${taxYearName(year)}`}
-      closeLabel="Close"
-      busy={busy}
-      onClose={onClose}
-    >
-      {answer.data !== undefined ? (
-        <YearForm answer={answer.data} onBusy={setBusy} onDone={onDone} />
-      ) : answer.isError ? (
-        <LoadProblem error={answer.error} onRetry={() => void answer.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </BottomSheet>
+    <Sheet title={`Pensions ${taxYearName(year)}`} busy={busy} onClose={onClose}>
+      <Loaded query={answer}>
+        {(data) => <YearForm answer={data} onBusy={setBusy} onDone={onDone} />}
+      </Loaded>
+    </Sheet>
   );
 }
 
@@ -431,17 +387,14 @@ function YearForm({
       <Card id="year-facts" title="Your figures">
         <Rows>
           {over ? (
-            <FieldRow
+            <AmountRow
               id="pension-total"
-              name="pension-total"
               label="Total paid in"
               unit={ALLOWANCE_CURRENCY}
-              inputMode="decimal"
-              autoComplete="off"
               placeholder="Not given"
               value={totalText}
               error={shown(totalError)}
-              onChange={(event) => setTotalText(cleanAmountText(event.target.value))}
+              onChange={setTotalText}
             />
           ) : null}
           <SelectRow
@@ -453,17 +406,13 @@ function YearForm({
             onChange={setKind}
           />
           {kind === 'tapered' ? (
-            <FieldRow
+            <AmountRow
               id="tapered-limit"
-              name="tapered-limit"
               label="Your lower limit"
               unit={ALLOWANCE_CURRENCY}
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0.00"
               value={limitText}
               error={shown(limitError)}
-              onChange={(event) => setLimitText(cleanAmountText(event.target.value))}
+              onChange={setLimitText}
             />
           ) : null}
         </Rows>
@@ -487,10 +436,7 @@ function YearForm({
             : `For a year in which you had already taken taxable money from a pension. The limit is ${pounds(limits.pensionDrawn)} and earlier years cannot be added.`}
         </p>
       )}
-      <FieldError>{form.problem}</FieldError>
-      <button type="submit" className="button button--block" disabled={form.busy}>
-        {form.busy ? 'Saving' : 'Save'}
-      </button>
+      <SaveRow form={form} />
     </form>
   );
 }

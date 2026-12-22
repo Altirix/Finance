@@ -19,15 +19,13 @@ import { navigateUp } from '../app/up';
 import { AmountInput } from '../components/AmountInput';
 import { Card, Rows, SelectRow } from '../components/Card';
 import { today } from '../components/dates';
-import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
-import { amountToInputText, cleanAmountText } from '../components/money';
-import { useTitleId } from '../components/HeaderSlot';
-import { PageHeader } from '../components/PageHeader';
+import { DateRow, FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
+import { Loaded } from '../components/Loaded';
+import { amountToInputText } from '../components/money';
+import { SaveBar } from '../components/SaveRow';
+import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { dayError, readAmount } from './amount-text';
-import { LoadProblem, Skeleton } from './parts';
-import '../styles/details-card.css';
-import '../styles/form-actions.css';
 
 const CURRENCIES = ['GBP', 'USD', 'EUR'] as const;
 type Currency = (typeof CURRENCIES)[number];
@@ -35,25 +33,18 @@ type Currency = (typeof CURRENCIES)[number];
 const isInstitution = (id: string): id is InstitutionId => Object.hasOwn(INSTITUTIONS, id);
 
 export function EditAccount() {
-  const titleId = useTitleId();
   const { accountId = '' } = useParams<'accountId'>();
   const detail = useQuery(accountQuery(accountId));
   if (detail.data !== undefined) return <AccountForm account={detail.data.account} />;
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title="Edit account" backTo={`/accounts/${accountId}`} />
-      {detail.isError ? (
-        <LoadProblem error={detail.error} onRetry={() => void detail.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Edit account" backTo={`/accounts/${accountId}`}>
+      <Loaded query={detail}>{() => null}</Loaded>
+    </Screen>
   );
 }
 
 /** Adds an account by hand with the value it starts with, or changes the details of one. */
 export function AccountForm({ account }: { account?: Account }) {
-  const titleId = useTitleId();
   const navigate = useNavigate();
   const stored = account?.institution ?? 'trading212';
   const [institution, setInstitution] = useState<InstitutionId>(
@@ -108,8 +99,7 @@ export function AccountForm({ account }: { account?: Account }) {
   const shown = <T,>(error: T) => (form.attempted ? error : null);
 
   return (
-    <section aria-labelledby={titleId}>
-      <PageHeader title={account === undefined ? 'New account' : 'Edit account'} backTo={back} />
+    <Screen title={account === undefined ? 'New account' : 'Edit account'} backTo={back}>
       <form noValidate className="stack" onSubmit={form.onSubmit}>
         {account === undefined ? (
           <AmountInput
@@ -118,7 +108,7 @@ export function AccountForm({ account }: { account?: Account }) {
             currency={currency}
             value={amountText}
             error={shown(errors.amount)}
-            onChange={(text) => setAmountText(cleanAmountText(text))}
+            onChange={setAmountText}
             onBlur={() => {
               if (amount.amount !== null) setAmountText(amountToInputText(amount.amount, currency));
             }}
@@ -180,15 +170,12 @@ export function AccountForm({ account }: { account?: Account }) {
                   name={(code) => code}
                   onChange={setCurrency}
                 />
-                <FieldRow
+                <DateRow
                   id="date"
-                  name="date"
-                  type="date"
                   label="Value on"
-                  max={today()}
                   value={date}
                   error={shown(errors.date)}
-                  onChange={(event) => setDate(event.target.value)}
+                  onChange={setDate}
                 />
               </>
             ) : null}
@@ -199,17 +186,8 @@ export function AccountForm({ account }: { account?: Account }) {
             { id: 'date', label: 'Value on', value: date, error: shown(errors.date) },
           ])}
         />
-        <div className="form-actions">
-          {form.problem === null ? null : (
-            <p role="alert" className="form-actions__problem">
-              {form.problem}
-            </p>
-          )}
-          <button type="submit" className="button button--block" disabled={form.busy}>
-            {form.busy ? 'Saving' : account === undefined ? 'Add account' : 'Save'}
-          </button>
-        </div>
+        <SaveBar form={form}>{account === undefined ? 'Add account' : 'Save'}</SaveBar>
       </form>
-    </section>
+    </Screen>
   );
 }

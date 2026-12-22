@@ -4,6 +4,7 @@ import { Card, Row, Rows } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { formatAmount, formatChange, formatPercent } from '../components/money';
+import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Segments } from '../components/Segments';
 import '../styles/growth.css';
 
@@ -117,20 +118,24 @@ export function GrowthChart(props: GrowthChartProps) {
 
 /** Where the value comes from, line by line: what was there, what was paid in, what was earned. */
 export function GrowthDetails({ summary, currency }: { summary: GrowthSummary; currency: string }) {
-  const amount = (minor: number) => (
-    <span className="text-amount split-line__amount">{formatAmount(minor, currency)}</span>
-  );
   const { income, costs } = summary;
   return (
     <Card id="growth-details" title="How it grew">
       <Rows>
-        <Row label="Starting value" sub={dayText(summary.from)}>
-          {amount(summary.start)}
-        </Row>
-        <Row label={summary.paidIn < 0 ? 'Taken out' : 'Paid in'}>
-          {amount(Math.abs(summary.paidIn))}
-        </Row>
-        {summary.bonus === 0 ? null : <Row label="Government bonus">{amount(summary.bonus)}</Row>}
+        <MoneyRow
+          label="Starting value"
+          sub={dayText(summary.from)}
+          amount={summary.start}
+          currency={currency}
+        />
+        <MoneyRow
+          label={summary.paidIn < 0 ? 'Taken out' : 'Paid in'}
+          amount={Math.abs(summary.paidIn)}
+          currency={currency}
+        />
+        {summary.bonus === 0 ? null : (
+          <MoneyRow label="Government bonus" amount={summary.bonus} currency={currency} />
+        )}
         <Row
           label="Growth"
           sub={
@@ -144,23 +149,24 @@ export function GrowthDetails({ summary, currency }: { summary: GrowthSummary; c
                 ].join(' · ')
           }
         >
-          <span className="text-amount split-line__amount">
+          <Figure>
             <Change amount={summary.gain} currency={currency} />
-          </span>
+          </Figure>
         </Row>
-        <Row label="Value" sub={dayText(summary.to)}>
-          {amount(summary.value)}
-        </Row>
+        <MoneyRow
+          label="Value"
+          sub={dayText(summary.to)}
+          amount={summary.value}
+          currency={currency}
+        />
         {summary.returned === null ? null : (
           <Row label="Return" sub="Whatever was paid in, and when">
-            <span className="text-amount split-line__amount">
-              {formatPercent(summary.returned)}
-            </span>
+            <Figure>{formatPercent(summary.returned)}</Figure>
           </Row>
         )}
         {summary.yearly === null ? null : (
           <Row label="Return per year">
-            <span className="text-amount split-line__amount">{formatPercent(summary.yearly)}</span>
+            <Figure>{formatPercent(summary.yearly)}</Figure>
           </Row>
         )}
       </Rows>

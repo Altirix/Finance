@@ -22,15 +22,17 @@ export function Toast({ message, onDone }: { message: string | null; onDone: () 
   );
 }
 
+export interface ToastState {
+  message: string | null;
+  show: (message: string) => void;
+  clear: () => void;
+}
+
 /**
  * The toast of a screen: the notice it was opened with (`state.notice`, shown once), then any
  * message the screen shows itself. `clear` hides it.
  */
-export function useToast(): {
-  message: string | null;
-  show: (message: string) => void;
-  clear: () => void;
-} {
+export function useToast(): ToastState {
   const arrived = useArrivalNotice();
   const [shown, setShown] = useState({
     message: arrived?.notice ?? null,

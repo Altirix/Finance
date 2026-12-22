@@ -10,29 +10,24 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { gainsQuery } from '../api/queries';
 import { Beside } from '../components/Beside';
-import { Card, LinkRow, List, Row, Rows, SelectRow } from '../components/Card';
+import { Card, LinkRow, List, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon } from '../components/icons';
+import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
+import { MoneyRow } from '../components/MoneyRow';
+import { Screen } from '../components/Screen';
+import { TaxYearCard } from '../components/TaxYearCard';
 import { GainSplit, GainValue, unknownText } from './GainParts';
-import { LoadProblem, Skeleton } from './parts';
 
 /** Realised gains, unrealised gains and dividends, in total and for each tax year. */
 export function Gains() {
   const gains = useQuery(gainsQuery);
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Gains" backTo="/holdings" />
-      {gains.data !== undefined ? (
-        <GainsView {...gains.data} />
-      ) : gains.isError ? (
-        <LoadProblem error={gains.error} onRetry={() => void gains.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Gains" backTo="/holdings">
+      <Loaded query={gains}>{(data) => <GainsView {...data} />}</Loaded>
+    </Screen>
   );
 }
 
@@ -60,19 +55,7 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
       <Beside>
         <AllGains holdings={holdings} otherDividends={otherDividends} />
       </Beside>
-      <Card id="tax-year" title="Tax year">
-        <Rows>
-          <SelectRow
-            id="year"
-            label="Year"
-            sub="6 April to 5 April"
-            value={String(year)}
-            options={years.map(String)}
-            name={(y) => taxYearName(Number(y))}
-            onChange={(y) => setYear(Number(y))}
-          />
-        </Rows>
-      </Card>
+      <TaxYearCard year={year} years={years} sub="6 April to 5 April" onChange={setYear} />
       <YearSide
         id="taxable-gains"
         title="Outside ISAs and pensions"
@@ -114,11 +97,12 @@ function GainsView({ holdings, otherDividends }: GainsAnswer) {
               />
             ))}
             {other === 0 ? null : (
-              <Row label="Other dividends" sub="Not linked to a holding by the provider">
-                <span className="text-amount split-line__amount">
-                  {formatAmount(other, HOME_CURRENCY)}
-                </span>
-              </Row>
+              <MoneyRow
+                label="Other dividends"
+                sub="Not linked to a holding by the provider"
+                amount={other}
+                currency={HOME_CURRENCY}
+              />
             )}
           </Rows>
         </List>
@@ -158,17 +142,16 @@ const addUnrealised = (sum: number, h: { unrealised: number | null }) => sum + (
 function YearSide(props: { id: string; title: string; years: readonly YearGains[] }) {
   if (props.years.length === 0) return null;
   const sums = sumYears(props.years);
-  const amount = (minor: number) => (
-    <span className="text-amount split-line__amount">{formatAmount(minor, HOME_CURRENCY)}</span>
-  );
   return (
     <Card id={props.id} title={props.title}>
       <Rows>
         <Row label="Realised" sub={unknownText(sums)}>
           <GainValue amount={sums.realised} currency={HOME_CURRENCY} />
         </Row>
-        {sums.proceeds === 0 ? null : <Row label="Sold for">{amount(sums.proceeds)}</Row>}
-        <Row label="Dividends">{amount(sums.dividends)}</Row>
+        {sums.proceeds === 0 ? null : (
+          <MoneyRow label="Sold for" amount={sums.proceeds} currency={HOME_CURRENCY} />
+        )}
+        <MoneyRow label="Dividends" amount={sums.dividends} currency={HOME_CURRENCY} />
       </Rows>
     </Card>
   );

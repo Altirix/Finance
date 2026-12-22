@@ -6,7 +6,8 @@ One person's investments over time. README.md says how to run it; docs/ holds th
 - Money is integer minor units; quantities, prices and rates are decimal text. Read docs/data-model.md before touching either.
 - The layers: `packages/core` has no I/O; `apps/web` and `apps/api` meet only in core, whose `api/` holds every request and answer as a zod schema.
 - Everything under `/v1` after the session middleware in `apps/api/src/app.ts` needs a sign-in. Keep new routes below it.
-- The look is Balance's (github.com/Altirix/balance, `apps/web`). Use the parts in `apps/web/src/components` and the tokens in `styles/tokens.css`. When a part is missing, copy it from Balance and leave out what Finance does not use.
+- The look is Balance's (github.com/Altirix/balance, `apps/web`). Use the tokens in `styles/tokens.css`.
+- Build from shared parts; do not write a custom one for each screen. Look in this order: docs/design/components.md, then Balance (copy the part, leave out what Finance does not use), then an established library. Write a new part only when none of them fits. Markup or a helper that a second screen needs moves to `components` in the same change, with a line in components.md.
 - Screens are designed for a phone first, in both themes. Check a new one at 390px and 1280px, light and dark.
 - From 960px a screen has a side column. Put its facts and actions in `components/Beside.tsx`, and leave the chart and lists in the main column. A phone shows the same parts in one column.
 - Every screen has a design board in `docs/design`. Change the board first, then the app, and run `pnpm design:compare`: see docs/design/design-map.md. Never redraw a board to hide a difference.

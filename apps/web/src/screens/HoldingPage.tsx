@@ -9,7 +9,6 @@ import {
   type YearGains,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { instrumentQuery } from '../api/queries';
 import { useParams } from '../app/router';
 import { AmountHero, Money } from '../components/AmountHero';
@@ -17,11 +16,13 @@ import { Beside } from '../components/Beside';
 import { Card, LinkRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
+import { Loaded } from '../components/Loaded';
+import { LongRows } from '../components/LongRows';
 import { formatAmount, formatChange } from '../components/money';
-import { PageHeader } from '../components/PageHeader';
+import { Figure, MoneyRow } from '../components/MoneyRow';
+import { Screen } from '../components/Screen';
 import { GainSplit, GainValue, unknownText } from './GainParts';
 import { Change } from './GrowthParts';
-import { LoadProblem, Skeleton } from './parts';
 
 const ORDERS_SHOWN = 10;
 
@@ -29,16 +30,9 @@ export function HoldingPage() {
   const { instrumentId = '' } = useParams<'instrumentId'>();
   const detail = useQuery(instrumentQuery(instrumentId));
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title={detail.data?.name ?? 'Holding'} backTo="/holdings" />
-      {detail.data !== undefined ? (
-        <HoldingView key={instrumentId} {...detail.data} />
-      ) : detail.isError ? (
-        <LoadProblem error={detail.error} onRetry={() => void detail.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title={detail.data?.name ?? 'Holding'} backTo="/holdings">
+      <Loaded query={detail}>{(data) => <HoldingView key={instrumentId} {...data} />}</Loaded>
+    </Screen>
   );
 }
 
@@ -48,9 +42,6 @@ function HoldingView(detail: InstrumentDetail) {
   const cost = sumKnown(positions.map((p) => p.cost));
   const grown = positions.length === 0 ? null : holdingGain({ cost, value });
   const quantity = addDecimals(positions.map((p) => p.quantity));
-  const amount = (minor: number) => (
-    <span className="text-amount split-line__amount">{formatAmount(minor, currency)}</span>
-  );
   return (
     <div className="stack">
       <AmountHero
@@ -87,13 +78,13 @@ function HoldingView(detail: InstrumentDetail) {
                   {symbol === null ? quantity : `${quantity} ${symbol}`}
                 </span>
               </Row>
-              <Row label="Cost">
-                {cost === null ? (
+              {cost === null ? (
+                <Row label="Cost">
                   <span className="split-line__amount">Not known</span>
-                ) : (
-                  amount(cost)
-                )}
-              </Row>
+                </Row>
+              ) : (
+                <MoneyRow label="Cost" amount={cost} currency={currency} />
+              )}
             </Rows>
           </Card>
         )}
@@ -117,7 +108,13 @@ function HoldingView(detail: InstrumentDetail) {
                   to={`/accounts/${p.accountId}`}
                   label={p.accountName}
                   sub={p.quantity}
-                  value={p.value === null ? 'No value' : amount(p.value)}
+                  value={
+                    p.value === null ? (
+                      'No value'
+                    ) : (
+                      <Figure>{formatAmount(p.value, currency)}</Figure>
+                    )
+                  }
                 />
               ))}
             </Rows>
@@ -159,29 +156,20 @@ function GainYears({ years, currency }: { years: readonly YearGains[]; currency:
 }
 
 function Orders({ orders, currency }: { orders: readonly Order[]; currency: string }) {
-  const [all, setAll] = useState(false);
   if (orders.length === 0) return null;
-  const shown = all ? orders : orders.slice(0, ORDERS_SHOWN);
   return (
     <Card id="orders" title="Orders">
-      <Rows>
-        {shown.map((order) => (
-          <Row
+      <LongRows items={orders} limit={ORDERS_SHOWN}>
+        {(order) => (
+          <MoneyRow
             key={order.id}
             label={`${order.side === 'buy' ? 'Bought' : 'Sold'} ${order.quantity}`}
             sub={`${dayText(order.date)} · ${order.accountName}`}
-          >
-            <span className="text-amount split-line__amount">
-              {formatAmount(order.total, currency)}
-            </span>
-          </Row>
-        ))}
-      </Rows>
-      {shown.length === orders.length ? null : (
-        <button type="button" className="button button--ghost" onClick={() => setAll(true)}>
-          Show all {orders.length}
-        </button>
-      )}
+            amount={order.total}
+            currency={currency}
+          />
+        )}
+      </LongRows>
     </Card>
   );
 }

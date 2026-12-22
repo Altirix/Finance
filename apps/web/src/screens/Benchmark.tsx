@@ -15,12 +15,14 @@ import { Beside } from '../components/Beside';
 import { Card, LinkRow, List, Row, Rows, SelectRow } from '../components/Card';
 import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
+import { Loaded } from '../components/Loaded';
 import { formatAmount, formatPercent } from '../components/money';
+import { Figure, MoneyRow } from '../components/MoneyRow';
 import { Notice } from '../components/Notice';
-import { PageHeader } from '../components/PageHeader';
+import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
+import { listNames } from '../components/words';
 import { Change, PeriodPicker, usePeriod } from './GrowthParts';
-import { LoadProblem, Skeleton } from './parts';
 
 /** The investments beside an index fund that got the same payments on the same days. */
 export function Benchmark() {
@@ -33,38 +35,35 @@ export function Benchmark() {
       await accountsChanged();
     });
   return (
-    <section aria-labelledby="screen-title">
-      <PageHeader title="Benchmark" backTo="/accounts" />
-      {answer.data !== undefined ? (
-        <BenchmarkView
-          answer={answer.data}
-          from={from}
-          stale={answer.isPlaceholderData || change.busy}
-          periods={<PeriodPicker period={period} onPeriod={setPeriod} />}
-          choice={
-            <Card id="benchmark-choice" title="Compare with">
-              <Rows>
-                <SelectRow
-                  id="benchmark"
-                  label="Index"
-                  sub={fundText(answer.data.benchmark)}
-                  value={answer.data.benchmark}
-                  options={BENCHMARK_IDS}
-                  name={(id) => BENCHMARKS[id].index}
-                  disabled={change.busy}
-                  onChange={choose}
-                />
-              </Rows>
-            </Card>
-          }
-          problem={change.problem}
-        />
-      ) : answer.isError ? (
-        <LoadProblem error={answer.error} onRetry={() => void answer.refetch()} />
-      ) : (
-        <Skeleton />
-      )}
-    </section>
+    <Screen title="Benchmark" backTo="/accounts">
+      <Loaded query={answer}>
+        {(data) => (
+          <BenchmarkView
+            answer={data}
+            from={from}
+            stale={answer.isPlaceholderData || change.busy}
+            periods={<PeriodPicker period={period} onPeriod={setPeriod} />}
+            choice={
+              <Card id="benchmark-choice" title="Compare with">
+                <Rows>
+                  <SelectRow
+                    id="benchmark"
+                    label="Index"
+                    sub={fundText(data.benchmark)}
+                    value={data.benchmark}
+                    options={BENCHMARK_IDS}
+                    name={(id) => BENCHMARKS[id].index}
+                    disabled={change.busy}
+                    onChange={choose}
+                  />
+                </Rows>
+              </Card>
+            }
+            problem={change.problem}
+          />
+        )}
+      </Loaded>
+    </Screen>
   );
 }
 
@@ -164,19 +163,26 @@ function Lead({ total, index }: { total: ComparisonSummary; index: string }) {
   );
 }
 
-const amount = (text: string) => <span className="text-amount split-line__amount">{text}</span>;
-const percent = (part: number | null) => amount(part === null ? 'Not known' : formatPercent(part));
+const percent = (part: number | null) => (
+  <Figure>{part === null ? 'Not known' : formatPercent(part)}</Figure>
+);
 
 function SideBySide({ total }: { total: ComparisonSummary }) {
   return (
     <Card id="benchmark-figures" title="Side by side">
       <Rows>
-        <Row label="Your investments" sub={dayText(total.to)}>
-          {amount(formatAmount(total.value, HOME_CURRENCY))}
-        </Row>
-        <Row label="In the index" sub="With the same payments">
-          {amount(formatAmount(total.indexValue, HOME_CURRENCY))}
-        </Row>
+        <MoneyRow
+          label="Your investments"
+          sub={dayText(total.to)}
+          amount={total.value}
+          currency={HOME_CURRENCY}
+        />
+        <MoneyRow
+          label="In the index"
+          sub="With the same payments"
+          amount={total.indexValue}
+          currency={HOME_CURRENCY}
+        />
         <Row label="Your return" sub="Whatever was paid in, and when">
           {percent(total.returned)}
         </Row>
@@ -218,8 +224,8 @@ function UnpaidNote({ accounts }: { accounts: readonly ComparedAccount[] }) {
   if (names.length === 0) return null;
   return (
     <p className="empty-line">
-      No payments are recorded for {new Intl.ListFormat('en-GB').format(names)}, so money paid in
-      there counts as doing better than the index.
+      No payments are recorded for {listNames(names)}, so money paid in there counts as doing better
+      than the index.
     </p>
   );
 }
