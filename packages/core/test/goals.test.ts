@@ -30,8 +30,8 @@ it('counts the bonus of a Lifetime ISA, as in the example of docs/goals.md', () 
   const values = [value(TODAY, 5_000_00), value('2024-01-01', 1_000_00)];
   const flows = [
     flow('2026-03-01', 'contribution', 2_880_00),
-    // Recorded or not, the bonus counts once.
-    flow('2026-04-20', 'government_bonus', 720_00),
+    // Only a part of the bonus is recorded, and it counts whole.
+    flow('2026-04-20', 'government_bonus', 500_00),
   ];
   const found = progress('isa_lifetime', { values, flows });
   expect(found).toMatchObject({
