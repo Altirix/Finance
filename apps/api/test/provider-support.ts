@@ -65,3 +65,22 @@ export async function readAllHistory(connector: Connector, context: HistoryConte
     if (!part.more) return { orders, cashFlows, cursor };
   }
 }
+
+/** Kraken's public prices: a pound is 1.25 dollars now, and was 1.6 at any moment before. */
+export const POUND_PRICES = {
+  'api.kraken.com/0/public/AssetPairs': () => ({
+    error: [],
+    result: { ZGBPZUSD: { altname: 'GBPUSD', base: 'ZGBP', quote: 'ZUSD' } },
+  }),
+  'api.kraken.com/0/public/Ticker': () => ({
+    error: [],
+    result: { ZGBPZUSD: { c: ['1.25', '1'] } },
+  }),
+  'api.kraken.com/0/public/Trades': ({ query }: Asked) => ({
+    error: [],
+    result: {
+      ZGBPZUSD: [['1.6', '1', Number(query.get('since')) + 5, 'b', 'm', '', 1]],
+      last: '1',
+    },
+  }),
+};

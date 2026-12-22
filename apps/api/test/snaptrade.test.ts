@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { snaptrade, snapTradeSignature } from '../src/providers/snaptrade';
-import { contextWith, fakeInternet, readAllHistory, type Asked } from './provider-support';
+import {
+  contextWith,
+  fakeInternet,
+  POUND_PRICES,
+  readAllHistory,
+  type Asked,
+} from './provider-support';
 
 const HOST = 'api.snaptrade.com';
 const AS_OF = '2026-12-21T11:59:00Z';
@@ -36,24 +42,6 @@ const stock = (id: string, more: object = {}) => ({
 });
 const money = (amount: string, currency = 'GBP') => ({ amount, currency });
 
-const market = {
-  'api.kraken.com/0/public/AssetPairs': () => ({
-    error: [],
-    result: { ZGBPZUSD: { altname: 'GBPUSD', base: 'ZGBP', quote: 'ZUSD' } },
-  }),
-  'api.kraken.com/0/public/Ticker': () => ({
-    error: [],
-    result: { ZGBPZUSD: { c: ['1.25', '1'] } },
-  }),
-  'api.kraken.com/0/public/Trades': ({ query }: Asked) => ({
-    error: [],
-    result: {
-      ZGBPZUSD: [['1.6', '1', Number(query.get('since')) + 5, 'b', 'm', '', 1]],
-      last: '1',
-    },
-  }),
-};
-
 function routes(options: {
   logins?: object[];
   accounts?: object[];
@@ -76,7 +64,7 @@ function routes(options: {
     ]),
   );
   return {
-    ...market,
+    ...POUND_PRICES,
     [`${HOST}/authorizations`]: () => options.logins ?? [login('l1', 'AJ-BELL')],
     [`${HOST}/accounts/all`]: () => ({ results: accounts }),
     ...details,
@@ -194,12 +182,12 @@ describe('SnapTrade now', () => {
     expect(read?.type).toBe(type);
   });
 
-  it('leaves out other brokers, practice accounts and bank accounts', async () => {
+  it('leaves out practice accounts and bank accounts', async () => {
     const read = await readNow({
-      logins: [login('l1', 'AJ-BELL'), login('l2', 'QUESTRADE', { type: 'trade' })],
+      logins: [login('l1', 'AJ-BELL'), login('l2', 'ROBINHOOD')],
       accounts: [
         account('a1', 'l1', { display_name: 'My AJ Bell ISA', institution_account_id: null }),
-        account('a2', 'l2'),
+        account('a2', 'gone'),
         account('a3', 'l1', { is_paper: true }),
         account('a4', 'l1', { kind: 'deposit' }),
       ],
@@ -217,10 +205,32 @@ describe('SnapTrade now', () => {
     expect(read[1]?.data.values).toHaveLength(1);
   });
 
-  it('refuses a connection that can trade', async () => {
-    await expect(
-      readNow({ logins: [login('l1', 'ROBINHOOD', { type: 'trade' })] }),
-    ).rejects.toMatchObject({ problem: 'key_too_powerful' });
+  it('reads a broker that Finance has no name for', async () => {
+    const read = await readNow({
+      logins: [
+        login('l1', 'QUESTRADE', { brokerage: { slug: 'QUESTRADE', name: 'Questrade' } }),
+        login('l2', '', { brokerage: { slug: null, name: null } }),
+        login('l3', 'VANGUARD-UK'),
+        login('l4', 'TRADING212'),
+      ],
+      accounts: ['1', '2', '3', '4'].map((n) => account(`a${n}`, `l${n}`)),
+    });
+    expect(read.map((a) => [a.externalId, a.institution, a.name, a.type])).toEqual([
+      ['questrade:a1-at-broker', 'other', 'Questrade ****0001', 'general'],
+      ['other:a2-at-broker', 'other', 'Broker ****0001', 'general'],
+      ['vanguarduk:a3-at-broker', 'vanguarduk', 'Vanguard UK ****0001', undefined],
+      ['trading212:a4-at-broker', 'trading212', 'Trading 212 ****0001', undefined],
+    ]);
+  });
+
+  it('reads nothing from a broker where it could trade, and goes on with the others', async () => {
+    const read = await readNow({
+      logins: [login('l1', 'ROBINHOOD', { type: 'trade' }), login('l2', 'AJ-BELL')],
+      accounts: [account('a1', 'l1'), account('a2', 'l2')],
+    });
+    expect(read[0]).toMatchObject({ problem: 'key_too_powerful', data: { currency: 'GBP' } });
+    expect(read[0]?.data.values).toBeUndefined();
+    expect(read[1]?.data.values).toHaveLength(1);
   });
 
   it.each([
