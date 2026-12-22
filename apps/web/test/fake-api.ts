@@ -9,6 +9,7 @@ import {
   NewPayments,
   NewTransfer,
   NewValues,
+  paidHistory,
   PaymentChange,
   summarizeAllowances,
   summarizeInterest,
@@ -29,6 +30,7 @@ import {
   type AccountPrices,
   type PriceListing,
   type InstrumentDetail,
+  type PaidHistory,
   type Payment,
   type TaxBand,
 } from '@finance/core';
@@ -240,6 +242,27 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
     };
   }
 
+  const paidByYear = (): PaidHistory => {
+    const accounts = [...state.accounts.values()];
+    return paidHistory(
+      accounts.map((a) => a.account),
+      accounts.flatMap((a) =>
+        a.payments.flatMap(({ kind, date, amount, counterpart }) =>
+          kind === 'interest'
+            ? []
+            : {
+                kind,
+                date,
+                amount,
+                accountId: a.account.id,
+                counterpartAccountId: counterpart?.accountId ?? null,
+              },
+        ),
+      ),
+      today(),
+    );
+  };
+
   function transfer({ from, to, amount, note, emptied }: NewTransfer): Response {
     const nameOf = (id: string) => state.accounts.get(id)?.account.name ?? '';
     const counterpart = (side: NewTransfer['from']) =>
@@ -359,6 +382,7 @@ export function installFakeApi(options: { signedIn?: boolean; ready?: boolean } 
       }
       return done();
     }
+    if (route === 'GET /paid') return Response.json(paidByYear());
     if (route === 'POST /transfers') return transfer(NewTransfer.parse(body));
     const taxBand = /^PUT \/allowances\/(\d+)\/tax-band$/.exec(route);
     if (taxBand !== null) {

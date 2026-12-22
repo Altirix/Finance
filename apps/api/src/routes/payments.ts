@@ -1,7 +1,8 @@
-import { NewPayments, NewTransfer, PaymentChange } from '@finance/core';
+import { londonDay, NewPayments, NewTransfer, PaymentChange } from '@finance/core';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppDeps } from '../app';
+import { readPaidHistory } from '../db/paid';
 import {
   addPayments,
   addTransfer,
@@ -46,6 +47,11 @@ export function paymentRoutes({ db, now }: AppDeps) {
       if (!removed) throw notFound();
       return c.body(null, 204);
     });
+}
+
+/** Every account's payments by tax year. */
+export function paidRoutes({ db, now }: AppDeps) {
+  return new Hono().get('/', async (c) => c.json(await readPaidHistory(db, londonDay(now()))));
 }
 
 export function transferRoutes({ db, now }: AppDeps) {

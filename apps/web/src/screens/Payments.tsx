@@ -144,11 +144,16 @@ interface OneSheetProps extends SheetProps {
 /** Adds a payment or interest, or corrects or removes one. */
 export function PaymentSheet({ payment, newKind, ...props }: OneSheetProps) {
   const pension = accountGroupOf(props.account.type) === 'pensions';
-  if (payment === null && pension) return <PensionPaymentSheet {...props} />;
+  const [takingOut, setTakingOut] = useState(false);
+  if (payment === null && pension && !takingOut) {
+    return <PensionPaymentSheet {...props} onTakeOut={() => setTakingOut(true)} />;
+  }
   if (payment !== null && payment.counterpart !== null) {
     return <LinkedTransferSheet {...props} payment={payment} />;
   }
-  return <OnePaymentSheet {...props} payment={payment} newKind={newKind} />;
+  return (
+    <OnePaymentSheet {...props} payment={payment} newKind={takingOut ? 'withdrawal' : newKind} />
+  );
 }
 
 function DateCard(props: { value: string; error: string | null; onChange: (day: string) => void }) {
@@ -360,7 +365,12 @@ function lastPayment(payments: readonly Payment[], currency: string): PensionTex
 }
 
 /** One month of a pension in one go: yours, your employer's and the tax relief. */
-function PensionPaymentSheet({ account, onClose, onDone }: SheetProps) {
+function PensionPaymentSheet({
+  account,
+  onClose,
+  onDone,
+  onTakeOut,
+}: SheetProps & { onTakeOut: () => void }) {
   const titleId = useId();
   const { currency } = account;
   const payments = useQuery(paymentsQuery(account.id)).data ?? [];
@@ -460,6 +470,14 @@ function PensionPaymentSheet({ account, onClose, onDone }: SheetProps) {
           </div>
         ) : null}
         <SaveButton form={form} />
+        <button
+          type="button"
+          className="button button--ghost"
+          disabled={form.busy}
+          onClick={onTakeOut}
+        >
+          I took money out
+        </button>
       </form>
     </BottomSheet>
   );

@@ -22,6 +22,7 @@ import { FieldProblems, FieldRow, problemsOf } from '../components/FieldRow';
 import {
   ChartIcon,
   EditIcon,
+  HistoryIcon,
   PlusIcon,
   TransferIcon,
   TrashIcon,
@@ -184,6 +185,14 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
             </li>
           </>
         ) : null}
+        <li>
+          <NavRow
+            to={`/accounts/paid?account=${account.id}`}
+            Icon={HistoryIcon}
+            label="Money in and out"
+            sub="Paid in and taken out each tax year"
+          />
+        </li>
         <li>
           <NavRow
             to={`/accounts/${account.id}/transfer/new`}

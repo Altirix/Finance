@@ -12,6 +12,7 @@ import {
   InstrumentDetail,
   ListingChosen,
   ListingSearch,
+  PaidHistoryAnswer,
   PaymentList,
   PositionList,
   SessionState,
@@ -124,6 +125,7 @@ export const api = {
     send('PUT', `${accountPath(id)}/payments/${paymentId}`, change),
   deletePayment: (id: string, paymentId: string) =>
     send('DELETE', `${accountPath(id)}/payments/${paymentId}`),
+  paid: () => read('/paid', PaidHistoryAnswer),
   addTransfer: (input: NewTransfer) => send('POST', '/transfers', input),
   /** The tax year that is running, when no year is given. */
   allowances: (year: number | null) =>

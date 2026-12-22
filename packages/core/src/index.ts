@@ -12,4 +12,5 @@ export * from './ledger';
 export * from './lookup';
 export * from './matching';
 export * from './money/index';
+export * from './paid';
 export * from './shares';
