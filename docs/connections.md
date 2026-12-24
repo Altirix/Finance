@@ -1,0 +1,47 @@
+# Connections, files and prices
+
+How accounts are read from providers and files, and where prices and fund lists come from. To add a provider to the code, read [adding-a-provider.md](adding-a-provider.md).
+
+## Connect a provider
+
+The server needs a `CREDENTIALS_KEY` first: see [hosting.md](hosting.md#the-key-for-connections).
+
+Open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken, Binance, Coinbase, Bitpanda or Starling key that can trade or move money. Trading 212, Alpaca, eToro, Monzo, Wise and most of the other crypto exchanges do not tell what a key can do, so allow only reading there.
+
+- Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
+- The first read of a long history takes up to an hour, because the providers limit how fast it goes.
+- The server must reach the providers you connect: `live.trading212.com`, `api.snaptrade.com`, `ndcdyn.interactivebrokers.com`, `public-api.etoro.com`, `api.alpaca.markets`, `api.tastyworks.com`, `api.kraken.com`, `api.binance.com`, `api.starlingbank.com`, `api.monzo.com`, `api.enablebanking.com`, `lunchflow.app` and `api.wise.com`. Those with accounts in dollars also need Kraken's public prices, to turn dollars into pounds.
+- **Other crypto exchanges:** Revolut X, Bitstamp, OKX, Bybit, Crypto.com Exchange, Blockchain.com Exchange, Bitvavo, Bitfinex, Gate, Bitget, MEXC, CoinMate and Poloniex are read through [ccxt](https://docs.ccxt.com), at the exchange's own API address. Coins in earn products, loans and futures are not counted.
+- **Coinbase and Bitpanda** are read at `api.coinbase.com` and `api.public.bitpanda.com`. A Bitpanda key lasts a year at most, so replace it before then.
+- **Wallets:** bitcoin addresses are looked up at `blockstream.info`, and an Ethereum address at `api.blockscout.com` with a free key. Both companies see which addresses you ask for. An Ethereum wallet counts ether and nine well-known tokens on Ethereum itself, no other network.
+- Monzo and Enable Banking (Barclays, HSBC, NatWest, RBS, Coutts) have no key to paste. You register an app there, and sign in at the bank. The bank asks you to sign in again after some months.
+- eToro does not list deposits. Add what you paid in and took out by hand, or it counts as growth.
+- AJ Bell, Robinhood and many other brokers have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
+
+Most connections follow the provider's documents and are tested with made-up answers only. The app says so on the form when nobody has tried one on a real account yet: compare the value and the payments with what the provider shows.
+
+## Import files
+
+Open an account at AJ Bell, InvestEngine or Freetrade and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
+
+- **AJ Bell:** from the history page, the transaction history and the cash statement, both as CSV and for the same dates.
+- **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
+- **Freetrade:** the activity feed with all activity, as CSV, one for each account. It has no cash balance either.
+
+If SnapTrade reads your AJ Bell account, you need no files. If it stops working, add a new AJ Bell account, import the files there and delete the old one: files are refused on an account that a connection has filled.
+
+Start with the oldest orders: what an account holds is worked out from all its orders.
+
+## Prices for accounts kept from files
+
+Files say what you hold, not what it is worth today. Prices come from [EODHD](https://eodhd.com/pricing). Its free plan allows 20 requests a day with a year of history, and the app needs about one a day for each holding. Make a free account there, set `EODHD_API_KEY`, and restart the API.
+
+InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
+
+## Prices of an index
+
+How it grew compares your investments with the same payments in an index fund. Its prices need the same `EODHD_API_KEY`, and one request a day. The first read gives one year; the app keeps every price, so the comparison grows longer from there.
+
+## What is inside your funds
+
+The Overlap page under Holdings shows the companies, countries and sectors inside your funds. The lists come once a week from the public sites of iShares and Vanguard UK, with no key, so the server must reach `www.blackrock.com` and `www.vanguard.co.uk`. iShares may refuse a server at a hosting company; its funds then stay without a list. For a pension or another manager's fund, choose the fund most like it on the page.
