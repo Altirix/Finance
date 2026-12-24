@@ -52,6 +52,11 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 - **Forecast.** How likely it is that your money lasts after you stop work, over 1,000 made-up futures.
 - **Regular savers.** What to pay into which saver each month for the most interest after tax.
 
+<p align="center">
+  <img src="docs/design/pictures/account-goal.phone.light.app.webp" width="190" align="top" alt="A Lifetime ISA with a goal">
+  <img src="docs/design/pictures/savers.phone.light.app.webp" width="190" align="top" alt="The plan for regular savers">
+</p>
+
 ### Everyday money
 
 - **Net worth.** Your home, car, mortgage, loans and credit cards beside your savings and investments.
@@ -60,8 +65,6 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 - **Reminders.** A bank that needs a new sign-in, a bill you cannot cover, or an ISA allowance that is about to end.
 
 <p align="center">
-  <img src="docs/design/pictures/account-goal.phone.light.app.webp" width="190" align="top" alt="A Lifetime ISA with a goal">
-  <img src="docs/design/pictures/savers.phone.light.app.webp" width="190" align="top" alt="The plan for regular savers">
   <img src="docs/design/pictures/spending.phone.light.app.webp" width="190" align="top" alt="A month of spending by category">
   <img src="docs/design/pictures/bills.phone.light.app.webp" width="190" align="top" alt="Bills, with the balance after each">
 </p>
