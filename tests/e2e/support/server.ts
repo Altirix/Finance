@@ -45,7 +45,7 @@ function sendFile(url: string, gzip: boolean, response: ServerResponse): void {
     existsSync(wanted) && statSync(wanted).isFile() ? wanted : path.join(DIST, 'index.html');
   const type = TYPES[path.extname(file)] ?? 'application/octet-stream';
   // Text goes out compressed, as a host sends it: Lighthouse counts what is downloaded.
-  const packed = gzip && /^text|svg/.test(type);
+  const packed = gzip && (type.startsWith('text/') || type === TYPES['.svg']);
   response.writeHead(200, {
     ...HEADERS,
     'content-type': type,
