@@ -1,8 +1,63 @@
 # Hosting
 
-[README.md](../README.md#run-it-on-a-server) says what the API needs, and [how people sign in](../README.md#sign-in). This page adds the web server, backups and updates.
+How to run Finance on a server: the API, the sign-in, the web server and backups.
 
 On NixOS, [Altirix/nix-packages](https://github.com/Altirix/nix-packages/tree/main/finance) does all of this: `services.finance` runs the API, Postgres and Caddy, and backs up the database every night.
+
+## The API
+
+The API needs Postgres, an SSO provider ([below](#sign-in)) and these settings, as environment variables:
+
+| Name                 | Needed | What it is                                                                                   |
+| -------------------- | ------ | -------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | yes    | `postgres://user:password@host/database`                                                     |
+| `PUBLIC_ORIGIN`      | yes    | Where the browser opens the app, such as `https://finance.example.org`. It must be https.    |
+| `CREDENTIALS_KEY`    | no     | Encrypts the keys of your connections. Without it, no provider can be connected.             |
+| `API_HOST`           | no     | The address to listen on. `127.0.0.1` by default.                                            |
+| `API_PORT`           | no     | `8788` by default.                                                                           |
+| `TRUSTED_PROXY_HOPS` | no     | How many reverse proxies are in front of the API. `1` by default; `0` when there is none.    |
+| `EODHD_API_KEY`      | no     | Your key for daily prices. See [Prices](connections.md#prices-for-accounts-kept-from-files). |
+| `LOG_LEVEL`          | no     | `debug`, `info`, `warn`, `error` or `silent`. `info` by default.                             |
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm --filter @finance/api start
+```
+
+- `start` applies new database migrations, then serves the API under `/v1`.
+- A [web server](#the-web-server) has to serve `apps/web/dist` at the same address, send `/v1` to the API, and answer every other path with `index.html`.
+
+## Sign-in
+
+Finance has no password of its own. You sign in with your single sign-on (SSO) provider, such as [Kanidm](https://kanidm.com), and with the passkey you keep there. Any OpenID Connect provider works that has PKCE and puts a `groups` claim in the ID token. Give it this redirect address:
+
+```
+https://finance.example.org/v1/session/callback
+```
+
+| Name                 | Needed | What it is                                                                                                                           |
+| -------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `SSO_ISSUER`         | yes    | The provider's issuer address. For Kanidm: `https://sso.example.org/oauth2/openid/<client>`                                          |
+| `SSO_CLIENT_ID`      | yes    | The client you made for Finance there.                                                                                               |
+| `SSO_CLIENT_SECRET`  | yes    | Its secret, sent in the body of the token request.                                                                                   |
+| `SSO_ALLOWED_GROUPS` | yes    | Who may sign in: groups at the provider, with commas between them, written as it sends them. For Kanidm: `finance_users@example.org` |
+| `SSO_NAME`           | no     | The name on the button. `SSO` by default.                                                                                            |
+| `SSO_SESSION_DAYS`   | no     | Days until a browser has to sign in again. `30` by default.                                                                          |
+
+Everyone in those groups sees the same accounts, so allow only yourself. For Kanidm, give the client the scopes `openid` and `groups` for that group.
+
+While the provider is down nobody can sign in, but a browser that is signed in stays so. Taking someone out of the group keeps them from signing in again. To sign out every browser at once, empty the `sessions` table.
+
+## The key for connections
+
+Finance encrypts the keys you type in before it stores them. The key that does this stays in the server's settings, so a copy of the database alone opens nothing. Make one, and set it as `CREDENTIALS_KEY`:
+
+```sh
+openssl rand -base64 32
+```
+
+Keep it somewhere safe, apart from the database backups. If you lose or change it, enter the provider keys again. [connections.md](connections.md) says how to connect a provider, and which addresses the server must reach.
 
 ## The web server
 

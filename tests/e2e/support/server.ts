@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /*
- * What a host does (README, "Run it on a server"): the built app and the API on one address, `/v1`
+ * What a host does (docs/hosting.md): the built app and the API on one address, `/v1`
  * passed on, index.html for every other path. The API is the one of `pnpm dev`, with its made-up
  * accounts, in a folder and on a port of its own.
  */

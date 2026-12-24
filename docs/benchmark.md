@@ -43,4 +43,4 @@ The account of [gains.md](gains.md), and a fund at 100, 104 and 105:
 
 ## Where prices come from
 
-EODHD, with the key that also prices accounts kept from files (README.md). It takes one request a day, and one more when you pick another index.
+EODHD, with the key that also prices accounts kept from files ([connections.md](connections.md#prices-for-accounts-kept-from-files)). It takes one request a day, and one more when you pick another index.

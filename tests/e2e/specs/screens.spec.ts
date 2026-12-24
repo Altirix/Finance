@@ -59,6 +59,8 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     test('every screen is accessible and fits', async ({ signedIn: page }) => {
+      // It opens every screen of the app in turn, which takes about a minute on a CI runner.
+      test.setTimeout(180_000);
       const seen = new Set<string>();
       // The second one opens from a button, not a link.
       const queue = ['/overview', '/overview/values/new', '/no-such-screen'];
