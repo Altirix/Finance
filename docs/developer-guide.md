@@ -36,18 +36,21 @@ pnpm build
 
 CI runs that and more on every pull request, and every night on `main`. `CI result` is red when any of it fails.
 
-| Check          | What it is                                                                                                                                                              | On your computer              |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Coverage       | A floor for each part of the app (`vitest.config.ts`), and 80% of the lines a pull request changes                                                                      | `pnpm test:coverage`          |
-| Browser tests  | The built app with the real API, on a phone and a desktop window, light and dark. Every screen that a link leads to must be accessible (WCAG 2.2 AA) and fit the window | `pnpm e2e`                    |
-| Design boards  | Every screen differs from its board in [docs/design](design/README.md) by 0.5% at most                                                                                  | `pnpm design:compare --check` |
-| Mutation tests | Small faults put into `packages/core`; the tests must catch 80% of them                                                                                                 | `pnpm mutation`               |
-| Postgres       | The API tests and the server commands on a real Postgres                                                                                                                | `FINANCE_TEST_POSTGRES_URL`   |
-| Migrations     | The schema has its migration, no migration on `main` was edited, and a filled database of the first release upgrades                                                    | `pnpm test`                   |
-| Download size  | The scripts and styles, compressed, under a limit (`tools/ci/bundle-size.ts`)                                                                                           | after `pnpm build`            |
-| Audit          | Secrets in the commits, known vulnerabilities, licences, and the safety of the workflows                                                                                |                               |
+| Check          | What it is                                                                                                                                                                                           | On your computer              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Coverage       | A floor for each part of the app (`vitest.config.ts`), and 80% of the lines a pull request changes                                                                                                   | `pnpm test:coverage`          |
+| Browser tests  | The built app with the real API, on a phone and a desktop window, light and dark. Every screen that a link leads to must be accessible (WCAG 2.2 AA) and fit the window                              | `pnpm e2e`                    |
+| Design boards  | Every screen differs from its board in [docs/design](design/README.md) by 0.5% at most                                                                                                               | `pnpm design:compare --check` |
+| Mutation tests | Small faults put into `packages/core`; the tests must catch 80% of them                                                                                                                              | `pnpm mutation`               |
+| Lighthouse     | Overview, Accounts, Holdings and Tax, signed in, on a slow phone. The median of three runs must score 75 for performance, 95 for accessibility and 90 for best practices (`tests/e2e/lighthouse.ts`) | `pnpm lighthouse`             |
+| Postgres       | The API tests and the server commands on a real Postgres                                                                                                                                             | `FINANCE_TEST_POSTGRES_URL`   |
+| Migrations     | The schema has its migration, no migration on `main` was edited, and a filled database of the first release upgrades                                                                                 | `pnpm test`                   |
+| Download size  | The scripts and styles, compressed, under a limit (`tools/ci/bundle-size.ts`)                                                                                                                        | after `pnpm build`            |
+| Audit          | Secrets in the commits, known vulnerabilities, licences, and the safety of the workflows                                                                                                             |                               |
 
-The browser tests need Chromium once: `pnpm --filter @finance/e2e exec playwright install chromium`.
+The browser tests and Lighthouse need Chromium once: `pnpm --filter @finance/e2e exec playwright install chromium`.
+
+The score badges of the README come from the last run on `main` that passed: the nightly one, or one started by hand (Actions, CI, Run workflow). Coverage is of all lines. The Lighthouse badges show the lowest score of the four screens. The `badges` job of `ci.yml` writes them to the `badges` branch, which holds nothing else; do not merge it.
 
 After a change to how a screen looks, compare the screens with their design boards:
 

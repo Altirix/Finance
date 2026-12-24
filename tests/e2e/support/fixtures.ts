@@ -1,11 +1,8 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { startServer } from './server.ts';
+import { signIn } from './sign-in.ts';
 
 export { expect };
-
-/** Leads through the sample SSO provider (apps/api/dev/sample-sso.ts) and back. */
-export const signIn = (page: Page) =>
-  page.getByRole('button', { name: 'Continue with sample sign-in' }).click();
 
 /**
  * Each test has a server of its own, so no test sees what another one did. Every test also fails

@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/Altirix/Finance/actions/workflows/ci.yml/badge.svg)](https://github.com/Altirix/Finance/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Altirix/Finance/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Altirix/Finance/actions/workflows/codeql.yml?query=branch%3Amain)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Altirix/Finance/badges/coverage.json)](docs/developer-guide.md#check-a-change)
+[![Mutation score](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Altirix/Finance/badges/mutation.json)](docs/developer-guide.md#check-a-change)
+[![Lighthouse performance](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Altirix/Finance/badges/lighthouse-performance.json)](docs/developer-guide.md#check-a-change)
+[![Lighthouse accessibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Altirix/Finance/badges/lighthouse-accessibility.json)](docs/developer-guide.md#check-a-change)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 
 A private web app for one person's investments over time, across ISAs, pensions, bank accounts and crypto in the UK. Source-available under PolyForm Noncommercial 1.0.0, self-hosted.

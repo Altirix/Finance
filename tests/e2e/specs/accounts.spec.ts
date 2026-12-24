@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, signIn, test } from '../support/fixtures.ts';
+import { expect, test } from '../support/fixtures.ts';
+import { signIn } from '../support/sign-in.ts';
 
 test('signs in through the provider, back to the same page, and out', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Continue with sample sign-in' });
