@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountsChanged, pricesQuery } from '../api/queries';
-import { useParams } from '../app/router';
+import { Link, useParams } from '../app/router';
 import { Card, Row, Rows } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { dayText } from '../components/dates';
@@ -28,7 +28,9 @@ export function Prices() {
   const toast = useToast();
   return (
     <Screen title="Prices" backTo={`/accounts/${accountId}`} toast={toast}>
-      <Loaded query={prices}>{(data) => <PricesView {...data} notify={toast.show} />}</Loaded>
+      <Loaded query={prices}>
+        {(data) => <PricesView {...data} accountId={accountId} notify={toast.show} />}
+      </Loaded>
     </Screen>
   );
 }
@@ -40,7 +42,12 @@ const statusOf = (item: Item) => {
     : `${item.listing} · No price yet`;
 };
 
-function PricesView({ ready, items, notify }: AccountPrices & { notify: (m: string) => void }) {
+interface PricesViewProps extends AccountPrices {
+  accountId: string;
+  notify: (message: string) => void;
+}
+
+function PricesView({ ready, items, accountId, notify }: PricesViewProps) {
   const [open, setOpen] = useState<Item | null>(null);
   if (items.length === 0) {
     return (
@@ -58,6 +65,14 @@ function PricesView({ ready, items, notify }: AccountPrices & { notify: (m: stri
           The server has no key for prices. Add EODHD_API_KEY to its settings; the README says how.
         </Notice>
       )}
+      {ready && items.some((item) => item.latest === null) ? (
+        <Notice tone="warning">
+          The account gets a daily value once everything in it has a price. Open each holding with
+          none and search for its ISIN, which is on the fund’s factsheet. If there is still no
+          price, update the value yourself on <Link to={`/accounts/${accountId}`}>the account</Link>
+          .
+        </Notice>
+      ) : null}
       <Card id="price-list" title="Holdings">
         <Rows>
           {items.map((item) => (
@@ -164,7 +179,9 @@ function ListingSheet({ item, onClose, onDone }: ListingSheetProps) {
           Search
         </SaveRow>
         {found === null ? null : found.length === 0 ? (
-          <Notice role="status">Nothing found. An ISIN from a factsheet works best.</Notice>
+          <Notice role="status">
+            Nothing found. Search for the ISIN: the 12 letters and digits on the fund’s factsheet.
+          </Notice>
         ) : (
           <Card id="results" title="Results">
             <Rows>

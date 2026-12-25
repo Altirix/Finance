@@ -115,6 +115,26 @@ describe('prices', () => {
     expect(state.chosen).toEqual([{ instrumentId: HELD.instrumentId, code: 'EXGL.LSE' }]);
   });
 
+  it('says what to do while a holding has no price', async () => {
+    const { state, stored, user } = setUp();
+    expect(await screen.findByText(/once everything in it has a price/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'the account' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/accounts\/[^/]+$/),
+    );
+    state.listings = [];
+    await user.click(screen.getByRole('button', { name: /Example Global ETF/ }));
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByText(/Nothing found/)).toHaveTextContent('ISIN');
+
+    const latest = { date: '2026-02-05', price: '5.63', currency: 'GBP' };
+    stored.prices.items = [{ ...HELD, listing: 'GB00EXAMPL34.EUFUND', latest }];
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await queryClient.invalidateQueries();
+    expect(await screen.findByText('£ 5.63')).toBeVisible();
+    expect(screen.queryByText(/once everything in it has a price/)).toBeNull();
+  });
+
   it('joins two names of one fund only after a yes', async () => {
     const { state, user } = setUp();
     const other = crypto.randomUUID();
