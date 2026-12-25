@@ -1,0 +1,21 @@
+name: Set up Chromium
+description: The Chromium of the browser tests, cached by its Playwright version. Run setup first.
+runs:
+  using: composite
+  steps:
+    - name: Playwright version
+      id: playwright
+      shell: bash
+      run: |
+        version=$(pnpm --filter @finance/e2e exec playwright --version | awk '{print $2}')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+    # The runner image has the system packages Chromium needs.
+    - name: Install Chromium
+      shell: bash
+      run: pnpm --filter @finance/e2e exec playwright install chromium

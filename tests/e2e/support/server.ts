@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createGzip } from 'node:zlib';
 
 /*
  * What a host does (docs/hosting.md): the built app and the API on one address, `/v1`
@@ -38,13 +39,21 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 
-function sendFile(url: string, response: ServerResponse): void {
+function sendFile(url: string, gzip: boolean, response: ServerResponse): void {
   const wanted = path.join(DIST, path.normalize(new URL(url, 'http://localhost').pathname));
   const file =
     existsSync(wanted) && statSync(wanted).isFile() ? wanted : path.join(DIST, 'index.html');
   const type = TYPES[path.extname(file)] ?? 'application/octet-stream';
-  response.writeHead(200, { ...HEADERS, 'content-type': type });
-  createReadStream(file).pipe(response);
+  // Text goes out compressed, as a host sends it: Lighthouse counts what is downloaded.
+  const packed = gzip && (type.startsWith('text/') || type === TYPES['.svg']);
+  response.writeHead(200, {
+    ...HEADERS,
+    'content-type': type,
+    ...(packed ? { 'content-encoding': 'gzip' } : {}),
+  });
+  const content = createReadStream(file);
+  if (packed) content.pipe(createGzip()).pipe(response);
+  else content.pipe(response);
 }
 
 function passOn(port: number, from: IncomingMessage, to: ServerResponse): void {
@@ -81,7 +90,7 @@ export async function startServer(): Promise<{ origin: string; stop: () => Promi
   const site = createServer((from, to) => {
     const url = from.url ?? '/';
     if (url.startsWith('/v1/')) passOn(apiPort, from, to);
-    else sendFile(url, to);
+    else sendFile(url, /\bgzip\b/.test(String(from.headers['accept-encoding'])), to);
   });
   const origin = `http://localhost:${await listen(site)}`;
 

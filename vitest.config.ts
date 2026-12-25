@@ -10,7 +10,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.{ts,tsx}', 'apps/*/src/**/*.{ts,tsx}'],
-      reporter: ['text-summary', 'lcov'],
+      // json-summary is for the coverage badge.
+      reporter: ['text-summary', 'lcov', 'json-summary'],
       reportOnFailure: true,
       // Floors just under what is covered now. Raise them when coverage goes up.
       thresholds: {
