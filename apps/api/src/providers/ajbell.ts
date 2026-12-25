@@ -20,9 +20,12 @@ import type {
  * has payments in, dividends, charges and the cash balance. Neither gives an ISIN or a ticker.
  */
 
+/** "Example Income I Inc" pays its income out. "Example Inc" is an American company. */
+const INCOME_UNITS = /(\b([A-Z]\d?|GBP|Dist|Gross|Net|Equity|Income|Bond)|£) Inc$/;
+
 function kindOf(name: string): InstrumentKind {
   if (/\b(ETF|ETC|UCITS)\b/i.test(name)) return 'etf';
-  if (/\b(Fund|Acc|Inc|OEIC)\b/i.test(name)) return 'fund';
+  if (/\b(Fund|Acc|OEIC)\b/i.test(name) || INCOME_UNITS.test(name)) return 'fund';
   return 'share';
 }
 

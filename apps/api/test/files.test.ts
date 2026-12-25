@@ -69,6 +69,31 @@ describe('AJ Bell', () => {
     expect(data.cashFlows).toMatchObject([{ kind: 'transfer_in', amount: 40_000 }]);
   });
 
+  it('tells a fund that pays its income out from an American company', () => {
+    const header = fixture('ajbell-transactions.csv').split('\n')[0] ?? '';
+    const names = [
+      ['Example Inc', 'share'],
+      ['Example Inc Class A', 'share'],
+      ['Example Income I Inc', 'fund'],
+      ['Example World Index £ Inc', 'fund'],
+      ['Example Bond Fund Acc', 'fund'],
+      ['Example World UCITS ETF GBP Inc', 'etf'],
+    ];
+    const columns = header.trim().split(',');
+    const line = (name: string | undefined) => {
+      const cells: Record<string, string> = {
+        Date: '01/12/2026',
+        Transaction: 'Purchase',
+        Description: name ?? '',
+        Quantity: '1',
+        'Amount (GBP)': '10.00',
+      };
+      return columns.map((c) => cells[c.replaceAll('"', '')] ?? '-').join(',');
+    };
+    const { data } = read(ajBellTransactions, [header, ...names.map(([n]) => line(n))].join('\n'));
+    expect(data.orders?.map((o) => [o.instrument.name, o.instrument.kind])).toEqual(names);
+  });
+
   it('reads payments, charges and the balance at the end of each day', () => {
     const { data, skipped } = read(ajBellCash, fixture('ajbell-cash.csv'));
     expect(skipped).toEqual([]);

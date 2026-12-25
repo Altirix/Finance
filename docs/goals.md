@@ -14,7 +14,7 @@ A goal is an amount that one account should reach by a day, such as a house depo
 - Payments and withdrawals, employer payments, tax relief and bonuses. Transfers do not count, because they bring their money once.
 - **Lifetime ISA:** the 25% government bonus is worked out from what you paid in, and a bonus that is recorded is not added again. The card says how much of the needed amount you pay yourself, and warns when that is more than the £4,000 a year that a Lifetime ISA takes.
 - **Bank and savings accounts and cash ISAs** with no payments recorded: the change in value, less transfers and the interest you typed in.
-- **Accounts kept from files that have no payments or cash**: what was bought less what was sold.
+- **Accounts kept from files that have no payments or cash**: what was bought less what was sold, and less dividends and interest, which are not new money.
 - **Other investments with no payments recorded** count as nothing paid in. Their change in value is growth, or cannot be told apart from it.
 
 ## What is left out

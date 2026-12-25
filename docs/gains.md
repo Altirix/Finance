@@ -14,7 +14,7 @@ What counts as paid in is `isExternalFlow` (see [data-model.md](data-model.md)).
 - **It is worked out between two recorded values.** A payment counts from the first value on or after its day.
 - **A payment that is not recorded looks like growth.** The screen names the accounts that have no payments at all.
 - **Bank and savings accounts have none.** Their balance falls when you spend, and that is no loss.
-- **Values without cash.** A value made from prices, with no cash known, covers the investments only (`source` is `prices` and `cash_minor` is null). Between two of those, a buy counts as money in and a sale as money out.
+- **Values without cash.** A value made from prices, with no cash known, covers the investments only (`source` is `prices` and `cash_minor` is null). Between two of those, a buy counts as money in and a sale as money out. A dividend counts as money out and a fee as money in, so both stay in the growth: a dividend that buys more is not paid in. On the day the cash becomes known, it counts as money in and not as growth.
 
 ## Return in percent
 
@@ -67,7 +67,7 @@ The total is not the growth of an account: growth also has interest and account 
 - **In an ISA or a pension:** the average cost in that account.
 - **Everywhere else, crypto included:** HMRC's matching, over all those accounts as one. A sale is matched with purchases of the same day, then with purchases in the 30 days after it (the earliest sale first), then with the average cost of the rest (the section 104 holding). See [HS284](https://www.gov.uk/government/publications/shares-and-capital-gains-tax-hs284-self-assessment-helpsheet/hs284-shares-and-capital-gains-tax-2026), [CG51560](https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg51560) and [CRYPTO22200](https://www.gov.uk/hmrc-internal-manuals/cryptoassets-manual/crypto22200).
 
-Providers give the average cost of what is left. When the matching gives another one, the difference moves from realised to unrealised or back, and the page says so. The total stays the same.
+Providers give the average cost of what is left in each account. When the matching gives another one, also because two accounts paid different prices, the difference moves from realised to unrealised or back, and the page says so. The total stays the same.
 
 **Orders have to be complete.** They must add up to exactly what is held now. If they do not (an older order, a share split or a transfer is missing), the sales are counted as of unknown cost and left out, never guessed.
 

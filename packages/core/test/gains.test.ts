@@ -139,6 +139,30 @@ describe('the gains of a holding', () => {
     expect(sumYears(gainsOfHolding(accounts('isa_stocks')).years).realised).toBe(1_000);
   });
 
+  it('counts no cost twice when two taxable accounts paid another price', () => {
+    const cheap = [buy('2026-04-10', '10', 1_000), sell('2026-07-01', '5', 1_500)];
+    const dear = [buy('2026-04-11', '10', 3_000)];
+    const { unrealised, matched, years } = gainsOfHolding([
+      account({ orders: cheap, held: held('5', 500, 1_500) }),
+      account({ orders: dear, held: held('10', 3_000, 3_000) }),
+    ]);
+    // Together a unit cost 200 on average, so the 5 sold cost 1,000 and the 15 left 3,000.
+    expect(sumYears(years).realised).toBe(500);
+    expect(unrealised).toBe(1_500);
+    expect(matched).toBe(true);
+    // The whole gain: 4,500 + 1,500 - 4,000.
+    expect((unrealised ?? 0) + sumYears(years).realised).toBe(2_000);
+  });
+
+  it('follows units that moved from one taxable account to another', () => {
+    const { unrealised, years } = gainsOfHolding([
+      account({ orders: [buy('2026-04-10', '10', 1_000)] }),
+      account({ orders: [sell('2026-07-01', '4', 600)], held: held('6', 600, 900) }),
+    ]);
+    expect(sumYears(years).realised).toBe(200);
+    expect(unrealised).toBe(300);
+  });
+
   it('puts sales and dividends in their tax year', () => {
     const { years, unrealised } = gainsOfHolding([
       account({

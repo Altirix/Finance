@@ -137,6 +137,55 @@ describe('growth of an account', () => {
     });
   });
 
+  it('keeps a dividend in the growth while the cash is not known', () => {
+    const { summary } = growth([
+      history(
+        [
+          { date: '2026-01-01', value: 100_000, withoutCash: true },
+          // The price falls by what is paid out.
+          { date: '2026-01-02', value: 98_000, withoutCash: true },
+          // It buys more, and a fee is taken from the rest.
+          { date: '2026-01-03', value: 99_500, withoutCash: true },
+        ],
+        [
+          { date: '2026-01-02', kind: 'dividend', amount: 2_000 },
+          { date: '2026-01-03', kind: 'fee', amount: -500 },
+        ],
+        [{ date: '2026-01-03', side: 'buy', total: 1_500, fees: 0 }],
+      ),
+    ]);
+    expect(summary).toMatchObject({ paidIn: 0, gain: -500, income: 2_000, costs: 500 });
+    expect(summary.returned).toBeCloseTo(-0.005, 4);
+  });
+
+  it('does not take cash for growth on the day it becomes known, or stops being so', () => {
+    const { summary, points } = growth([
+      history(
+        [
+          { date: '2026-01-01', value: 100_000, withoutCash: true },
+          { date: '2026-01-02', value: 181_000, cash: 50_000 },
+          { date: '2026-01-03', value: 182_000, cash: 50_000 },
+          { date: '2026-01-04', value: 134_000, withoutCash: true },
+        ],
+        [{ date: '2026-01-02', kind: 'contribution', amount: 90_000 }],
+        [{ date: '2026-01-02', side: 'buy', total: 30_000, fees: 0 }],
+      ),
+    ]);
+    // The investments gained 1,000, then 1,000, then 2,000.
+    expect(summary).toMatchObject({ paidIn: 30_000, gain: 4_000 });
+    expect(points.map((p) => p.added)).toEqual([100_000, 180_000, 180_000, 130_000]);
+  });
+
+  it('goes by the payments between a whole value and one without cash that it cannot split', () => {
+    const { summary } = growth([
+      history([
+        { date: '2026-01-01', value: 100_000 },
+        { date: '2026-01-02', value: 99_000, withoutCash: true },
+      ]),
+    ]);
+    expect(summary).toMatchObject({ paidIn: 0, gain: -1_000 });
+  });
+
   it('gives a yearly rate for more than a year only', () => {
     const over = (date: string) =>
       growth([

@@ -131,13 +131,13 @@ describe('the plan for regular savers', () => {
     expect(taxed.savers[0]?.state).toBe('low');
     expect(taxed.interest).toBe(10_800);
     expect(taxed.taxable).toEqual({ savers: 0, easy: 0 });
-    // 9,600 less 42%.
-    expect(plan({ available: 240_000, taxBand: 'higher' }, []).interest).toBe(5_568);
+    // 9,600 less 44%.
+    expect(plan({ available: 240_000, taxBand: 'higher' }, []).interest).toBe(5_376);
   });
 
   it('knows the tax rates and the months', () => {
     expect(savingsTaxRate('basic', '2027-04-05')).toBe(2_000);
-    expect(savingsTaxRate('basic', '2027-04-06')).toBe(2_200);
+    expect(savingsTaxRate('basic', '2027-04-06')).toBe(2_400);
     expect(savingsTaxRate(null, '2027-04-06')).toBe(0);
     expect(addMonths('2026-12', 1)).toBe('2027-01');
     expect(addMonths('2026-01', 11)).toBe('2026-12');

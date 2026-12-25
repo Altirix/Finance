@@ -1,8 +1,8 @@
 import type { AccountType } from './accounts';
 import { limitsOf, taxYearOf } from './allowances';
 import { daysBetween, monthsBefore } from './dates';
+import { isExternalFlow, type CashFlowKind } from './ledger';
 import { tracksGrowth, type FlowOnDay, type OrderOnDay, type RecordedValue } from './growth';
-import type { CashFlowKind } from './ledger';
 import { MAX_MINOR_AMOUNT } from './money/limits';
 
 /*
@@ -113,7 +113,12 @@ function paceOf(
     const bought = orders
       .filter(inTime)
       .reduce((sum, o) => sum + (o.side === 'buy' ? o.total : -o.total), 0);
-    return (bought - moved) / months;
+    // What the account earned itself is not paid in when it buys more.
+    const earned = flows.reduce(
+      (sum, f) => sum + (!isExternalFlow(f.kind) && inTime(f) ? f.amount : 0),
+      0,
+    );
+    return (bought - moved - earned) / months;
   }
   // Investments with no payments recorded: what they grew by is not money paid in.
   if (tracksGrowth(type) && type !== 'isa_cash') return 0;

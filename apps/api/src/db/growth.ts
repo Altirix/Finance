@@ -74,6 +74,7 @@ export async function readRecords(
         values: (values.get(id) ?? []).map(({ date, value, cash, source }) => ({
           date,
           value,
+          cash,
           // Worked out from prices with no cash statement. A typed-in value is the whole account.
           withoutCash: source === 'prices' && cash === null,
         })),

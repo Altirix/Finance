@@ -222,7 +222,8 @@ const KINDS = new Map<string, InstrumentKind>([
   ['adr', 'share'],
   ['etf', 'etf'],
   ['mutualfund', 'fund'],
-  ['cef', 'fund'],
+  // An investment trust: a fund with a charge, that trades and is billed like an ETF.
+  ['cef', 'etf'],
   ['bond', 'bond'],
   ['crypto', 'crypto'],
   ['other', 'other'],

@@ -81,7 +81,7 @@ export interface SaverPlan {
 
 /** In hundredths of a percent, from the tax year on. Newest first. */
 const SAVINGS_TAX: readonly { from: number; rates: Readonly<Record<TaxBand, number>> }[] = [
-  { from: 2027, rates: { basic: 2200, higher: 4200, additional: 4700 } },
+  { from: 2027, rates: { basic: 2400, higher: 4400, additional: 4900 } },
   { from: 0, rates: { basic: 2000, higher: 4000, additional: 4500 } },
 ];
 const WHOLE = 10_000;
