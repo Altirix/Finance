@@ -16,7 +16,6 @@ import {
   connectedAccounts,
   createConnection,
   deleteConnection,
-  isConnected,
   listConnections,
   readConnection,
   readConnections,
@@ -30,6 +29,7 @@ import {
   ConnectorError,
   type Connector,
   type ProviderAccount,
+  type ProviderSignIn,
   type ReadContext,
 } from '../providers/types';
 import { safeErrorLabel } from '../security/safe-error';
@@ -96,6 +96,8 @@ interface Keyring {
 const accessEndOf = ({ signIn }: Connector, { credentials }: Keyring): Date | null =>
   signIn?.endsAt?.(credentials) ?? null;
 
+const tooLong = () => new ConnectorError('unreachable', 'the read took too long');
+
 /** A sign-in at a provider that the person has started and not finished. */
 interface PendingSignIn {
   connector: Connector;
@@ -107,6 +109,8 @@ interface PendingSignIn {
   returnUrl: string;
   /** The one use of the code. A second try goes on from what it gave. */
   exchange: Promise<void> | null;
+  /** The try that runs now. The same call made twice at once gets the same answer. */
+  finishing: Promise<string> | null;
   endsAt: number;
 }
 const SIGN_IN_MS = 30 * MINUTE;
@@ -134,11 +138,15 @@ export function createConnections(options: ConnectionsOptions) {
 
   /** The reads under way, by connection. */
   const running = new Map<string, { stop: AbortController; done: Promise<void> }>();
+  /** The connections that are being changed: no read of them starts until that is done. */
+  const changing = new Map<string, Promise<unknown>>();
   /** By the `state` that comes back with the person. In memory: a restart means starting again. */
   const pending = new Map<string, PendingSignIn>();
   /** Not before this time again, after a problem. */
   const notBefore = new Map<string, number>();
   let stopped = false;
+  /** Since the server started, `readDue` has gone on with the histories that a stop cut off. */
+  let resumed = false;
 
   const connectorOf = (id: string) => connectors.find((c) => c.id === id);
 
@@ -166,13 +174,22 @@ export function createConnections(options: ConnectionsOptions) {
     );
   }
 
+  /** A pause in a read. The end of its time is a problem with the provider, not with the app. */
+  async function pause(ms: number, signal: AbortSignal): Promise<void> {
+    try {
+      await wait(ms, signal);
+    } catch (err) {
+      throw signal.aborted ? tooLong() : err;
+    }
+  }
+
   const contextOf = ({ credentials, keep }: Keyring, signal: AbortSignal): ReadContext => ({
     credentials,
     keep,
     now: now(),
     fetch: options.fetch ?? fetch,
     signal,
-    wait: (ms) => wait(ms, signal),
+    wait: (ms) => pause(ms, signal),
   });
 
   function requireKey(): Buffer {
@@ -222,9 +239,28 @@ export function createConnections(options: ConnectionsOptions) {
     await read?.done;
   }
 
-  /** Starts a read in the background, unless one runs. */
+  /**
+   * Changes a connection while no read of it runs: a read could renew the credentials at the same
+   * moment, or store the old ones over the new. A second change waits for the first.
+   */
+  async function whileIdle<T>(id: string, change: () => Promise<T>): Promise<T> {
+    const before = changing.get(id);
+    const mine = (async () => {
+      await before?.catch(() => undefined);
+      await stopRead(id);
+      return change();
+    })();
+    changing.set(id, mine);
+    try {
+      return await mine;
+    } finally {
+      if (changing.get(id) === mine) changing.delete(id);
+    }
+  }
+
+  /** Starts a read in the background, unless one runs or the connection is being changed. */
   function start(id: string, part: 'all' | 'history'): void {
-    if (stopped || running.has(id)) return;
+    if (stopped || running.has(id) || changing.has(id)) return;
     const stop = new AbortController();
     const done = readAll(id, part, stop.signal).finally(() => running.delete(id));
     running.set(id, { stop, done });
@@ -279,7 +315,8 @@ export function createConnections(options: ConnectionsOptions) {
       }
       const limit = AbortSignal.any([stop, AbortSignal.timeout(HISTORY_LIMIT_MS)]);
       await readHistory(id, connector, keyring, row.cursor, limit);
-      await updateConnection(db, id, { lastProblem });
+      // The history alone says nothing about a problem that the accounts have.
+      if (part === 'all') await updateConnection(db, id, { lastProblem });
       notBefore.delete(id);
     } catch (err) {
       // Stopped on purpose: the server closes, or the connection was changed or removed.
@@ -305,12 +342,12 @@ export function createConnections(options: ConnectionsOptions) {
     let cursor: unknown = from ?? null;
     let retries = 0;
     for (let more = true; more;) {
-      signal.throwIfAborted();
+      if (signal.aborted) throw tooLong();
       const accounts = await connectedAccounts(db, id);
       try {
         const context = { ...contextOf(keyring, signal), cursor, accounts };
         const part = await connector.readHistory(context);
-        signal.throwIfAborted();
+        if (signal.aborted) throw tooLong();
         await store(id, connector.id, part.accounts);
         await updateConnection(db, id, { cursor: part.cursor });
         ({ cursor, more } = part);
@@ -319,7 +356,7 @@ export function createConnections(options: ConnectionsOptions) {
         if (!(err instanceof ConnectorError) || err.problem !== 'busy') throw err;
         if (retries >= BUSY_RETRIES) throw err;
         retries += 1;
-        await wait(Math.max((err.retryAfterSeconds ?? 0) * 1000, BUSY_PAUSE_MS), signal);
+        await pause(Math.max((err.retryAfterSeconds ?? 0) * 1000, BUSY_PAUSE_MS), signal);
       }
     }
   }
@@ -332,9 +369,6 @@ export function createConnections(options: ConnectionsOptions) {
   ): Promise<string> {
     const key = requireKey();
     const { accounts: read, readAt } = await tryKey(connector, keyring);
-    if (await isConnected(db, connector.id, read)) {
-      throw new Refusal(409, 'already_connected', 'This account is connected already.');
-    }
     if (input.accountId !== null) {
       const [only, ...others] = read;
       const fits = only !== undefined && others.length === 0;
@@ -343,7 +377,7 @@ export function createConnections(options: ConnectionsOptions) {
       }
     }
     const id = randomUUID();
-    await createConnection(db, {
+    const made = await createConnection(db, {
       id,
       connector: connector.id,
       name: input.name,
@@ -355,6 +389,7 @@ export function createConnections(options: ConnectionsOptions) {
       readAt,
       read,
     });
+    if (!made) throw new Refusal(409, 'already_connected', 'This account is connected already.');
     start(id, 'history');
     return id;
   }
@@ -367,13 +402,14 @@ export function createConnections(options: ConnectionsOptions) {
     if (known.some((a) => !read.some((r) => r.externalId === a.externalId))) {
       throw new Refusal(409, 'other_account', 'This key belongs to another account.');
     }
-    await stopRead(id);
-    await store(id, connector.id, read);
-    await updateConnection(db, id, {
-      sealedCredentials: seal(key, id, JSON.stringify(keyring.credentials)),
-      accessEndsAt: accessEndOf(connector, keyring),
-      lastSyncedAt: readAt,
-      lastProblem: null,
+    await whileIdle(id, async () => {
+      await store(id, connector.id, read);
+      await updateConnection(db, id, {
+        sealedCredentials: seal(key, id, JSON.stringify(keyring.credentials)),
+        accessEndsAt: accessEndOf(connector, keyring),
+        lastSyncedAt: readAt,
+        lastProblem: null,
+      });
     });
     notBefore.delete(id);
     start(id, 'history');
@@ -405,9 +441,34 @@ export function createConnections(options: ConnectionsOptions) {
       keyring,
       returnUrl: options.returnUrl,
       exchange: null,
+      finishing: null,
       endsAt,
     });
     return step;
+  }
+
+  /** Uses the code of a sign-in, then makes the connection or signs it in again. */
+  async function finish(
+    state: string,
+    trip: PendingSignIn,
+    signIn: ProviderSignIn,
+    code: string,
+  ): Promise<string> {
+    const { connector, keyring, returnUrl, connectionId } = trip;
+    trip.exchange ??= asking(connector, keyring, async (context) =>
+      keyring.keep(await signIn.finish(context, { code, returnUrl })),
+    );
+    try {
+      await trip.exchange;
+    } catch (err) {
+      // The code has been used.
+      pending.delete(state);
+      throw err;
+    }
+    const id = connectionId ?? (await create(connector, keyring, { ...trip, accountId: null }));
+    if (connectionId !== null) await replace(connectionId, connector, keyring);
+    pending.delete(state);
+    return id;
   }
 
   /** The stored connection and its provider. */
@@ -490,34 +551,27 @@ export function createConnections(options: ConnectionsOptions) {
       if (trip === undefined || signIn === undefined || trip.endsAt <= now().getTime()) {
         throw new Refusal(409, 'sign_in_expired', 'The sign-in took too long. Start again.');
       }
-      const { connector, keyring, returnUrl, connectionId } = trip;
-      trip.exchange ??= asking(connector, keyring, async (context) =>
-        keyring.keep(await signIn.finish(context, { code, returnUrl })),
-      );
-      try {
-        await trip.exchange;
-      } catch (err) {
-        // The code has been used.
-        pending.delete(state);
-        throw err;
-      }
-      const id = connectionId ?? (await create(connector, keyring, { ...trip, accountId: null }));
-      if (connectionId !== null) await replace(connectionId, connector, keyring);
-      pending.delete(state);
-      return id;
+      trip.finishing ??= finish(state, trip, signIn, code).finally(() => {
+        trip.finishing = null;
+      });
+      return trip.finishing;
     },
 
     /** Adds the accounts that the key reads and no connection has yet. Returns how many. */
     addNewAccounts: async (id: string): Promise<number> => {
       requireKey();
-      const { row, connector } = await requireConnection(id);
+      const { connector } = await requireConnection(id);
       if (connector.manyAccounts !== true) throw notFound();
-      // Two reads at once could both renew the credentials, and the second would fail.
-      await stopRead(id);
       try {
-        const keyring = requireKeyring(id, row.sealedCredentials);
-        const { accounts: read } = await tryKey(connector, keyring);
-        return await addAccounts(db, id, connector.id, read);
+        return await whileIdle(id, async () => {
+          // Read only now: the read that was stopped may have renewed the credentials.
+          const { row } = await requireConnection(id);
+          const keyring = requireKeyring(id, row.sealedCredentials);
+          const { accounts: read } = await tryKey(connector, keyring);
+          const added = await addAccounts(db, id, connector.id, read);
+          await updateConnection(db, id, { lastProblem: await problemOf(id, read) });
+          return added;
+        });
       } finally {
         start(id, 'history');
       }
@@ -532,8 +586,7 @@ export function createConnections(options: ConnectionsOptions) {
 
     /** Forgets the key. The accounts stay and are kept by hand from then on. */
     disconnect: async (id: string): Promise<void> => {
-      await stopRead(id);
-      if (!(await deleteConnection(db, id))) throw notFound();
+      if (!(await whileIdle(id, () => deleteConnection(db, id)))) throw notFound();
       notBefore.delete(id);
     },
 
@@ -548,7 +601,10 @@ export function createConnections(options: ConnectionsOptions) {
           lastSyncedAt === null ||
           periodOf(lastSyncedAt) !== periodOf(at);
         if (due && (notBefore.get(id) ?? 0) <= at.getTime()) start(id, 'all');
+        // A stop may have cut off its history, which would otherwise wait for the evening.
+        else if (!resumed) start(id, 'history');
       }
+      resumed = true;
     },
 
     /** Resolves when no read runs. For tests. */

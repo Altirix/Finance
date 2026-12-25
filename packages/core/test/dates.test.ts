@@ -17,6 +17,14 @@ describe('londonDay', () => {
     expect(londonDay(new Date('2027-04-05T23:00:00Z'))).toBe('2027-04-06');
     expect(londonDay(new Date('2027-01-05T23:30:00Z'))).toBe('2027-01-05');
   });
+
+  it('agrees with the calendar of the time zone at every hour of a year', () => {
+    const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
+    for (let hour = 0; hour < 366 * 24; hour += 1) {
+      const instant = new Date(Date.UTC(2026, 0, 1, hour, 59, 59, 999));
+      expect(londonDay(instant)).toBe(calendar.format(instant));
+    }
+  });
 });
 
 describe('londonInstant', () => {
