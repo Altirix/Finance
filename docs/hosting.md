@@ -109,6 +109,27 @@ pg_dump --format=custom --file="finance-$(date -u +%Y%m%dT%H%M%SZ).dump" "$DATAB
 - Keep copies on another machine. A dump holds all your accounts, and nothing in it is encrypted but the provider keys.
 - Keep `CREDENTIALS_KEY` somewhere else than the dumps, such as a password manager. With both, someone can read your provider keys. Without it, a restored app works, but you enter the provider keys again.
 
+## Upgrade
+
+Read the [release notes](https://github.com/Altirix/Finance/releases) of every version after yours: "Running a server" says when one needs more than these steps.
+
+1. [Make a backup](#back-up).
+2. Get the release and build it:
+
+   ```sh
+   git fetch --tags
+   git checkout v0.1.0
+   pnpm install --frozen-lockfile
+   pnpm build
+   ```
+
+3. Restart the API. It updates the database when it starts.
+4. If `config/finance.caddy` changed, reload Caddy.
+
+On NixOS, update the `nix-packages` input and deploy. The module makes the backup before the new release starts.
+
+To go back, [restore](#restore) the backup from before the upgrade and start the old release on it. An older release cannot use a database that a newer one has updated.
+
 ## Restore
 
 Restore into a new, empty database, so the old one stays until you have looked at the result:
