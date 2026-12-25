@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # Pull requests merge without being brought up to date first, so main is tested as a whole too.
+  push:
+    branches:
+      - main
   schedule:
     # Nightly on main, 02:30 UTC: an advisory can appear for a package that did not change.
     - cron: '30 2 * * *'

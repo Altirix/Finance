@@ -34,7 +34,7 @@ pnpm build
 
 `pnpm check` runs the format, lint and type checks, looks for unused and copied code, and runs the tests. The API tests use an in-memory Postgres; set `FINANCE_TEST_POSTGRES_URL` to run them on a real server, where each test file makes and drops its own database.
 
-CI runs that and more on every pull request, and every night on `main`. `CI result` is red when any of it fails.
+CI runs that and more on every pull request, on every push to `main`, and every night on `main`. A newer push stops the run of the one before it. `CI result` is red when any of it fails.
 
 | Check          | What it is                                                                                                                                                                                           | On your computer              |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
@@ -50,7 +50,7 @@ CI runs that and more on every pull request, and every night on `main`. `CI resu
 
 The browser tests and Lighthouse need Chromium once: `pnpm --filter @finance/e2e exec playwright install chromium`.
 
-The score badges of the README come from the last run on `main` that passed: the nightly one, or one started by hand (Actions, CI, Run workflow). Coverage is of all lines. The Lighthouse badges show the lowest score of the four screens. The `badges` job of `ci.yml` writes them to the `badges` branch, which holds nothing else; do not merge it.
+The score badges of the README come from the last run on `main` that passed: after a merge, at night, or started by hand (Actions, CI, Run workflow). Coverage is of all lines. The Lighthouse badges show the lowest score of the four screens. The `badges` job of `ci.yml` writes them to the `badges` branch, which holds nothing else; do not merge it.
 
 After a change to how a screen looks, compare the screens with their design boards:
 
