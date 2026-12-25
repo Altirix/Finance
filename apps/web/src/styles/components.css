@@ -38,7 +38,18 @@
   pointer-events: none;
 }
 
+/* Opened from the Home Screen, the page can reach under the phone's status bar: what scrolls by
+   must not show behind the clock. */
+.app-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--color-bg);
+}
+
 .app-header__inner {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

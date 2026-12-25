@@ -77,6 +77,21 @@ describe('the theme', () => {
     startTheme();
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
+
+  it('colours the status bar by the pick, not by the system', () => {
+    document.head.innerHTML = `
+      <meta name="theme-color" content="#ffffff" data-for="light" />
+      <meta name="theme-color" content="#000000" data-for="dark" />`;
+    const inUse = () =>
+      [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')]
+        .filter((meta) => meta.media === 'all')
+        .map((meta) => meta.content);
+    startTheme();
+    expect(inUse()).toEqual(['#ffffff']);
+    toggleTheme();
+    expect(inUse()).toEqual(['#000000']);
+    document.head.innerHTML = '';
+  });
 });
 
 describe('typed amounts and days', () => {

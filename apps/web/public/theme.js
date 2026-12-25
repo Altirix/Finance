@@ -13,4 +13,7 @@
     theme = page.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   page.document.documentElement.dataset.theme = theme;
+  page.document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+    meta.media = meta.dataset.for === theme ? 'all' : 'not all';
+  });
 })();

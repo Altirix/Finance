@@ -23,6 +23,10 @@ function currentTheme(): Theme {
 
 function apply(theme: Theme = currentTheme()): void {
   document.documentElement.dataset.theme = theme;
+  // The phone's status bar, too: opened from the Home Screen it sits right on top of the page.
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.media = meta.dataset['for'] === theme ? 'all' : 'not all';
+  }
   for (const listener of listeners) listener();
 }
 
