@@ -54,6 +54,19 @@ test('adds an account, updates its value, renames it and deletes it', async ({
   await expect(page.getByRole('link', { name: /Renamed ISA/ })).toHaveCount(0);
 });
 
+test('can be added to the Home Screen as a full-screen app', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.json');
+  const manifest = await (await page.request.get('/manifest.json')).json();
+  // The scope has to cover the address that the provider sends the browser back to.
+  expect(manifest).toMatchObject({ start_url: '/', scope: '/', display: 'standalone' });
+  for (const { src, sizes } of manifest.icons) {
+    const icon = await (await page.request.get(src)).body();
+    // A PNG file has its width and height at bytes 16 and 20.
+    expect(`${icon.readUInt32BE(16)}x${icon.readUInt32BE(20)}`).toBe(sizes);
+  }
+});
+
 test('keeps the picked theme after a reload', async ({ signedIn: page }) => {
   const html = page.locator('html');
   const before = await html.getAttribute('data-theme');

@@ -50,6 +50,15 @@ html:has(.app-shell--sheet .form-actions) {
   text-align: center;
 }
 
+/* The room under the footer. In a full-screen sheet it is the footer's own padding, above. */
+.app-shell {
+  --form-foot: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
+}
+
+.app-shell--sheet:not(.app-shell--wide) {
+  --form-foot: 0px;
+}
+
 /* A screen that ends in the footer fills the window, so the footer sits at the bottom edge (above
    the tab bar on a phone) when the screen is short, and has no gap under it at the end of a long
    one. The screen, and its form when the footer is the form's, turn into one flex column with the
@@ -61,14 +70,13 @@ html:has(.app-shell--sheet .form-actions) {
   > .app-desk > .app-desk__main > * > .form-actions:last-child,
   > .app-desk > .desk-panel--form > * > .form-actions:last-child
 ) {
-  padding-bottom: calc(var(--size-nav-space) + env(safe-area-inset-bottom));
+  padding-bottom: var(--form-foot);
 }
 
 :is(.app-main, .app-desk__main)
   > :has(> .form-actions:last-child, > form:last-child > .form-actions:last-child) {
   min-height: calc(
-    100dvh - var(--size-header-space) - env(safe-area-inset-top) - var(--space-6) -
-      var(--size-nav-space) - env(safe-area-inset-bottom)
+    100dvh - var(--size-header-space) - env(safe-area-inset-top) - var(--space-6) - var(--form-foot)
   );
 }
 

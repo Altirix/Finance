@@ -5,11 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141317" media="(prefers-color-scheme: dark)" />
+    <!-- The bar above the page. theme.js and theme.ts let only the one of the theme in use count. -->
+    <meta
+      name="theme-color"
+      content="#fafaf8"
+      media="(prefers-color-scheme: light)"
+      data-for="light"
+    />
+    <meta
+      name="theme-color"
+      content="#141317"
+      media="(prefers-color-scheme: dark)"
+      data-for="dark"
+    />
     <meta name="description" content="Your investments over time." />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
     <!-- Light or dark before the first paint: the boot screen shows in the app's own theme. -->
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/src/styles/boot.css" />
