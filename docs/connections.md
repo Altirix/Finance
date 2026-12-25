@@ -36,7 +36,9 @@ Start with the oldest orders: what an account holds is worked out from all its o
 
 Files say what you hold, not what it is worth today. Prices come from [EODHD](https://eodhd.com/pricing). Its free plan allows 20 requests a day with a year of history, and the app needs about one a day for each holding. Make a free account there, set `EODHD_API_KEY`, and restart the API.
 
-InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in. A holding that the plan refuses is asked for again the next day, and the others get their prices meanwhile.
+InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. For a fund, search for the ISIN on its factsheet: AJ Bell and the price service often write the name differently.
+
+UK funds are priced too. EODHD lists them by ISIN under the exchange code `EUFUND`, and [its free plan](https://eodhd.com/financial-apis/api-for-historical-data-and-volumes) serves any ticker. This follows its documents; nobody has tried it with a real key yet. The account gets a daily value only when everything in it has a price. If the service has none for a fund, Prices says so, and you can type the account's value in. A holding that the plan refuses is asked for again the next day, and the others get their prices meanwhile.
 
 ## Prices of an index
 

@@ -38,6 +38,18 @@ describe('eodhd', () => {
     ]);
   });
 
+  it('finds a UK fund by its ISIN and reads its price in pence', async () => {
+    const isin = 'GB00EXAMPL34';
+    const fund = { Code: isin, Exchange: 'EUFUND', Name: 'Example Fund Acc', Currency: 'GBX' };
+    const [listing] = await answering(200, [{ ...fund, ISIN: isin }]).source.search(isin);
+    expect(listing).toMatchObject({ code: `${isin}.EUFUND`, currency: 'GBX', isin });
+    const { source, urls } = answering(200, [{ date: '2026-12-01', close: 563.4938 }]);
+    expect(
+      await source.closes(listing as NonNullable<typeof listing>, '2026-12-01', '2026-12-01'),
+    ).toEqual([{ date: '2026-12-01', price: '5.634938', currency: 'GBP' }]);
+    expect(urls[0]?.pathname).toBe(`/api/eod/${isin}.EUFUND`);
+  });
+
   it.each([
     [401, 'key_refused'],
     [402, 'limit_reached'],
