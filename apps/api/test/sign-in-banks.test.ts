@@ -122,6 +122,16 @@ describe('Monzo', () => {
     expect(asked[1]?.headers.get('authorization')).toBe('Bearer new-token');
   });
 
+  it('keeps a renewed token when the read is stopped meanwhile', async () => {
+    const { fetch } = fakeInternet(routes());
+    const stoppable: typeof fetch = (url, init) =>
+      init?.signal?.aborted === true ? Promise.reject(new Error('stopped')) : fetch(url, init);
+    const { context, kept } = withKeep(stoppable, { ...signedIn, expiresAt: '0' });
+    const stopped = monzo.readNow({ ...context, signal: AbortSignal.abort() });
+    await expect(stopped).rejects.toMatchObject({ problem: 'unreachable' });
+    expect(kept).toMatchObject([{ refreshToken: 'new-refresh' }]);
+  });
+
   it.each([
     ['api.monzo.com/accounts', 403, 'not_approved'],
     ['api.monzo.com/accounts', 401, 'consent_ended'],

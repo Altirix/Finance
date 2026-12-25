@@ -46,7 +46,7 @@ const GILT: PriceListing = {
 /** A price service with one price for each code, on every day asked for from 1 December. */
 function fakePrices(daily: Record<string, string>) {
   const calls: string[] = [];
-  const state = { fail: null as PriceError | null };
+  const state = { fail: null as PriceError | null, refusedCode: '' };
   const days = (from: string, to: string) =>
     Array.from({ length: 21 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`).filter(
       (d) => d >= from && d <= to,
@@ -64,6 +64,7 @@ function fakePrices(daily: Record<string, string>) {
     },
     closes: async ({ code, currency }, from, to) => {
       called(`closes ${code}`);
+      if (code === state.refusedCode) throw new PriceError('key_refused');
       const price = daily[code];
       if (price === undefined) return [];
       return days(from, to).map((date) => ({
@@ -299,6 +300,33 @@ describe('daily prices', () => {
     state.fail = null;
     await updatePrices({ db, log: silentLog, prices: source, now: () => NOW });
     expect((await detail()).account.latest).toMatchObject({ date: '2026-12-21', amount: 111_000 });
+  });
+
+  it('gets the other prices when the service refuses one holding, and asks for that one daily', async () => {
+    const { source, calls, state } = fakePrices({ 'EXWD.LSE': '101', 'EXGL.LSE': '6.25' });
+    state.refusedCode = 'EXWD.LSE';
+    const { importIt } = await setUp('investengine', source);
+    await importIt(TRADES);
+    const priced = await db.selectDistinct({ id: prices.instrumentId }).from(prices);
+    expect(priced).toHaveLength(1);
+
+    calls.length = 0;
+    const deps = { db, log: silentLog, prices: source };
+    await updatePrices({ ...deps, now: () => NOW });
+    expect(calls).toEqual([]);
+    await updatePrices({ ...deps, now: () => new Date('2026-12-22T12:00:00Z') });
+    expect(calls).toContain('closes EXWD.LSE');
+  });
+
+  it('tries everything again when no holding got an answer, as after a wrong key', async () => {
+    const { source, calls, state } = fakePrices({ 'EXWD.LSE': '101', 'EXGL.LSE': '6.25' });
+    state.fail = new PriceError('key_refused');
+    const { importIt, detail } = await setUp('investengine', source);
+    await importIt(TRADES);
+    expect(calls).toHaveLength(2);
+    state.fail = null;
+    await updatePrices({ db, log: silentLog, prices: source, now: () => NOW });
+    expect((await detail()).account.latest).toMatchObject({ amount: 111_000 });
   });
 
   it('asks a failing service again after an hour, and not before the morning', async () => {

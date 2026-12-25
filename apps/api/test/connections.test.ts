@@ -1,7 +1,7 @@
 import type { AccountDetail, ConnectionList } from '@finance/core';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createConnections } from '../src/connections/service';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
@@ -23,6 +23,8 @@ let provider: {
   problem: ConnectorError | null;
   history: (cursor: unknown) => HistoryPart | Promise<HistoryPart>;
   reads: number;
+  /** It pauses between two requests. */
+  pauses: boolean;
 };
 
 const connector: Connector = {
@@ -34,21 +36,20 @@ const connector: Connector = {
     { key: 'secret', label: 'Secret key', secret: true },
   ],
   steps: [],
-  readNow: ({ credentials, now }) => {
+  readNow: async ({ credentials, now, wait }) => {
     provider.reads += 1;
-    if (provider.problem !== null) return Promise.reject(provider.problem);
-    if (credentials.secret !== SECRET) {
-      return Promise.reject(new ConnectorError('key_refused', 'refused'));
-    }
+    if (provider.pauses) await wait(1);
+    if (provider.problem !== null) throw provider.problem;
+    if (credentials.secret !== SECRET) throw new ConnectorError('key_refused', 'refused');
     const date = now.toISOString().slice(0, 10);
-    return Promise.resolve([
+    return [
       {
         externalId: provider.externalId,
         name: 'Provider name',
         institution: 'trading212',
         data: { currency: 'GBP', values: [{ date, total: provider.value, cash: 0 }] },
       },
-    ]);
+    ];
   },
   readHistory: async ({ cursor }) => provider.history(cursor),
 };
@@ -82,7 +83,14 @@ const manyConnector: Connector = {
 };
 
 /** Signs in at the provider's own site, and renews its token at each read. */
-let bank: { problem: ConnectorError | null; hash: string; codes: string[]; tokens: string[] };
+let bank: {
+  problem: ConnectorError | null;
+  hash: string;
+  codes: string[];
+  tokens: string[];
+  /** What a read waits for before it renews the token. */
+  gate: Promise<void> | null;
+};
 const ACCESS_MS = 90 * 86_400_000;
 const bankConnector: Connector = {
   id: 'monzo',
@@ -107,6 +115,7 @@ const bankConnector: Connector = {
   },
   readNow: async ({ credentials, keep, now }) => {
     bank.tokens.push(credentials.token ?? '');
+    await bank.gate;
     await keep({ ...credentials, token: String(Number(credentials.token) + 1) });
     if (bank.problem !== null) throw bank.problem;
     const values = [{ date: now.toISOString().slice(0, 10), total: 700, cash: 700 }];
@@ -136,7 +145,8 @@ function makeService(sealKey: Buffer | null = randomBytes(32)) {
     now: () => clock,
     sealKey,
     connectors: [connector, manyConnector, bankConnector],
-    wait: () => Promise.resolve(),
+    wait: (_ms, signal) =>
+      signal.aborted ? Promise.reject(new Error('stopped')) : Promise.resolve(),
   });
 }
 
@@ -167,10 +177,12 @@ beforeEach(async () => {
     problem: null,
     history: () => part([], 'end', false),
     reads: 0,
+    pauses: false,
   };
   brokers = [{ externalId: 'isa' }, { externalId: 'lisa' }];
-  bank = { problem: null, hash: 'h1', codes: [], tokens: [] };
+  bank = { problem: null, hash: 'h1', codes: [], tokens: [], gate: null };
 });
+afterEach(() => vi.restoreAllMocks());
 
 describe('connecting', () => {
   it('stores the account, reads its history part by part, and shows no key', async () => {
@@ -216,6 +228,23 @@ describe('connecting', () => {
     expect(provider.reads).toBe(0);
     expect((await connect()).status).toBe(201);
     expect(errorCode(await connect())).toBe('already_connected');
+  });
+
+  it('connects an account once when the form is sent twice', async () => {
+    const { connect } = await signedIn();
+    const answers = await Promise.all([connect(), connect()]);
+    expect(answers.map((a) => a.status).sort()).toEqual([201, 409]);
+    expect(await db.select().from(connections)).toHaveLength(1);
+    expect(await db.select().from(accounts)).toHaveLength(1);
+  });
+
+  it('says that the provider did not answer when the time is up', async () => {
+    const { connect } = await signedIn();
+    provider.pauses = true;
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+    const answer = await connect();
+    expect(answer.status).toBe(422);
+    expect(errorCode(answer)).toBe('unreachable');
   });
 
   it('goes on in an account that was kept by hand', async () => {
@@ -295,6 +324,33 @@ describe('the daily read', () => {
     await service.idle();
     expect(calls).toBe(3);
     expect((await list()).connections[0]?.problem).toBeNull();
+  });
+
+  it('goes on after a restart with a history that was cut off', async () => {
+    const key = randomBytes(32);
+    const { service, connect } = await signedIn(makeService(key));
+    let release = () => undefined as void;
+    provider.history = (cursor) =>
+      cursor === null
+        ? part(['a'], 'half', true)
+        : new Promise((resolve) => (release = () => resolve(part(['late'], 'end', false))));
+    await connect();
+    const cursor = async () => (await db.select().from(connections))[0]?.cursor;
+    await expect.poll(cursor).toBe('half');
+    const stopped = service.stop();
+    release();
+    await stopped;
+
+    provider.history = (from) => part(['b'], `after ${String(from)}`, false);
+    provider.reads = 0;
+    const next = makeService(key);
+    await next.readDue();
+    await next.idle();
+    expect(await cursor()).toBe('after half');
+    expect(provider.reads).toBe(0);
+    await next.readDue();
+    await next.idle();
+    expect(await cursor()).toBe('after half');
   });
 
   it('says so when the key of the server changed', async () => {
@@ -418,6 +474,18 @@ describe('a key that reads several accounts', () => {
     expect(await readNextDay()).toBe('sign_in_again');
   });
 
+  it('still shows a broker that is signed out after a look for more accounts', async () => {
+    const { look, list, service, readNextDay } = await connected();
+    brokers = [{ externalId: 'isa', failed: true }, { externalId: 'lisa' }];
+    expect(await readNextDay()).toBe('sign_in_again');
+    expect(errorCode(await look())).toBe('sign_in_again');
+    await service.idle();
+    expect((await list()).connections[0]?.problem).toBe('sign_in_again');
+    brokers = [{ externalId: 'isa' }, { externalId: 'lisa' }];
+    expect((await look()).status).toBe(200);
+    expect((await list()).connections[0]?.problem).toBeNull();
+  });
+
   it('refuses to connect with nothing to read, or a broker that is signed out', async () => {
     const { connect } = await signedIn();
     brokers = [];
@@ -480,6 +548,31 @@ describe('a provider that is signed in to on its own site', () => {
     expect(shown).toMatchObject({ name: 'My bank', accounts: [{ name: 'Everyday' }] });
     expect(JSON.stringify(await list())).not.toContain('made-up');
     expect(errorCode(await back(state))).toBe('sign_in_expired');
+  });
+
+  it('connects once when the page is opened twice', async () => {
+    const { start, stateOf, back } = await leaving();
+    const state = stateOf(await start('Bank A'));
+    const [one, two] = await Promise.all([back(state), back(state)]);
+    expect([one.status, two.status]).toEqual([201, 201]);
+    expect(one.json).toEqual(two.json);
+    expect(bank.codes).toEqual(['made-up-code']);
+    expect(await db.select().from(connections)).toHaveLength(1);
+  });
+
+  it('looks for more accounts with the token that the stopped read has just renewed', async () => {
+    const { start, stateOf, back, service, send } = await leaving();
+    const { id } = (await back(stateOf(await start('Bank A')))).json as { id: string };
+    await service.idle();
+    let open = () => undefined as void;
+    bank.gate = new Promise((resolve) => (open = resolve));
+    await send('POST', `/connections/${id}/read`);
+    await expect.poll(() => bank.tokens).toEqual(['0', '1']);
+    const look = send('POST', `/connections/${id}/accounts`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    open();
+    expect((await look).status).toBe(200);
+    expect(bank.tokens).toEqual(['0', '1', '2']);
   });
 
   it('uses the code once while the bank waits for a yes in its app', async () => {

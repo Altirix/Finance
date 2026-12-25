@@ -6,7 +6,7 @@ import { fxRates, holdings, instruments, orders, priceListings, prices } from '.
 import { fileAccountIds, revalue } from '../ledger/revalue';
 import type { Log } from '../log';
 import { storedCurrency } from './eodhd';
-import { PriceError, type PriceSource } from './source';
+import { PriceError, type PriceProblem, type PriceSource } from './source';
 
 /** As far back as the free plan of the price service goes. */
 const HISTORY_DAYS = 365;
@@ -140,10 +140,30 @@ async function fetchPrices(
   return closes.map((c) => c.date).sort()[0] ?? null;
 }
 
+/** What the service may refuse for one holding, such as a fund outside the plan, and give for others. */
+const ONE_ONLY: ReadonlySet<PriceProblem> = new Set(['key_refused', 'unexpected']);
+
+/** Leaves the instruments alone for today. One without a listing is looked for again tomorrow. */
+async function skipToday(db: Database, items: readonly Wanted[], today: string): Promise<void> {
+  const tomorrow = addDays(today, 1 - SEARCH_AGAIN_DAYS);
+  for (const { id, isin } of items) {
+    await db
+      .insert(priceListings)
+      .values({ instrumentId: id, isin, checkedOn: tomorrow })
+      .onConflictDoUpdate({
+        target: priceListings.instrumentId,
+        set: {
+          checkedOn: sql`case when ${priceListings.code} is null then ${tomorrow}::date else ${today}::date end`,
+        },
+      });
+  }
+}
+
 /**
  * Fetches the closing prices that are missing for holdings that come from files, then works out
  * the values of those accounts. Each instrument is asked for once a day, so this may run as often
- * as wanted. A failing price service is logged and leaves the rest for the next run.
+ * as wanted. A failing price service is logged and leaves the rest for the next run; what it
+ * refuses for one holding only does not keep the others from theirs.
  */
 export async function updatePrices({ db, log, now, prices: source }: PriceDeps): Promise<void> {
   const today = londonDay(now());
@@ -152,19 +172,30 @@ export async function updatePrices({ db, log, now, prices: source }: PriceDeps):
   let from = addDays(today, -REVALUE_DAYS);
   if (source !== null) {
     const ratesDone = new Set(['GBP']);
+    const refused: Wanted[] = [];
+    let answered = false;
     try {
       for (const item of await wanted(db, accountIds, today)) {
         if (item.listing?.checkedOn === today) continue;
-        const listing = await listingFor(db, source, item, today);
-        if (listing === null) continue;
-        const currency = storedCurrency(listing.currency);
-        if (!ratesDone.has(currency)) {
-          await fetchRates(db, source, currency, today);
-          ratesDone.add(currency);
+        try {
+          const listing = await listingFor(db, source, item, today);
+          if (listing === null) continue;
+          const currency = storedCurrency(listing.currency);
+          if (!ratesDone.has(currency)) {
+            ratesDone.add(currency);
+            await fetchRates(db, source, currency, today);
+          }
+          const first = await fetchPrices(db, source, item.id, listing, today);
+          answered = true;
+          if (first !== null && first < from) from = first;
+        } catch (error) {
+          if (!(error instanceof PriceError) || !ONE_ONLY.has(error.problem)) throw error;
+          log('warn', `the prices of a holding were not updated: ${error.problem}`);
+          refused.push(item);
         }
-        const first = await fetchPrices(db, source, item.id, listing, today);
-        if (first !== null && first < from) from = first;
       }
+      // With no answer at all, it is the key or the service: everything is tried again.
+      if (answered) await skipToday(db, refused, today);
     } catch (error) {
       if (!(error instanceof PriceError)) throw error;
       log('warn', `prices were not updated: ${error.problem}`);

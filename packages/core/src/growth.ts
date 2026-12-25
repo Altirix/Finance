@@ -71,6 +71,20 @@ const byDate = (a: { date: string }, b: { date: string }) =>
 const total = <T>(items: readonly T[], amount: (item: T) => number): number =>
   items.reduce((sum, item) => sum + amount(item), 0);
 
+/**
+ * Gives the items up to each day that were not given before. Days must be asked for in rising
+ * order. A long history has thousands of values and payments, too many to go through for each day.
+ */
+function inTurn<T extends { date: string }>(items: readonly T[]): (day: string) => T[] {
+  const sorted = [...items].sort(byDate);
+  let at = 0;
+  return (day) => {
+    const from = at;
+    while ((sorted[at]?.date ?? '9') <= day) at += 1;
+    return sorted.slice(from, at);
+  };
+}
+
 /** The history of one account, or null when it has no value. */
 export function accountHistory(
   values: readonly RecordedValue[],
@@ -79,13 +93,16 @@ export function accountHistory(
 ): AccountHistory | null {
   const [start, ...later] = [...values].sort(byDate);
   if (start === undefined) return null;
-  const external = flows.filter((f) => isExternalFlow(f.kind));
-  let hasPayments = external.length > 0;
+  let hasPayments = flows.some((f) => isExternalFlow(f.kind));
   let before = start;
+  const flowsTo = inTurn(flows);
+  const ordersTo = inTurn(orders);
+  // What came before the first value is in it.
+  flowsTo(start.date);
+  ordersTo(start.date);
   const steps = later.map((now): GrowthStep => {
-    const inStep = ({ date }: { date: string }) => date > before.date && date <= now.date;
-    const mine = flows.filter(inStep);
-    const made = orders.filter(inStep);
+    const mine = flowsTo(now.date);
+    const made = ordersTo(now.date);
     const ofKinds = (...kinds: CashFlowKind[]) =>
       total(mine, (f) => (kinds.includes(f.kind) ? f.amount : 0));
     // Without the cash, money reaches the value when something is bought and leaves it on a sale.
@@ -93,7 +110,7 @@ export function accountHistory(
     if (byOrders && made.length > 0) hasPayments = true;
     const moved = byOrders
       ? made.map((o) => ({ date: o.date, amount: o.side === 'buy' ? o.total : -o.total }))
-      : external.filter(inStep).map(({ date, amount }) => ({ date, amount }));
+      : mine.filter((f) => isExternalFlow(f.kind)).map(({ date, amount }) => ({ date, amount }));
     const added = total(moved, (m) => m.amount);
     const bonus = byOrders ? 0 : ofKinds('government_bonus');
     const step = {

@@ -8,7 +8,7 @@ The server needs a `CREDENTIALS_KEY` first: see [hosting.md](hosting.md#the-key-
 
 Open More, Connections. The page says how to make a view-only key at each provider. Connected accounts are read every day, and when you press the refresh button beside the total. Finance refuses a Kraken, Binance, Coinbase, Bitpanda or Starling key that can trade or move money. Trading 212, Alpaca, eToro, Monzo, Wise and most of the other crypto exchanges do not tell what a key can do, so allow only reading there.
 
-- Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts. "Update now" reads at any time.
+- Accounts are read at 23:30 London time, so a day's value includes that day's payments. The API server has to be running then; if it was off, it reads when it starts, and goes on with a history that a restart cut off. "Update now" reads at any time.
 - The first read of a long history takes up to an hour, because the providers limit how fast it goes.
 - The server must reach the providers you connect: `live.trading212.com`, `api.snaptrade.com`, `ndcdyn.interactivebrokers.com`, `public-api.etoro.com`, `api.alpaca.markets`, `api.tastyworks.com`, `api.kraken.com`, `api.binance.com`, `api.starlingbank.com`, `api.monzo.com`, `api.enablebanking.com`, `lunchflow.app` and `api.wise.com`. Those with accounts in dollars also need Kraken's public prices, to turn dollars into pounds.
 - **Other crypto exchanges:** Revolut X, Bitstamp, OKX, Bybit, Crypto.com Exchange, Blockchain.com Exchange, Bitvavo, Bitfinex, Gate, Bitget, MEXC, CoinMate and Poloniex are read through [ccxt](https://docs.ccxt.com), at the exchange's own API address. Coins in earn products, loans and futures are not counted.
@@ -36,7 +36,7 @@ Start with the oldest orders: what an account holds is worked out from all its o
 
 Files say what you hold, not what it is worth today. Prices come from [EODHD](https://eodhd.com/pricing). Its free plan allows 20 requests a day with a year of history, and the app needs about one a day for each holding. Make a free account there, set `EODHD_API_KEY`, and restart the API.
 
-InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in.
+InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give a name only, so choose the price of each holding once, under Prices on the account. The free plan does not list fund data, so a fund may stay without a price; the account then gets no daily value, and you can still type one in. A holding that the plan refuses is asked for again the next day, and the others get their prices meanwhile.
 
 ## Prices of an index
 
