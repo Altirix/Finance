@@ -34,7 +34,7 @@ pnpm build
 
 `pnpm check` runs the format, lint and type checks, looks for unused and copied code, and runs the tests. The API tests use an in-memory Postgres; set `FINANCE_TEST_POSTGRES_URL` to run them on a real server, where each test file makes and drops its own database.
 
-CI runs that and more on every pull request, on every push to `main`, and every night on `main`. A newer push stops the run of the one before it. `CI result` is red when any of it fails.
+CI runs that and more on every pull request, on every push to `main`, and every night on `main`. A newer push to a pull request stops its older run. On `main` a started run finishes, and only the newest push waits behind it. `CI result` is red when any of it fails.
 
 | Check          | What it is                                                                                                                                                                                           | On your computer              |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
