@@ -56,6 +56,8 @@ export interface AccountHistory {
 export interface RecordedValue extends ValueOnDay {
   /** The value leaves out the cash, because it is not known. */
   withoutCash?: boolean;
+  /** The cash in the value. Null or left out: not known. */
+  cash?: number | null;
 }
 
 export interface OrderOnDay {
@@ -105,11 +107,11 @@ export function accountHistory(
     const made = ordersTo(now.date);
     const ofKinds = (...kinds: CashFlowKind[]) =>
       total(mine, (f) => (kinds.includes(f.kind) ? f.amount : 0));
-    // Without the cash, money reaches the value when something is bought and leaves it on a sale.
-    const byOrders = before.withoutCash === true && now.withoutCash === true;
+    const cash = cashAppeared(before, now);
+    const byOrders = cash !== null;
     if (byOrders && made.length > 0) hasPayments = true;
     const moved = byOrders
-      ? made.map((o) => ({ date: o.date, amount: o.side === 'buy' ? o.total : -o.total }))
+      ? movedWithoutCash(now.date, cash, made, mine)
       : mine.filter((f) => isExternalFlow(f.kind)).map(({ date, amount }) => ({ date, amount }));
     const added = total(moved, (m) => m.amount);
     const bonus = byOrders ? 0 : ofKinds('government_bonus');
@@ -128,6 +130,35 @@ export function accountHistory(
     return step;
   });
   return { start: { date: start.date, value: start.value }, steps, hasPayments };
+}
+
+/**
+ * How much of the change in value is cash that was not in it before, or no longer is. Null when both
+ * values have the cash, or when it cannot be told: then only payments explain a change.
+ */
+function cashAppeared(before: RecordedValue, now: RecordedValue): number | null {
+  if (before.withoutCash !== true && now.withoutCash !== true) return null;
+  const [then, later] = [before, now].map((v) => (v.withoutCash === true ? 0 : (v.cash ?? null)));
+  return then == null || later == null ? null : later - then;
+}
+
+/**
+ * Without the cash, money reaches the value when something is bought and leaves it on a sale. What
+ * the investments paid out leaves it too, and fees are paid from outside it.
+ */
+function movedWithoutCash(
+  day: string,
+  cash: number,
+  orders: readonly OrderOnDay[],
+  flows: readonly FlowOnDay[],
+): { date: string; amount: number }[] {
+  return [
+    ...orders.map((o) => ({ date: o.date, amount: o.side === 'buy' ? o.total : -o.total })),
+    ...flows
+      .filter((f) => !isExternalFlow(f.kind))
+      .map(({ date, amount }) => ({ date, amount: 0 - amount })),
+    ...(cash === 0 ? [] : [{ date: day, amount: cash }]),
+  ];
 }
 
 /**

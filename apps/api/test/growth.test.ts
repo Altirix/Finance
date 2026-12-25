@@ -134,8 +134,12 @@ describe('growth', () => {
       },
       'prices',
     );
-    const { growth } = AccountGrowth.parse(await get(`/accounts/${id}/growth`));
-    expect(growth?.summary).toMatchObject({ paidIn: 50_000, gain: 1_000, costs: 100 });
+    const summary = async () =>
+      AccountGrowth.parse(await get(`/accounts/${id}/growth`)).growth?.summary;
+    expect(await summary()).toMatchObject({ paidIn: 50_000, gain: 1_000, costs: 100 });
+    // A cash statement that starts later brings no growth.
+    await record(id, { values: [{ date: '2026-12-03', total: 172_000, cash: 20_000 }] }, 'prices');
+    expect(await summary()).toMatchObject({ paidIn: 70_000, gain: 2_000 });
   });
 
   it('refuses a wrong day and an unknown account', async () => {

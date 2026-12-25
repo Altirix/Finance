@@ -2,6 +2,7 @@ import { isSheltered, type AccountType } from './accounts';
 import { taxYearOf } from './allowances';
 import type { HoldingGains, YearGains } from './api/index';
 import { decimalToScaled } from './decimal';
+import { sumKnown } from './holdings';
 import { averageCost, hmrcMatching, type DatedOrder, type Matched, type Sale } from './matching';
 
 /*
@@ -21,19 +22,25 @@ export interface AccountOfHolding {
 interface Pool {
   sheltered: boolean;
   orders: readonly DatedOrder[];
+  /** The average cost of what is left, as the providers work it out: each account on its own. */
+  averageLeft: number | null;
   held: readonly AccountOfHolding['held'][];
 }
 
 /** The tax rules see everything outside ISAs and pensions as one holding, whoever keeps it. */
 function taxablePool(accounts: readonly AccountOfHolding[]): Pool {
   const taxable = accounts.filter((a) => !isSheltered(a.type));
-  return {
-    sheltered: false,
-    orders: taxable
-      .flatMap((a) => a.orders)
-      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
-    held: taxable.map((a) => a.held),
-  };
+  const orders = taxable
+    .flatMap((a) => a.orders)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const held = taxable.map((a) => a.held);
+  // Units that moved between the accounts are bought in one and sold in another: then only the
+  // orders of all of them together add up.
+  const averageLeft =
+    sumKnown(taxable.map((a) => averageOf(a.orders, [a.held])?.cost ?? null)) ??
+    averageOf(orders, held)?.cost ??
+    null;
+  return { sheltered: false, orders, averageLeft, held };
 }
 
 /** Orders that do not lead to what is held now are not all of them, so no cost can be trusted. */
@@ -41,6 +48,9 @@ function ifComplete(found: Matched | null, held: Pool['held']): Matched | null {
   const quantity = held.reduce((sum, h) => sum + decimalToScaled(h?.quantity ?? '0'), 0n);
   return found?.quantity === quantity ? found : null;
 }
+
+const averageOf = (orders: readonly DatedOrder[], held: Pool['held']) =>
+  ifComplete(averageCost(orders), held);
 
 const salesIn = (orders: readonly DatedOrder[]) => orders.filter((o) => o.side === 'sell');
 
@@ -63,7 +73,12 @@ export function gainsOfHolding(accounts: readonly AccountOfHolding[]): HoldingGa
   const pools: Pool[] = [
     ...accounts
       .filter((a) => isSheltered(a.type))
-      .map((a) => ({ sheltered: true, orders: a.orders, held: [a.held] })),
+      .map((a) => ({
+        sheltered: true,
+        orders: a.orders,
+        averageLeft: averageOf(a.orders, [a.held])?.cost ?? null,
+        held: [a.held],
+      })),
     taxablePool(accounts),
   ];
 
@@ -85,9 +100,8 @@ export function gainsOfHolding(accounts: readonly AccountOfHolding[]): HoldingGa
 
   let unrealised: number | null = 0;
   let matched = false;
-  for (const { sheltered, orders, held } of pools) {
-    const average = ifComplete(averageCost(orders), held);
-    const used = sheltered ? average : ifComplete(hmrcMatching(orders), held);
+  for (const { sheltered, orders, averageLeft, held } of pools) {
+    const used = sheltered ? averageOf(orders, held) : ifComplete(hmrcMatching(orders), held);
     for (const sale of used?.sales ?? []) {
       const year = yearOf(sale.date, sheltered);
       year.realised += sale.proceeds - sale.cost;
@@ -109,7 +123,7 @@ export function gainsOfHolding(accounts: readonly AccountOfHolding[]): HoldingGa
     }
     // The tax rules moved cost between what was sold and what is left. The provider's own cost is
     // the average one, so the same amount has to move here.
-    const moved = used === null || average === null ? 0 : used.cost - average.cost;
+    const moved = used === null || averageLeft === null ? 0 : used.cost - averageLeft;
     if (moved !== 0) {
       matched = true;
       if (unrealised !== null) unrealised -= moved;

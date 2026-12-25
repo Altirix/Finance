@@ -138,6 +138,9 @@ it('takes what was bought when only the investments of an account are known', ()
   ];
   const flows = [flow('2026-02-01', 'transfer_in', 1_200_00)];
   expect(progress('isa_stocks', { values, orders, flows }).pace).toBe(100_07);
+  // £120 of what was bought came from a dividend.
+  const paid = [...flows, flow('2026-01-15', 'dividend', 120_00)];
+  expect(progress('isa_stocks', { values, orders, flows: paid }).pace).toBe(90_06);
   // With the cash known, an order moves nothing in, and growth is no payment.
   const whole = [value('2025-01-01', 1_000_00), value(TODAY, 5_000_00)];
   expect(progress('isa_stocks', { values: whole, orders })).toMatchObject({

@@ -108,6 +108,12 @@ describe('SnapTrade now', () => {
           cost_basis: null,
           currency: 'GBX',
         },
+        {
+          instrument: { kind: 'cef', id: 'i6', raw_symbol: 'TRST', description: 'Made-up trust' },
+          units: '10',
+          price: '20',
+          currency: 'GBP',
+        },
         { instrument: { kind: 'cash', code: 'GBP' }, units: '500', price: '1', currency: 'GBP' },
         { instrument: stock('i3'), units: '1', price: '1', currency: 'GBP', cash_equivalent: true },
         { instrument: stock('i4'), units: '0', price: '1', currency: 'GBP' },
@@ -128,6 +134,7 @@ describe('SnapTrade now', () => {
         items: [
           { instrument: { kind: 'share', symbol: 'MADE' }, cost: 61_000, value: 72_600 },
           { instrument: { kind: 'fund', isin: 'GB00B0000001' }, cost: null, value: 25_000 },
+          { instrument: { kind: 'etf', symbol: 'TRST' }, cost: null, value: 20_000 },
         ],
       },
     });
