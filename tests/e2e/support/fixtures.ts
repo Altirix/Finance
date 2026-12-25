@@ -3,10 +3,6 @@ import { startServer } from './server.ts';
 
 export { expect };
 
-/** Leads through the sample SSO provider (apps/api/dev/sample-sso.ts) and back, with the button. */
-export const signIn = (page: Page) =>
-  page.getByRole('button', { name: 'Continue with sample sign-in' }).click();
-
 /**
  * Each test has a server of its own, so no test sees what another one did. Every test also fails
  * when the page logs an error, breaks the content security policy or asks another host for

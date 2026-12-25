@@ -19,6 +19,7 @@
     "design:fixture": "pnpm --filter @finance/api design-fixture",
     "test:coverage": "vitest run --coverage",
     "e2e": "pnpm build && pnpm --filter @finance/e2e test",
+    "lighthouse": "pnpm build && pnpm --filter @finance/e2e lighthouse",
     "mutation": "stryker run",
     "knip": "knip",
     "duplication": "jscpd",

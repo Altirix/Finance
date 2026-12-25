@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
-import { expect, signIn, test } from '../support/fixtures.ts';
+import { expect, test } from '../support/fixtures.ts';
 
 test('signs in through the provider, and back to the same page', async ({ page }) => {
   await page.goto('/holdings?sign-in=cancelled');
   await expect(page.getByText(/The sign-in at sample sign-in was stopped/)).toBeVisible();
-  await signIn(page);
+  await page.getByRole('button', { name: 'Continue with sample sign-in' }).click();
   await expect(page.getByRole('heading', { name: 'Holdings' })).toBeVisible();
   await expect(page).toHaveURL(/\/holdings$/);
 

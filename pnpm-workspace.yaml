@@ -17,3 +17,6 @@ overrides:
 # a version whose publishing is less trusted than an earlier one of the same package is refused.
 minimumReleaseAge: 1440
 trustPolicy: no-downgrade
+# Newer versions are published without the provenance of older ones (part of Lighthouse, dev only).
+trustPolicyExclude:
+  - 'chromium-bidi'

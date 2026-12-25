@@ -18,8 +18,10 @@ export default {
   mutator: { excludedMutations: ['StringLiteral'] },
   ignoreStatic: true,
   coverageAnalysis: 'perTest',
-  reporters: ['clear-text', 'html'],
-  htmlReporter: { fileName: 'reports/mutation.html' },
+  // json is for the mutation badge.
+  reporters: ['clear-text', 'html', 'json'],
+  htmlReporter: { fileName: 'reports/mutation/mutation.html' },
+  jsonReporter: { fileName: 'reports/mutation/mutation.json' },
   thresholds: { high: 90, low: 80, break: 80 },
   timeoutMS: 10_000,
   tempDirName: '.stryker-tmp',
