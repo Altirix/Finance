@@ -115,7 +115,8 @@ Finance needs Postgres, a web server and an OpenID Connect provider, such as [Ka
 
 ## Docs
 
-- [Hosting](docs/hosting.md): settings, sign-in, the web server, backups and restoring one.
+- [Hosting](docs/hosting.md): settings, sign-in, the web server, backups, upgrades and restoring a backup.
+- [Releases](https://github.com/Altirix/Finance/releases): what each version changed.
 - [On the Home Screen](docs/home-screen.md): add Finance to a phone like an app.
 - [Connections, files and prices](docs/connections.md): connect a provider, import files, and where prices come from.
 - [Developer guide](docs/developer-guide.md): layout, local setup and the checks a change has to pass.

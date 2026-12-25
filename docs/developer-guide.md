@@ -60,3 +60,18 @@ pnpm design:compare
 ```
 
 The first command is needed once.
+
+## Make a release
+
+1. Write `docs/releases/<version>.md` for the people who use Finance or run a server: what they can do now, what an upgrade needs, and what does not work yet. Link to files at the tag, not with relative paths, because GitHub shows the notes on the release page. Merge it.
+2. Wait until `CI result` is green for that commit of `main`.
+3. Publish the release, which makes the tag on that commit:
+
+   ```sh
+   gh api repos/Altirix/Finance/releases -f tag_name=v0.1.0 -f target_commitish=<full commit> \
+     -f name='Finance v0.1.0' -F body=@docs/releases/0.1.0.md -F generate_release_notes=true
+   ```
+
+4. Move [nix-packages](https://github.com/Altirix/nix-packages/tree/main/finance) to the tag: `finance/default.nix` says how.
+
+A tag never moves. A fix after a release is the next patch version.
