@@ -123,8 +123,8 @@ function Figures({ answer, onYear }: { answer: AllowanceAnswer; onYear: (year: n
           <Row label="Losses to carry forward" value={pounds(report.carriedForward)} />
           <Row
             to={shownYearPath('/holdings/gains', year)}
-            label="Gains"
-            sub="Each sale, for the computations to send along"
+            label="Each sale"
+            sub="For the computations to send along"
           />
         </Rows>
       </Card>

@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { problemText } from '../api/client';
+import { isGone, loadProblemText } from '../api/client';
 import { Notice } from './Notice';
 
 interface LoadedProps<T> {
@@ -19,26 +19,28 @@ export function Loaded<T>({ query, children }: LoadedProps<T>) {
   return <Skeleton />;
 }
 
-/** In place of what could not be read. */
+/** In place of what could not be read. What is gone stays gone, so there is no second try. */
 export function LoadProblem({ query }: { query: { error: unknown; refetch: () => unknown } }) {
   return (
     <div className="stack">
       <Notice tone="error" role="alert">
-        {problemText(query.error)}
+        {loadProblemText(query.error)}
       </Notice>
-      <button
-        type="button"
-        className="button button--secondary"
-        onClick={() => void query.refetch()}
-      >
-        Try again
-      </button>
+      {isGone(query.error) ? null : (
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => void query.refetch()}
+        >
+          Try again
+        </button>
+      )}
     </div>
   );
 }
 
 /** Grey rows while a screen reads its data for the first time. */
-function Skeleton() {
+export function Skeleton() {
   return (
     <div className="skeleton" role="status" aria-label="Loading">
       <div className="skeleton__row skeleton__row--title" />

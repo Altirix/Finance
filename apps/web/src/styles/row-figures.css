@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  /* The room that the label has: three lines never touch those of the next row. */
+  padding-block: var(--space-2);
   font-weight: var(--weight-text);
   line-height: var(--leading-snug);
 }

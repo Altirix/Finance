@@ -1,7 +1,9 @@
-import { type ComponentType, type ReactNode } from 'react';
+import { useContext, type ComponentType, type ReactNode } from 'react';
+import { pageBehind } from '../app/panels';
 import { useLocation } from '../app/router';
 import { ChildLink } from './ChildLink';
 import { Dropdown } from './Dropdown';
+import { InPanel } from './HeaderSlot';
 import { ChevronRightIcon } from './icons';
 import { Meter, type MeterProps } from './Meter';
 import '../styles/split-card.css';
@@ -130,6 +132,7 @@ export function Row({ Icon, label, sub, value, meter, to, onClick, ...how }: Row
   const { here = false, danger = false, disabled } = how;
   // On a wide window the page opens in a panel beside this list: its row stays marked.
   const { pathname } = useLocation();
+  const besidePanel = !useContext(InPanel) && pageBehind(pathname) !== null;
   const inside = (
     <>
       {Icon === undefined ? null : <Icon className="icon split-line__icon" />}
@@ -144,7 +147,7 @@ export function Row({ Icon, label, sub, value, meter, to, onClick, ...how }: Row
   const look = danger ? 'split-line link-row link-row--danger' : 'split-line link-row';
   if (to !== undefined) {
     const [page] = to.split('?');
-    const current = pathname === page || pathname.startsWith(`${page}/`);
+    const current = besidePanel && (pathname === page || pathname.startsWith(`${page}/`));
     return (
       <li>
         <ChildLink to={to} className={look} aria-current={current ? 'true' : undefined}>

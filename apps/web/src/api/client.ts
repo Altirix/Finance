@@ -238,6 +238,16 @@ const isProviderProblem = (code: ErrorCode | 'offline' | null): code is Connecti
   code !== null && Object.hasOwn(PROVIDER_PROBLEMS, code);
 
 /** What to tell the person when a step failed. */
+/** Asked for something that was removed, or never was. */
+export const isGone = (error: unknown): boolean =>
+  error instanceof ApiError && error.code === 'not_found';
+
+/** Why a screen could not be read. "Try again" is on the button under it. */
+export const loadProblemText = (error: unknown): string =>
+  error instanceof ApiError && error.code !== 'internal_error'
+    ? problemText(error)
+    : 'This could not be loaded.';
+
 export function problemText(error: unknown): string {
   const code = error instanceof ApiError ? error.code : null;
   if (isProviderProblem(code)) return connectionProblemText(code);

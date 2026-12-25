@@ -180,6 +180,8 @@ describe('holdings', () => {
     installFakeApi();
     open('/holdings');
     expect(await screen.findByText('No holdings yet')).toBeVisible();
+    await vi.waitFor(() => expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull());
+    expect(screen.queryByRole('link', { name: /Overlap/ })).toBeNull();
   });
 });
 
@@ -230,6 +232,13 @@ describe('gains', () => {
     await user.click(screen.getByRole('option', { name: taxYearName(now - 1) }));
     expect(screen.queryByRole('region', { name: 'In ISAs and pensions' })).toBeNull();
     expect(await screen.findByText(/orders are missing/)).toBeVisible();
+  });
+
+  it('has no rows of zeros before there is anything to gain on', async () => {
+    installFakeApi();
+    open('/holdings/gains');
+    expect(await screen.findByText('No gains yet')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'All time' })).toBeNull();
   });
 
   it('gives the gains alone for a year before the tax limits it knows', async () => {

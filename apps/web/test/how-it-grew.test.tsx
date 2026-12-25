@@ -86,6 +86,8 @@ describe('how it grew', () => {
       await screen.findByRole('region', { name: 'Ahead of the index or behind' }),
     );
     const names = list.getAllByRole('link').map((row) => row.textContent);
+    // They lead to this same page: none of them is the one that is open.
+    for (const row of list.getAllByRole('link')) expect(row).not.toHaveAttribute('aria-current');
     expect(names[0]).toContain('Better ISA');
     expect(names[1]).toContain('Sample ISA');
   });
@@ -117,16 +119,20 @@ describe('how it grew', () => {
   it('explains what is missing before there is anything to compare', async () => {
     const api = installFakeApi();
     api.state.pricesReady = false;
+    const home = api.add({ ...ISA, type: 'home', institution: 'other' });
     open();
+    // Without growth there is nothing to compare, so the server's key does not matter yet.
+    expect(await screen.findByText(/starts with the first value/)).toBeInTheDocument();
+    expect(screen.queryByText(/no key for prices/)).not.toBeInTheDocument();
+    api.state.accounts.delete(home);
+    api.add({ ...ISA, value: { date: TODAY, amount: 100_000 } });
+    await queryClient.invalidateQueries();
     expect(await screen.findByText(/no key for prices/)).toBeInTheDocument();
     expect(screen.getByText(/starts once there are prices/)).toBeInTheDocument();
     api.state.pricesReady = true;
     await queryClient.invalidateQueries();
     expect(await screen.findByText(/no prices of the index yet/)).toBeInTheDocument();
     api.state.indexPrices = PRICES;
-    await queryClient.invalidateQueries();
-    expect(await screen.findByText(/starts with the first value/)).toBeInTheDocument();
-    api.add({ ...ISA, value: { date: TODAY, amount: 100_000 } });
     await queryClient.invalidateQueries();
     expect(await screen.findByText('The chart starts with the second value.')).toBeInTheDocument();
     expect(screen.getByText('Needs a second value')).toBeInTheDocument();

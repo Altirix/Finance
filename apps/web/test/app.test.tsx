@@ -131,6 +131,31 @@ it('saves everything as one file, and says when it cannot', async () => {
   click.mockRestore();
 });
 
+describe('before the first account', () => {
+  it.each(['/overview', '/overview/growth', '/overview/values/new', '/accounts', '/more/paid'])(
+    'offers both ways to start on %s',
+    async (path) => {
+      installFakeApi();
+      open(path);
+      expect(await screen.findByText('No accounts yet')).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Add account' })).toHaveAttribute(
+        'href',
+        '/accounts/new',
+      );
+      expect(screen.getByRole('link', { name: 'Connect a provider' })).toHaveAttribute(
+        'href',
+        '/more/connections/new',
+      );
+    },
+  );
+});
+
+it('shows that it is loading while the session is read', () => {
+  vi.stubGlobal('fetch', () => new Promise(() => undefined));
+  open('/overview');
+  expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
+});
+
 describe('accounts', () => {
   it('adds an account by hand and shows it in the list', async () => {
     const { state } = installFakeApi();
