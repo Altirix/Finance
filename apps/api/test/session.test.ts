@@ -197,15 +197,6 @@ describe('a refused sign-in', () => {
 });
 
 describe('a session', () => {
-  it('ends when signed out, on the server too', async () => {
-    const browser = open();
-    await signIn(browser);
-    const old = browser.cookie() ?? '';
-    await browser.send('DELETE', '/session');
-    browser.setCookie(old);
-    expect(await statusOf(browser)).toBe(401);
-  });
-
   it('lasts the days that are set, however often it is used', async () => {
     let now = new Date('2026-01-01T00:00:00Z');
     const browser = open({ now: () => now, sso: { ...sso.config, sessionDays: 7 } });

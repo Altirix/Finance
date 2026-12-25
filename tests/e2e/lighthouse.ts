@@ -9,7 +9,6 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { startServer } from './support/server.ts';
-import { signIn } from './support/sign-in.ts';
 
 const SCREENS = ['/overview', '/accounts', '/holdings', '/tax'];
 /** The lowest score, of 1, that passes. Each is held against the median of the runs. */
@@ -21,8 +20,8 @@ async function sessionOf(origin: string): Promise<string> {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    // It goes through the sample SSO provider by itself.
     await page.goto(origin);
-    await signIn(page);
     await page.waitForURL('**/overview');
     const cookies = await page.context().cookies(origin);
     return cookies.map(({ name, value }) => `${name}=${value}`).join('; ');

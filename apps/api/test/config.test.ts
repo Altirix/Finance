@@ -49,7 +49,7 @@ describe('loadConfig', () => {
       clientSecret: 'made-up-secret',
       name: 'SSO',
       allowedGroups: ['finance_users@example.org', 'family@example.org'],
-      sessionDays: 30,
+      sessionDays: 1,
     });
   });
 

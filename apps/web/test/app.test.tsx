@@ -1,5 +1,5 @@
 import type { NewAccount } from '@finance/core';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryClient } from '../src/api/queries';
@@ -27,10 +27,64 @@ function open(path = '/') {
   return userEvent.setup();
 }
 
-beforeEach(() => queryClient.clear());
+beforeEach(() => {
+  queryClient.clear();
+  window.sessionStorage.clear();
+  vi.mocked(goTo).mockClear();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe('signing in', () => {
+  it('goes to the provider by itself, once', async () => {
+    const { state } = installFakeApi({ signedIn: false });
+    open('/holdings?year=2026');
+    await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(SSO_PAGE));
+    expect(state.signInFrom).toBe('/holdings?year=2026');
+
+    // Back without a session: no second trip.
+    cleanup();
+    open('/holdings');
+    await vi.waitFor(() => expect(continueButton()).toBeEnabled());
+    expect(goTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('may go by itself again after it was signed in', async () => {
+    const { state } = installFakeApi({ signedIn: false });
+    open('/more');
+    await vi.waitFor(() => expect(goTo).toHaveBeenCalledTimes(1));
+    cleanup();
+    queryClient.clear();
+    state.signedIn = true;
+    open('/more');
+    await screen.findByRole('heading', { name: 'More' });
+    cleanup();
+    queryClient.clear();
+    state.signedIn = false;
+    open('/more');
+    await vi.waitFor(() => expect(goTo).toHaveBeenCalledTimes(2));
+  });
+
+  it('goes to the provider when the session ends while a page is open', async () => {
+    const { state } = installFakeApi();
+    open('/more');
+    await screen.findByRole('heading', { name: 'More' });
+    state.signedIn = false;
+    await queryClient.invalidateQueries();
+    await vi.waitFor(() => expect(goTo).toHaveBeenCalledTimes(1));
+    expect(state.signInFrom).toBe('/more');
+  });
+
+  it('waits for the button when nothing can be remembered', async () => {
+    installFakeApi({ signedIn: false });
+    const blocked = vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    open('/');
+    expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeEnabled();
+    expect(goTo).not.toHaveBeenCalled();
+    blocked.mockRestore();
+  });
+
   it('goes to the provider, and says which page to come back to', async () => {
     const { state } = installFakeApi({ signedIn: false });
     const user = open('/holdings?sign-in=cancelled&year=2026');
@@ -51,14 +105,6 @@ describe('signing in', () => {
     open('/?sign-in=<b>rubbish</b>');
     expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
     expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('comes back when the session ends', async () => {
-    const { state } = installFakeApi();
-    const user = open('/more');
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
-    expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
-    expect(state.signedIn).toBe(false);
   });
 });
 
@@ -182,6 +228,6 @@ describe('accounts', () => {
 it('draws no signed-in screen before it knows who is there', async () => {
   installFakeApi({ signedIn: false });
   open('/more');
-  expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'More' })).toBeNull();
   expect(await screen.findByRole('button', { name: 'Continue with Sample SSO' })).toBeVisible();
 });

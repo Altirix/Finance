@@ -563,10 +563,6 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       return Response.json({ url: SSO_PAGE });
     }
     if (!state.signedIn) return problem(401, 'signed_out');
-    if (route === 'DELETE /session') {
-      state.signedIn = false;
-      return done();
-    }
     if (route === 'GET /accounts') {
       return Response.json({
         accounts: [...state.accounts.values()].map((a) => detail(a).account),

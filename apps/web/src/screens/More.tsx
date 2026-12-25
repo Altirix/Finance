@@ -1,5 +1,4 @@
 import { api, problemText } from '../api/client';
-import { forecastQuery, queryClient, saversQuery, sessionQuery } from '../api/queries';
 import { Row, RowGroup } from '../components/Card';
 import {
   CalendarIcon,
@@ -12,7 +11,6 @@ import {
   OverlapIcon,
   PercentIcon,
   ReceiptIcon,
-  SignOutIcon,
   SunIcon,
   TransferIcon,
   WalletIcon,
@@ -26,7 +24,6 @@ import { toggleTheme, useTheme } from '../features/theme/theme';
 
 export function More() {
   const dark = useTheme() === 'dark';
-  const signOut = useTask(problemText);
   const exporting = useTask(problemText);
   return (
     <Screen title="More">
@@ -116,29 +113,9 @@ export function More() {
             label={dark ? 'Use the light theme' : 'Use the dark theme'}
             onClick={toggleTheme}
           />
-          <Row
-            Icon={SignOutIcon}
-            here
-            label="Sign out"
-            disabled={signOut.busy}
-            onClick={() =>
-              signOut.run(async () => {
-                await api.signOut();
-                // Nothing of the accounts stays in this tab's memory.
-                queryClient.removeQueries({ queryKey: ['accounts'] });
-                queryClient.removeQueries({ queryKey: ['connections'] });
-                queryClient.removeQueries({ queryKey: saversQuery.queryKey });
-                queryClient.removeQueries({ queryKey: forecastQuery.queryKey });
-                queryClient.setQueryData(
-                  sessionQuery.queryKey,
-                  (session) => session && { ...session, signedIn: false },
-                );
-              })
-            }
-          />
         </RowGroup>
         <Notice tone="error" role="alert">
-          {exporting.problem ?? signOut.problem}
+          {exporting.problem}
         </Notice>
       </div>
     </Screen>

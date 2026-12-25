@@ -1,6 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { startServer } from './server.ts';
-import { signIn } from './sign-in.ts';
 
 export { expect };
 
@@ -39,8 +38,8 @@ export const test = base.extend<{ faults: string[]; signedIn: Page }>({
     { auto: true },
   ],
   signedIn: async ({ page }, use) => {
+    // It goes through the provider by itself.
     await page.goto('/');
-    await signIn(page);
     await page.getByRole('link', { name: 'Accounts', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Add account' })).toBeVisible();
     await use(page);

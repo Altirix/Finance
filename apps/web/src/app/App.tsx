@@ -1,5 +1,7 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { queryClient, sessionQuery } from '../api/queries';
+import { allowAutoSignIn } from '../features/session/auto-sign-in';
 import { SignIn } from '../screens/SignIn';
 import { LoadProblem } from '../components/Loaded';
 import { AppShell } from './AppShell';
@@ -19,7 +21,11 @@ export function App({ router }: { router: Router }) {
 /** The root of the route table: the screens for a signed-in browser, else the sign-in screen. */
 export function SignedInOnly() {
   const session = useQuery(sessionQuery);
-  if (session.data?.signedIn === true) return <Outlet />;
+  const signedIn = session.data?.signedIn === true;
+  useEffect(() => {
+    if (signedIn) allowAutoSignIn();
+  }, [signedIn]);
+  if (signedIn) return <Outlet />;
   return (
     <AppShell bare>
       {session.data !== undefined ? (

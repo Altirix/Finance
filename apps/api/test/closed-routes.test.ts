@@ -4,7 +4,6 @@ import { openBrowser, openTestDb } from './support';
 
 /** The only routes that answer someone who is not signed in. */
 const OPEN = [
-  'DELETE /v1/session',
   'GET /v1/healthz',
   'GET /v1/session',
   'GET /v1/session/callback',

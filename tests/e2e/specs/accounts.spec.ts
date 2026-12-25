@@ -1,22 +1,21 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '../support/fixtures.ts';
-import { signIn } from '../support/sign-in.ts';
 
-test('signs in through the provider, back to the same page, and out', async ({ page }) => {
-  const button = page.getByRole('button', { name: 'Continue with sample sign-in' });
+test('signs in through the provider, and back to the same page', async ({ page }) => {
   await page.goto('/holdings?sign-in=cancelled');
   await expect(page.getByText(/The sign-in at sample sign-in was stopped/)).toBeVisible();
-  await signIn(page);
+  await page.getByRole('button', { name: 'Continue with sample sign-in' }).click();
   await expect(page.getByRole('heading', { name: 'Holdings' })).toBeVisible();
   await expect(page).toHaveURL(/\/holdings$/);
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Holdings' })).toBeVisible();
-  await page.goto('/more');
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(button).toBeVisible();
-  await page.goto('/accounts');
-  await expect(button).toBeVisible();
+});
+
+test('signs in by itself, and comes back to the page that was opened', async ({ page }) => {
+  await page.goto('/holdings');
+  await expect(page.getByRole('heading', { name: 'Holdings' })).toBeVisible();
+  await expect(page).toHaveURL(/\/holdings$/);
 });
 
 test('adds an account, updates its value, renames it and deletes it', async ({

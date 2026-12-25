@@ -12,7 +12,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 and press the button: a made-up sign-in lets you in. Delete the folder `apps/api/.data` to start again.
+Open http://localhost:5173 and a made-up sign-in lets you in. Delete the folder `apps/api/.data` to start again.
 
 ## Where things are
 
