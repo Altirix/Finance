@@ -25,6 +25,7 @@ import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { taxYearDays } from '../components/TaxYearPicker';
 import { listNames } from '../components/words';
+import { NoAccounts } from './NoAccounts';
 
 const ALL = 'all';
 
@@ -35,7 +36,9 @@ export function MoneyInOut() {
   const history = useQuery(paidQuery);
   return (
     <Screen title="Money in and out" backTo="/more">
-      <Loaded query={history}>{(data) => <History history={data} />}</Loaded>
+      <Loaded query={history}>
+        {(data) => (data.accounts.length === 0 ? <NoAccounts /> : <History history={data} />)}
+      </Loaded>
     </Screen>
   );
 }

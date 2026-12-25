@@ -11,14 +11,21 @@ export function AddAccountLink() {
   );
 }
 
-/** Overview and Accounts before the first account. */
+/** In place of any page about accounts, before the first one. */
 export function NoAccounts() {
   return (
     <EmptyState
       icon={<WalletIcon />}
       title="No accounts yet"
-      text="Add an ISA, a pension or any other account to see what it is worth over time."
-      action={<AddAccountLink />}
+      text="Add an ISA, a pension or any other account by hand, or connect a provider to have it read every day."
+      action={
+        <>
+          <AddAccountLink />
+          <Link to="/more/connections/new" className="button button--secondary">
+            Connect a provider
+          </Link>
+        </>
+      }
     />
   );
 }

@@ -2,6 +2,7 @@ import {
   addDecimals,
   holdingGain,
   HOME_CURRENCY,
+  mixOf,
   sharesOf,
   sumKnown,
   type InstrumentKind,
@@ -10,14 +11,14 @@ import {
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { gainsQuery, positionsQuery } from '../api/queries';
+import { gainsQuery, mixQuery, positionsQuery } from '../api/queries';
 import { About } from '../components/About';
 import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { List, PlainRows, Row, Rows } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { HoldingsIcon, OverlapIcon } from '../components/icons';
-import { Loaded } from '../components/Loaded';
+import { Loaded, Skeleton } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
 import { shareText } from '../components/ShareBar';
@@ -54,8 +55,17 @@ function byInstrument(positions: readonly Position[]) {
 
 export function Holdings() {
   const positions = useQuery(positionsQuery);
+  const mixed = useQuery(mixQuery);
+  const nothing =
+    mixed.data !== undefined && mixOf(mixed.data).total === 0 && mixed.data.unsorted === 0;
+  // Drawn together: one that came in later would push the rest down.
+  const waiting = [mixed, useQuery(gainsQuery)].some((query) => query.isPending);
   const { editing, edit, toast, sheet } = useEditing<{ target: MixTarget | null }>();
-  const mix = (
+  const mix = nothing ? null : waiting ? (
+    <Beside>
+      <Skeleton />
+    </Beside>
+  ) : (
     <Beside>
       <MixCard onEdit={(target) => edit({ target })} />
       <PlainRows>
@@ -70,7 +80,11 @@ export function Holdings() {
   );
   return (
     <Screen title="Holdings" toast={toast}>
-      <Loaded query={positions}>{(data) => <HoldingList positions={data} mix={mix} />}</Loaded>
+      <Loaded query={positions}>
+        {(data) => (
+          <HoldingList positions={data} mix={mix} gains={waiting ? null : <GainsCard />} />
+        )}
+      </Loaded>
       {editing === null ? null : <MixTargetSheet target={editing.target} {...sheet} />}
     </Screen>
   );
@@ -98,9 +112,10 @@ interface HoldingListProps {
   positions: readonly Position[];
   /** Pensions and savings are in the mix too, so it is there without any holding. */
   mix: ReactNode;
+  gains: ReactNode;
 }
 
-function HoldingList({ positions, mix }: HoldingListProps) {
+function HoldingList({ positions, mix, gains }: HoldingListProps) {
   const held = byInstrument(positions.filter((p) => p.currency === HOME_CURRENCY));
   if (held.length === 0) {
     return (
@@ -161,9 +176,7 @@ function HoldingList({ positions, mix }: HoldingListProps) {
           </List>
         );
       })}
-      <Beside>
-        <GainsCard />
-      </Beside>
+      <Beside>{gains}</Beside>
       {mix}
       {foreign ? (
         <About>

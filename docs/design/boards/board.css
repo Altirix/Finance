@@ -529,6 +529,13 @@
 .card-section > .section-label__line {
   margin: var(--space-2) 0 0;
 }
+.card-section:has(> .plain-list) > .section-label {
+  padding-inline: 0px;
+}
+:is(.plain-list, .split-card) > .button--ghost {
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+}
 .split-card__rows:first-child > .split-line:first-child,
 .split-card__rows:first-child > li:first-child > .split-line,
 .split-card > .split-line:first-child {
@@ -649,6 +656,11 @@
 .pick-row__value {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+@media (pointer: coarse), (max-width: 959.98px) {
+  .pick-row__value {
+    font-size: var(--text-body);
+  }
 }
 .pick-row__input {
   position: absolute;
@@ -842,6 +854,11 @@ div.delete-sheet__body > p {
   font: inherit;
   text-align: right;
 }
+@media (pointer: coarse), (max-width: 959.98px) {
+  .details-card__input {
+    font-size: var(--text-md);
+  }
+}
 .details-card__input {
   flex: 1 1 0%;
   width: 100%;
@@ -959,6 +976,12 @@ html:has(.app-shell--sheet .form-actions) {
 }
 :is(.app-main, .app-desk__main, .desk-panel--form) .form-actions {
   margin-top: auto;
+}
+.app-shell--sheet form:has(+ .plain-list) > .form-actions {
+  position: static;
+  padding-block: 0px;
+  border-top: 0px;
+  background: none;
 }
 @media (min-width: 641px) {
   .form-actions,
@@ -1232,6 +1255,7 @@ html:has(.app-shell--sheet .form-actions) {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  padding-block: var(--space-2);
   font-weight: var(--weight-text);
   line-height: var(--leading-snug);
 }
@@ -2258,6 +2282,9 @@ a.app-brand:hover {
 }
 .empty-state > .button {
   margin-top: var(--space-5);
+}
+.empty-state > .button + .button {
+  margin-top: var(--space-3);
 }
 .empty-state--done {
   gap: var(--space-1);

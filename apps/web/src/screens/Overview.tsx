@@ -7,7 +7,13 @@ import {
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { accountsQuery, allowancesQuery, growthQuery } from '../api/queries';
+import {
+  accountsQuery,
+  allowancesQuery,
+  goalsQuery,
+  growthQuery,
+  remindersQuery,
+} from '../api/queries';
 import { useNavigate } from '../app/router';
 import { useWide } from '../app/wide';
 import { About } from '../components/About';
@@ -15,7 +21,7 @@ import { AmountHero, Money } from '../components/AmountHero';
 import { Beside } from '../components/Beside';
 import { Card, RowGroup } from '../components/Card';
 import { LimitRow } from '../components/TaxParts';
-import { Loaded, LoadProblem } from '../components/Loaded';
+import { Loaded, LoadProblem, Skeleton } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Screen } from '../components/Screen';
 import { ShareBar, type SharePart } from '../components/ShareBar';
@@ -34,6 +40,13 @@ export function Overview() {
   const accounts = useQuery(accountsQuery);
   const { period, setPeriod, from } = usePeriod();
   const growth = useQuery(growthQuery(from));
+  // Drawn together under the total: one that came in later would push the rest down.
+  const waiting = [
+    growth,
+    useQuery(remindersQuery),
+    useQuery(goalsQuery),
+    useQuery(allowancesQuery(null)),
+  ].some((query) => query.isPending);
   const toast = useToast();
   const refresh = useRefresh(toast.show);
   return (
@@ -43,6 +56,7 @@ export function Overview() {
           <OverviewParts
             accounts={data}
             refresh={refresh}
+            waiting={waiting}
             growth={growth.data}
             chart={
               growth.data?.growth == null ? (
@@ -69,12 +83,13 @@ export function Overview() {
 interface OverviewPartsProps {
   accounts: readonly Account[];
   refresh: ReturnType<typeof useRefresh>;
-  /** Undefined while it loads: the total does not wait for it. */
+  /** The parts under the total still load. The total does not wait for them. */
+  waiting: boolean;
   growth: TotalGrowth | undefined;
   chart: ReactNode;
 }
 
-function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps) {
+function OverviewParts({ accounts, refresh, waiting, growth, chart }: OverviewPartsProps) {
   const navigate = useNavigate();
   if (accounts.length === 0) return <NoAccounts />;
   // What is owed, and a home or a car, turn the total into a net worth.
@@ -106,20 +121,26 @@ function OverviewParts({ accounts, refresh, growth, chart }: OverviewPartsProps)
         <Money text={pounds(totalOf(accounts))} />
       </AmountHero>
       <RefreshProblems refresh={refresh} />
-      <Reminders />
+      {waiting ? null : <Reminders />}
       <Beside>{parts.length < 2 ? null : <Shares parts={parts} owes={more} />}</Beside>
-      {chart}
-      <Beside>{growth?.growth == null ? null : <HowItGrewRow />}</Beside>
-      <Goals accounts={accounts} />
-      <LeftToPayIn accounts={accounts} />
-      <About>
-        <p>
-          {more
-            ? 'Net worth is the last value of everything you own, less what you owe.'
-            : 'The total is the last value of every account.'}
-        </p>
-        <GrowthNotes accounts={accounts} growth={growth} />
-      </About>
+      {waiting ? (
+        <Skeleton />
+      ) : (
+        <>
+          {chart}
+          <Beside>{growth?.growth == null ? null : <HowItGrewRow />}</Beside>
+          <Goals accounts={accounts} />
+          <LeftToPayIn accounts={accounts} />
+          <About>
+            <p>
+              {more
+                ? 'Net worth is the last value of everything you own, less what you owe.'
+                : 'The total is the last value of every account.'}
+            </p>
+            <GrowthNotes accounts={accounts} growth={growth} />
+          </About>
+        </>
+      )}
     </div>
   );
 }

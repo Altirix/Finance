@@ -15,6 +15,8 @@ import { About } from '../components/About';
 import { Beside } from '../components/Beside';
 import { Card, List, Row, Rows } from '../components/Card';
 import { today } from '../components/dates';
+import { EmptyState } from '../components/EmptyState';
+import { HoldingsIcon } from '../components/icons';
 import { Loaded } from '../components/Loaded';
 import { formatAmount } from '../components/money';
 import { Pickers } from '../components/Picker';
@@ -60,6 +62,21 @@ function GainsView(props: GainsAnswer & { edit: (losses: Losses) => void }) {
     .map((h) => ({ ...h, sums: sumYears(inYear(h.years)) }))
     .filter(({ sums }) => sums.proceeds !== 0 || sums.dividends !== 0 || sums.unknownSales > 0);
   const other = sumYears(inYear(otherDividends)).dividends;
+  const report = tax.data?.capitalGains;
+  // Rows of zeros say nothing. Losses from before are worth showing on their own.
+  if (
+    holdings.length + otherDividends.length === 0 &&
+    report !== undefined &&
+    report.sales.length + report.unknownSales.length + report.earlier.losses === 0
+  ) {
+    return (
+      <EmptyState
+        icon={<HoldingsIcon />}
+        title="No gains yet"
+        text="What you sell, what you still hold and the dividends show here once holdings come in from a provider or a file."
+      />
+    );
+  }
   return (
     <div className="stack">
       <Pickers>

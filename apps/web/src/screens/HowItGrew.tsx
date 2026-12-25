@@ -29,7 +29,7 @@ import { dayText } from '../components/dates';
 import { EmptyState } from '../components/EmptyState';
 import { HistoryChart } from '../components/HistoryChart';
 import { ChartIcon } from '../components/icons';
-import { Loaded, LoadProblem } from '../components/Loaded';
+import { Loaded, LoadProblem, Skeleton } from '../components/Loaded';
 import { formatAmount, formatChange, formatPercent } from '../components/money';
 import { Notice } from '../components/Notice';
 import { Picker, Pickers } from '../components/Picker';
@@ -47,6 +47,7 @@ import {
   usePeriod,
   type Period,
 } from './GrowthParts';
+import { NoAccounts } from './NoAccounts';
 
 const ALL = 'all';
 
@@ -55,7 +56,9 @@ export function HowItGrew() {
   const accounts = useQuery(accountsQuery);
   return (
     <Screen title="How it grew" backTo="/overview">
-      <Loaded query={accounts}>{(data) => <GrowthPage accounts={data} />}</Loaded>
+      <Loaded query={accounts}>
+        {(data) => (data.length === 0 ? <NoAccounts /> : <GrowthPage accounts={data} />)}
+      </Loaded>
     </Screen>
   );
 }
@@ -127,7 +130,11 @@ function GrowthPage({ accounts }: { accounts: readonly Account[] }) {
           title="No growth yet"
           text="It starts with the first value of an investment account."
         />
-      ) : growth === undefined ? null : (
+      ) : growth === undefined ? (
+        shown.isError ? null : (
+          <Skeleton />
+        )
+      ) : (
         <>
           <Lead growth={growth} currency={currency} />
           <PeriodPicker period={period} onPeriod={setPeriod} />
@@ -148,7 +155,7 @@ function GrowthPage({ accounts }: { accounts: readonly Account[] }) {
         {compared === undefined || beside.data === undefined ? null : (
           <BesideIndex compared={compared} benchmark={beside.data.benchmark} />
         )}
-        {beside.data === undefined ? null : <Missing answer={beside.data} />}
+        {beside.data === undefined || growth === null ? null : <Missing answer={beside.data} />}
       </Beside>
       {account === undefined && beside.data !== undefined ? (
         <AccountList accounts={beside.data.accounts} />

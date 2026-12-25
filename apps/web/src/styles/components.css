@@ -582,6 +582,10 @@ a.app-brand:hover {
   margin-top: var(--space-5);
 }
 
+.empty-state > .button + .button {
+  margin-top: var(--space-3);
+}
+
 /* Done: good news in place of a list, a round tint tile. */
 .empty-state--done {
   gap: var(--space-1);

@@ -15,6 +15,7 @@ import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { ownAmount, placeOf, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
+import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
 
 /** Pensions first: most of them have no connection at all. */
@@ -29,7 +30,13 @@ export function ValuesForm() {
   return (
     <Screen title="Update values" backTo="/overview">
       <Loaded query={accounts}>
-        {(data) => <Form accounts={data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />}
+        {(data) =>
+          data.length === 0 ? (
+            <NoAccounts />
+          ) : (
+            <Form accounts={data.filter(keptByHand).sort((a, b) => order(a) - order(b))} />
+          )
+        }
       </Loaded>
     </Screen>
   );

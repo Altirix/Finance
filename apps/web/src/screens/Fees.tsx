@@ -65,7 +65,7 @@ function FeesView({ accounts, onEdit }: FeesAnswer & { onEdit: (what: Editing) =
       </AmountHero>
       <Notice tone="warning">
         {unknown.length > 0 &&
-          `Not counted yet: ${listNames(unknown)}. Open each one below and type in what it charges.`}
+          `Not counted yet: ${listNames(unknown)}. Open ${unknown.length === 1 ? 'it' : 'each one'} below and type in what it charges.`}
       </Notice>
       <OtherCurrency count={fees.notCounted}>but they can have fees too</OtherCurrency>
       <Card id="platform-fees" title="Platforms and pensions" count={pounds(fees.platform)}>
