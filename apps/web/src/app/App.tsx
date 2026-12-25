@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { queryClient, sessionQuery } from '../api/queries';
 import { allowAutoSignIn } from '../features/session/auto-sign-in';
 import { SignIn } from '../screens/SignIn';
-import { LoadProblem } from '../components/Loaded';
+import { Loaded } from '../components/Loaded';
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Outlet, RouterProvider, type Router } from './router';
@@ -28,11 +28,7 @@ export function SignedInOnly() {
   if (signedIn) return <Outlet />;
   return (
     <AppShell bare>
-      {session.data !== undefined ? (
-        <SignIn provider={session.data.provider} />
-      ) : session.isError ? (
-        <LoadProblem query={session} />
-      ) : null}
+      <Loaded query={session}>{({ provider }) => <SignIn provider={provider} />}</Loaded>
     </AppShell>
   );
 }

@@ -85,6 +85,17 @@
   margin: var(--space-2) 0 0;
 }
 
+/* Over a list, which has no box, it starts where the rows do. */
+.card-section:has(> .plain-list) > .section-label {
+  padding-inline: 0;
+}
+
+/* "Show all" under a list starts where the rows do. */
+:is(.plain-list, .split-card) > .button--ghost {
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+}
+
 /* The first row of a card has no line above it, whatever kind of row it is (a list of rows, an
    add row, the "Add: + Ana + Ben" chips). */
 .split-card__rows:first-child > .split-line:first-child,
@@ -247,6 +258,13 @@
 .pick-row__value {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* Beside typed values, which are larger on a phone (details-card.css). */
+@media (pointer: coarse), (max-width: 959.98px) {
+  .pick-row__value {
+    font-size: var(--text-body);
+  }
 }
 
 .pick-row__input {

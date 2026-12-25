@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../src/api/client';
 import { ErrorBoundary } from '../src/app/ErrorBoundary';
 import { recordEntry, resetTrail, upTarget } from '../src/app/up';
 import { Dropdown } from '../src/components/Dropdown';
@@ -178,6 +179,12 @@ describe('Loaded', () => {
     expect(screen.getByRole('alert')).not.toBeEmptyDOMElement();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('offers no second try for what is gone', () => {
+    render(show({ ...none, isError: true, error: new ApiError('not_found') }));
+    expect(screen.getByRole('alert')).toHaveTextContent('This no longer exists.');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
 

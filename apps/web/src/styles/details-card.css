@@ -18,6 +18,13 @@
   text-align: right;
 }
 
+/* An iPhone zooms into a field with smaller text. */
+@media (pointer: coarse), (max-width: 959.98px) {
+  .details-card__input {
+    font-size: var(--text-md);
+  }
+}
+
 .details-card__input {
   flex: 1;
   /* A percentage keeps the input's own 20-character width out of the card's min-content, so the

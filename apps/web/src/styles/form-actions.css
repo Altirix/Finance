@@ -104,6 +104,14 @@ html:has(.app-shell--sheet .form-actions) {
   margin-top: auto;
 }
 
+/* With more under the form, such as Delete account, the button stays in the page: no bar. */
+.app-shell--sheet form:has(+ .plain-list) > .form-actions {
+  position: static;
+  padding-block: 0;
+  border-top: 0;
+  background: none;
+}
+
 /* A window wider than the 640px column (or the desktop side panel): the footer no longer spans
    the screen, so a bar with a top line reads as a box. It fades in over the content instead,
    in the page's colour. The modal panel is a card of its own and keeps its bar. */

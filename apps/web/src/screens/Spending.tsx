@@ -84,7 +84,10 @@ function Month({ answer, onMonth, onOpen }: MonthProps) {
       </Pickers>
       <AmountHero
         label={`Spent in ${monthText(month)}`}
-        sub={[beforeText(answer), `${formatAmount(income, HOME_CURRENCY)} came in`]
+        sub={[
+          beforeText(answer),
+          income === 0 ? undefined : `${formatAmount(income, HOME_CURRENCY)} came in`,
+        ]
           .filter((line) => line !== undefined)
           .join('. ')}
       >

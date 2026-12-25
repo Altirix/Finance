@@ -4,25 +4,25 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 
 ## A screen
 
-| Need                                                          | Part                                                                                    |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| The frame: header, Back, action, toast                        | `Screen`, with `useToast` for "saved" messages                                          |
-| Data from the API: loading, failed, there                     | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone                          |
-| Facts and actions beside a wide page                          | `Beside`                                                                                |
-| The big amount at the top                                     | `AmountHero` with `Money`                                                               |
-| Value over time, with what it is compared with or three bands | `HistoryChart`                                                                          |
-| The main buttons                                              | `MainActions`                                                                           |
-| Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                     |
-| Something to know, or that went wrong                         | `Notice`                                                                                |
-| A short form or detail over the page                          | `Sheet`                                                                                 |
-| A short form: values to type, options to pick, some folded    | `FieldSheet`, `choice`                                                                  |
-| Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                            |
-| "Are you sure?"                                               | `ConfirmSheet`                                                                          |
-| What the whole screen shows: a month, an account, an index    | `Picker` in `Pickers`, first on the screen                                              |
-| The tax year to show, and the tax band                        | `TaxYearPicker`, `TaxBandPicker` in `Pickers`; `taxYearDays` for its first and last day |
-| What most visits do not need: a long list, or details         | `RowSheet`, a row that opens it in a sheet                                              |
-| How the figures are worked out, and what they leave out       | `About`, last on the screen; what the person must act on is a `Notice`                  |
-| Tax bands, allowances and estimated tax                       | `TaxParts`: `pounds`, `TaxText`, `OtherCurrency`, and `LimitRow` for what is left       |
+| Need                                                          | Part                                                                                                                     |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| The frame: header, Back, action, toast                        | `Screen`, with `useToast` for "saved" messages                                                                           |
+| Data from the API: loading, failed, there                     | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone; `Skeleton` while several parts wait to be drawn together |
+| Facts and actions beside a wide page                          | `Beside`                                                                                                                 |
+| The big amount at the top                                     | `AmountHero` with `Money`                                                                                                |
+| Value over time, with what it is compared with or three bands | `HistoryChart`                                                                                                           |
+| The main buttons                                              | `MainActions`                                                                                                            |
+| Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                                                      |
+| Something to know, or that went wrong                         | `Notice`                                                                                                                 |
+| A short form or detail over the page                          | `Sheet`                                                                                                                  |
+| A short form: values to type, options to pick, some folded    | `FieldSheet`, `choice`                                                                                                   |
+| Which row is open in a `Sheet`, and the toast after it        | `useEditing`                                                                                                             |
+| "Are you sure?"                                               | `ConfirmSheet`                                                                                                           |
+| What the whole screen shows: a month, an account, an index    | `Picker` in `Pickers`, first on the screen                                                                               |
+| The tax year to show, and the tax band                        | `TaxYearPicker`, `TaxBandPicker` in `Pickers`; `taxYearDays` for its first and last day                                  |
+| What most visits do not need: a long list, or details         | `RowSheet`, a row that opens it in a sheet                                                                               |
+| How the figures are worked out, and what they leave out       | `About`, last on the screen; what the person must act on is a `Notice`                                                   |
+| Tax bands, allowances and estimated tax                       | `TaxParts`: `pounds`, `TaxText`, `OtherCurrency`, and `LimitRow` for what is left                                        |
 
 ## Card or list
 

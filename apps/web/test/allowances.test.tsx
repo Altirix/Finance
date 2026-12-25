@@ -393,7 +393,7 @@ describe('dividends and capital gains', () => {
     expect(screen.getByText(/Accounts in another currency are not counted/)).toBeVisible();
     expect(screen.queryByText(/can still change/)).toBeNull();
 
-    await user.click(screen.getByRole('link', { name: /Gains.*Each sale/ }));
+    await user.click(screen.getByRole('link', { name: /Each sale/ }));
     expect(await screen.findByRole('region', { name: /Sales/ })).toBeVisible();
     expect(screen.getByLabelText('Tax year')).toHaveTextContent(taxYearName(thisYear - 1));
   });
@@ -407,7 +407,17 @@ describe('dividends and capital gains', () => {
   });
 
   it('says so when nothing was sold', async () => {
-    installFakeApi();
+    const { state } = installFakeApi();
+    state.gains.holdings = [
+      {
+        instrumentId: '00000000-0000-4000-8000-000000000001',
+        name: 'Example',
+        held: true,
+        unrealised: 1,
+        matched: true,
+        years: [],
+      },
+    ];
     open('/holdings/gains');
     expect(await screen.findByText(/Nothing was sold outside ISAs/)).toBeVisible();
   });
