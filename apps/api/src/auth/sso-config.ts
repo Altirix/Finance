@@ -4,7 +4,8 @@ import { isLoopbackHost, readInt, type Get } from '../env';
 export const SSO_CALLBACK_PATH = '/v1/session/callback';
 
 const MAX_NAME_LENGTH = 40;
-const DEFAULT_SESSION_DAYS = 30;
+/** Short, as nothing tells Finance that the session at the provider ended. */
+const DEFAULT_SESSION_DAYS = 1;
 const MAX_SESSION_DAYS = 365;
 
 /** The OpenID Connect provider that signs the person in. It is the only way in. */

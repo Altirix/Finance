@@ -53,7 +53,8 @@ for (const theme of ['light', 'dark'] as const) {
     test.use({ colorScheme: theme, contextOptions: { reducedMotion: 'reduce' } });
 
     test('sign-in is accessible and fits', async ({ page }) => {
-      await page.goto('/');
+      // With a problem to show: without one it goes to the provider by itself.
+      await page.goto('/?sign-in=cancelled');
       await settled(page);
       expect(await faultsOf(page, 'sign-in')).toEqual([]);
     });

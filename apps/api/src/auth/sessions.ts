@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { eq, lte } from 'drizzle-orm';
 import type { Context } from 'hono';
-import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { getCookie, setCookie } from 'hono/cookie';
 import type { Database } from '../db/client';
 import { sessions } from '../db/schema/index';
 
@@ -51,10 +51,4 @@ export async function hasSession(
     .from(sessions)
     .where(eq(sessions.tokenHash, hashOf(token)));
   return row !== undefined && row.expiresAt > options.now;
-}
-
-export async function closeSession(db: Database, c: Context, secure: boolean): Promise<void> {
-  const token = getCookie(c, cookieName(secure));
-  if (token !== undefined) await db.delete(sessions).where(eq(sessions.tokenHash, hashOf(token)));
-  deleteCookie(c, cookieName(secure), { path: '/', secure });
 }

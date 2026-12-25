@@ -6,7 +6,7 @@ import {
   type SignInStarted,
 } from '@finance/core';
 import { Hono, type Context } from 'hono';
-import { closeSession, hasSession, openSession } from '../auth/sessions';
+import { hasSession, openSession } from '../auth/sessions';
 import { endTrip, keepTrip } from '../auth/sign-in-cookie';
 import { SsoError } from '../auth/sso-client';
 import type { AppDeps } from '../app';
@@ -84,10 +84,6 @@ export function sessionRoutes(deps: AppDeps) {
         if (problem === null)
           await openSession(db, c, { secure, now: now(), days: sso.sessionDays });
         return c.redirect(backTo(trip?.from ?? '/', problem), 303);
-      })
-      .delete('/', async (c) => {
-        await closeSession(db, c, secure);
-        return c.body(null, 204);
       })
   );
 }

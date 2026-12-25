@@ -10,7 +10,7 @@ A picture may differ from its board by 0.5%. Accepted differences:
 
 ## Sign in
 
-`/`
+`/?sign-in=by-hand`
 
 <table>
 <tr><th></th><th>Board, phone</th><th>App, phone</th></tr>

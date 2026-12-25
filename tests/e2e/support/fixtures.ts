@@ -3,7 +3,7 @@ import { startServer } from './server.ts';
 
 export { expect };
 
-/** Leads through the sample SSO provider (apps/api/dev/sample-sso.ts) and back. */
+/** Leads through the sample SSO provider (apps/api/dev/sample-sso.ts) and back, with the button. */
 export const signIn = (page: Page) =>
   page.getByRole('button', { name: 'Continue with sample sign-in' }).click();
 
@@ -42,8 +42,8 @@ export const test = base.extend<{ faults: string[]; signedIn: Page }>({
     { auto: true },
   ],
   signedIn: async ({ page }, use) => {
+    // It goes through the provider by itself.
     await page.goto('/');
-    await signIn(page);
     await page.getByRole('link', { name: 'Accounts', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Add account' })).toBeVisible();
     await use(page);

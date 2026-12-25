@@ -43,9 +43,13 @@ https://finance.example.org/v1/session/callback
 | `SSO_CLIENT_SECRET`  | yes    | Its secret, sent in the body of the token request.                                                                                   |
 | `SSO_ALLOWED_GROUPS` | yes    | Who may sign in: groups at the provider, with commas between them, written as it sends them. For Kanidm: `finance_users@example.org` |
 | `SSO_NAME`           | no     | The name on the button. `SSO` by default.                                                                                            |
-| `SSO_SESSION_DAYS`   | no     | Days until a browser has to sign in again. `30` by default.                                                                          |
+| `SSO_SESSION_DAYS`   | no     | Days until Finance asks the provider again. `1` by default.                                                                          |
 
 Everyone in those groups sees the same accounts, so allow only yourself. For Kanidm, give the client the scopes `openid` and `groups` for that group.
+
+Signing in and out is up to the provider, so Finance has no sign out of its own. Opening Finance goes to the provider by itself, and a browser that is signed in there comes straight in. When that fails, Finance shows why, with a button to try again.
+
+Signing out at the provider does not reach Finance at once: a browser stays in until its days in `SSO_SESSION_DAYS` are over.
 
 While the provider is down nobody can sign in, but a browser that is signed in stays so. Taking someone out of the group keeps them from signing in again. To sign out every browser at once, empty the `sessions` table.
 

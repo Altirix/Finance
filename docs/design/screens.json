@@ -22,7 +22,7 @@
     {
       "id": "sign-in",
       "name": "Sign in",
-      "path": "/",
+      "path": "/?sign-in=by-hand",
       "answers": {
         "/session": {
           "signedIn": false,

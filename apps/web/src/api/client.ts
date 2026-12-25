@@ -106,7 +106,6 @@ export const api = {
   /** The provider's page, which then sends the browser back to `from`. */
   startSignIn: async (from: string) =>
     SignInStarted.parse(await (await send('POST', '/session', { from })).json()),
-  signOut: () => send('DELETE', '/session'),
   accounts: async () => (await read('/accounts', AccountList)).accounts,
   account: (id: string) => read(accountPath(id), AccountDetail),
   growth: (from: string | null) => read(`/growth${since(from)}`, TotalGrowth),
