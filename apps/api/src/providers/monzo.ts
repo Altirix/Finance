@@ -38,7 +38,9 @@ async function askToken(
 ): Promise<Record<string, string>> {
   const { clientId = '', clientSecret = '' } = context.credentials;
   const app = { client_id: clientId, client_secret: clientSecret };
-  const { status, body } = await send(context, NAME, `${ORIGIN}/oauth2/token`, {
+  // Not stopped with the read: Monzo ends the old token at once, so the answer must not get lost.
+  const net = { fetch: context.fetch, signal: new AbortController().signal };
+  const { status, body } = await send(net, NAME, `${ORIGIN}/oauth2/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ ...app, ...grant }).toString(),

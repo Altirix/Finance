@@ -92,6 +92,29 @@ async function costsFromOrders(
   );
 }
 
+/**
+ * What was paid for the holding of an account on a day, from the orders of one instrument, oldest
+ * first. The cost changes with an order only, so it is worked out once for the days in between.
+ */
+function costsByDay(made: readonly (typeof orders.$inferSelect)[]) {
+  const byAccount = new Map<string, DatedOrder[]>();
+  for (const order of made) {
+    const mine = byAccount.get(order.accountId);
+    if (mine === undefined) byAccount.set(order.accountId, [toDated(order)]);
+    else mine.push(toDated(order));
+  }
+  const known = new Map<string, number | null>();
+  return ({ accountId, date, quantity }: { accountId: string; date: string; quantity: string }) => {
+    const until = (byAccount.get(accountId) ?? []).filter((o) => o.date <= date);
+    const key = `${accountId} ${until.length} ${quantity}`;
+    const found = known.get(key);
+    if (found !== undefined) return found;
+    const cost = costFromOrders(until, quantity);
+    known.set(key, cost);
+    return cost;
+  };
+}
+
 const NO_GAINS: HoldingGains = { unrealised: 0, matched: false, years: [] };
 
 /** What gains.ts needs of every holding in one currency, or of one instrument only. */
@@ -226,21 +249,10 @@ export async function readInstrument(db: Database, id: string): Promise<Instrume
     ...[...kept, ...made].map((r) => r.account.currency),
   ];
   const currency = used.includes(HOME_CURRENCY) ? HOME_CURRENCY : (used[0] ?? HOME_CURRENCY);
-  const oldestFirst = made.map((m) => m.order).reverse();
+  const costOn = costsByDay(made.map((m) => m.order).reverse());
   const mine = kept
     .filter((k) => k.account.currency === currency)
-    .map(({ row }) => ({
-      ...row,
-      costMinor:
-        row.costMinor ??
-        costFromOrders(
-          oldestFirst
-            .filter((o) => o.accountId === row.accountId)
-            .map(toDated)
-            .filter((o) => o.date <= row.date),
-          row.quantity,
-        ),
-    }));
+    .map(({ row }) => ({ ...row, costMinor: row.costMinor ?? costOn(row) }));
   return {
     name: instrument.name,
     symbol: instrument.symbol,

@@ -6,7 +6,7 @@ import {
   type Connection,
   type ConnectionProblem,
 } from '@finance/core';
-import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { ProviderAccount } from '../providers/types';
 import type { Database, Transaction } from './client';
 import { hasDataFrom, recordAccountData } from './record';
@@ -91,7 +91,7 @@ export async function connectedAccounts(
 }
 
 /** True when another connection already reads one of these accounts. */
-export async function isConnected(
+async function isConnected(
   db: Database,
   connector: string,
   read: readonly ProviderAccount[],
@@ -120,7 +120,15 @@ export async function canLink(
   );
 }
 
-/** Stores a new connection, its accounts and what they hold now: all of it or none. */
+/** Two that connect the same account at once wait for each other. Above the migrations' lock. */
+const CONNECT_LOCK_KEY = 7_350_002;
+const lockConnecting = (tx: Transaction) =>
+  tx.execute(sql`select pg_advisory_xact_lock(${CONNECT_LOCK_KEY})`);
+
+/**
+ * Stores a new connection, its accounts and what they hold now: all of it or none. False, and
+ * nothing stored, when another connection already reads one of the accounts.
+ */
 export async function createConnection(
   db: Database,
   input: {
@@ -137,10 +145,12 @@ export async function createConnection(
     readAt: Date;
     read: readonly ProviderAccount[];
   },
-): Promise<void> {
+): Promise<boolean> {
   const { id, connector, name, type, sealedCredentials, accessEndsAt, readAt, read } = input;
   const [only] = read.length === 1 && !input.manyAccounts ? read : [];
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    await lockConnecting(tx);
+    if (await isConnected(tx, connector, read)) return false;
     await tx.insert(connections).values({
       id,
       connector,
@@ -151,9 +161,10 @@ export async function createConnection(
     });
     if (only !== undefined) {
       await connectAccount(tx, id, connector, { ...only, name, type }, input.accountId);
-      return;
+      return true;
     }
     for (const account of read) await connectAccount(tx, id, connector, account);
+    return true;
   });
 }
 
@@ -165,6 +176,7 @@ export async function addAccounts(
   read: readonly ProviderAccount[],
 ): Promise<number> {
   return db.transaction(async (tx) => {
+    await lockConnecting(tx);
     let added = 0;
     for (const account of read) {
       if (await isConnected(tx, connector, [account])) continue;

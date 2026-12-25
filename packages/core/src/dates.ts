@@ -21,6 +21,8 @@ const LONDON_DAY = new Intl.DateTimeFormat('en-CA', {
 
 /** The London day of an instant. */
 export function londonDay(instant: Date): string {
+  // London is on UTC or an hour ahead of it, so only the last hour of a UTC day needs the slow way.
+  if (instant.getUTCHours() < 23) return instant.toISOString().slice(0, 10);
   return LONDON_DAY.format(instant);
 }
 
