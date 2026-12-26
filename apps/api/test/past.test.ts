@@ -245,7 +245,7 @@ describe('values before the first read', () => {
     expect(calls).toEqual([]);
   });
 
-  it('stop at a share split', async () => {
+  it('stop at a share split that is not on record', async () => {
     await record(HELD);
     await record(HISTORY);
     const { source } = fakePrices({
@@ -254,6 +254,29 @@ describe('values before the first read', () => {
     });
     await update(source);
     expect((await growth()).past?.from).toBe('2026-12-08');
+  });
+
+  it('go back through a split on record', async () => {
+    await record(HELD);
+    await record({
+      ...HISTORY,
+      orders: [
+        buy('1', MADE, '2026-12-03', '1', 70_000),
+        buy('2', FUND, '2026-12-10', '20', 10_000),
+      ],
+      shareMoves: [
+        { ref: 's', instrument: MADE, kind: 'split', date: '2026-12-08', quantity: '9' },
+      ],
+    });
+    const { source } = fakePrices({
+      ...PRICES,
+      'MADE.US': (day) => (day < '2026-12-08' ? '1000' : '100'),
+    });
+    await update(source);
+    const days = await values();
+    expect(days['2026-12-07']).toEqual([82_000, 2_000]);
+    expect(days['2026-12-08']).toEqual([82_000, 2_000]);
+    expect((await growth()).past).toMatchObject({ from: '2026-12-02', estimated: [] });
   });
 
   it('wait for the price service, and need none for an account without a history', async () => {

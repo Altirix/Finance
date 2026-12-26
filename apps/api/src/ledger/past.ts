@@ -20,13 +20,14 @@ import {
   instruments,
   orders,
   prices,
+  shareMoves,
 } from '../db/schema/index';
 import { goBack, type PastDay, type UnitMove } from './positions';
 import { ratesOn, seriesBy, worth } from './series';
 
 /*
  * What a connected account was worth before its first read. A provider says what it holds now, and
- * its orders and payments lead back from there. docs/data-model.md has the rules.
+ * its orders, splits, mergers and payments lead back from there. docs/data-model.md has the rules.
  */
 
 /** How many days before the first read are worked out: what the price service gives for free. */
@@ -46,6 +47,8 @@ interface Facts {
   cash: number | null;
   held: Map<string, bigint>;
   units: UnitMove[];
+  /** The splits on record, as "instrument day". */
+  splits: Set<string>;
   money: { date: string; amount: number }[];
   hasPayments: boolean;
   /** The day of the first order or cash flow. Before it nothing is known. */
@@ -93,13 +96,17 @@ async function readFacts(db: Database, accountId: string): Promise<Facts | null>
     .where(eq(orders.accountId, accountId))
     .orderBy(asc(orders.executedAt));
   const flows = await db.select().from(cashFlows).where(eq(cashFlows.accountId, accountId));
+  const moves = await db.select().from(shareMoves).where(eq(shareMoves.accountId, accountId));
   const dated = made.map((order) => ({ ...order, date: londonDay(order.executedAt) }));
-  const since = [...dated, ...flows].map((m) => m.date).sort()[0];
+  const since = [...dated, ...flows, ...moves].map((m) => m.date).sort()[0];
   if (since === undefined || since >= until) return null;
 
-  const known = new Map<string, PastHolding['known']>();
+  const inWindow = (date: string) => date > addDays(until, -PAST_DAYS) && date <= heldOn;
+  const known = new Map<string, PastHolding['known']>(
+    moves.filter((m) => inWindow(m.date)).map((m) => [m.instrumentId, null]),
+  );
   for (const { instrumentId, date, quantity, totalMinor: value } of dated) {
-    if (date > addDays(until, -PAST_DAYS) && date <= heldOn) {
+    if (inWindow(date)) {
       known.set(instrumentId, { date, quantity, value, currency });
     }
   }
@@ -115,14 +122,24 @@ async function readFacts(db: Database, accountId: string): Promise<Facts | null>
     until,
     cash: first.cashMinor,
     held: new Map(heldRows.map((h) => [h.instrumentId, decimalToScaled(h.quantity)])),
-    units: dated
-      .filter((o) => o.date <= heldOn)
-      .map(({ date, instrumentId, side, quantity }) => ({
-        // The holdings can be a newer read than the value: everything until then is taken off.
-        date: date > until ? until : date,
+    units: [
+      ...dated.map(({ date, instrumentId, side, quantity }) => ({
+        date,
         instrumentId,
         change: decimalToScaled(quantity) * (side === 'buy' ? 1n : -1n),
       })),
+      ...moves.map(({ date, instrumentId, quantity }) => ({
+        date,
+        instrumentId,
+        change: decimalToScaled(quantity),
+      })),
+    ]
+      .filter((m) => m.date <= heldOn)
+      // The holdings can be a newer read than the value: everything until then is taken off.
+      .map((m) => ({ ...m, date: m.date > until ? until : m.date })),
+    splits: new Set(
+      moves.filter((m) => m.kind === 'split').map((m) => `${m.instrumentId} ${m.date}`),
+    ),
     money: [
       ...dated.map((o) => ({
         date: o.date,
@@ -142,10 +159,11 @@ const isSplit = (before: string, after: string) => {
   return a * 10n >= b * 18n || b * 10n >= a * 18n;
 };
 
-/** The days that count: none before a split of something held, whose quantity was another one. */
+/** The days that count: none before a split that is not on record, as the quantity was another. */
 function afterSplits(
   days: readonly PastDay[],
   rows: readonly (typeof prices.$inferSelect)[],
+  known: ReadonlySet<string>,
 ): readonly PastDay[] {
   const heldOn = new Map(days.map((d) => [d.date, d.held]));
   let from = '';
@@ -153,6 +171,7 @@ function afterSplits(
     list.forEach((row, i) => {
       const before = list[i - 1];
       if (before === undefined || row.date <= from || !isSplit(before.price, row.price)) return;
+      if (known.has(`${row.instrumentId} ${row.date}`)) return;
       if (heldOn.get(addDays(row.date, -1))?.has(row.instrumentId) === true) from = row.date;
     });
   }
@@ -196,7 +215,7 @@ export async function fillPast(db: Database, accountId: string): Promise<void> {
     );
 
     const heldRows: (typeof holdingValues.$inferInsert)[] = [];
-    const valueRows = afterSplits(days, priceRows).flatMap(({ date, held, cash }) => {
+    const valueRows = afterSplits(days, priceRows, facts.splits).flatMap(({ date, held, cash }) => {
       const rows = [...held].map(([instrumentId, quantity]) => {
         const price = priceOf.get(instrumentId)?.on(date, MAX_PRICE_AGE_DAYS) ?? null;
         const valueMinor = price && worth(quantity, price, currency, ratesOn(rates, date));
