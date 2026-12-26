@@ -1,6 +1,6 @@
 # Spending and bills
 
-Both use the payments that a bank connection reads (`bank_payments`). They are kept apart from `cash_flows`: spending is neither a payment into an investment nor its return, so it changes no gain, allowance or yearly total. The sums are in [`spending.ts`](../packages/core/src/spending.ts) and [`bills.ts`](../packages/core/src/bills.ts).
+Both use the payments that a bank connection reads, and what the Trading 212 card paid (`bank_payments`). They are kept apart from `cash_flows`: spending is neither a payment into an investment nor its return, so it changes no gain, allowance or yearly total. The sums are in [`spending.ts`](../packages/core/src/spending.ts) and [`bills.ts`](../packages/core/src/bills.ts).
 
 ## A payment's category
 

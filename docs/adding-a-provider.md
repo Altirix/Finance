@@ -41,6 +41,10 @@ There are two kinds:
 - **No ISIN.** A fund that you also hold at another provider shows as two instruments, and HMRC's matching treats them apart.
 - **Any broker** is read. One that is not in `BROKERS` is at "Bank or other", with the broker's name in the account's name. To give it its own name, add a line in `BROKERS` and one in `INSTITUTIONS`.
 
+## Trading 212
+
+[`trading212.ts`](../apps/api/src/providers/trading212.ts) reads one account for each key (`keyPerAccount`). Its list of transactions gives a card payment as a withdrawal with no shop, so [`trading212-card.ts`](../apps/api/src/providers/trading212-card.ts) reads the names from a CSV report. It asks for one only when money left the account or the card was used before. The withdrawal stays a cash flow, because the account's value falls by it; the row of the report is a bank payment, for Spending only. The columns follow what Trading 212's customers describe, so check them first against a real report.
+
 ## Interactive Brokers
 
 [`interactivebrokers.ts`](../apps/api/src/providers/interactivebrokers.ts) reads a report (Flex Query) that the person sets up. `readNow` reads the report's own period with its orders and payments, a year at most; `readHistory` goes back a year at a time, once. The account stays in its base currency, because every row gives its rate. Investments moved in from another broker are not read.

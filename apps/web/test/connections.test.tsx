@@ -111,6 +111,23 @@ it('reads now, and disconnects after a second yes', async () => {
   expect(state.connections).toEqual([]);
 });
 
+it('leads from the ISA to a key for the Invest account', async () => {
+  const { state, add } = installFakeApi();
+  const isa = add({
+    name: 'My ISA',
+    institution: 'trading212',
+    type: 'isa_stocks',
+    currency: 'GBP',
+    value: { date: '2026-01-05', amount: 100 },
+  });
+  const accounts = [{ id: isa, name: 'My ISA' }];
+  state.connections = [{ ...CONNECTION, connector: 'trading212', accounts, problem: null }];
+  const user = open(PAGE);
+  await user.click(await screen.findByRole('link', { name: /Add another account/ }));
+  expect(await screen.findByLabelText('Provider')).toHaveTextContent('Trading 212');
+  expect(screen.getByLabelText('Type')).toHaveTextContent('General investment account');
+});
+
 it('says what the server needs before anything can be connected', async () => {
   const { state } = installFakeApi();
   state.connectionsReady = false;

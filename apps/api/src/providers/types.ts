@@ -173,6 +173,8 @@ export interface Connector {
   reads?: readonly InstitutionId[];
   /** One key reads several accounts, and more can come later. They keep the provider's names. */
   manyAccounts?: boolean;
+  /** The person can have more accounts there, and each needs a connection with its own key. */
+  keyPerAccount?: boolean;
   /** What is typed in is public, such as an address, so the form does not speak of a key. */
   keyless?: boolean;
   /** Not tried with a real account yet: the form says so. Take it off after the first good read. */
