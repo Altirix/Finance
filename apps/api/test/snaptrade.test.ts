@@ -73,6 +73,10 @@ function routes(options: {
 const readNow = (options: Parameters<typeof routes>[0]) =>
   snaptrade.readNow(contextWith(fakeInternet(routes(options)).fetch, { credentials }));
 
+it('goes by its own name, not by the name of a broker', () => {
+  expect(snaptrade.name).toBe('SnapTrade');
+});
+
 it('signs the path and the query, as SnapTrade documents', async () => {
   const { fetch, asked } = fakeInternet(routes({}));
   await snaptrade.readNow(contextWith(fetch, { credentials }));
