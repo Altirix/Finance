@@ -45,6 +45,7 @@ async function main(): Promise<void> {
     log,
     now,
     prices,
+    fetch,
     publicOrigin: config.publicOrigin,
     sso: { ...config.sso, client: createSsoClient(config.sso, config.publicOrigin) },
     trustedProxyHops: config.trustedProxyHops,

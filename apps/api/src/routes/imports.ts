@@ -76,7 +76,14 @@ export function importRoutes(deps: AppDeps) {
       const preview = c.req.query('preview') === '1';
       const form = await readForm(c);
       const { isReading } = deps.connections;
-      const report = await importFiles(db, { ...form, accountId, now: now(), preview, isReading });
+      const report = await importFiles(db, {
+        ...form,
+        accountId,
+        now: now(),
+        preview,
+        isReading,
+        fetch: deps.fetch,
+      });
       if (!preview) {
         // A name that was joined can be in other accounts too.
         if (report.names.some((n) => n.into !== null)) await revalueAll();

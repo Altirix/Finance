@@ -1,0 +1,20 @@
+"Activity Date","Process Date","Settle Date","Instrument","Description","Trans Code","Quantity","Price","Amount"
+"6/12/2024","6/12/2024","6/13/2024","EXMP","Example Graphics
+CUSIP: 000000AA1","Sell","5","$120.00","$600.00"
+"6/10/2024","6/10/2024","6/10/2024","EXMP","Example Graphics
+CUSIP: 000000AA1","SPL","90","",""
+"6/7/2024","6/7/2024","6/7/2024","EXMP","Cash Div: R/D 2024-06-01 P/D 2024-06-07 - 10 shares at 0.8","CDIV","","","$8.00"
+"6/7/2024","6/7/2024","6/7/2024","EXMP","Foreign tax withheld","DTAX","","","($1.20)"
+"3/4/2024","3/4/2024","3/6/2024","EXMP","Example Graphics
+CUSIP: 000000AA1","Buy","10","$1,000.00","($10,000.00)"
+"3/1/2024","3/1/2024","3/1/2024","","ACH Deposit","ACH","","","$10,500.00"
+"2/14/2022","2/14/2022","2/14/2022","DVCS","Example Devices
+CUSIP: 000000BB2","MRGS","105","",""
+"2/14/2022","2/14/2022","2/14/2022","CHIP","Example Chips
+CUSIP: 000000CC3","MRGS","61S","",""
+"6/1/2021","6/1/2021","6/3/2021","GIFT","Example Reward","REC","1","",""
+"6/2/2020","6/2/2020","6/2/2020","","ACH Withdrawal","ACH","","","($25.00)"
+"6/1/2020","6/1/2020","6/3/2020","CHIP","Example Chips
+CUSIP: 000000CC3","Buy","61","$75.00","($4,575.00)"
+"6/1/2020","6/1/2020","6/1/2020","CHIP","CHIP 1/17/2025 Call $140.00","BTO","1","$1.00","($100.00)"
+"","","","","","","","","","A made-up note at the end."

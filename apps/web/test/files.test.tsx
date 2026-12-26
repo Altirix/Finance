@@ -116,6 +116,31 @@ describe('missing history', () => {
       new File(['a'], 'old.csv', { type: 'text/csv' }),
     );
 
+  it('is offered at Robinhood only beside a connection', async () => {
+    const { state, add } = installFakeApi();
+    const accountId = add({ ...ACCOUNT, name: 'Sample dealing', institution: 'robinhood' });
+    const connect = (accounts: { id: string; name: string }[]) => {
+      state.connections = [
+        {
+          id: crypto.randomUUID(),
+          connector: 'snaptrade',
+          name: 'My brokers',
+          accounts,
+          lastReadAt: null,
+          problem: null,
+          reading: false,
+        },
+      ];
+    };
+    connect([]);
+    open(`/accounts/${accountId}`);
+    await screen.findByRole('heading', { name: 'Manage' });
+    expect(screen.queryByRole('link', { name: 'Import files' })).toBeNull();
+    connect([{ id: accountId, name: 'Sample dealing' }]);
+    await queryClient.invalidateQueries();
+    expect(await screen.findByRole('link', { name: 'Import files' })).toBeVisible();
+  });
+
   it('is named on the account, and leads to the files that fill it in', async () => {
     const { state, user } = setUp(GAP);
     state.report = {

@@ -98,7 +98,7 @@ A file and a connection give the same order another `ref`, and it would count tw
 - **Payments, dividends and fees:** a row of a file counts only before the first one the connection gave. From then on the connection's list has them all.
 - **A holding that was moved in** keeps its `transfer_in`, whatever the day.
 - **What is held, the cash and the values** come from the connection only. `isFromFiles` in `record.ts` tells the two kinds of account apart.
-- **Names:** AJ Bell's files have no ISIN, so a holding has another name there. [`names.ts`](../apps/api/src/imports/names.ts) looks for the same order in both, then for the same words, and the person checks the match before the import. Joining two names cannot be undone.
+- **Names:** AJ Bell's files have no ISIN, so a holding has another name there. [`names.ts`](../apps/api/src/imports/names.ts) looks for the same ticker, then for the same order in both, then for the same words, and the person checks the match before the import. Joining two names cannot be undone.
 
 ## Before the first read of a connection
 

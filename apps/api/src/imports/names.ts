@@ -7,6 +7,7 @@ import { joinInstruments, namedByFile } from '../prices/listings';
 /*
  * AJ Bell's files call a holding "EXAMPLE DEVICES INC COM USD0.01" and a connection calls it
  * "Example Devices, Inc.". Nothing but the name and the orders tells that they are one.
+ * Robinhood's files have the ticker, which tells it better.
  */
 
 /** Words that say what kind of paper it is, and not whose. */
@@ -84,7 +85,12 @@ export async function joinNames(
   const knownIds = new Set([...held.map((h) => h.instrumentId), ...idsFrom('connection')]);
   const newIds = new Set(idsFrom('file').filter((id) => !knownIds.has(id)));
   const read = await tx
-    .select({ id: instruments.id, name: instruments.name, key: instruments.key })
+    .select({
+      id: instruments.id,
+      name: instruments.name,
+      key: instruments.key,
+      symbol: instruments.symbol,
+    })
     .from(instruments)
     .where(inArray(instruments.id, [...knownIds, ...newIds]))
     .orderBy(instruments.name, instruments.id);
@@ -98,12 +104,17 @@ export async function joinNames(
   const theirs = ordersOf('connection');
 
   const names: ImportName[] = [];
-  for (const { id, name, key } of read) {
+  for (const { id, name, key, symbol } of read) {
     // One with an ISIN is the same everywhere.
     if (!newIds.has(id) || !namedByFile(key)) continue;
     const choice = chosen.find((c) => c.name === name);
     const mine = ordersOf('file').filter((o) => o.instrumentId === id);
-    const into = choice === undefined ? guessName(name, mine, known, theirs) : choice.into;
+    const listed = read.filter((i) => knownIds.has(i.id) && symbol !== null && i.symbol === symbol);
+    const guessed =
+      listed.length === 1 && listed[0] !== undefined
+        ? listed[0].id
+        : guessName(name, mine, known, theirs);
+    const into = choice === undefined ? guessed : choice.into;
     const joined =
       into !== null && knownIds.has(into) && (await joinInstruments(tx, id, into)) ? into : null;
     names.push({ name, into: joined });

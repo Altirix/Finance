@@ -43,6 +43,7 @@ export function readImportFile(file: ImportFile, institution: string): ReadFile 
 export function daysOf({ data }: FileContent): { from: string | null; to: string | null } {
   const days = [
     ...(data.orders ?? []).map((o) => londonDay(o.executedAt)),
+    ...(data.shareMoves ?? []).map((m) => m.date),
     ...(data.cashFlows ?? []).map((f) => f.date),
     ...(data.cashBalances ?? []).map((b) => b.date),
   ].sort();

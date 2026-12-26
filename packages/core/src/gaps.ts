@@ -10,16 +10,29 @@ import { ownEntry } from './lookup';
  * has the rules.
  */
 
-/** The providers whose files Finance reads, and whether those tell what was paid in. */
-const FILES: Partial<Record<InstitutionId, { payments: boolean }>> = {
-  ajbell: { payments: true },
-  investengine: { payments: false },
-  freetrade: { payments: true },
+interface Files {
+  /** They tell what was paid in. */
+  payments: boolean;
+  /** They are enough to keep an account from. Others only fill in what a connection leaves out. */
+  alone: boolean;
+}
+
+/** The providers whose files Finance reads. */
+const FILES: Partial<Record<InstitutionId, Files>> = {
+  ajbell: { payments: true, alone: true },
+  investengine: { payments: false, alone: true },
+  freetrade: { payments: true, alone: true },
+  // Money can arrive there under names that Finance does not know.
+  robinhood: { payments: false, alone: false },
 };
 
 /** True when Finance can read the files that this provider gives. */
 export const givesFiles = (institution: string): boolean =>
   ownEntry(FILES, institution) !== undefined;
+
+/** True when an account can be kept from the files of this provider, without a connection. */
+export const filesAreEnough = (institution: string): boolean =>
+  ownEntry<Files>(FILES, institution)?.alone === true;
 
 export interface GapFacts {
   institution: string;
@@ -86,7 +99,7 @@ export interface FoundGap {
 /** Null when nothing is missing, or when the provider gives no files that could fill it in. */
 export function findGap(facts: GapFacts): FoundGap | null {
   const { institution, held, withoutCost, firstBuy, firstPaid } = facts;
-  const files = ownEntry<{ payments: boolean }>(FILES, institution);
+  const files = ownEntry<Files>(FILES, institution);
   if (files === undefined) return null;
   const units = [
     ...new Set([...(held?.keys() ?? []), ...facts.units.map((u) => u.instrumentId)]),

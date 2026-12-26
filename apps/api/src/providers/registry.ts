@@ -14,6 +14,7 @@ import { investEngineTrades } from './investengine';
 import { kraken } from './kraken';
 import { lunchFlow } from './lunchflow';
 import { monzo } from './monzo';
+import { robinhoodActivity } from './robinhood';
 import { snaptrade } from './snaptrade';
 import { starling } from './starling';
 import { tastytrade } from './tastytrade';
@@ -47,4 +48,5 @@ export const FILE_READERS: readonly FileReader[] = [
   ajBellTransactions,
   ajBellCash,
   freetradeActivity,
+  robinhoodActivity,
 ];

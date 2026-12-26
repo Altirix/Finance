@@ -1,4 +1,5 @@
 import {
+  filesAreEnough,
   givesFiles,
   holdsMoney,
   type Account,
@@ -155,7 +156,8 @@ function AccountView({ account, values, holdings, gap, notify }: AccountViewProp
         {money || connected ? (
           <RowGroup id="manage" heading="Manage">
             {connected ? <Row Icon={EditIcon} label="Type in a value" onClick={typeValue} /> : null}
-            {givesFiles(account.institution) ? (
+            {filesAreEnough(account.institution) ||
+            (connected && givesFiles(account.institution)) ? (
               <>
                 <Row Icon={UploadIcon} label="Import files" to={`/accounts/${account.id}/import`} />
                 <Row Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />
