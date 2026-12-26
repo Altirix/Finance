@@ -39,7 +39,7 @@ There are two kinds:
 - **Several accounts, one key** (`manyAccounts`). Each keeps the broker's name and is added on the first read. The daily read adds none, so a deleted account stays away; "Add new accounts" does.
 - **A signed-out broker** gives an account with `problem: 'sign_in_again'` and no data, and one where SnapTrade could trade gives `key_too_powerful`. The other accounts are read as usual.
 - **In pounds.** Dollars are turned into pounds with Kraken's public price, of now for a value and of the moment for an order. What a holding in dollars cost is left unknown, and is worked out from the orders.
-- **Splits and mergers.** A transaction with units and no amount is a `shareMoves` row, unless it is a transfer from another broker, whose cost is not known. Raise `HISTORY_VERSION` when the code starts to read something it left out before: every connection then reads its whole history once more.
+- **Splits and mergers.** A split, or another transaction with units and no amount, is a `shareMoves` row, unless it is a transfer from another broker, whose cost is not known. Raise `HISTORY_VERSION` when the code starts to read something it left out before: every connection then reads its whole history once more.
 - **No ISIN.** A fund that you also hold at another provider shows as two instruments, and HMRC's matching treats them apart.
 - **Any broker** is read. One that is not in `BROKERS` is at "Bank or other", with the broker's name in the account's name. To give it its own name, add a line in `BROKERS` and one in `INSTITUTIONS`.
 
