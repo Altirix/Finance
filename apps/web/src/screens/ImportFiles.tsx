@@ -23,6 +23,9 @@ const WHERE: Readonly<Record<string, string>> = {
     'In the Freetrade app, open Activity, choose to export it, and pick All activity. Export each account on its own.',
 };
 
+/** True when Finance can read the files that this provider gives. */
+export const givesFiles = (institution: string): boolean => Object.hasOwn(WHERE, institution);
+
 const ROWS_SHOWN = 8;
 
 export function ImportFiles() {

@@ -70,8 +70,8 @@ export const NewAccount = z.strictObject({
   currency: Currency,
   /** A flexible ISA; false when left out. */
   flexible: z.boolean().optional(),
-  /** The value it starts with. */
-  value: z.strictObject({ date: IsoDay, amount: MinorAmount }),
+  /** The value it starts with. Left out for an account that files fill. */
+  value: z.strictObject({ date: IsoDay, amount: MinorAmount }).optional(),
 });
 export type NewAccount = z.infer<typeof NewAccount>;
 
@@ -175,6 +175,8 @@ export const ConnectorInfo = z.object({
   id: z.string(),
   name: z.string(),
   usualType: z.enum(ACCOUNT_TYPES),
+  /** The institutions whose accounts it reads, by id. */
+  reads: z.array(z.string()),
   /** One key reads several accounts, and can find more later. */
   manyAccounts: z.boolean(),
   /** What is typed in is public, such as an address: there is no key to make. */

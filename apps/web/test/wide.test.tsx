@@ -140,11 +140,11 @@ describe('a panel on a wide window', () => {
       () => user.keyboard('{Escape}'),
     ]) {
       await user.click(await screen.findByRole('link', { name: 'Add account' }));
-      expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+      expect(await screen.findByLabelText('Provider')).toBeInTheDocument();
       expect(screen.getByRole('region', { name: 'New account' })).toBeInTheDocument();
       expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
       await close();
-      await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());
+      await waitFor(() => expect(screen.queryByLabelText('Provider')).toBeNull());
       expect(await screen.findByRole('link', { name: /Sample ISA/ })).toBeInTheDocument();
     }
   });
@@ -171,7 +171,7 @@ describe('on a phone', () => {
   it('opens a form as a screen of its own', async () => {
     addAccounts(installFakeApi());
     open('/accounts/new');
-    expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Provider')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Sample ISA/ })).toBeNull();
   });
 

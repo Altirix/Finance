@@ -39,23 +39,6 @@
         <main id="main" class="app-main app-column" tabindex="-1">
           <section aria-labelledby="screen-title">
             <form novalidate="" class="stack">
-              <div class="amount-hero money-hero">
-                <div class="field">
-                  <label class="field__label" for="amount">Value</label>
-                  <div class="money-field">
-                    <span class="money-field__prefix" aria-hidden="true">£</span
-                    ><input
-                      id="amount"
-                      class="input money-field__input"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      placeholder="0.00"
-                      value=""
-                      name="amount"
-                    />
-                  </div>
-                </div>
-              </div>
               <section class="card-section" aria-labelledby="details">
                 <h2 id="details" class="text-meta text-caps section-label">Details</h2>
                 <div class="split-card">
@@ -79,6 +62,22 @@
                     </li>
                     <li class="split-line pick-row">
                       <span class="split-line__who"
+                        ><span class="split-line__name"><label for="way">Value</label></span
+                        ><span class="split-line__sub">You connect it next.</span></span
+                      ><span class="pick-row__value" aria-hidden="true">Read every day ▾</span
+                      ><button
+                        id="way"
+                        type="button"
+                        role="combobox"
+                        class="pick-row__input"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        Read every day
+                      </button>
+                    </li>
+                    <li class="split-line pick-row">
+                      <span class="split-line__who"
                         ><span class="split-line__name"><label for="type">Type</label></span></span
                       ><span class="pick-row__value" aria-hidden="true"
                         >Stocks and shares ISA ▾</span
@@ -93,73 +92,11 @@
                         Stocks and shares ISA
                       </button>
                     </li>
-                    <li class="split-line pick-row">
-                      <span class="split-line__who"
-                        ><span class="split-line__name"
-                          ><label for="flexible">Flexible ISA</label></span
-                        ><span class="split-line__sub"
-                          >Money you take out can go back in the same tax year. Your provider can
-                          tell you.</span
-                        ></span
-                      ><span class="pick-row__value" aria-hidden="true">No ▾</span
-                      ><button
-                        id="flexible"
-                        type="button"
-                        role="combobox"
-                        class="pick-row__input"
-                        aria-haspopup="listbox"
-                        aria-expanded="false"
-                      >
-                        No
-                      </button>
-                    </li>
-                    <li class="split-line details-card__row">
-                      <label class="split-line__name" for="name">Name</label
-                      ><span class="details-card__field"
-                        ><input
-                          id="name"
-                          class="details-card__input"
-                          placeholder="For example: Stocks ISA"
-                          autocomplete="off"
-                          maxlength="60"
-                          value=""
-                          name="name"
-                      /></span>
-                    </li>
-                    <li class="split-line pick-row">
-                      <span class="split-line__who"
-                        ><span class="split-line__name"
-                          ><label for="currency">Currency</label></span
-                        ></span
-                      ><span class="pick-row__value" aria-hidden="true">GBP ▾</span
-                      ><button
-                        id="currency"
-                        type="button"
-                        role="combobox"
-                        class="pick-row__input"
-                        aria-haspopup="listbox"
-                        aria-expanded="false"
-                      >
-                        GBP
-                      </button>
-                    </li>
-                    <li class="split-line details-card__row">
-                      <label class="split-line__name" for="date">Value on</label
-                      ><span class="details-card__field"
-                        ><input
-                          id="date"
-                          class="details-card__input"
-                          max="2026-12-15"
-                          type="date"
-                          value="2026-12-15"
-                          name="date"
-                      /></span>
-                    </li>
                   </ul>
                 </div>
               </section>
               <div class="form-actions">
-                <button type="submit" class="button button--block">Add account</button>
+                <button type="submit" class="button button--block">Continue</button>
               </div>
             </form>
           </section>

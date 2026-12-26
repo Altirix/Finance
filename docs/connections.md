@@ -2,6 +2,10 @@
 
 How accounts are read from providers and files, and where prices and fund lists come from. To add a provider to the code, read [adding-a-provider.md](adding-a-provider.md).
 
+## Add an account
+
+Accounts, Add account asks who holds the account, and goes on to the screen that imports it: the connection form, or the file import for AJ Bell, InvestEngine and Freetrade. It asks for a value only when Finance cannot read that provider, or when you pick "Type it in" under Value.
+
 ## Connect a provider
 
 The server needs a `CREDENTIALS_KEY` first: see [hosting.md](hosting.md#the-key-for-connections).

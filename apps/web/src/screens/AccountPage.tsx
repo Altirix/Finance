@@ -40,11 +40,9 @@ import { dayError, readAmount } from './amount-text';
 import { GoalCard, GoalSheet, useGoal } from './GoalParts';
 import { GrowthChart, HowItGrewRow, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
+import { givesFiles } from './ImportFiles';
 import { History, PaymentSheet } from './Payments';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
-
-/** The providers whose exported files the app can read. */
-const FILE_INSTITUTIONS: ReadonlySet<string> = new Set(['ajbell', 'investengine', 'freetrade']);
 
 export function AccountPage() {
   const { accountId = '' } = useParams<'accountId'>();
@@ -153,7 +151,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
         {money || connected ? (
           <RowGroup id="manage" heading="Manage">
             {connected ? <Row Icon={EditIcon} label="Type in a value" onClick={typeValue} /> : null}
-            {FILE_INSTITUTIONS.has(account.institution) ? (
+            {givesFiles(account.institution) ? (
               <>
                 <Row Icon={UploadIcon} label="Import files" to={`/accounts/${account.id}/import`} />
                 <Row Icon={ChartIcon} label="Prices" to={`/accounts/${account.id}/prices`} />

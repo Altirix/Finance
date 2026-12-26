@@ -16,6 +16,8 @@ export interface Screen {
   path: string;
   /** The buttons to press before the picture is taken, by their names, in order. */
   press?: string[];
+  /** What to pick in a form's dropdowns before the picture is taken: the label, then the option. */
+  pick?: Record<string, string>;
   /** Answers of the API that differ from the fixture's. */
   answers?: Record<string, unknown>;
   /** A taller window for a screen that goes on below it. */
@@ -47,6 +49,15 @@ export const readFixture = () => readJson('fixture.json') as Fixture;
 export const boardFile = (id: string, size: Size) => `boards/${id}.${size}.html`;
 export const pictureFile = (kind: 'board' | 'app', id: string, size: Size, theme: Theme) =>
   `pictures/${id}.${size}.${theme}.${kind}.webp`;
+
+/** What is done on a screen before its picture is taken, in words. */
+function stepsText({ press = [], pick = {} }: Screen): string {
+  const pressed =
+    press.length === 0 ? [] : [`pressing ${press.map((name) => `"${name}"`).join(', then ')}`];
+  const picked = Object.entries(pick).map(([label, option]) => `picking "${option}" as ${label}`);
+  const steps = [...pressed, ...picked];
+  return steps.length === 0 ? '' : `, after ${steps.join(', then ')}`;
+}
 
 /** The screen's path with each `{name}` turned into the id the fixture has for it. */
 export function pathOf(screen: Screen, { answers }: Fixture): string {
@@ -128,7 +139,7 @@ ${accepted.map(([key, { max, why }]) => `\n- \`${key}\`, up to ${max}%: ${why}`)
 ${map.screens
   .map(
     (s) =>
-      `## ${s.name}\n\n\`${s.path}\`${s.press === undefined ? '' : `, after pressing ${s.press.map((name) => `"${name}"`).join(', then ')}`}\n\n${SIZES.map((size) => table(s, size)).join('\n\n')}\n`,
+      `## ${s.name}\n\n\`${s.path}\`${stepsText(s)}\n\n${SIZES.map((size) => table(s, size)).join('\n\n')}\n`,
   )
   .join('\n')}`;
 }

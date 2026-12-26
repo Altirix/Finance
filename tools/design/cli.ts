@@ -64,6 +64,10 @@ async function openApp(context: BrowserContext, origin: string, screen: Screen):
     await page.getByRole('button', { name, exact: true }).click();
     await page.getByRole('dialog').waitFor();
   }
+  for (const [label, option] of Object.entries(screen.pick ?? {})) {
+    await page.getByRole('combobox', { name: label, exact: true }).click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+  }
   await still(page);
   if (faults.length > 0) throw new Error(`${screen.id}: ${faults.join('; ')}`);
   return page;

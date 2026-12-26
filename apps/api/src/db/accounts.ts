@@ -61,9 +61,14 @@ export async function createAccount(db: Database, input: NewAccount): Promise<st
   return db.transaction(async (tx) => {
     const [row] = await tx.insert(accounts).values(fields).returning({ id: accounts.id });
     if (row === undefined) throw new Error('The insert returned no row');
-    await tx
-      .insert(dailyValues)
-      .values({ accountId: row.id, date: value.date, valueMinor: value.amount, source: 'manual' });
+    if (value !== undefined) {
+      await tx.insert(dailyValues).values({
+        accountId: row.id,
+        date: value.date,
+        valueMinor: value.amount,
+        source: 'manual',
+      });
+    }
     return row.id;
   });
 }

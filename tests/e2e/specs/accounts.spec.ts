@@ -22,10 +22,12 @@ test('adds an account, updates its value, renames it and deletes it', async ({
   signedIn: page,
 }) => {
   await page.getByRole('link', { name: 'Add account' }).click();
-  // By its role: the chart on the screen before has a "Value" choice, which can still be there.
-  await page.getByRole('textbox', { name: 'Value', exact: true }).fill('1500.5');
   await page.getByRole('combobox', { name: 'Provider' }).click();
   await page.getByRole('option', { name: 'AJ Bell' }).click();
+  await page.getByRole('combobox', { name: 'Value', exact: true }).click();
+  await page.getByRole('option', { name: 'Type it in' }).click();
+  // By its role: the chart on the screen before has a "Value" choice, which can still be there.
+  await page.getByRole('textbox', { name: 'Value', exact: true }).fill('1500.5');
   await page.getByLabel('Name').fill('My ISA');
   await page.getByRole('button', { name: 'Add account' }).click();
   await expect(page.getByRole('heading', { name: 'My ISA' })).toBeVisible();

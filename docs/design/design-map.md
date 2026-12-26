@@ -7,6 +7,8 @@ A board is a drawing of one screen as it should look, at one size: `boards/<scre
 - `boards/board.css` is the boards' own copy of the styles. A change to the app's styles does not reach it, so it shows up as a difference.
 - `pictures/` and `README.md` are written by the commands below.
 
+A screen can `press` buttons that open a dialog, and `pick` options in a form's dropdowns, before its picture is taken.
+
 ## Change how a screen looks
 
 1. Edit the board's HTML, or `board.css` when the change is in the styles.
