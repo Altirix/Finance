@@ -81,6 +81,7 @@ interface BrowserOptions {
   now?: () => Date;
   connections?: Connections;
   prices?: PriceSource;
+  fetch?: typeof fetch;
   sso?: SsoConfig;
   log?: Log;
 }
@@ -105,6 +106,7 @@ export function openBrowser(db: Database, options: BrowserOptions = {}) {
     log,
     now,
     prices: options.prices ?? null,
+    fetch: options.fetch ?? (() => Promise.reject(new Error('no network in tests'))),
     publicOrigin: ORIGIN,
     sso: { ...sso, client: createSsoClient(sso, ORIGIN) },
     trustedProxyHops: 1,

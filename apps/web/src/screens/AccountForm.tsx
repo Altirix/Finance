@@ -2,7 +2,7 @@ import {
   ACCOUNT_TYPES,
   accountTypeLabel,
   canBeFlexible,
-  givesFiles,
+  filesAreEnough,
   holdsMoney,
   INSTITUTION_IDS,
   INSTITUTIONS,
@@ -68,7 +68,7 @@ const connectorFor = ({ connectors }: ConnectionList, institution: InstitutionId
 /** The ways that a provider offers, the best one first. */
 function waysOf(list: ConnectionList, institution: InstitutionId): Way[] {
   const connector = connectorFor(list, institution);
-  const files = givesFiles(institution) ? (['files'] as const) : [];
+  const files = filesAreEnough(institution) ? (['files'] as const) : [];
   const connect = connector === undefined ? [] : (['connect'] as const);
   return [...files, ...connect, 'typed'];
 }

@@ -71,6 +71,7 @@ const app = createApp({
   log,
   now,
   prices: null,
+  fetch,
   publicOrigin: ORIGIN,
   sso: { ...SSO, client: createSsoClient(SSO, ORIGIN) },
   trustedProxyHops: 0,

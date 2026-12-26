@@ -1,4 +1,11 @@
-import { londonDay, scaledToDecimal, type ImportName, type ImportReport } from '@finance/core';
+import {
+  filesAreEnough,
+  institutionName,
+  londonDay,
+  scaledToDecimal,
+  type ImportName,
+  type ImportReport,
+} from '@finance/core';
 import { eq, inArray } from 'drizzle-orm';
 import type { Database, Transaction } from '../db/client';
 import { readGap } from '../db/gaps';
@@ -7,8 +14,15 @@ import { accounts, cashFlows, instruments, orders, shareMoves } from '../db/sche
 import { notFound, Refusal } from '../http/errors';
 import { advance, noPositions } from '../ledger/positions';
 import { ledgerOf, revalue } from '../ledger/revalue';
-import { FileProblem, type AccountData, type ProviderCashFlow } from '../providers/types';
+import {
+  ConnectorError,
+  FileProblem,
+  type AccountData,
+  type ProviderCashFlow,
+} from '../providers/types';
+import { POUNDS } from '../providers/numbers';
 import { dropDoubles } from './doubles';
+import { allInPounds } from './in-pounds';
 import { joinNames } from './names';
 import { daysOf, readImportFile, type ImportFile, type ReadFile } from './read-file';
 
@@ -62,6 +76,7 @@ export async function importFiles(
     /** What the person says that names in the files stand for. */
     names: readonly ImportName[];
     isReading: (connectionId: string) => boolean;
+    fetch: typeof fetch;
   },
 ): Promise<ImportReport> {
   const { accountId, preview } = input;
@@ -71,6 +86,11 @@ export async function importFiles(
     return report;
   };
   try {
+    const [target] = await db.select().from(accounts).where(eq(accounts.id, accountId));
+    if (target === undefined) throw notFound();
+    const read = input.files.map((file) => readImportFile(file, target.institution));
+    const files = target.currency === POUNDS ? await allInPounds(read, today, input.fetch) : read;
+    checkFiles(files, target.currency, today);
     return await db.transaction(async (tx) => {
       const [account] = await tx
         .select()
@@ -78,10 +98,14 @@ export async function importFiles(
         .where(eq(accounts.id, accountId))
         .for('update');
       if (account === undefined) throw notFound();
-      const files = input.files.map((file) => readImportFile(file, account.institution));
-      checkFiles(files, account.currency, today);
       const fills =
         account.connectionId !== null || (await hasDataFrom(tx, accountId, 'connection'));
+      if (!fills && !filesAreEnough(account.institution)) {
+        const name = institutionName(account.institution);
+        throw new FileProblem(
+          `Connect ${name} first. Its files only fill in what the connection leaves out.`,
+        );
+      }
       const report = fills
         ? await fillIn(tx, accountId, files, input.names)
         : await store(tx, accountId, files, today);
@@ -90,6 +114,13 @@ export async function importFiles(
     });
   } catch (error) {
     if (error instanceof PreviewDone) return error.report;
+    if (error instanceof ConnectorError) {
+      throw new Refusal(
+        503,
+        'prices_unavailable',
+        'The file is in dollars, and the exchange rates cannot be read now. Try again later.',
+      );
+    }
     if (error instanceof FileProblem) throw new Refusal(422, 'file_problem', error.message);
     throw error;
   }
@@ -157,7 +188,9 @@ async function record(
   };
 }
 
-const orderRefs = (files: readonly ReadFile[]) => refsOf(files.flatMap((f) => f.data.orders ?? []));
+/** Orders, and the units that moved without one. */
+const unitRefs = (files: readonly ReadFile[]) =>
+  refsOf(files.flatMap((f) => [...(f.data.orders ?? []), ...(f.data.shareMoves ?? [])]));
 
 /** The refs that are stored, for `countNew`. */
 const storedRefs = async (
@@ -165,6 +198,12 @@ const storedRefs = async (
   table: typeof orders | typeof shareMoves | typeof cashFlows,
   accountId: string,
 ) => refsOf(await tx.select({ ref: table.ref }).from(table).where(eq(table.accountId, accountId)));
+
+const storedUnitRefs = async (tx: Transaction, accountId: string) =>
+  new Set([
+    ...(await storedRefs(tx, orders, accountId)),
+    ...(await storedRefs(tx, shareMoves, accountId)),
+  ]);
 
 async function store(
   tx: Transaction,
@@ -182,7 +221,7 @@ async function store(
   const names = await namesOf(tx, [...positions.held.keys(), ...positions.incomplete]);
   return {
     ...recorded,
-    orders: countNew(orderRefs(files), before),
+    orders: countNew(refsOf(files.flatMap((f) => f.data.orders ?? [])), before),
     holdings: [...positions.held]
       .filter(([id]) => !positions.incomplete.has(id))
       .map(([id, p]) => ({ name: names.get(id) ?? '', quantity: scaledToDecimal(p.quantity) }))
@@ -195,22 +234,25 @@ async function store(
 
 /** A merger in a file, as units that moved. A connection says what is held and in cash. */
 function besideConnection(file: ReadFile): ReadFile {
-  const { orders: made = [], ...data } = file.data;
+  const { orders: made = [], shareMoves: moved = [], ...data } = file.data;
   return {
     ...file,
     data: {
       ...data,
       cashBalances: [],
       orders: made.filter((o) => o.swap !== true),
-      shareMoves: made
-        .filter((o) => o.swap === true)
-        .map(({ ref, instrument, executedAt, side, quantity }) => ({
-          ref,
-          instrument,
-          kind: 'swap',
-          date: londonDay(executedAt),
-          quantity: side === 'buy' ? quantity : `-${quantity}`,
-        })),
+      shareMoves: [
+        ...moved,
+        ...made
+          .filter((o) => o.swap === true)
+          .map(({ ref, instrument, executedAt, side, quantity }) => ({
+            ref,
+            instrument,
+            kind: 'swap' as const,
+            date: londonDay(executedAt),
+            quantity: side === 'buy' ? quantity : `-${quantity}`,
+          })),
+      ],
     },
   };
 }
@@ -222,12 +264,7 @@ async function fillIn(
   files: readonly ReadFile[],
   chosen: readonly ImportName[],
 ): Promise<Report> {
-  const unitRefs = async () =>
-    new Set([
-      ...(await storedRefs(tx, orders, accountId)),
-      ...(await storedRefs(tx, shareMoves, accountId)),
-    ]);
-  const unitsBefore = await unitRefs();
+  const unitsBefore = await storedUnitRefs(tx, accountId);
   const flowsBefore = await storedRefs(tx, cashFlows, accountId);
   const recorded = await record(tx, accountId, files.map(besideConnection));
   const joined = await joinNames(tx, accountId, chosen);
@@ -244,7 +281,7 @@ async function fillIn(
   return {
     ...recorded,
     ...joined,
-    orders: count(orderRefs(files), unitsBefore, await unitRefs()),
+    orders: count(unitRefs(files), unitsBefore, await storedUnitRefs(tx, accountId)),
     cashFlows: { added: flows.added, known: flows.known - typed, typed },
     holdings: [],
     incomplete: [],

@@ -27,11 +27,12 @@ Most connections follow the provider's documents and are tested with made-up ans
 
 ## Import files
 
-Open an account at AJ Bell, InvestEngine or Freetrade and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
+Open an account at AJ Bell, InvestEngine or Freetrade, or a connected one at Robinhood, and choose Import files. You see what the files hold before anything is stored. Files may overlap, and importing one again adds nothing twice.
 
 - **AJ Bell:** from the history page, the transaction history and the cash statement, both as CSV and for the same dates.
 - **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
 - **Freetrade:** the activity feed with all activity, as CSV, one for each account. It has no cash balance either.
+- **Robinhood:** Account, Reports and statements, Reports, Generate new report: the account activity report, as CSV, from the day you joined. It only fills in what the connection [leaves out](#missing-history), so connect Robinhood first. It [can take a day](https://robinhood.com/us/en/support/articles/reports-and-statements/). Robinhood's UK help speaks of monthly PDF statements only, which Finance cannot read: if you do not see the report, ask Robinhood for it. Dollars become pounds at the rate of the European Central Bank for each day, so the server must reach `data-api.ecb.europa.eu`. Options, shares moved in from another broker and shares you were given are listed as left out. Robinhood does not describe the file, and it is tested with made-up rows only.
 
 If SnapTrade reads your AJ Bell account, you need files only for [what it leaves out](#missing-history). If it stops working, add a new AJ Bell account, import the files there and delete the old one.
 
@@ -42,10 +43,10 @@ Start with the oldest orders: what an account holds is worked out from all its o
 A broker's connection can start years after you did. When something is missing, the account says so, Overview has a [reminder](reminders.md), and both lead to Import files, which lists it:
 
 - **Units** that are held, sold or merged, with no order that brought them in, or that are gone with no sale. It names the day it must have happened before, when the orders tell.
-- **Payments**, when something was bought more than 7 days before the first one. InvestEngine is left out, because its files have none.
+- **Payments**, when something was bought more than 7 days before the first one. InvestEngine is left out, because its files have none, and Robinhood, because Finance does not know every name it gives them.
 - **The cost** of a holding that no order explains, such as one from a merger whose first half is missing.
 
-Finance asks only for AJ Bell, InvestEngine and Freetrade accounts, because it can read no other provider's files, and only once a connection has read its whole history.
+Finance asks only for AJ Bell, InvestEngine, Freetrade and Robinhood accounts, because it can read no other provider's files, and only once a connection has read its whole history.
 
 Choose files for all the dates you can get. What the connection gave already is not added again ([the rules](data-model.md#files-beside-a-connection)). Before the import you see which holding each new name in the files stands for: correct it if it is wrong, because joining two names cannot be undone. You also see what is still missing after it.
 

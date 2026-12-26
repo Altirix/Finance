@@ -41,6 +41,8 @@ export interface AppDeps {
   now: () => Date;
   /** Daily prices for holdings from files. Null: the server has no key for them. */
   prices: PriceSource | null;
+  /** For exchange rates. Tests replace it. */
+  fetch: typeof fetch;
   publicOrigin: string;
   /** The app is on https, so its cookie is sent on https only. */
   secure: boolean;

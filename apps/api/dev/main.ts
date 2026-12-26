@@ -74,6 +74,7 @@ serveUntilStopped(
     log,
     now,
     prices,
+    fetch,
     publicOrigin: ORIGIN,
     sso: { ...sso.config, client: createSsoClient(sso.config, ORIGIN) },
     trustedProxyHops: 0,

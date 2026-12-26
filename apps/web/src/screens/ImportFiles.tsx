@@ -29,6 +29,8 @@ const WHERE: Readonly<Record<string, string>> = {
     'At InvestEngine, open Reports, make a Trading statement for one portfolio and download it as CSV.',
   freetrade:
     'In the Freetrade app, open Activity, choose to export it, and pick All activity. Export each account on its own.',
+  robinhood:
+    'At Robinhood, open Account, Reports and statements, Reports, and generate an account activity report from the day you joined. It can take a day. If you only see monthly statements, ask Robinhood for the account activity as CSV.',
 };
 
 const ROWS_SHOWN = 8;
@@ -45,7 +47,7 @@ export function ImportFiles() {
             gap={data.gap}
             where={
               WHERE[data.account.institution] ??
-              'Files can come from AJ Bell, InvestEngine or Freetrade.'
+              'Files can come from AJ Bell, InvestEngine, Freetrade or Robinhood.'
             }
           />
         )}
