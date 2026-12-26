@@ -55,6 +55,7 @@ export function contextWith(
 export async function readAllHistory(connector: Connector, context: HistoryContext) {
   const orders = [];
   const cashFlows = [];
+  const shareMoves = [];
   const bankPayments = [];
   let { cursor } = context;
   for (let calls = 0; ; calls += 1) {
@@ -65,11 +66,12 @@ export async function readAllHistory(connector: Connector, context: HistoryConte
     if (part === undefined) throw new Error('No history');
     for (const { data } of part.accounts) {
       orders.push(...(data.orders ?? []));
+      shareMoves.push(...(data.shareMoves ?? []));
       cashFlows.push(...(data.cashFlows ?? []));
       bankPayments.push(...(data.bankPayments ?? []));
     }
     ({ cursor } = part);
-    if (!part.more) return { orders, cashFlows, bankPayments, cursor };
+    if (!part.more) return { orders, shareMoves, cashFlows, bankPayments, cursor };
   }
 }
 

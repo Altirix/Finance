@@ -69,9 +69,20 @@ The total is not the growth of an account: growth also has interest and account 
 
 Providers give the average cost of what is left in each account. When the matching gives another one, also because two accounts paid different prices, the difference moves from realised to unrealised or back, and the page says so. The total stays the same.
 
-**Orders have to be complete.** They must add up to exactly what is held now. If they do not (an older order, a share split or a transfer is missing), the sales are counted as of unknown cost and left out, never guessed.
+**Orders have to be complete.** They must add up to exactly what is held now. If they do not (an older order or a transfer from another provider is missing), the sales are counted as of unknown cost and left out, never guessed.
 
-The yearly exempt amount and losses carried forward are on the Gains page too: see [allowances.md](allowances.md). Neither is a tax return. The app does not know about accumulation fund income, share reorganisations or time spent living abroad.
+### Splits and mergers
+
+Units can come or go without money (`share_moves`, [`share-moves.ts`](../packages/core/src/share-moves.ts)). What you paid stays the same, and nothing is sold:
+
+- **Split or bonus shares:** more or fewer units with the same cost.
+- **Merger:** the units of one holding go out and those of another come in. The new ones take over the average cost of the old ones. For example, 10 shares that cost £500 become 17 shares of the buyer. If you already had 3 of those for £100, you now have 20 that cost £600.
+
+The two sides of a merger are found by their dates: one holding out and one in, at most 14 days apart. With several at once, or with one side missing, nothing says which belongs to which, so the cost stays unknown. Cash paid for a part of a share is not taken off the cost. A merger for both cash and shares is not worked out.
+
+Only SnapTrade gives these moves so far. In AJ Bell's files, "removal of stock" and "receipt of stock" are still a sale and a purchase.
+
+The yearly exempt amount and losses carried forward are on the Gains page too: see [allowances.md](allowances.md). Neither is a tax return. The app does not know about accumulation fund income, mergers paid partly in cash or time spent living abroad.
 
 ### Example
 

@@ -14,10 +14,20 @@ import {
   type InstrumentDetail,
   type Position,
   type SalesOfHolding,
+  withShareMoves,
 } from '@finance/core';
 import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Database } from './client';
-import { accounts, cashFlows, holdings, holdingValues, instruments, orders } from './schema/index';
+import { groupBy } from './growth';
+import {
+  accounts,
+  cashFlows,
+  holdings,
+  holdingValues,
+  instruments,
+  orders,
+  shareMoves,
+} from './schema/index';
 
 /** What is held now, the largest first. A cost the provider does not give comes from the orders. */
 export async function listPositions(
@@ -54,58 +64,69 @@ export async function listPositions(
 
 type Held = typeof holdings.$inferSelect;
 
-const toDated = (o: typeof orders.$inferSelect): DatedOrder => ({
-  side: o.side,
-  quantity: o.quantity,
-  total: o.totalMinor,
-  date: londonDay(o.executedAt),
-});
+/** The orders by account and then by instrument, oldest first. */
+type Ledgers = Map<string, Map<string, DatedOrder[]>>;
+
+/**
+ * Every order of these accounts, with the units that moved without money. A merger takes cost from
+ * one instrument to another, so an account is always read whole.
+ */
+async function readLedgers(db: Database, accountIds: readonly string[]): Promise<Ledgers> {
+  if (accountIds.length === 0) return new Map();
+  const made = await db
+    .select()
+    .from(orders)
+    .where(inArray(orders.accountId, [...accountIds]))
+    .orderBy(asc(orders.executedAt), asc(orders.ref));
+  const moved = await db
+    .select()
+    .from(shareMoves)
+    .where(inArray(shareMoves.accountId, [...accountIds]))
+    .orderBy(asc(shareMoves.date), asc(shareMoves.ref));
+  const madeIn = groupBy(made);
+  const movedIn = groupBy(moved);
+  return new Map(
+    [...new Set(accountIds)].map((id) => [
+      id,
+      withShareMoves(
+        (madeIn.get(id) ?? []).map((o) => ({
+          instrumentId: o.instrumentId,
+          side: o.side,
+          quantity: o.quantity,
+          total: o.totalMinor,
+          date: londonDay(o.executedAt),
+        })),
+        movedIn.get(id) ?? [],
+      ),
+    ]),
+  );
+}
 
 async function costsFromOrders(
   db: Database,
   unknown: readonly Held[],
 ): Promise<Map<Held, number | null>> {
-  if (unknown.length === 0) return new Map();
-  const made = await db
-    .select()
-    .from(orders)
-    .where(
-      and(
-        inArray(
-          orders.accountId,
-          unknown.map((h) => h.accountId),
-        ),
-        inArray(
-          orders.instrumentId,
-          unknown.map((h) => h.instrumentId),
-        ),
-      ),
-    )
-    .orderBy(asc(orders.executedAt), asc(orders.ref));
+  const ledgers = await readLedgers(
+    db,
+    unknown.map((h) => h.accountId),
+  );
   return new Map(
-    unknown.map((h) => {
-      const mine = made
-        .filter((o) => o.accountId === h.accountId && o.instrumentId === h.instrumentId)
-        .map(toDated);
-      return [h, costFromOrders(mine, h.quantity)];
-    }),
+    unknown.map((h) => [
+      h,
+      costFromOrders(ledgers.get(h.accountId)?.get(h.instrumentId) ?? [], h.quantity),
+    ]),
   );
 }
 
 /**
- * What was paid for the holding of an account on a day, from the orders of one instrument, oldest
- * first. The cost changes with an order only, so it is worked out once for the days in between.
+ * What was paid for the holding of an account on a day, from the orders of one instrument. The
+ * cost changes with an order only, so it is worked out once for the days in between.
  */
-function costsByDay(made: readonly (typeof orders.$inferSelect)[]) {
-  const byAccount = new Map<string, DatedOrder[]>();
-  for (const order of made) {
-    const mine = byAccount.get(order.accountId);
-    if (mine === undefined) byAccount.set(order.accountId, [toDated(order)]);
-    else mine.push(toDated(order));
-  }
+function costsByDay(ledgers: Ledgers, instrumentId: string) {
   const known = new Map<string, number | null>();
   return ({ accountId, date, quantity }: { accountId: string; date: string; quantity: string }) => {
-    const until = (byAccount.get(accountId) ?? []).filter((o) => o.date <= date);
+    const mine = ledgers.get(accountId)?.get(instrumentId) ?? [];
+    const until = mine.filter((o) => o.date <= date);
     const key = `${accountId} ${until.length} ${quantity}`;
     const found = known.get(key);
     if (found !== undefined) return found;
@@ -124,11 +145,10 @@ async function collectHoldings(db: Database, currency: string, instrumentId?: st
     .from(accounts)
     .where(eq(accounts.currency, currency));
   const typeOf = new Map(mine.map((a) => [a.id, a.type]));
-  const made = await db
-    .select()
-    .from(orders)
-    .where(instrumentId === undefined ? undefined : eq(orders.instrumentId, instrumentId))
-    .orderBy(asc(orders.executedAt), asc(orders.ref));
+  const ledgers = await readLedgers(
+    db,
+    mine.map((a) => a.id),
+  );
   const paid = await db
     .select()
     .from(cashFlows)
@@ -151,8 +171,12 @@ async function collectHoldings(db: Database, currency: string, instrumentId?: st
     parts.set(accountId, part);
     return part;
   };
-  for (const order of made)
-    partOf(order.instrumentId, order.accountId)?.orders.push(toDated(order));
+  for (const [accountId, ledger] of ledgers) {
+    for (const [instrument, made] of ledger) {
+      if (instrumentId !== undefined && instrument !== instrumentId) continue;
+      partOf(instrument, accountId)?.orders.push(...made);
+    }
+  }
   for (const { instrumentId: instrument, accountId, quantity, cost, value } of positions) {
     const part = partOf(instrument, accountId);
     if (part !== null) part.held = { quantity, cost, value };
@@ -249,7 +273,11 @@ export async function readInstrument(db: Database, id: string): Promise<Instrume
     ...[...kept, ...made].map((r) => r.account.currency),
   ];
   const currency = used.includes(HOME_CURRENCY) ? HOME_CURRENCY : (used[0] ?? HOME_CURRENCY);
-  const costOn = costsByDay(made.map((m) => m.order).reverse());
+  const ledgers = await readLedgers(
+    db,
+    kept.filter((k) => k.row.costMinor === null).map((k) => k.row.accountId),
+  );
+  const costOn = costsByDay(ledgers, id);
   const mine = kept
     .filter((k) => k.account.currency === currency)
     .map(({ row }) => ({ ...row, costMinor: row.costMinor ?? costOn(row) }));

@@ -32,6 +32,7 @@ import {
   prices,
   regularSavers,
   saverMoney,
+  shareMoves,
   taxYears,
 } from '../db/schema/index';
 import { readBankPayments, readRules } from '../db/spending';
@@ -181,6 +182,29 @@ async function ordersFile(tx: Transaction): Promise<string> {
       r.currency,
       o.ref,
       o.source,
+    ]),
+  );
+}
+
+async function shareMovesFile(tx: Transaction): Promise<string> {
+  const rows = await tx
+    .select({ ...ACCOUNT, ...INSTRUMENT, move: shareMoves })
+    .from(shareMoves)
+    .innerJoin(accounts, eq(accounts.id, shareMoves.accountId))
+    .innerJoin(instruments, eq(instruments.id, shareMoves.instrumentId))
+    .orderBy(asc(shareMoves.date), asc(shareMoves.ref));
+  return csvFile(
+    ['Date', 'Account ID', 'Account', 'Kind', 'Name', 'Symbol', 'ISIN', 'Quantity', 'Reference'],
+    rows.map(({ move, ...r }) => [
+      move.date,
+      r.accountId,
+      r.account,
+      move.kind,
+      r.name,
+      r.symbol,
+      r.isin,
+      quantity(move.quantity),
+      move.ref,
     ]),
   );
 }
@@ -489,6 +513,7 @@ const FILES: Readonly<Record<string, (tx: Transaction) => Promise<string>>> = {
   'holdings.csv': holdingsFile,
   'holding-history.csv': holdingHistoryFile,
   'orders.csv': ordersFile,
+  'share-moves.csv': shareMovesFile,
   'payments.csv': paymentsFile,
   'cash.csv': cashFile,
   'prices.csv': pricesFile,

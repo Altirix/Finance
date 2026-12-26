@@ -7,6 +7,7 @@ import type {
   FundLine,
   InstrumentKind,
   OrderSide,
+  ShareMoveKind,
   PensionLimitKind,
   SpendingCategory,
   StandInId,
@@ -21,6 +22,7 @@ import {
   INSTRUMENT_KINDS,
   ORDER_SIDES,
   PENSION_LIMIT_KINDS,
+  SHARE_MOVE_KINDS,
   SPENDING_CATEGORIES,
   STAND_IN_IDS,
   TAX_BANDS,
@@ -240,6 +242,27 @@ export const orders = pgTable(
     check('orders_source', oneOf(t.source, DATA_SOURCES)),
     check('orders_currency', currencyShape(t.priceCurrency)),
     check('orders_amounts', sql`${t.quantity} > 0 and ${t.totalMinor} >= 0`),
+  ],
+);
+
+/** Units that came or went without money: a share split, or one side of a merger. */
+export const shareMoves = pgTable(
+  'share_moves',
+  {
+    accountId: accountId(),
+    /** Unique in the account, as in `orders`. */
+    ref: text('ref').notNull(),
+    instrumentId: instrumentId(),
+    kind: text('kind').$type<ShareMoveKind>().notNull(),
+    date: day('date').notNull(),
+    /** Above zero came in, below zero went out. */
+    quantity: decimal('quantity').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.ref] }),
+    index('share_moves_instrument').on(t.instrumentId),
+    check('share_moves_kind', oneOf(t.kind, SHARE_MOVE_KINDS)),
+    check('share_moves_quantity', sql`${t.quantity} <> 0`),
   ],
 );
 
