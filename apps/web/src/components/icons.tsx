@@ -141,6 +141,20 @@ export const SunIcon = lineIcon(
 );
 
 /** Lucide "pencil", "trash-2" and "log-out" (ISC). */
+/** Lucide "eye" (ISC). */
+export const EyeIcon = lineIcon(
+  'M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0',
+  'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+);
+
+/** Lucide "eye-off" (ISC). */
+export const EyeOffIcon = lineIcon(
+  'M10.7 5.1a10.7 10.7 0 0 1 11.2 6.6 1 1 0 0 1 0 .7 10.7 10.7 0 0 1-1.4 2.5',
+  'M14.1 14.2a3 3 0 0 1-4.2-4.2',
+  'M17.5 17.5a10.8 10.8 0 0 1-15.4-5.2 1 1 0 0 1 0-.7 10.8 10.8 0 0 1 4.4-5.1',
+  'm2 2 20 20',
+);
+
 export const EditIcon = lineIcon('M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z', 'm15 5 4 4');
 
 export const TrashIcon = lineIcon(

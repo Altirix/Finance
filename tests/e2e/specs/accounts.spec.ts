@@ -78,6 +78,16 @@ test('keeps the picked theme after a reload', async ({ signedIn: page }) => {
   await expect(html).toHaveAttribute('data-theme', picked);
 });
 
+test('hides amounts until the eye is pressed, at each opening', async ({ signedIn: page }) => {
+  await page.goto('/more');
+  await page.getByRole('button', { name: /Hide amounts when Finance opens/ }).click();
+  await page.goto('/overview');
+  await page.getByRole('button', { name: 'Show amounts' }).click();
+  await expect(page.locator('.amount-hero__amount')).toHaveText(/\d/);
+  await page.reload();
+  await expect(page.locator('.amount-hero__amount')).toHaveText(/••••/);
+});
+
 test('exports all data as a zip file', async ({ signedIn: page }) => {
   await page.goto('/more');
   const downloading = page.waitForEvent('download');

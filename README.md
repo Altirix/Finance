@@ -77,6 +77,7 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 
 - Export everything as CSV files.
 - Phone and desktop layouts, light and dark.
+- [Hide the amounts](docs/hiding-amounts.md) with the eye beside a big one, or every time Finance opens.
 - Add it to the [Home Screen](docs/home-screen.md) of your phone, and it opens full screen like an app.
 - Sign in with your own single sign-on provider. Finance has no password of its own.
 
@@ -118,6 +119,7 @@ Finance needs Postgres, a web server and an OpenID Connect provider, such as [Ka
 - [Hosting](docs/hosting.md): settings, sign-in, the web server, backups, upgrades and restoring a backup.
 - [Releases](https://github.com/Altirix/Finance/releases): what each version changed.
 - [On the Home Screen](docs/home-screen.md): add Finance to a phone like an app.
+- [Hiding amounts](docs/hiding-amounts.md): what turns to dots, and for how long.
 - [Connections, files and prices](docs/connections.md): connect a provider, import files, and where prices come from.
 - [Developer guide](docs/developer-guide.md): layout, local setup and the checks a change has to pass.
 

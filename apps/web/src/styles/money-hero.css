@@ -28,6 +28,18 @@
   overflow-wrap: anywhere;
 }
 
+/* The label and the eye. The eye is a full touch target that takes no more room than the label. */
+.amount-hero__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.amount-hero__eye {
+  margin-block: calc((1lh - var(--size-touch)) / 2);
+  color: var(--color-text-muted);
+}
+
 /* The amount with a round button after it (the refresh of the total). */
 .amount-hero__line {
   display: flex;

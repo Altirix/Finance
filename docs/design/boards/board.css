@@ -344,6 +344,15 @@
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
+.amount-hero__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.amount-hero__eye {
+  margin-block: calc((1lh - var(--size-touch)) / 2);
+  color: var(--color-text-muted);
+}
 .amount-hero__line {
   display: flex;
   align-items: center;
