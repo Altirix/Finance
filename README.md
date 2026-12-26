@@ -65,7 +65,7 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 ### Everyday money
 
 - **Net worth.** Your home, car, mortgage, loans and credit cards beside your savings and investments.
-- **Spending.** What your bank accounts paid, by category, with your own rules to sort payments.
+- **Spending.** What your bank accounts and Trading 212 card paid, by category, with your own rules to sort payments.
 - **Bills.** What is due in the next 31 days, and what is left after it.
 - **Reminders.** A bank that needs a new sign-in, a bill you cannot cover, or an ISA allowance that is about to end.
 

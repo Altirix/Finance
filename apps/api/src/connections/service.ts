@@ -494,6 +494,7 @@ export function createConnections(options: ConnectionsOptions) {
         usualType: c.usualType,
         reads: [...(c.reads ?? [c.id])],
         manyAccounts: c.manyAccounts === true,
+        keyPerAccount: c.keyPerAccount === true,
         keyless: c.keyless === true,
         untested: c.untested === true,
         signIn: c.signIn !== undefined,

@@ -32,7 +32,7 @@ import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { ownAmount, placeOf, typeGroups, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
-import { connectPath } from './ConnectionForm';
+import { newConnectionPath } from './ConnectionForm';
 import { givesFiles } from './ImportFiles';
 
 const CURRENCIES = ['GBP', 'USD', 'EUR'] as const;
@@ -148,7 +148,9 @@ function AccountForm({ account, connections }: AccountFormProps) {
         ? connections.connections.find((c) => c.connector === connector.id)
         : undefined;
       const to =
-        known === undefined ? connectPath(connector.id, type) : `/more/connections/${known.id}`;
+        known === undefined
+          ? newConnectionPath({ provider: connector.id, type })
+          : `/more/connections/${known.id}`;
       return () => navigate(to, { state: originState(location) });
     }
     return async () => {
