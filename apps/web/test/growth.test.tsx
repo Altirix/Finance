@@ -96,15 +96,44 @@ describe('growth', () => {
     expect(chart).toHaveAttribute('aria-valuenow', '2');
   });
 
-  it('changes the whole overview to the chosen period', async () => {
-    addGrownIsa(installFakeApi());
+  it('shows the total over time on the overview, and changes it to the chosen period', async () => {
+    const api = installFakeApi();
+    addGrownIsa(api);
+    // A bank account counts here, though it has no growth.
+    api.add({ ...ISA, name: 'Everyday', type: 'current', value: { date: ago(4), amount: 20_000 } });
     const user = open('/overview');
-    const growth = within(await screen.findByRole('region', { name: 'Growth' }));
-    expect(growth.getAllByText(/180\.00/)[0]).toHaveAttribute('data-change', 'gain');
-    await user.click(growth.getByRole('radio', { name: '3 months' }));
-    await vi.waitFor(() => expect(growth.getAllByText(/\+£.80\.00/)[0]).toBeVisible());
-    await user.click(growth.getByRole('radio', { name: '1 month' }));
-    expect(await growth.findByText(/No new value was recorded/)).toBeVisible();
+    const worth = within(await screen.findByRole('region', { name: 'Value over time' }));
+    const chart = worth.getByRole('slider');
+    // Four days with a new value, and today.
+    expect(chart).toHaveAttribute('aria-valuemax', '4');
+    expect(chart.getAttribute('aria-valuetext')).toMatch(/^Today, value £.1,880\.00$/);
+    chart.focus();
+    await user.keyboard('{Home}');
+    expect(chart.getAttribute('aria-valuetext')).toMatch(/value £.1,000\.00$/);
+    const row = screen.getByRole('link', { name: /How it grew/ });
+    expect(row).toHaveTextContent(/\+£.180\.00/);
+    await user.click(worth.getByRole('radio', { name: '1 month' }));
+    // Nothing new was recorded since: a flat line, and no growth.
+    await vi.waitFor(() => expect(worth.getByRole('slider')).toHaveAttribute('aria-valuemax', '1'));
+    expect(row).toHaveTextContent(/£.0\.00/);
+  });
+
+  it('names the chart net worth once something is owed, and takes it off', async () => {
+    const api = installFakeApi();
+    api.add(ISA);
+    api.add({ ...ISA, name: 'Loan', type: 'loan', value: { date: ago(6), amount: -30_000 } });
+    open('/overview');
+    const chart = await screen.findByRole('slider', { name: /^Net worth over time/ });
+    expect(chart.getAttribute('aria-valuetext')).toMatch(/value £.700\.00$/);
+  });
+
+  it('says when the chart starts while today has the only value', async () => {
+    installFakeApi().add({ ...ISA, value: { date: TODAY, amount: 100_000 } });
+    open('/overview');
+    expect(
+      await screen.findByText('The chart starts the day after the first value.'),
+    ).toBeVisible();
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 
   it('says so when no payments are recorded, and leaves bank accounts out', async () => {
