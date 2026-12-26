@@ -16,7 +16,7 @@ Open More, Connections. The page says how to make a view-only key at each provid
 - **Wallets:** bitcoin addresses are looked up at `blockstream.info`, and an Ethereum address at `api.blockscout.com` with a free key. Both companies see which addresses you ask for. An Ethereum wallet counts ether and nine well-known tokens on Ethereum itself, no other network.
 - Monzo and Enable Banking (Barclays, HSBC, NatWest, RBS, Coutts) have no key to paste. You register an app there, and sign in at the bank. The bank asks you to sign in again after some months.
 - eToro does not list deposits. Add what you paid in and took out by hand, or it counts as growth.
-- AJ Bell, Robinhood and many other brokers have no key of their own. You sign in to them at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
+- AJ Bell, Robinhood and many other brokers have no key of their own. Choose SnapTrade as the provider. You sign in to the brokers at SnapTrade, a company that then sees your holdings and transactions, and give Finance a SnapTrade key. When a broker asks you to sign in again, do it at [dashboard.snaptrade.com](https://dashboard.snaptrade.com).
 
 Most connections follow the provider's documents and are tested with made-up answers only. The app says so on the form when nobody has tried one on a real account yet: compare the value and the payments with what the provider shows.
 
