@@ -62,7 +62,7 @@ Three cases need care:
 A home, a car, a mortgage or a loan is an account too, with values typed in by hand and nothing else. `holdsMoney` in core is false for them, and that keeps them out of growth, payments, transfers, allowances and the forecast.
 
 - **A debt's values are below zero** (`isDebt`), so a sum of accounts takes them off. The screens of the debt itself ask for and show what is owed, above zero.
-- **Net worth** is every account in pounds together (`netWorthOf` in [`net-worth.ts`](../packages/core/src/net-worth.ts)). An account counts from its first value on, so a home added today raises the chart today. Add earlier values to fill in the past.
+- **Net worth** is every account in pounds together (`netWorthOf` in [`net-worth.ts`](../packages/core/src/net-worth.ts)). An account counts from its first value on, so a home added today raises the chart today. Add earlier values to fill in the past. The chart on Overview goes on to today with the last values.
 - **Paid off or sold** is a value of 0. Deleting the account takes it out of the past too.
 - Provider is stored as `other` and not shown.
 

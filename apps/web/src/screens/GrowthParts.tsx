@@ -1,4 +1,5 @@
 import {
+  HOME_CURRENCY,
   holdsMoney,
   monthsBefore,
   tracksGrowth,
@@ -6,13 +7,15 @@ import {
   type Growth,
   type GrowthSummary,
   type TotalGrowth,
+  type WorthPoint,
 } from '@finance/core';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Card, PlainRows, Row, Rows, SectionLabel } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { ChartIcon } from '../components/icons';
 import { formatAmount, formatChange, formatPercent } from '../components/money';
+import { RowFigures } from '../components/RowFigures';
 import { Segments } from '../components/Segments';
 import { listNames } from '../components/words';
 import '../styles/growth.css';
@@ -79,38 +82,83 @@ export function NoChart({ period }: { period: Period }) {
   );
 }
 
+interface PeriodChartProps extends PeriodPickerProps {
+  id: string;
+  title: string;
+  /** The figure of the whole period, at the end of the title's line. */
+  amount?: ReactNode;
+  /** The figures of another period are still on screen while this one loads. */
+  stale: boolean;
+  children: ReactNode;
+}
+
+/** A chart under its name, with the period to pick. */
+function PeriodChart({ id, title, amount, stale, children, ...picker }: PeriodChartProps) {
+  return (
+    <section className="growth" aria-labelledby={id}>
+      <SectionLabel
+        id={id}
+        action={amount === undefined ? undefined : <span className="text-amount">{amount}</span>}
+      >
+        {title}
+      </SectionLabel>
+      <PeriodPicker {...picker} />
+      <div className={stale ? 'history-chart__stale' : undefined} aria-busy={stale}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 interface GrowthChartProps extends PeriodPickerProps {
   growth: Growth;
   currency: string;
-  /** The growth of another period is still on screen while this one loads. */
   stale: boolean;
 }
 
 /** The growth of a period as a sum and a chart. What it is made of is on How it grew. */
-export function GrowthChart(props: GrowthChartProps) {
-  const { growth, currency, stale } = props;
+export function GrowthChart({ growth, currency, ...rest }: GrowthChartProps) {
   const { summary, points } = growth;
   return (
-    <section className="growth" aria-labelledby="growth-title">
-      <SectionLabel
-        id="growth-title"
-        action={
-          <span className="text-amount">
-            <Change amount={summary.gain} currency={currency} returned={summary.returned} />
-          </span>
-        }
-      >
-        Growth
-      </SectionLabel>
-      <PeriodPicker period={props.period} onPeriod={props.onPeriod} />
-      <div className={stale ? 'history-chart__stale' : undefined} aria-busy={stale}>
-        {points.length < 2 ? (
-          <NoChart period={props.period} />
-        ) : (
-          <HistoryChart label="Growth over time" currency={currency} {...growthLine(growth)} />
-        )}
-      </div>
-    </section>
+    <PeriodChart
+      {...rest}
+      id="growth-title"
+      title="Growth"
+      amount={<Change amount={summary.gain} currency={currency} returned={summary.returned} />}
+    >
+      {points.length < 2 ? (
+        <NoChart period={rest.period} />
+      ) : (
+        <HistoryChart label="Growth over time" currency={currency} {...growthLine(growth)} />
+      )}
+    </PeriodChart>
+  );
+}
+
+/** The total on each day it changed, and today: a value counts until there is a newer one. */
+function worthToToday(worth: readonly WorthPoint[]) {
+  const points = worth.map(({ date, owned, owed }) => ({ date, value: owned - owed }));
+  const last = points.at(-1);
+  return last === undefined || last.date >= today()
+    ? points
+    : [...points, { ...last, date: today() }];
+}
+
+interface WorthChartProps extends PeriodPickerProps {
+  title: string;
+  worth: readonly WorthPoint[];
+  stale: boolean;
+}
+
+/** What everything together was worth over a period, bank accounts, homes and debts too. */
+export function WorthChart({ worth, ...rest }: WorthChartProps) {
+  const points = worthToToday(worth);
+  return points.length < 2 ? (
+    <p className="empty-line">The chart starts the day after the first value.</p>
+  ) : (
+    <PeriodChart {...rest} id="worth-title">
+      <HistoryChart label={rest.title} currency={HOME_CURRENCY} points={points} />
+    </PeriodChart>
   );
 }
 
@@ -118,15 +166,33 @@ export function GrowthChart(props: GrowthChartProps) {
 export const howItGrewPath = (account?: string) =>
   `/overview/growth${account === undefined ? '' : `?account=${account}`}`;
 
+interface HowItGrewRowProps {
+  account?: string;
+  /** The growth to show in the row, where no chart above it does. */
+  summary?: GrowthSummary;
+}
+
 /** The way to everything about the growth of all accounts, or of one. */
-export function HowItGrewRow({ account }: { account?: string }) {
+export function HowItGrewRow({ account, summary }: HowItGrewRowProps) {
   return (
     <PlainRows>
       <Row
         to={howItGrewPath(account)}
         Icon={ChartIcon}
         label="How it grew"
-        sub="Paid in, return and the index beside it"
+        sub={
+          summary === undefined
+            ? 'Paid in, return and the index beside it'
+            : `Growth since ${dayText(summary.from)}`
+        }
+        value={
+          summary === undefined ? undefined : (
+            <RowFigures
+              value={<Change amount={summary.gain} currency={HOME_CURRENCY} />}
+              change={summary.returned === null ? undefined : formatPercent(summary.returned)}
+            />
+          )
+        }
       />
     </PlainRows>
   );

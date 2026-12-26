@@ -1248,8 +1248,10 @@ html:has(.app-shell--sheet .form-actions) {
   margin: 0px;
   padding-inline: 0px;
 }
+.growth > .section-label,
 .growth > .section-label__line > .section-label {
   padding: 0px;
+  margin: 0;
 }
 .row-figures {
   display: flex;

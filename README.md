@@ -11,7 +11,7 @@
 A private web app for one person's investments over time, across ISAs, pensions, bank accounts and crypto in the UK. Source-available under PolyForm Noncommercial 1.0.0, self-hosted.
 
 <p align="center">
-  <img src="docs/design/pictures/overview.phone.light.app.webp" width="190" align="top" alt="Overview: net worth, growth, goals and what is left to pay in">
+  <img src="docs/design/pictures/overview.phone.light.app.webp" width="190" align="top" alt="Overview: net worth over time, goals and what is left to pay in">
   <img src="docs/design/pictures/holdings.phone.light.app.webp" width="190" align="top" alt="Holdings: funds, gains and the mix beside its target">
   <img src="docs/design/pictures/tax.phone.light.app.webp" width="190" align="top" alt="Tax: estimated tax and the allowances left">
   <img src="docs/design/pictures/forecast.phone.light.app.webp" width="190" align="top" alt="Forecast: how likely it is that the money lasts">
@@ -23,6 +23,7 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 
 ### Investments
 
+- **Total over time.** Everything you have, less what you owe, in one chart on the first page.
 - **Growth.** The value of each account over time, the return, and the same payments in an index fund beside it.
 - **Gains.** What you made on each fund, share and coin, sold or still held, by tax year.
 - **Mix.** Shares, bonds, cash and crypto beside the split you want, and what to add to next.

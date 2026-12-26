@@ -19,6 +19,8 @@
   padding-inline: 0;
 }
 
+.growth > .section-label,
 .growth > .section-label__line > .section-label {
   padding: 0;
+  margin: 0;
 }

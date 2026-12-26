@@ -29,13 +29,13 @@ import { useToast } from '../components/Toast';
 import { plural } from '../components/words';
 import { accountShares, groupParts, totalOf } from './account-groups';
 import { Goals } from './GoalParts';
-import { GrowthChart, GrowthNotes, HowItGrewRow, usePeriod } from './GrowthParts';
+import { GrowthNotes, HowItGrewRow, usePeriod, WorthChart } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
 import { Reminders } from './Reminders';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
-/** Everything at a glance: the total, its split, how it grew and what can still be paid in. */
+/** Everything at a glance: the total, over time and split, how it grew and what can still be paid in. */
 export function Overview() {
   const accounts = useQuery(accountsQuery);
   const { period, setPeriod, from } = usePeriod();
@@ -58,20 +58,18 @@ export function Overview() {
             refresh={refresh}
             waiting={waiting}
             growth={growth.data}
-            chart={
-              growth.data?.growth == null ? (
-                growth.isError ? (
-                  <LoadProblem query={growth} />
-                ) : null
-              ) : (
-                <GrowthChart
-                  growth={growth.data.growth}
-                  currency={HOME_CURRENCY}
+            chart={(title) =>
+              growth.data !== undefined ? (
+                <WorthChart
+                  title={title}
+                  worth={growth.data.worth}
                   period={period}
                   onPeriod={setPeriod}
                   stale={growth.isPlaceholderData}
                 />
-              )
+              ) : growth.isError ? (
+                <LoadProblem query={growth} />
+              ) : null
             }
           />
         )}
@@ -86,7 +84,8 @@ interface OverviewPartsProps {
   /** The parts under the total still load. The total does not wait for them. */
   waiting: boolean;
   growth: TotalGrowth | undefined;
-  chart: ReactNode;
+  /** The chart of the total, under the name it is given. */
+  chart: (title: string) => ReactNode;
 }
 
 function OverviewParts({ accounts, refresh, waiting, growth, chart }: OverviewPartsProps) {
@@ -121,21 +120,24 @@ function OverviewParts({ accounts, refresh, waiting, growth, chart }: OverviewPa
         <Money text={pounds(totalOf(accounts))} />
       </AmountHero>
       <RefreshProblems refresh={refresh} />
-      {waiting ? null : <Reminders />}
-      <Beside>{parts.length < 2 ? null : <Shares parts={parts} owes={more} />}</Beside>
       {waiting ? (
         <Skeleton />
       ) : (
         <>
-          {chart}
-          <Beside>{growth?.growth == null ? null : <HowItGrewRow />}</Beside>
+          <Reminders />
+          {chart(more ? 'Net worth over time' : 'Value over time')}
+          <Beside>
+            {parts.length < 2 ? null : <Shares parts={parts} owes={more} />}
+            {growth?.growth == null ? null : <HowItGrewRow summary={growth.growth.summary} />}
+          </Beside>
           <Goals accounts={accounts} />
           <LeftToPayIn accounts={accounts} />
           <About>
             <p>
               {more
                 ? 'Net worth is the last value of everything you own, less what you owe.'
-                : 'The total is the last value of every account.'}
+                : 'The total is the last value of every account.'}{' '}
+              In the chart an account counts from its first value on, so adding one raises the line.
             </p>
             <GrowthNotes accounts={accounts} growth={growth} />
           </About>
