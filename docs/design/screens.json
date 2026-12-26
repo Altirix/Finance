@@ -144,7 +144,9 @@
       "id": "account-new-typed",
       "name": "Add account, value typed in",
       "path": "/accounts/new",
-      "pick": { "Value": "Type it in" }
+      "pick": {
+        "Value": "Type it in"
+      }
     },
     {
       "id": "paid",
@@ -303,6 +305,78 @@
       }
     },
     {
+      "id": "account-missing",
+      "name": "Account, with missing history",
+      "path": "/accounts/{Lifetime ISA}",
+      "heights": {
+        "phone": 1900
+      },
+      "answers": {
+        "/accounts/00000000-0000-4000-8000-000000000004": {
+          "account": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "name": "Lifetime ISA",
+            "institution": "ajbell",
+            "type": "isa_lifetime",
+            "currency": "GBP",
+            "flexible": false,
+            "latest": {
+              "date": "2026-12-10",
+              "amount": 512000,
+              "source": "manual"
+            }
+          },
+          "values": [
+            {
+              "date": "2026-12-10",
+              "amount": 512000,
+              "source": "manual"
+            },
+            {
+              "date": "2026-08-17",
+              "amount": 380000,
+              "source": "manual"
+            }
+          ],
+          "holdings": [
+            {
+              "instrumentId": "00000000-0000-4000-8000-000000000901",
+              "name": "Example Devices, Inc.",
+              "symbol": "EXDV",
+              "kind": "share",
+              "quantity": "105",
+              "cost": null,
+              "value": 310000
+            },
+            {
+              "instrumentId": "00000000-0000-4000-8000-000000000902",
+              "name": "Example World ETF",
+              "symbol": "EXWD",
+              "kind": "etf",
+              "quantity": "19",
+              "cost": 170000,
+              "value": 201000
+            }
+          ],
+          "gap": {
+            "units": [
+              {
+                "name": "Example Chips PLC",
+                "side": "buy",
+                "quantity": "61",
+                "before": "2022-02-14"
+              }
+            ],
+            "costs": ["Example Devices, Inc."],
+            "payments": {
+              "before": "2023-03-01"
+            },
+            "dismissed": false
+          }
+        }
+      }
+    },
+    {
       "id": "account-goal-edit",
       "name": "Change a goal",
       "path": "/accounts/{Lifetime ISA}",
@@ -322,6 +396,75 @@
       "id": "import",
       "name": "Import files",
       "path": "/accounts/{Fund account}/import"
+    },
+    {
+      "id": "import-missing",
+      "name": "Import files, with missing history",
+      "path": "/accounts/{Lifetime ISA}/import",
+      "answers": {
+        "/accounts/00000000-0000-4000-8000-000000000004": {
+          "account": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "name": "Lifetime ISA",
+            "institution": "ajbell",
+            "type": "isa_lifetime",
+            "currency": "GBP",
+            "flexible": false,
+            "latest": {
+              "date": "2026-12-10",
+              "amount": 512000,
+              "source": "manual"
+            }
+          },
+          "values": [
+            {
+              "date": "2026-12-10",
+              "amount": 512000,
+              "source": "manual"
+            },
+            {
+              "date": "2026-08-17",
+              "amount": 380000,
+              "source": "manual"
+            }
+          ],
+          "holdings": [
+            {
+              "instrumentId": "00000000-0000-4000-8000-000000000901",
+              "name": "Example Devices, Inc.",
+              "symbol": "EXDV",
+              "kind": "share",
+              "quantity": "105",
+              "cost": null,
+              "value": 310000
+            },
+            {
+              "instrumentId": "00000000-0000-4000-8000-000000000902",
+              "name": "Example World ETF",
+              "symbol": "EXWD",
+              "kind": "etf",
+              "quantity": "19",
+              "cost": 170000,
+              "value": 201000
+            }
+          ],
+          "gap": {
+            "units": [
+              {
+                "name": "Example Chips PLC",
+                "side": "buy",
+                "quantity": "61",
+                "before": "2022-02-14"
+              }
+            ],
+            "costs": ["Example Devices, Inc."],
+            "payments": {
+              "before": "2023-03-01"
+            },
+            "dismissed": false
+          }
+        }
+      }
     },
     {
       "id": "prices",
@@ -364,13 +507,19 @@
       "id": "overlap",
       "name": "Overlap",
       "path": "/holdings/overlap",
-      "heights": { "phone": 1500, "desktop": 1300 }
+      "heights": {
+        "phone": 1500,
+        "desktop": 1300
+      }
     },
     {
       "id": "forecast",
       "name": "Forecast",
       "path": "/more/forecast",
-      "heights": { "phone": 1700, "desktop": 1650 }
+      "heights": {
+        "phone": 1700,
+        "desktop": 1650
+      }
     },
     {
       "id": "forecast-empty",
@@ -471,7 +620,10 @@
       "id": "savers",
       "name": "Regular savers",
       "path": "/more/savers",
-      "heights": { "phone": 1400, "desktop": 1300 }
+      "heights": {
+        "phone": 1400,
+        "desktop": 1300
+      }
     },
     {
       "id": "savers-empty",
@@ -494,7 +646,10 @@
       "id": "spending",
       "name": "Spending",
       "path": "/more/spending",
-      "heights": { "phone": 1250, "desktop": 1050 }
+      "heights": {
+        "phone": 1250,
+        "desktop": 1050
+      }
     },
     {
       "id": "spending-empty",
@@ -521,7 +676,9 @@
         "All payments 14 payments",
         "A Friend 12 Dec 2026 · Not sorted · Everyday −£ 25.00"
       ],
-      "heights": { "desktop": 1050 }
+      "heights": {
+        "desktop": 1050
+      }
     },
     {
       "id": "spending-rules",
@@ -532,7 +689,10 @@
       "id": "bills",
       "name": "Bills",
       "path": "/more/bills",
-      "heights": { "phone": 1400, "desktop": 1200 }
+      "heights": {
+        "phone": 1400,
+        "desktop": 1200
+      }
     },
     {
       "id": "bill-new",

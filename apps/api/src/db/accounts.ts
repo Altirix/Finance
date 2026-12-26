@@ -41,7 +41,10 @@ export async function listAccounts(db: Database): Promise<Account[]> {
   );
 }
 
-export async function readAccount(db: Database, id: string): Promise<AccountDetail | null> {
+export async function readAccount(
+  db: Database,
+  id: string,
+): Promise<Omit<AccountDetail, 'gap'> | null> {
   const [account] = await db.select().from(accounts).where(eq(accounts.id, id));
   if (account === undefined) return null;
   const values = await db

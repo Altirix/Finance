@@ -49,6 +49,11 @@ export interface ProviderOrder {
   /** Minor units of the account's currency, fees included, never below zero. */
   total: number;
   fees: number | null;
+  /**
+   * One side of a merger, which a file lists like a purchase or sale. Beside a connection it is
+   * stored as units that moved, so it takes the cost along.
+   */
+  swap?: true;
 }
 
 /** Units that came or went without money: a share split, or one side of a merger. */

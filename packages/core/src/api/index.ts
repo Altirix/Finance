@@ -123,11 +123,34 @@ export const Holding = z.object({
 export type Holding = z.infer<typeof Holding>;
 
 export const AccountList = z.object({ accounts: z.array(Account) });
+/** What is not on record of an account, and files of its provider could fill in (gaps.ts). */
+export const HistoryGap = z.object({
+  /** Units that were bought or sold and are in no order. */
+  units: z.array(
+    z.object({
+      name: z.string(),
+      side: z.enum(ORDER_SIDES),
+      quantity: z.string(),
+      /** The first day that shows it: it happened earlier. Null: nothing tells when. */
+      before: IsoDay.nullable(),
+    }),
+  ),
+  /** Holdings whose cost is not known. */
+  costs: z.array(z.string()),
+  /** Something was bought before any money was paid in. `before` is the first payment, if any. */
+  payments: z.object({ before: IsoDay.nullable() }).nullable(),
+  /** The person wants no reminder of it. */
+  dismissed: z.boolean(),
+});
+export type HistoryGap = z.infer<typeof HistoryGap>;
+
 export const AccountDetail = z.object({
   account: Account,
   /** Newest first. */
   values: z.array(DailyValue),
   holdings: z.array(Holding),
+  /** Null: nothing is missing, or its history is still being read. */
+  gap: HistoryGap.nullable(),
 });
 export type AccountDetail = z.infer<typeof AccountDetail>;
 
@@ -694,6 +717,13 @@ export const AllowanceAnswer = z.object({
 });
 export type AllowanceAnswer = z.infer<typeof AllowanceAnswer>;
 /** What a file import did, or would do when it is only a preview. */
+/** A holding by the name in a file, and the one it is the same as. Null: one of its own. */
+export const ImportName = z.strictObject({
+  name: z.string().max(500),
+  into: z.uuid().nullable(),
+});
+export type ImportName = z.infer<typeof ImportName>;
+
 export const ImportReport = z.object({
   files: z.array(
     z.object({
@@ -714,6 +744,12 @@ export const ImportReport = z.object({
   holdings: z.array(z.object({ name: z.string(), quantity: z.string() })),
   /** Sold more than was bought: orders from before the files are missing. */
   incomplete: z.array(z.string()),
+  /** On an account that a connection reads: the names it does not know, and what they stand for. */
+  names: z.array(ImportName),
+  /** What those names can stand for: everything the connection gave. */
+  known: z.array(z.object({ instrumentId: z.uuid(), name: z.string() })),
+  /** What is still missing after the import. */
+  gap: HistoryGap.nullable(),
 });
 export type ImportReport = z.infer<typeof ImportReport>;
 
@@ -943,6 +979,11 @@ export const ReminderList = z.object({
         saverId: z.uuid(),
         name: z.string(),
         date: IsoDay,
+      }),
+      z.object({
+        kind: z.literal('history_missing'),
+        accountId: z.uuid(),
+        account: z.string(),
       }),
       z.object({ kind: z.enum(['isa_left', 'lifetime_isa_left']), ...LeftUntil }),
     ]),

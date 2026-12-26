@@ -98,7 +98,7 @@ export function createApp(options: Omit<AppDeps, 'secure'>): Hono {
   app.route('/v1/spending', spendingRoutes(deps));
   app.route('/v1/bills', billRoutes(deps));
   app.get('/v1/reminders', async (c) =>
-    c.json(await readReminders(deps.db, londonDay(deps.now()))),
+    c.json(await readReminders(deps.db, londonDay(deps.now()), deps.connections.isReading)),
   );
   app.route('/v1/forecast', forecastRoutes(deps));
   app.route('/v1/fees', feeRoutes(deps));

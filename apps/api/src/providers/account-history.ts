@@ -15,6 +15,13 @@ const Cursor = z.object({
   version: z.number().default(1),
 });
 
+/** True once a read of the account's history came to its end. `cursor` is the connection's. */
+export function historyRead(cursor: unknown, externalId: string | null): boolean {
+  const stored = Cursor.safeParse(cursor);
+  if (!stored.success || externalId === null) return cursor !== null;
+  return stored.data.readTo[externalId] !== undefined;
+}
+
 /** What was read of one account. `complete` is false while the provider still collects more. */
 export interface AccountHistory {
   data: AccountData;

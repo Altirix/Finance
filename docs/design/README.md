@@ -280,6 +280,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/account-past.desktop.dark.board.webp" width="420" alt="Account, with values before its first read, desktop, dark: board"></td><td><img src="pictures/account-past.desktop.dark.app.webp" width="420" alt="Account, with values before its first read, desktop, dark: app"></td></tr>
 </table>
 
+## Account, with missing history
+
+`/accounts/{Lifetime ISA}`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/account-missing.phone.light.board.webp" width="240" alt="Account, with missing history, phone, light: board"></td><td><img src="pictures/account-missing.phone.light.app.webp" width="240" alt="Account, with missing history, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-missing.phone.dark.board.webp" width="240" alt="Account, with missing history, phone, dark: board"></td><td><img src="pictures/account-missing.phone.dark.app.webp" width="240" alt="Account, with missing history, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/account-missing.desktop.light.board.webp" width="420" alt="Account, with missing history, desktop, light: board"></td><td><img src="pictures/account-missing.desktop.light.app.webp" width="420" alt="Account, with missing history, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-missing.desktop.dark.board.webp" width="420" alt="Account, with missing history, desktop, dark: board"></td><td><img src="pictures/account-missing.desktop.dark.app.webp" width="420" alt="Account, with missing history, desktop, dark: app"></td></tr>
+</table>
+
 ## Change a goal
 
 `/accounts/{Lifetime ISA}`, after pressing "Change the goal An amount to reach by a day"
@@ -342,6 +358,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
 <tr><th>light</th><td><img src="pictures/import.desktop.light.board.webp" width="420" alt="Import files, desktop, light: board"></td><td><img src="pictures/import.desktop.light.app.webp" width="420" alt="Import files, desktop, light: app"></td></tr>
 <tr><th>dark</th><td><img src="pictures/import.desktop.dark.board.webp" width="420" alt="Import files, desktop, dark: board"></td><td><img src="pictures/import.desktop.dark.app.webp" width="420" alt="Import files, desktop, dark: app"></td></tr>
+</table>
+
+## Import files, with missing history
+
+`/accounts/{Lifetime ISA}/import`
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/import-missing.phone.light.board.webp" width="240" alt="Import files, with missing history, phone, light: board"></td><td><img src="pictures/import-missing.phone.light.app.webp" width="240" alt="Import files, with missing history, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/import-missing.phone.dark.board.webp" width="240" alt="Import files, with missing history, phone, dark: board"></td><td><img src="pictures/import-missing.phone.dark.app.webp" width="240" alt="Import files, with missing history, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/import-missing.desktop.light.board.webp" width="420" alt="Import files, with missing history, desktop, light: board"></td><td><img src="pictures/import-missing.desktop.light.app.webp" width="420" alt="Import files, with missing history, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/import-missing.desktop.dark.board.webp" width="420" alt="Import files, with missing history, desktop, dark: board"></td><td><img src="pictures/import-missing.desktop.dark.app.webp" width="420" alt="Import files, with missing history, desktop, dark: app"></td></tr>
 </table>
 
 ## Prices

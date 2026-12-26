@@ -107,6 +107,8 @@ export const accounts = pgTable(
     externalId: text('external_id'),
     /** The day `holdings` shows, so an older file never replaces a newer list. */
     holdingsOn: day('holdings_on'),
+    /** The missing history that the person wants no reminder of (db/gaps.ts). */
+    gapDismissed: text('gap_dismissed'),
     createdAt: instant('created_at').notNull().defaultNow(),
   },
   (t) => [
@@ -257,11 +259,13 @@ export const shareMoves = pgTable(
     date: day('date').notNull(),
     /** Above zero came in, below zero went out. */
     quantity: decimal('quantity').notNull(),
+    source: text('source').$type<DataSource>().notNull().default('connection'),
   },
   (t) => [
     primaryKey({ columns: [t.accountId, t.ref] }),
     index('share_moves_instrument').on(t.instrumentId),
     check('share_moves_kind', oneOf(t.kind, SHARE_MOVE_KINDS)),
+    check('share_moves_source', oneOf(t.source, DATA_SOURCES)),
     check('share_moves_quantity', sql`${t.quantity} <> 0`),
   ],
 );

@@ -63,6 +63,8 @@ import {
   type GainsAnswer,
   type GoalInput,
   type Growth,
+  type HistoryGap,
+  ImportName,
   type Holding,
   type ImportReport,
   type AccountPrices,
@@ -89,6 +91,7 @@ interface Stored {
   holdings: Holding[];
   prices: AccountPrices;
   payments: Payment[];
+  gap: HistoryGap | null;
 }
 
 const problem = (status: number, code: ErrorCode, message: string = code) =>
@@ -178,6 +181,8 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     accounts: new Map<string, Stored>(),
     /** The answer to an import, or its refusal. */
     report: null as ImportReport | string | null,
+    /** What the names in the last files sent stand for. */
+    names: [] as ImportName[],
     imported: [] as string[][],
     listings: [] as PriceListing[],
     /** What a chosen listing turns out to be the same as. */
@@ -228,12 +233,13 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     otherSellers: 0,
   };
 
-  const detail = ({ account, values, holdings }: Stored): AccountDetail => {
+  const detail = ({ account, values, holdings, gap }: Stored): AccountDetail => {
     const newestFirst = [...values].sort((a, b) => (a.date < b.date ? 1 : -1));
     return {
       account: { ...account, latest: newestFirst[0] ?? null },
       values: newestFirst,
       holdings,
+      gap,
     };
   };
 
@@ -279,6 +285,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       values: value === undefined ? [] : [{ ...value, source: 'manual' }],
       holdings,
       payments: [],
+      gap: null,
       prices: { ready: true, items: [] },
     });
     for (const flow of payments) pay(id, flow);
@@ -586,6 +593,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     if (/^POST \/accounts\/[^/]+\/import$/.test(route) && body instanceof FormData) {
       if (typeof state.report === 'string') return problem(422, 'file_problem', state.report);
       const names = body.getAll('file').map((file) => (file as File).name);
+      state.names = ImportName.array().parse(JSON.parse(String(body.get('names'))));
       if (!url.searchParams.has('preview')) state.imported.push(names);
       return Response.json(state.report);
     }
@@ -706,6 +714,13 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
       const stored = state.accounts.get(paid[1] ?? '');
       if (stored === undefined) return problem(404, 'not_found');
       return payments(method, stored, paid[2] ?? '', body);
+    }
+    const dismissed = /^POST \/accounts\/([^/]+)\/gap\/dismiss$/.exec(route)?.[1];
+    if (dismissed !== undefined) {
+      const gap = state.accounts.get(dismissed)?.gap;
+      if (gap == null) return problem(404, 'not_found');
+      gap.dismissed = true;
+      return done();
     }
     const match = /^\w+ \/accounts\/([^/]+)(?:\/values\/(.+))?$/.exec(route);
     const id = match?.[1] ?? '';

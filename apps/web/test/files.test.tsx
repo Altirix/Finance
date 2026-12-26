@@ -1,4 +1,4 @@
-import type { ImportReport, NewAccount } from '@finance/core';
+import type { HistoryGap, ImportReport, NewAccount } from '@finance/core';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,6 +30,9 @@ const REPORT: ImportReport = {
   cashFlows: { added: 1, known: 0, typed: 1 },
   holdings: [{ name: 'Example Global ETF', quantity: '12.5' }],
   incomplete: ['Example Mining PLC'],
+  names: [],
+  known: [],
+  gap: null,
 };
 
 const HELD = { instrumentId: crypto.randomUUID(), name: 'Example Global ETF' };
@@ -84,6 +87,110 @@ describe('importing files', () => {
     open(`/accounts/${add({ ...ACCOUNT, institution: 'kraken', type: 'crypto' })}`);
     await screen.findByRole('button', { name: /Set a goal/ });
     expect(screen.queryByRole('link', { name: 'Import files' })).toBeNull();
+  });
+});
+
+describe('missing history', () => {
+  const GAP: HistoryGap = {
+    units: [
+      { name: 'Example Chips PLC', side: 'buy', quantity: '10', before: '2022-02-14' },
+      { name: 'Example Mining PLC', side: 'buy', quantity: '3', before: null },
+      { name: 'Example Old PLC', side: 'sell', quantity: '4', before: null },
+    ],
+    costs: ['Example Devices, Inc.'],
+    payments: { before: '2023-03-01' },
+    dismissed: false,
+  };
+  const DEVICES = crypto.randomUUID();
+  const setUp = (gap: HistoryGap | null) => {
+    const { state, add } = installFakeApi();
+    const id = add(ACCOUNT);
+    const stored = state.accounts.get(id);
+    if (stored === undefined) throw new Error('no account');
+    stored.gap = gap;
+    return { state, user: open(`/accounts/${id}`) };
+  };
+  const upload = async () =>
+    userEvent.upload(
+      await screen.findByLabelText('CSV files'),
+      new File(['a'], 'old.csv', { type: 'text/csv' }),
+    );
+
+  it('is named on the account, and leads to the files that fill it in', async () => {
+    const { state, user } = setUp(GAP);
+    state.report = {
+      ...REPORT,
+      incomplete: [],
+      names: [{ name: 'EXAMPLE DEVICES INC COM', into: DEVICES }],
+      known: [{ instrumentId: DEVICES, name: 'Example Devices, Inc.' }],
+    };
+    const row = await screen.findByRole('link', { name: /Add missing history/ });
+    expect(row).toHaveTextContent('No orders or payments from before 1 Mar 2023');
+    await user.click(row);
+    const missing = await screen.findByRole('region', { name: 'Missing here' });
+    expect(missing).toHaveTextContent('Bought or moved in before 14 Feb 2022.');
+    expect(missing).toHaveTextContent('no order that says when it was bought');
+    expect(missing).toHaveTextContent('No order says when it went.');
+    expect(missing).toHaveTextContent('before the first payment on 1 Mar 2023');
+    expect(missing).toHaveTextContent('Cost of Example Devices, Inc.');
+
+    await upload();
+    expect(await screen.findByText('With these files nothing is missing any more.')).toBeVisible();
+    const name = screen.getByLabelText('EXAMPLE DEVICES INC COM');
+    expect(name).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Import' }));
+    expect(await screen.findByText(/^Imported 3 orders/)).toBeVisible();
+    expect(state.names).toEqual([{ name: 'EXAMPLE DEVICES INC COM', into: DEVICES }]);
+  });
+
+  it('looks at the files again when a name stands for something else', async () => {
+    const { state, user } = setUp(GAP);
+    const gap: HistoryGap = { units: [], costs: [], payments: { before: null }, dismissed: false };
+    state.report = {
+      ...REPORT,
+      names: [
+        { name: 'EXAMPLE DEVICES INC COM', into: DEVICES },
+        { name: 'EXAMPLE OTHER', into: null },
+      ],
+      known: [{ instrumentId: DEVICES, name: 'Example Devices, Inc.' }],
+      gap,
+    };
+    await user.click(await screen.findByRole('link', { name: /Add missing history/ }));
+    await upload();
+    const left = await screen.findByRole('region', { name: 'Still missing after this import' });
+    expect(left).toHaveTextContent('no payment is on record');
+    await user.click(screen.getByRole('combobox', { name: 'EXAMPLE DEVICES INC COM' }));
+    await user.click(screen.getByRole('option', { name: 'None of these' }));
+    await vi.waitFor(() =>
+      expect(state.names).toEqual([
+        { name: 'EXAMPLE DEVICES INC COM', into: null },
+        { name: 'EXAMPLE OTHER', into: null },
+      ]),
+    );
+    expect(state.imported).toEqual([]);
+  });
+
+  it('can be left as it is', async () => {
+    const { state, user } = setUp({ ...GAP, payments: null, costs: [] });
+    await user.click(await screen.findByRole('link', { name: /Add missing history/ }));
+    await user.click(await screen.findByRole('button', { name: /Stop reminding me/ }));
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Stop reminding me/ })).toBeNull(),
+    );
+    expect([...state.accounts.values()][0]?.gap?.dismissed).toBe(true);
+    expect(screen.getByRole('region', { name: 'Missing here' })).toBeVisible();
+  });
+
+  it('can be a cost alone', async () => {
+    setUp({ ...GAP, units: [], payments: null });
+    const row = await screen.findByRole('link', { name: /Add missing history/ });
+    expect(row).toHaveTextContent('The cost of 1 holding is not known');
+  });
+
+  it('is not spoken of when there is none', async () => {
+    setUp(null);
+    await screen.findByRole('link', { name: 'Import files' });
+    expect(screen.queryByText(/missing history/i)).toBeNull();
   });
 });
 

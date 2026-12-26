@@ -29,6 +29,7 @@ const facts = (more: Partial<ReminderFacts> = {}): ReminderFacts => ({
   savers: [],
   connections: [],
   bills: { accounts: [], bills: [] },
+  gaps: [],
   ...more,
 });
 const kinds = (more: Partial<ReminderFacts>, today = TODAY) =>
@@ -163,4 +164,13 @@ describe('bills', () => {
     expect(of(due('rent', '2027-03-11', -40_000, null))).toEqual([]);
     expect(of(due('rent', '2027-03-11', 1_000, -500))).toEqual([]);
   });
+});
+
+it('ends with the accounts that miss history, as that can wait', () => {
+  const gaps = [{ accountId: 'a', account: 'ISA' }];
+  const more = { gaps, allowances: allowances([isa], 1_500_000) };
+  expect(kinds(more)).toEqual(['isa_left', 'history_missing']);
+  expect(remindersOf(facts({ gaps }), TODAY)).toEqual([
+    { kind: 'history_missing', accountId: 'a', account: 'ISA' },
+  ]);
 });

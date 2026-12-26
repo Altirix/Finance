@@ -1,7 +1,7 @@
 import { addDays, londonDay, MAX_PRICE_AGE_DAYS, scaledToDecimal } from '@finance/core';
 import { and, asc, eq, gte, inArray, isNull } from 'drizzle-orm';
 import type { Database, Transaction } from '../db/client';
-import { chunks } from '../db/record';
+import { chunks, isFromFiles } from '../db/record';
 import {
   accounts,
   cashBalances,
@@ -23,7 +23,10 @@ export async function fileAccountIds(db: Database): Promise<string[]> {
     .from(accounts)
     .innerJoin(orders, and(eq(orders.accountId, accounts.id), eq(orders.source, 'file')))
     .where(isNull(accounts.connectionId));
-  return rows.map((r) => r.id);
+  const ids: string[] = [];
+  // A connection that is gone said what the account held, and files filled in what came before.
+  for (const { id } of rows) if (await isFromFiles(db, id)) ids.push(id);
+  return ids;
 }
 
 export async function ledgerOf(tx: Database, accountId: string): Promise<LedgerOrder[]> {

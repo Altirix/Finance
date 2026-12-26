@@ -9,7 +9,7 @@ import {
 import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { ProviderAccount } from '../providers/types';
 import type { Database, Transaction } from './client';
-import { hasDataFrom, recordAccountData } from './record';
+import { isFromFiles, recordAccountData } from './record';
 import { accounts, connections } from './schema/index';
 
 export type StoredConnection = typeof connections.$inferSelect;
@@ -104,7 +104,7 @@ async function isConnected(
   return rows.some((row) => read.some((a) => a.externalId === row.externalId));
 }
 
-/** True when the account can go on with this connection: same provider and currency, free, and not from files. */
+/** True when the account can go on with this connection: same provider and currency, free, and not kept from files. */
 export async function canLink(
   db: Database,
   accountId: string,
@@ -116,7 +116,7 @@ export async function canLink(
     account.connectionId === null &&
     account.institution === read.institution &&
     account.currency === read.data.currency &&
-    !(await hasDataFrom(db, accountId, 'file'))
+    !(await isFromFiles(db, accountId))
   );
 }
 
@@ -212,8 +212,8 @@ async function connectAccount(
         ),
       )
       .limit(1);
-    // Unless files filled it since: they give the same orders other refs.
-    const free = before !== undefined && !(await hasDataFrom(tx, before.id, 'file'));
+    // Unless all it has is from files: they give the same orders other refs and names.
+    const free = before !== undefined && !(await isFromFiles(tx, before.id));
     accountId = free ? before.id : null;
   }
   if (accountId !== null) {

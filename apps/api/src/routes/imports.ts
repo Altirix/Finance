@@ -1,4 +1,10 @@
-import { JoinInstruments, londonDay, MAX_IMPORT_FILES, PriceListing } from '@finance/core';
+import {
+  ImportName,
+  JoinInstruments,
+  londonDay,
+  MAX_IMPORT_FILES,
+  PriceListing,
+} from '@finance/core';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppDeps } from '../app';
@@ -13,14 +19,29 @@ import { updatePast, updatePrices } from '../prices/update';
 import { safeErrorLabel } from '../security/safe-error';
 
 const Id = z.uuid();
+const ImportNames = z.array(ImportName).max(1000);
 
-async function readFiles(c: Context): Promise<ImportFile[]> {
-  let entries: unknown[];
+async function readForm(c: Context): Promise<{ files: ImportFile[]; names: ImportName[] }> {
+  let form: FormData;
   try {
-    entries = (await c.req.formData()).getAll('file');
+    form = await c.req.formData();
   } catch {
     throw new Refusal(400, 'invalid_request', 'The body must be a form with files.');
   }
+  return { files: await readFiles(form.getAll('file')), names: readNames(form.get('names')) };
+}
+
+/** What the names in the files stand for, as JSON beside the files. */
+function readNames(text: unknown): ImportName[] {
+  if (text === null) return [];
+  try {
+    return ImportNames.parse(JSON.parse(String(text)));
+  } catch {
+    throw new Refusal(400, 'invalid_request', 'Check: names');
+  }
+}
+
+async function readFiles(entries: readonly unknown[]): Promise<ImportFile[]> {
   const files = entries.filter((e) => e instanceof File);
   if (files.length === 0 || files.length !== entries.length || files.length > MAX_IMPORT_FILES) {
     throw new Refusal(400, 'invalid_request', `Send 1 to ${MAX_IMPORT_FILES} files.`);
@@ -53,9 +74,14 @@ export function importRoutes(deps: AppDeps) {
     .post('/accounts/:id/import', async (c) => {
       const accountId = readParam(c, 'id', Id);
       const preview = c.req.query('preview') === '1';
-      const files = await readFiles(c);
-      const report = await importFiles(db, { accountId, files, now: now(), preview });
-      if (!preview) await refresh();
+      const form = await readForm(c);
+      const { isReading } = deps.connections;
+      const report = await importFiles(db, { ...form, accountId, now: now(), preview, isReading });
+      if (!preview) {
+        // A name that was joined can be in other accounts too.
+        if (report.names.some((n) => n.into !== null)) await revalueAll();
+        await refresh();
+      }
       return c.json(report);
     })
     .get('/accounts/:id/prices', async (c) => {

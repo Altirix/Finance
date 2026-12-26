@@ -194,7 +194,18 @@ async function shareMovesFile(tx: Transaction): Promise<string> {
     .innerJoin(instruments, eq(instruments.id, shareMoves.instrumentId))
     .orderBy(asc(shareMoves.date), asc(shareMoves.ref));
   return csvFile(
-    ['Date', 'Account ID', 'Account', 'Kind', 'Name', 'Symbol', 'ISIN', 'Quantity', 'Reference'],
+    [
+      'Date',
+      'Account ID',
+      'Account',
+      'Kind',
+      'Name',
+      'Symbol',
+      'ISIN',
+      'Quantity',
+      'Reference',
+      'Source',
+    ],
     rows.map(({ move, ...r }) => [
       move.date,
       r.accountId,
@@ -205,6 +216,7 @@ async function shareMovesFile(tx: Transaction): Promise<string> {
       r.isin,
       quantity(move.quantity),
       move.ref,
+      move.source,
     ]),
   );
 }

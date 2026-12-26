@@ -28,6 +28,7 @@ There are two kinds:
 - **One line per instrument.** Add up lots of the same fund before returning them.
 - **Use `context.fetch`, `context.signal` and `context.wait`,** not the global `fetch` or a timer, so tests can answer and a read can be stopped. `send` in `http.ts` does this and names the common problems.
 - **Look back a little.** `readInParts` in `walk.ts` keeps the cursor for a list that goes from new to old, and does this. On a later read, start some days before the last one: orders fill and payments clear late. The same `ref` adds nothing twice.
+- **Missing history.** Name the provider of a new file reader in `FILES` of [`gaps.ts`](../packages/core/src/gaps.ts), and how to get its files in `WHERE` of `ImportFiles.tsx`. The app then asks for them when history is missing.
 - **Rows you do not know.** A file reader puts them in `skipped`, and the person sees them before importing. Never guess what a payment was.
 - **Holdings from files.** Return the orders; the app works out what is held (docs/data-model.md, "Accounts kept from files").
 

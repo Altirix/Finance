@@ -1,12 +1,15 @@
-import { londonDay, scaledToDecimal, type ImportReport } from '@finance/core';
+import { londonDay, scaledToDecimal, type ImportName, type ImportReport } from '@finance/core';
 import { eq, inArray } from 'drizzle-orm';
 import type { Database, Transaction } from '../db/client';
+import { readGap } from '../db/gaps';
 import { hasDataFrom, recordAccountData } from '../db/record';
-import { accounts, cashFlows, instruments, orders } from '../db/schema/index';
+import { accounts, cashFlows, instruments, orders, shareMoves } from '../db/schema/index';
 import { notFound, Refusal } from '../http/errors';
 import { advance, noPositions } from '../ledger/positions';
 import { ledgerOf, revalue } from '../ledger/revalue';
 import { FileProblem, type AccountData, type ProviderCashFlow } from '../providers/types';
+import { dropDoubles } from './doubles';
+import { joinNames } from './names';
 import { daysOf, readImportFile, type ImportFile, type ReadFile } from './read-file';
 
 /** Ends a preview: what it stored is rolled back. */
@@ -44,16 +47,29 @@ function countNew(refs: ReadonlySet<string>, stored: ReadonlySet<string>) {
 }
 
 /**
- * Stores what the files say about one account, all of them or none, and works out its holdings and
- * values. Files may overlap and may be imported again: only what is new is added. With `preview`
- * nothing is kept, and the report says what an import would do.
+ * Stores what the files say about one account, all of them or none. Files may overlap and may be
+ * imported again: only what is new is added. An account kept from files gets its holdings and
+ * values from them; one that a connection reads gets only what the connection did not give. With
+ * `preview` nothing is kept, and the report says what an import would do.
  */
 export async function importFiles(
   db: Database,
-  input: { accountId: string; files: readonly ImportFile[]; now: Date; preview: boolean },
+  input: {
+    accountId: string;
+    files: readonly ImportFile[];
+    now: Date;
+    preview: boolean;
+    /** What the person says that names in the files stand for. */
+    names: readonly ImportName[];
+    isReading: (connectionId: string) => boolean;
+  },
 ): Promise<ImportReport> {
   const { accountId, preview } = input;
   const today = londonDay(input.now);
+  const finish = (report: ImportReport) => {
+    if (preview) throw new PreviewDone(report);
+    return report;
+  };
   try {
     return await db.transaction(async (tx) => {
       const [account] = await tx
@@ -62,21 +78,15 @@ export async function importFiles(
         .where(eq(accounts.id, accountId))
         .for('update');
       if (account === undefined) throw notFound();
-      if (account.connectionId !== null) {
-        throw new Refusal(409, 'account_connected', 'A connection already updates this account.');
-      }
-      // A file and a connection give the same order another ref, so it would count twice.
-      if (await hasDataFrom(tx, accountId, 'connection')) {
-        throw new Refusal(
-          409,
-          'account_connected',
-          'A connection filled this account. Import the files into a new account, then delete this one.',
-        );
-      }
       const files = input.files.map((file) => readImportFile(file, account.institution));
-      const report = await store(tx, accountId, account.currency, files, today);
-      if (preview) throw new PreviewDone(report);
-      return report;
+      checkFiles(files, account.currency, today);
+      const fills =
+        account.connectionId !== null || (await hasDataFrom(tx, accountId, 'connection'));
+      const report = fills
+        ? await fillIn(tx, accountId, files, input.names)
+        : await store(tx, accountId, files, today);
+      const gap = await readGap(tx, accountId, input.isReading);
+      return finish({ ...report, gap });
     });
   } catch (error) {
     if (error instanceof PreviewDone) return error.report;
@@ -85,13 +95,7 @@ export async function importFiles(
   }
 }
 
-async function store(
-  tx: Transaction,
-  accountId: string,
-  currency: string,
-  files: readonly ReadFile[],
-  today: string,
-): Promise<ImportReport> {
+function checkFiles(files: readonly ReadFile[], currency: string, today: string): void {
   for (const file of files) {
     if (file.data.currency !== currency) {
       throw new FileProblem(
@@ -102,9 +106,16 @@ async function store(
       throw new FileProblem(`${file.name}: it has a date in the future.`);
     }
   }
-  const storedOrders = refsOf(
-    await tx.select({ ref: orders.ref }).from(orders).where(eq(orders.accountId, accountId)),
-  );
+}
+
+type Report = Omit<ImportReport, 'gap'>;
+
+/** Stores the rows of the files, less the payments that were typed in by hand. */
+async function record(
+  tx: Transaction,
+  accountId: string,
+  files: readonly ReadFile[],
+): Promise<Pick<Report, 'files' | 'cashFlows'>> {
   const storedFlows = await tx
     .select({
       ref: cashFlows.ref,
@@ -132,12 +143,6 @@ async function store(
     };
     await recordAccountData(tx, { accountId, provider: reader.provider, source: 'file' }, mine);
   }
-  await revalue(tx, accountId, today);
-
-  const positions = noPositions();
-  const ledger = await ledgerOf(tx, accountId);
-  advance(positions, ledger, 0, today);
-  const names = await namesOf(tx, [...positions.held.keys(), ...positions.incomplete]);
   return {
     files: files.map((file) => ({
       name: file.name,
@@ -145,16 +150,104 @@ async function store(
       ...daysOf(file),
       skipped: file.skipped,
     })),
-    orders: countNew(refsOf(files.flatMap((f) => f.data.orders ?? [])), storedOrders),
     cashFlows: {
       ...countNew(keptRefs, refsOf(storedFlows)),
       typed: flows.length - kept.length,
     },
+  };
+}
+
+const orderRefs = (files: readonly ReadFile[]) => refsOf(files.flatMap((f) => f.data.orders ?? []));
+
+/** The refs that are stored, for `countNew`. */
+const storedRefs = async (
+  tx: Transaction,
+  table: typeof orders | typeof shareMoves | typeof cashFlows,
+  accountId: string,
+) => refsOf(await tx.select({ ref: table.ref }).from(table).where(eq(table.accountId, accountId)));
+
+async function store(
+  tx: Transaction,
+  accountId: string,
+  files: readonly ReadFile[],
+  today: string,
+): Promise<Report> {
+  const before = await storedRefs(tx, orders, accountId);
+  const recorded = await record(tx, accountId, files);
+  await revalue(tx, accountId, today);
+
+  const positions = noPositions();
+  const ledger = await ledgerOf(tx, accountId);
+  advance(positions, ledger, 0, today);
+  const names = await namesOf(tx, [...positions.held.keys(), ...positions.incomplete]);
+  return {
+    ...recorded,
+    orders: countNew(orderRefs(files), before),
     holdings: [...positions.held]
       .filter(([id]) => !positions.incomplete.has(id))
       .map(([id, p]) => ({ name: names.get(id) ?? '', quantity: scaledToDecimal(p.quantity) }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     incomplete: [...positions.incomplete].map((id) => names.get(id) ?? '').sort(),
+    names: [],
+    known: [],
+  };
+}
+
+/** A merger in a file, as units that moved. A connection says what is held and in cash. */
+function besideConnection(file: ReadFile): ReadFile {
+  const { orders: made = [], ...data } = file.data;
+  return {
+    ...file,
+    data: {
+      ...data,
+      cashBalances: [],
+      orders: made.filter((o) => o.swap !== true),
+      shareMoves: made
+        .filter((o) => o.swap === true)
+        .map(({ ref, instrument, executedAt, side, quantity }) => ({
+          ref,
+          instrument,
+          kind: 'swap',
+          date: londonDay(executedAt),
+          quantity: side === 'buy' ? quantity : `-${quantity}`,
+        })),
+    },
+  };
+}
+
+/** Adds what the files have and the connection of the account does not. */
+async function fillIn(
+  tx: Transaction,
+  accountId: string,
+  files: readonly ReadFile[],
+  chosen: readonly ImportName[],
+): Promise<Report> {
+  const unitRefs = async () =>
+    new Set([
+      ...(await storedRefs(tx, orders, accountId)),
+      ...(await storedRefs(tx, shareMoves, accountId)),
+    ]);
+  const unitsBefore = await unitRefs();
+  const flowsBefore = await storedRefs(tx, cashFlows, accountId);
+  const recorded = await record(tx, accountId, files.map(besideConnection));
+  const joined = await joinNames(tx, accountId, chosen);
+  await dropDoubles(tx, accountId);
+
+  /** What stayed is new. The rest was here, from the connection or an earlier file. */
+  const count = (all: ReadonlySet<string>, before: ReadonlySet<string>, now: Set<string>) => {
+    const added = [...all].filter((ref) => now.has(ref) && !before.has(ref)).length;
+    return { added, known: all.size - added };
+  };
+  const flowRefs = refsOf(files.flatMap((f) => f.data.cashFlows ?? []));
+  const { typed } = recorded.cashFlows;
+  const flows = count(flowRefs, flowsBefore, await storedRefs(tx, cashFlows, accountId));
+  return {
+    ...recorded,
+    ...joined,
+    orders: count(orderRefs(files), unitsBefore, await unitRefs()),
+    cashFlows: { added: flows.added, known: flows.known - typed, typed },
+    holdings: [],
+    incomplete: [],
   };
 }
 

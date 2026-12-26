@@ -25,6 +25,7 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 
 - **Total over time.** Everything you have, less what you owe, in one chart on the first page.
 - **The past filled in.** Connect an account, and its charts start with up to a year of past values, worked out from your orders, payments and daily prices.
+- **Missing history.** Finance says when old orders or payments are not on record, and takes your provider's files to fill them in.
 - **Growth.** The value of each account over time, the return, and the same payments in an index fund beside it.
 - **Gains.** What you made on each fund, share and coin, sold or still held, by tax year.
 - **Mix.** Shares, bonds, cash and crypto beside the split you want, and what to add to next.
@@ -68,7 +69,7 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 - **Net worth.** Your home, car, mortgage, loans and credit cards beside your savings and investments.
 - **Spending.** What your bank accounts and Trading 212 card paid, by category, with your own rules to sort payments.
 - **Bills.** What is due in the next 31 days, and what is left after it.
-- **Reminders.** A bank that needs a new sign-in, a bill you cannot cover, or an ISA allowance that is about to end.
+- **Reminders.** A bank that needs a new sign-in, a bill you cannot cover, an ISA allowance that is about to end, or an account with missing history.
 
 <p align="center">
   <img src="docs/design/pictures/spending.phone.light.app.webp" width="190" align="top" alt="A month of spending by category">

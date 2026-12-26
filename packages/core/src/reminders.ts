@@ -31,6 +31,8 @@ export type Reminder =
       date: string;
     }
   | { kind: 'saver_ending'; saverId: string; name: string; date: string }
+  /** Files could fill in what is not on record of the account. */
+  | { kind: 'history_missing'; accountId: string; account: string }
   /** What is left is lost after `date`. */
   | { kind: 'isa_left' | 'lifetime_isa_left'; left: number; date: string };
 
@@ -53,12 +55,14 @@ export interface ReminderFacts {
     }[];
     bills: readonly { id: string; name: string }[];
   };
+  /** The accounts with missing history that the person wants to hear of. */
+  gaps: readonly { accountId: string; account: string }[];
 }
 
 /** These can pass without the person: the next read may well work. */
 const PASSING: ReadonlySet<ConnectionProblem> = new Set(['busy', 'unreachable', 'unexpected']);
 
-/** What to remind of today: first what has stopped, then by date. */
+/** What to remind of today: first what has stopped, then by date, then what can wait. */
 export function remindersOf(facts: ReminderFacts, today: string): Reminder[] {
   const dated = [
     ...signInsEnding(facts.connections, today),
@@ -69,7 +73,8 @@ export function remindersOf(facts: ReminderFacts, today: string): Reminder[] {
   const stopped = facts.connections
     .filter(isStopped)
     .map(({ id, name }): Reminder => ({ kind: 'connection_stopped', connectionId: id, name }));
-  return [...stopped, ...dated];
+  const missing = facts.gaps.map((gap): Reminder => ({ kind: 'history_missing', ...gap }));
+  return [...stopped, ...dated, ...missing];
 }
 
 const isStopped = ({ problem }: ReminderFacts['connections'][number]) =>

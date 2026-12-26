@@ -1,10 +1,16 @@
-import { MAX_IMPORT_BYTES, MAX_IMPORT_FILES, type ImportReport } from '@finance/core';
+import {
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_FILES,
+  type HistoryGap,
+  type ImportName,
+  type ImportReport,
+} from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { accountQuery, accountsChanged } from '../api/queries';
 import { useNavigate, useParams } from '../app/router';
-import { Card, FileRow, Row, Rows } from '../components/Card';
+import { Card, FileRow, Row, Rows, SelectRow } from '../components/Card';
 import { dayText } from '../components/dates';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
@@ -13,6 +19,7 @@ import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
 import { plural } from '../components/words';
+import { MissingCard } from './GapParts';
 
 /** Where the person finds the files, by provider. */
 const WHERE: Readonly<Record<string, string>> = {
@@ -23,9 +30,6 @@ const WHERE: Readonly<Record<string, string>> = {
   freetrade:
     'In the Freetrade app, open Activity, choose to export it, and pick All activity. Export each account on its own.',
 };
-
-/** True when Finance can read the files that this provider gives. */
-export const givesFiles = (institution: string): boolean => Object.hasOwn(WHERE, institution);
 
 const ROWS_SHOWN = 8;
 
@@ -38,6 +42,7 @@ export function ImportFiles() {
         {(data) => (
           <ImportView
             accountId={accountId}
+            gap={data.gap}
             where={
               WHERE[data.account.institution] ??
               'Files can come from AJ Bell, InvestEngine or Freetrade.'
@@ -51,7 +56,14 @@ export function ImportFiles() {
 
 const added = (report: ImportReport) => report.orders.added + report.cashFlows.added;
 
-function ImportView({ accountId, where }: { accountId: string; where: string }) {
+interface ImportViewProps {
+  accountId: string;
+  /** What is missing now. */
+  gap: HistoryGap | null;
+  where: string;
+}
+
+function ImportView({ accountId, gap, where }: ImportViewProps) {
   const navigate = useNavigate();
   const [files, setFiles] = useState<File[]>([]);
   const [report, setReport] = useState<ImportReport | null>(null);
@@ -71,12 +83,15 @@ function ImportView({ accountId, where }: { accountId: string; where: string }) 
       check.fail('The files are larger than 5 MB together. Import them in parts.');
       return;
     }
-    check.run(async () => setReport(await api.importFiles(accountId, picked, true)));
+    look(picked);
   };
+  /** Asks what the files would do. */
+  const look = (picked: File[], names?: ImportName[]) =>
+    check.run(async () => setReport(await api.importFiles(accountId, picked, true, names)));
 
   const run = () =>
     save.run(async () => {
-      const done = await api.importFiles(accountId, files, false);
+      const done = await api.importFiles(accountId, files, false, report?.names);
       await accountsChanged();
       await navigate(`/accounts/${accountId}`, {
         replace: true,
@@ -88,12 +103,19 @@ function ImportView({ accountId, where }: { accountId: string; where: string }) 
 
   return (
     <div className="stack">
+      {gap === null || report !== null ? null : (
+        <MissingCard title="Missing here" gap={gap} accountId={accountId} />
+      )}
       <Card id="files" title="Files">
         <Rows>
           <FileRow
             id="import-files"
             label="CSV files"
-            sub={where}
+            sub={
+              gap === null
+                ? where
+                : `${where} Choose all the dates you can: what is here already is not added again.`
+            }
             value={files.length === 0 ? 'Choose' : plural(files.length, 'file')}
             accept=".csv,text/csv"
             disabled={busy}
@@ -108,6 +130,12 @@ function ImportView({ accountId, where }: { accountId: string; where: string }) 
       {report === null ? null : (
         <>
           <Report report={report} />
+          <Names report={report} busy={busy} onNames={(names) => look(files, names)} />
+          {report.gap !== null ? (
+            <MissingCard title="Still missing after this import" gap={report.gap} />
+          ) : gap === null ? null : (
+            <Notice tone="success">With these files nothing is missing any more.</Notice>
+          )}
           <Notice tone="error" role="alert">
             {save.problem}
           </Notice>
@@ -185,6 +213,52 @@ function Report({ report }: { report: ImportReport }) {
           </LongRows>
         </Card>
       )}
+    </>
+  );
+}
+
+const ITS_OWN = 'own';
+
+interface NamesProps {
+  report: ImportReport;
+  busy: boolean;
+  onNames: (names: ImportName[]) => void;
+}
+
+/** What the files call by another name than the connection. The person has the last word. */
+function Names({ report, busy, onNames }: NamesProps) {
+  const { names, known } = report;
+  if (names.length === 0) return null;
+  const nameOf = (id: string) => known.find((k) => k.instrumentId === id)?.name;
+  return (
+    <>
+      <Card id="names" title="Names in the files">
+        <Rows>
+          {names.map(({ name, into }, i) => (
+            <SelectRow
+              key={name}
+              id={`name-${i}`}
+              label={name}
+              sub="The same as"
+              value={into ?? ITS_OWN}
+              options={[ITS_OWN, ...known.map((k) => k.instrumentId)]}
+              name={(id) => nameOf(id) ?? 'None of these'}
+              disabled={busy}
+              onChange={(id) =>
+                onNames(
+                  names.map((n) =>
+                    n.name === name ? { name, into: id === ITS_OWN ? null : id } : n,
+                  ),
+                )
+              }
+            />
+          ))}
+        </Rows>
+      </Card>
+      <Notice>
+        Check these before you import. Two names of one holding are joined, and that cannot be
+        undone.
+      </Notice>
     </>
   );
 }
