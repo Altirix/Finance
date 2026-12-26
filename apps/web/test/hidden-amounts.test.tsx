@@ -17,14 +17,16 @@ import {
 import { installFakeApi } from './fake-api';
 
 function start(path: string) {
-  installFakeApi().add({
+  const id = installFakeApi().add({
     name: 'Old pension',
     institution: 'mercer',
     type: 'pension_workplace',
     currency: 'GBP',
     value: { date: '2026-01-05', amount: 1_234_567 },
   });
-  render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  render(
+    <App router={createMemoryRouter(routes, { initialEntries: [path.replace(':id', id)] })} />,
+  );
   return userEvent.setup();
 }
 
@@ -113,8 +115,9 @@ it('hides them again after a while away, only when that is chosen', async () => 
 });
 
 it('keeps what is typed in a form while amounts turn to dots', async () => {
-  const user = start('/accounts/new');
+  const user = start('/accounts/:id/edit');
   const name = await screen.findByRole('textbox', { name: /name/i });
+  await user.clear(name);
   await user.type(name, 'Rainy day');
   act(toggleAmounts);
   expect(name).toBeInTheDocument();

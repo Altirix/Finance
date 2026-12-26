@@ -156,15 +156,24 @@ it('shows that it is loading while the session is read', () => {
   expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
 });
 
+/** Picks typing over importing, on the form for a new account. */
+async function typeValueIn(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('combobox', { name: 'Value' }));
+  await user.click(screen.getByRole('option', { name: 'Type it in' }));
+}
+/** The amount, not the row that says where the value comes from. */
+const amount = () => screen.getByRole('textbox', { name: 'Value' });
+
 describe('accounts', () => {
   it('adds an account by hand and shows it in the list', async () => {
     const { state } = installFakeApi();
     const user = open();
     await user.click(await screen.findByRole('link', { name: /Add account/ }));
+    await typeValueIn(user);
 
     await user.click(await screen.findByRole('button', { name: 'Add account' }));
     expect(state.accounts.size).toBe(0);
-    await user.type(screen.getByLabelText('Value'), '1500.5');
+    await user.type(amount(), '1500.5');
     await user.type(screen.getByLabelText('Name'), 'My ISA');
     await user.click(screen.getByRole('button', { name: 'Add account' }));
 
@@ -181,10 +190,11 @@ describe('accounts', () => {
   it('takes a sum as the value and saves its total', async () => {
     const { state } = installFakeApi();
     const user = open('/accounts/new');
-    await user.type(await screen.findByLabelText('Value'), '12.50+8');
+    await typeValueIn(user);
+    await user.type(amount(), '12.50+8');
     expect(screen.getByText(/^= £.?20\.50$/)).toBeVisible();
     await user.type(screen.getByLabelText('Name'), 'My ISA');
-    expect(screen.getByLabelText('Value')).toHaveValue('20.50');
+    expect(amount()).toHaveValue('20.50');
     await user.click(screen.getByRole('button', { name: 'Add account' }));
     await screen.findByRole('heading', { name: 'My ISA' });
     expect([...state.accounts.values()][0]).toMatchObject({ values: [{ amount: 2050 }] });
@@ -241,7 +251,8 @@ describe('accounts', () => {
   it('keeps the form and says why when the server cannot be reached', async () => {
     const { state } = installFakeApi();
     const user = open('/accounts/new');
-    await user.type(await screen.findByLabelText('Value'), '10');
+    await typeValueIn(user);
+    await user.type(amount(), '10');
     await user.type(screen.getByLabelText('Name'), 'My ISA');
     state.offline = true;
     await user.click(screen.getByRole('button', { name: 'Add account' }));

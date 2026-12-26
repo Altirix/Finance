@@ -169,6 +169,8 @@ export interface Connector {
   id: string;
   name: string;
   usualType: AccountType;
+  /** Who holds the accounts it reads. Leave it out when that is only the provider itself. */
+  reads?: readonly InstitutionId[];
   /** One key reads several accounts, and more can come later. They keep the provider's names. */
   manyAccounts?: boolean;
   /** What is typed in is public, such as an address, so the form does not speak of a key. */

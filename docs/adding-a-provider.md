@@ -11,7 +11,7 @@ There are two kinds:
 
 ## Steps
 
-1. If it is new, add the provider to `INSTITUTIONS` in `packages/core/src/accounts.ts`, with the account type it is mostly used for.
+1. If it is new, add the provider to `INSTITUTIONS` in `packages/core/src/accounts.ts`, with the account type it is mostly used for. A connector whose id is an institution's is offered when an account there is added; one that reads accounts held elsewhere lists those institutions in `reads`.
 2. Write the connector or reader in `apps/api/src/providers/<id>.ts`.
 3. Add it to the list in `apps/api/src/providers/registry.ts`.
 4. In `steps`, write a web address in small letters with no `https://`, such as `example.org/keys`: the form makes it a link.

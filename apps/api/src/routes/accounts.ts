@@ -23,7 +23,7 @@ export function accountRoutes({ db, now }: AppDeps) {
     .get('/', async (c) => c.json({ accounts: await listAccounts(db) }))
     .post('/', async (c) => {
       const input = await readBody(c, NewAccount);
-      refuseFuture(input.value.date, now());
+      if (input.value !== undefined) refuseFuture(input.value.date, now());
       return c.json({ id: await createAccount(db, input) }, 201);
     })
     .post('/values', async (c) => {

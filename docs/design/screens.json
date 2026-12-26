@@ -141,6 +141,12 @@
       "path": "/accounts/new"
     },
     {
+      "id": "account-new-typed",
+      "name": "Add account, value typed in",
+      "path": "/accounts/new",
+      "pick": { "Value": "Type it in" }
+    },
+    {
       "id": "paid",
       "name": "Money in and out",
       "path": "/more/paid"

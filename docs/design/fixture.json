@@ -2159,6 +2159,9 @@
      "id": "trading212",
      "name": "Trading 212",
      "usualType": "isa_stocks",
+     "reads": [
+      "trading212"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": false,
@@ -2184,8 +2187,23 @@
     },
     {
      "id": "snaptrade",
-     "name": "AJ Bell and others",
+     "name": "SnapTrade",
      "usualType": "general",
+     "reads": [
+      "ajbell",
+      "robinhood",
+      "interactivebrokers",
+      "etoro",
+      "alpaca",
+      "tastytrade",
+      "hargreaveslansdown",
+      "vanguarduk",
+      "degiro",
+      "xtb",
+      "trading212",
+      "kraken",
+      "binance"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2214,6 +2232,9 @@
      "id": "interactivebrokers",
      "name": "Interactive Brokers",
      "usualType": "general",
+     "reads": [
+      "interactivebrokers"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2242,6 +2263,9 @@
      "id": "etoro",
      "name": "eToro",
      "usualType": "general",
+     "reads": [
+      "etoro"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2269,6 +2293,9 @@
      "id": "alpaca",
      "name": "Alpaca",
      "usualType": "general",
+     "reads": [
+      "alpaca"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2296,6 +2323,9 @@
      "id": "tastytrade",
      "name": "tastytrade",
      "usualType": "general",
+     "reads": [
+      "tastytrade"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2323,6 +2353,9 @@
      "id": "kraken",
      "name": "Kraken",
      "usualType": "crypto",
+     "reads": [
+      "kraken"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": false,
@@ -2349,6 +2382,9 @@
      "id": "binance",
      "name": "Binance",
      "usualType": "crypto",
+     "reads": [
+      "binance"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": false,
@@ -2375,6 +2411,9 @@
      "id": "coinbase",
      "name": "Coinbase",
      "usualType": "crypto",
+     "reads": [
+      "coinbase"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2402,6 +2441,9 @@
      "id": "bitpanda",
      "name": "Bitpanda",
      "usualType": "crypto",
+     "reads": [
+      "bitpanda"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2423,6 +2465,9 @@
      "id": "revolutx",
      "name": "Revolut X",
      "usualType": "crypto",
+     "reads": [
+      "revolutx"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2450,6 +2495,9 @@
      "id": "bitstamp",
      "name": "Bitstamp",
      "usualType": "crypto",
+     "reads": [
+      "bitstamp"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2476,6 +2524,9 @@
      "id": "okx",
      "name": "OKX",
      "usualType": "crypto",
+     "reads": [
+      "okx"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2507,6 +2558,9 @@
      "id": "bybit",
      "name": "Bybit",
      "usualType": "crypto",
+     "reads": [
+      "bybit"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2533,6 +2587,9 @@
      "id": "cryptocom",
      "name": "Crypto.com Exchange",
      "usualType": "crypto",
+     "reads": [
+      "cryptocom"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2559,6 +2616,9 @@
      "id": "blockchaincom",
      "name": "Blockchain.com Exchange",
      "usualType": "crypto",
+     "reads": [
+      "blockchaincom"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2580,6 +2640,9 @@
      "id": "bitvavo",
      "name": "Bitvavo",
      "usualType": "crypto",
+     "reads": [
+      "bitvavo"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2606,6 +2669,9 @@
      "id": "bitfinex",
      "name": "Bitfinex",
      "usualType": "crypto",
+     "reads": [
+      "bitfinex"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2632,6 +2698,9 @@
      "id": "gate",
      "name": "Gate",
      "usualType": "crypto",
+     "reads": [
+      "gate"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2658,6 +2727,9 @@
      "id": "bitget",
      "name": "Bitget",
      "usualType": "crypto",
+     "reads": [
+      "bitget"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2689,6 +2761,9 @@
      "id": "mexc",
      "name": "MEXC",
      "usualType": "crypto",
+     "reads": [
+      "mexc"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2715,6 +2790,9 @@
      "id": "coinmate",
      "name": "CoinMate",
      "usualType": "crypto",
+     "reads": [
+      "coinmate"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2746,6 +2824,9 @@
      "id": "poloniex",
      "name": "Poloniex",
      "usualType": "crypto",
+     "reads": [
+      "poloniex"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2772,6 +2853,9 @@
      "id": "bitcoin",
      "name": "Bitcoin wallet",
      "usualType": "crypto",
+     "reads": [
+      "bitcoin"
+     ],
      "manyAccounts": false,
      "keyless": true,
      "untested": true,
@@ -2793,6 +2877,9 @@
      "id": "ethereum",
      "name": "Ethereum wallet",
      "usualType": "crypto",
+     "reads": [
+      "ethereum"
+     ],
      "manyAccounts": false,
      "keyless": false,
      "untested": true,
@@ -2820,6 +2907,9 @@
      "id": "starling",
      "name": "Starling",
      "usualType": "current",
+     "reads": [
+      "starling"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2842,6 +2932,9 @@
      "id": "monzo",
      "name": "Monzo",
      "usualType": "current",
+     "reads": [
+      "monzo"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2870,6 +2963,9 @@
      "id": "enablebanking",
      "name": "Barclays, HSBC, NatWest (Enable Banking)",
      "usualType": "current",
+     "reads": [
+      "enablebanking"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2899,6 +2995,9 @@
      "id": "lunchflow",
      "name": "Other banks (Lunch Flow)",
      "usualType": "current",
+     "reads": [
+      "lunchflow"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
@@ -2922,6 +3021,9 @@
      "id": "wise",
      "name": "Wise",
      "usualType": "current",
+     "reads": [
+      "wise"
+     ],
      "manyAccounts": true,
      "keyless": false,
      "untested": true,
