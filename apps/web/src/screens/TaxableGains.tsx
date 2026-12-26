@@ -6,7 +6,7 @@ import { Card, List, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { FieldSheet, type SheetProps } from '../components/FieldSheet';
 import { Meter } from '../components/Meter';
-import { amountToInputText } from '../components/money';
+import { amountToInputText, formatQuantity } from '../components/money';
 import { OtherCurrency, pounds, taxPartsText } from '../components/TaxParts';
 import { readAmount } from './amount-text';
 import { GainValue, MustReport, unknownText } from './GainParts';
@@ -105,7 +105,7 @@ function Sales({ report, year }: { report: Report; year: number }) {
             key={`${s.instrumentId} ${s.date} ${i}`}
             to={`/holdings/${s.instrumentId}`}
             label={s.name}
-            sub={`${dayText(s.date)} · ${s.quantity} sold for ${pounds(s.proceeds)}, ${s.costText}`}
+            sub={`${dayText(s.date)} · ${formatQuantity(s.quantity)} sold for ${pounds(s.proceeds)}, ${s.costText}`}
             value={<GainValue amount={s.gain} currency={ALLOWANCE_CURRENCY} />}
           />
         ))}

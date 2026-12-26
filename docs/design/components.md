@@ -9,7 +9,7 @@ What screens are built from. Look here before you write markup: `pnpm lint` refu
 | The frame: header, Back, action, toast                        | `Screen`, with `useToast` for "saved" messages                                                                           |
 | Data from the API: loading, failed, there                     | `Loaded` with a query of `api/queries.ts`; `LoadProblem` alone; `Skeleton` while several parts wait to be drawn together |
 | Facts and actions beside a wide page                          | `Beside`                                                                                                                 |
-| The big amount at the top                                     | `AmountHero` with `Money`                                                                                                |
+| The big amount at the top, with the eye that hides amounts    | `AmountHero` with `Money`                                                                                                |
 | Value over time, with what it is compared with or three bands | `HistoryChart`                                                                                                           |
 | The main buttons                                              | `MainActions`                                                                                                            |
 | Nothing to show yet                                           | `EmptyState`; inside a card, the class `empty-line`                                                                      |
@@ -64,4 +64,5 @@ Ask whether it is one thing or several things of one kind, as in Balance.
 ## Words and figures
 
 - `money.ts`: every amount, change and percentage; `formatShare` for a small share such as a fee. `dates.ts`: every day, month and time.
+- `formatQuantity` in `money.ts`: units held or traded. Amounts and quantities that do not go through `money.ts` stay in view when the owner hides amounts (`hidden-amounts.ts`).
 - `words.ts`: `plural` ("1 account", "2 accounts") and `listNames` ("A, B and C").

@@ -480,7 +480,7 @@ const readHistory = (context: HistoryContext): Promise<HistoryPart> =>
 
 export const snaptrade: Connector = {
   id: ID,
-  name: 'AJ Bell and others',
+  name: NAME,
   usualType: 'general',
   reads: [...new Set(BROKERS.values())],
   manyAccounts: true,

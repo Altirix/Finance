@@ -8,6 +8,7 @@ import { inBackground } from './app/background';
 import { createBrowserRouter } from './app/router';
 import { routes } from './app/routes';
 import { showFirstScreen } from './app/screen-move';
+import { startAmounts } from './components/hidden-amounts';
 import { startTheme } from './features/theme/theme';
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -18,6 +19,7 @@ import './styles/theme.css';
 import './styles/motion.css';
 
 startTheme();
+startAmounts();
 const router = createBrowserRouter(routes);
 
 // index.html holds the root, empty, then the boot screen over it until the first screen is whole.
