@@ -52,7 +52,8 @@ function ifComplete(found: Matched | null, held: Pool['held']): Matched | null {
 const averageOf = (orders: readonly DatedOrder[], held: Pool['held']) =>
   ifComplete(averageCost(orders), held);
 
-const salesIn = (orders: readonly DatedOrder[]) => orders.filter((o) => o.side === 'sell');
+const salesIn = (orders: readonly DatedOrder[]) =>
+  orders.filter((o) => o.side === 'sell' && !o.moved);
 
 export interface TaxableSales {
   sales: Sale[];

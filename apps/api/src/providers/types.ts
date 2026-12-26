@@ -5,6 +5,7 @@ import type {
   InstrumentKind,
   InstitutionId,
   OrderSide,
+  ShareMoveKind,
   SpendingCategory,
   SignInStep,
 } from '@finance/core';
@@ -50,6 +51,17 @@ export interface ProviderOrder {
   fees: number | null;
 }
 
+/** Units that came or went without money: a share split, or one side of a merger. */
+export interface ProviderShareMove {
+  ref: string;
+  instrument: ProviderInstrument;
+  kind: ShareMoveKind;
+  /** The London day. */
+  date: string;
+  /** Decimal text: above zero came in, below zero went out. */
+  quantity: string;
+}
+
 export interface ProviderCashFlow {
   ref: string;
   kind: CashFlowKind;
@@ -88,6 +100,7 @@ export interface AccountData {
    */
   holdings?: { date: string; items: ProviderHolding[] };
   orders?: ProviderOrder[];
+  shareMoves?: ProviderShareMove[];
   cashFlows?: ProviderCashFlow[];
   /** Everything a bank account paid and got. Its interest is a cash flow as well. */
   bankPayments?: ProviderBankPayment[];

@@ -362,3 +362,28 @@ describe('dividends and capital gains against their allowances', () => {
     expect((await allowances(2025)).capitalGains.notCounted).toBe(0);
   });
 });
+
+it('knows the cost of shares that a merger brought', async () => {
+  const id = await add({ type: 'isa_lifetime' });
+  await record(id, {
+    ...held('2026-12-20', 90_000, null, '20'),
+    orders: [order({ quantity: '3', total: 10_000 }), order({ ref: 'two', instrument: OTHER })],
+  });
+  const cost = async () => PositionList.parse(await get('/holdings')).positions[0]?.cost;
+  expect(await cost()).toBeNull();
+
+  const merger = {
+    shareMoves: [
+      { ref: 'out', instrument: OTHER, kind: 'swap', date: '2026-12-10', quantity: '-10' },
+      { ref: 'in', instrument: FUND, kind: 'swap', date: '2026-12-10', quantity: '17' },
+    ],
+  } satisfies Partial<AccountData>;
+  await record(id, merger);
+  await record(id, merger);
+  expect(await cost()).toBe(60_000);
+  const [position] = PositionList.parse(await get('/holdings')).positions;
+  const detail = InstrumentDetail.parse(await get(`/holdings/${position?.instrumentId}`));
+  expect(detail.history.at(-1)).toMatchObject({ value: 90_000, cost: 60_000 });
+  expect(detail.gains).toMatchObject({ unrealised: 30_000, years: [] });
+  expect(detail.orders).toHaveLength(1);
+});

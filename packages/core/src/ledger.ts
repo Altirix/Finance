@@ -9,6 +9,15 @@ export const ORDER_SIDES = ['buy', 'sell'] as const;
 export type OrderSide = (typeof ORDER_SIDES)[number];
 
 /**
+ * Why units came or went without money.
+ *
+ * - `split`: more or fewer units of the same holding.
+ * - `swap`: one side of a change of one holding into another, as in a merger.
+ */
+export const SHARE_MOVE_KINDS = ['split', 'swap'] as const;
+export type ShareMoveKind = (typeof SHARE_MOVE_KINDS)[number];
+
+/**
  * Why money moved into or out of an account. The amount is signed: above zero is into the account.
  *
  * - `contribution` and `withdrawal`: your own money. A contribution counts against an allowance.

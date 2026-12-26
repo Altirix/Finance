@@ -10,6 +10,7 @@ import {
   type ConnectionProblem,
   type InstitutionId,
   type InstrumentKind,
+  type ShareMoveKind,
 } from '@finance/core';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
@@ -29,6 +30,7 @@ import {
   type ProviderHolding,
   type ProviderInstrument,
   type ProviderOrder,
+  type ProviderShareMove,
   type ReadContext,
 } from './types';
 
@@ -63,6 +65,9 @@ const BROKERS = new Map<string, InstitutionId>([
   ['kraken', 'kraken'],
   ['binance', 'binance'],
 ]);
+
+/** 2: units that moved without money are read too. */
+const HISTORY_VERSION = 2;
 
 /** The most that one page can have. */
 const PAGE_SIZE = 1000;
@@ -392,12 +397,42 @@ const SIDES = new Map([
   ['REI', 'buy'],
   ['SELL', 'sell'],
 ] as const);
+interface Collected {
+  orders: ProviderOrder[];
+  shareMoves: ProviderShareMove[];
+  cashFlows: ProviderCashFlow[];
+}
+
 /** Brokers do not agree on the sign of these. */
 const ALWAYS_OUT: ReadonlySet<CashFlowKind> = new Set(['withdrawal', 'fee', 'tax']);
 
+const SPLITS: ReadonlySet<string> = new Set(['SPLIT', 'STOCK_DIVIDEND']);
+/**
+ * Units that moved without money. Null for one that is about cash or options, and for a transfer:
+ * what was paid at the other broker is not known here. SnapTrade has no type for a merger and its
+ * list of types is open, so any other type can be a side of one.
+ */
+function moveKind(item: Transaction): ShareMoveKind | null {
+  if (SPLITS.has(item.type)) return 'split';
+  if (item.type.startsWith('OPTION') || flowKind(item, '0') !== null) return null;
+  return 'swap';
+}
+
+function toShareMove(item: Transaction, ref: string): ProviderShareMove | null {
+  const instrument = toInstrument(item.instrument);
+  const kind = moveKind(item);
+  const { units } = item;
+  if (instrument === null || kind === null || units == null || isZero(units)) return null;
+  // Brokers do not agree on the sign of a purchase or sale.
+  const side = SIDES.get(item.type as 'BUY');
+  const out = side === undefined ? isNegative(units) : side === 'sell';
+  const quantity = `${out ? '-' : ''}${absolute(units)}`;
+  return { ref, instrument, kind, date: londonDay(new Date(item.date)), quantity };
+}
+
 /** Adds one transaction to `data`. One that cannot be turned into pounds is left out. */
 async function addTransaction(
-  data: { orders: ProviderOrder[]; cashFlows: ProviderCashFlow[] },
+  data: Collected,
   item: Transaction,
   ref: string,
   rateAt: PastRate,
@@ -405,7 +440,11 @@ async function addTransaction(
   const at = new Date(item.date);
   const { amount, units, fee } = item;
   const currency = item.priced_in?.code ?? item.instrument?.currency ?? POUNDS;
-  if (amount == null || isZero(amount)) return;
+  if (amount == null || isZero(amount)) {
+    const move = toShareMove(item, ref);
+    if (move !== null) data.shareMoves.push(move);
+    return;
+  }
   const instrument = toInstrument(item.instrument);
   const side = SIDES.get(item.type as 'BUY');
   const kind = side === undefined ? flowKind(item, amount) : null;
@@ -456,27 +495,31 @@ function refMaker(): (item: Transaction) => string {
 }
 
 const readHistory = (context: HistoryContext): Promise<HistoryPart> =>
-  accountByAccount(context, async (externalId, startDate) => {
-    const account = (await listAccounts(context)).find((a) => a.externalId === externalId);
-    if (account === undefined || account.problem !== undefined) return null;
+  accountByAccount(
+    context,
+    async (externalId, startDate) => {
+      const account = (await listAccounts(context)).find((a) => a.externalId === externalId);
+      if (account === undefined || account.problem !== undefined) return null;
 
-    const rateAt = ratesThen(context);
-    const refOf = refMaker();
-    const data = { currency: POUNDS, orders: [], cashFlows: [] };
-    for (let offset = 0, more = true; more; offset += PAGE_SIZE) {
-      if (offset > 0) await context.wait(PAGE_PAUSE_MS);
-      const path = `/accounts/${encodeURIComponent(account.id)}/transactions`;
-      const query = {
-        ...(startDate === null ? {} : { startDate }),
-        offset: String(offset),
-        limit: String(PAGE_SIZE),
-      };
-      const page = readAnswer(Page, await get(context, path, query), 'transactions');
-      for (const item of page.data) await addTransaction(data, item, refOf(item), rateAt);
-      more = page.data.length > 0 && offset + PAGE_SIZE < page.pagination.total;
-    }
-    return { data, complete: account.historyReady };
-  });
+      const rateAt = ratesThen(context);
+      const refOf = refMaker();
+      const data = { currency: POUNDS, orders: [], shareMoves: [], cashFlows: [] };
+      for (let offset = 0, more = true; more; offset += PAGE_SIZE) {
+        if (offset > 0) await context.wait(PAGE_PAUSE_MS);
+        const path = `/accounts/${encodeURIComponent(account.id)}/transactions`;
+        const query = {
+          ...(startDate === null ? {} : { startDate }),
+          offset: String(offset),
+          limit: String(PAGE_SIZE),
+        };
+        const page = readAnswer(Page, await get(context, path, query), 'transactions');
+        for (const item of page.data) await addTransaction(data, item, refOf(item), rateAt);
+        more = page.data.length > 0 && offset + PAGE_SIZE < page.pagination.total;
+      }
+      return { data, complete: account.historyReady };
+    },
+    HISTORY_VERSION,
+  );
 
 export const snaptrade: Connector = {
   id: ID,
