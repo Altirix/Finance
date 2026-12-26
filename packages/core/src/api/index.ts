@@ -179,6 +179,8 @@ export const ConnectorInfo = z.object({
   reads: z.array(z.string()),
   /** One key reads several accounts, and can find more later. */
   manyAccounts: z.boolean(),
+  /** Each account there needs a connection with its own key. */
+  keyPerAccount: z.boolean(),
   /** What is typed in is public, such as an address: there is no key to make. */
   keyless: z.boolean(),
   /** Written from the provider's documentation: nobody has read a real account with it yet. */

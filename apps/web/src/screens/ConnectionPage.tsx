@@ -15,6 +15,7 @@ import { Screen } from '../components/Screen';
 import { useToast } from '../components/Toast';
 import { useTask } from '../components/useTask';
 import { plural } from '../components/words';
+import { newConnectionPath } from './ConnectionForm';
 import { useReadsFollowed } from './RefreshParts';
 import { replaceText, useConnection } from './useConnection';
 
@@ -110,6 +111,14 @@ function ConnectionView(props: {
                 say(addedText(added));
               })
             }
+          />
+        ) : null}
+        {connector?.keyPerAccount === true ? (
+          <Row
+            to={newConnectionPath({ provider: connector.id })}
+            Icon={PlusIcon}
+            label="Add another account"
+            sub={`Each ${connector.name} account needs its own key`}
           />
         ) : null}
         {connector?.signIn === true ? (

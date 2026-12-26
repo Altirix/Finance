@@ -154,9 +154,9 @@ function KeyCard(props: {
 const NEW_ACCOUNT = 'new';
 const MONEY_TYPES = ACCOUNT_TYPES.filter(holdsMoney);
 
-/** The form with a provider, and a type of account, picked already. */
-export const connectPath = (connectorId: string, type: AccountType): string =>
-  `${LIST}/new?${new URLSearchParams({ provider: connectorId, type }).toString()}`;
+/** The form with a provider, and maybe a type of account, picked already. */
+export const newConnectionPath = (picked: { provider: string; type?: AccountType }): string =>
+  `${LIST}/new?${new URLSearchParams(picked).toString()}`;
 
 function NewConnectionFields(props: { list: ConnectionList; accounts: readonly Account[] }) {
   const { connectors, connections } = props.list;
@@ -176,11 +176,15 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
   const [picked, setPicked] = useState<string | null>(null);
   const keys = useKeys(connector);
 
-  const type = pickedType ?? connector?.usualType ?? 'general';
-  const name = typedName ?? connector?.name ?? '';
   // Accounts of this provider that are kept by hand can go on with the connection.
   const connected = new Set(connections.flatMap((c) => c.accounts.map((a) => a.id)));
-  const free = props.accounts.filter((a) => a.institution === connectorId && !connected.has(a.id));
+  const here = props.accounts.filter((a) => a.institution === connectorId);
+  const free = here.filter((a) => !connected.has(a.id));
+  // With the usual account connected already, such as the ISA, the next key is for another one.
+  const hasUsual = here.some((a) => connected.has(a.id) && a.type === connector?.usualType);
+  const usualType = connector?.keyPerAccount && hasUsual ? 'general' : connector?.usualType;
+  const type = pickedType ?? usualType ?? 'general';
+  const name = typedName ?? connector?.name ?? '';
 
   const form = useSubmit(problemText, () => {
     if (name.trim() === '') return 'name';

@@ -2164,6 +2164,7 @@
       "trading212"
      ],
      "manyAccounts": false,
+     "keyPerAccount": true,
      "keyless": false,
      "untested": false,
      "signIn": false,
@@ -2180,7 +2181,7 @@
       }
      ],
      "steps": [
-      "In the Trading 212 app, switch to the account you want to add. The ISA and the Invest account each need their own key.",
+      "In the Trading 212 app, switch to the account you want to add. The ISA and the Invest account each need their own key. The card belongs to the Invest account.",
       "Open the menu, then Settings, then API, and generate a key.",
       "Turn on account data, portfolio and every history permission. Leave everything that places orders off: Trading 212 does not tell Finance what a key can do, so Finance cannot check this for you.",
       "Copy both keys. The secret key is shown once."
@@ -2206,6 +2207,7 @@
       "binance"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2237,6 +2239,7 @@
       "interactivebrokers"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2268,6 +2271,7 @@
       "etoro"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2298,6 +2302,7 @@
       "alpaca"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2328,6 +2333,7 @@
       "tastytrade"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2358,6 +2364,7 @@
       "kraken"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": false,
      "signIn": false,
@@ -2387,6 +2394,7 @@
       "binance"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": false,
      "signIn": false,
@@ -2416,6 +2424,7 @@
       "coinbase"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2446,6 +2455,7 @@
       "bitpanda"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2470,6 +2480,7 @@
       "revolutx"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2500,6 +2511,7 @@
       "bitstamp"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2529,6 +2541,7 @@
       "okx"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2563,6 +2576,7 @@
       "bybit"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2592,6 +2606,7 @@
       "cryptocom"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2621,6 +2636,7 @@
       "blockchaincom"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2645,6 +2661,7 @@
       "bitvavo"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2674,6 +2691,7 @@
       "bitfinex"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2703,6 +2721,7 @@
       "gate"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2732,6 +2751,7 @@
       "bitget"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2766,6 +2786,7 @@
       "mexc"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2795,6 +2816,7 @@
       "coinmate"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2829,6 +2851,7 @@
       "poloniex"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2858,6 +2881,7 @@
       "bitcoin"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": true,
      "untested": true,
      "signIn": false,
@@ -2882,6 +2906,7 @@
       "ethereum"
      ],
      "manyAccounts": false,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2912,6 +2937,7 @@
       "starling"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -2937,6 +2963,7 @@
       "monzo"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": true,
@@ -2968,6 +2995,7 @@
       "enablebanking"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": true,
@@ -3000,6 +3028,7 @@
       "lunchflow"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -3026,6 +3055,7 @@
       "wise"
      ],
      "manyAccounts": true,
+     "keyPerAccount": false,
      "keyless": false,
      "untested": true,
      "signIn": false,
@@ -3263,23 +3293,23 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000026",
-     "accountId": "00000000-0000-4000-8000-000000000008",
-     "accountName": "Everyday",
-     "date": "2026-12-08",
-     "amount": -20000,
-     "payee": "Transfer",
-     "detail": "Rainy day savings",
-     "category": "transfer",
-     "sortedBy": "pair"
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000027",
      "accountId": "00000000-0000-4000-8000-000000000007",
      "accountName": "Rainy day savings",
      "date": "2026-12-08",
      "amount": 20000,
      "payee": "Transfer",
      "detail": "Everyday",
+     "category": "transfer",
+     "sortedBy": "pair"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountName": "Everyday",
+     "date": "2026-12-08",
+     "amount": -20000,
+     "payee": "Transfer",
+     "detail": "Rainy day savings",
      "category": "transfer",
      "sortedBy": "pair"
     },
@@ -3460,17 +3490,17 @@
    ],
    "found": [
     {
-     "accountId": "00000000-0000-4000-8000-000000000008",
+     "accountId": "00000000-0000-4000-8000-000000000007",
      "name": "Transfer",
-     "amount": -20000,
+     "amount": 20000,
      "every": "month",
      "startsOn": "2027-01-08",
      "text": "Transfer"
     },
     {
-     "accountId": "00000000-0000-4000-8000-000000000007",
+     "accountId": "00000000-0000-4000-8000-000000000008",
      "name": "Transfer",
-     "amount": 20000,
+     "amount": -20000,
      "every": "month",
      "startsOn": "2027-01-08",
      "text": "Transfer"
@@ -5117,9 +5147,9 @@
    "payments": [
     {
      "id": "00000000-0000-4000-8000-000000000057",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-11-30",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5137,9 +5167,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000059",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-11-30",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5160,9 +5190,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000061",
-     "kind": "contribution",
+     "kind": "employer_contribution",
      "date": "2026-10-31",
-     "amount": 16000,
+     "amount": 24000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5170,9 +5200,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000062",
-     "kind": "employer_contribution",
+     "kind": "contribution",
      "date": "2026-10-31",
-     "amount": 24000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5190,9 +5220,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000064",
-     "kind": "contribution",
+     "kind": "tax_relief",
      "date": "2026-10-01",
-     "amount": 16000,
+     "amount": 4000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5200,9 +5230,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000065",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2026-10-01",
-     "amount": 4000,
+     "amount": 16000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5310,9 +5340,9 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000076",
-     "kind": "tax_relief",
+     "kind": "contribution",
      "date": "2025-10-11",
-     "amount": 48000,
+     "amount": 192000,
      "note": null,
      "source": "manual",
      "removable": true,
@@ -5320,18 +5350,8 @@
     },
     {
      "id": "00000000-0000-4000-8000-000000000077",
-     "kind": "contribution",
-     "date": "2025-10-11",
-     "amount": 192000,
-     "note": null,
-     "source": "manual",
-     "removable": true,
-     "counterpart": null
-    },
-    {
-     "id": "00000000-0000-4000-8000-000000000078",
      "kind": "tax_relief",
-     "date": "2024-11-10",
+     "date": "2025-10-11",
      "amount": 48000,
      "note": null,
      "source": "manual",
@@ -5339,10 +5359,20 @@
      "counterpart": null
     },
     {
-     "id": "00000000-0000-4000-8000-000000000079",
+     "id": "00000000-0000-4000-8000-000000000078",
      "kind": "contribution",
      "date": "2024-11-10",
      "amount": 192000,
+     "note": null,
+     "source": "manual",
+     "removable": true,
+     "counterpart": null
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000079",
+     "kind": "tax_relief",
+     "date": "2024-11-10",
+     "amount": 48000,
      "note": null,
      "source": "manual",
      "removable": true,
