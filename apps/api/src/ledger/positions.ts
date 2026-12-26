@@ -1,4 +1,4 @@
-import { decimalToScaled, divRound, londonDay, type OrderSide } from '@finance/core';
+import { addDays, decimalToScaled, divRound, londonDay, type OrderSide } from '@finance/core';
 
 /* What an account held after each order. No I/O. */
 
@@ -70,4 +70,61 @@ export function advance(
     apply(positions, order);
   }
   return at;
+}
+
+/** Units that came into an account (above zero, times 10^18) or left it on a day. */
+export interface UnitMove {
+  date: string;
+  instrumentId: string;
+  change: bigint;
+}
+
+export interface PastDay {
+  date: string;
+  held: ReadonlyMap<string, bigint>;
+  /** Null: not known. */
+  cash: number | null;
+}
+
+/** Off by this little is a provider's rounding, not a missing order. */
+const isRounding = (rest: bigint, change: bigint) => (rest < 0n ? -rest : rest) * 1000n <= change;
+
+/**
+ * What an account held at the end of each day before `now.date`, back to `from`, oldest first: what
+ * it holds now less all that came in later. It ends at the first day with less than nothing of
+ * something, because a sale or a split is then missing. When that happens to the cash, a payment or
+ * an order is missing, and the cash of no day is known.
+ */
+export function goBack(
+  now: { date: string; held: ReadonlyMap<string, bigint>; cash: number | null },
+  units: readonly UnitMove[],
+  money: readonly { date: string; amount: number }[],
+  from: string,
+): PastDay[] {
+  const unitsOn = Map.groupBy(units, (m) => m.date);
+  const moneyOn = Map.groupBy(money, (m) => m.date);
+  const days: PastDay[] = [];
+  const held = new Map(now.held);
+  let { cash } = now;
+  for (let day = now.date; day > from; day = addDays(day, -1)) {
+    const changes = new Map<string, bigint>();
+    for (const { instrumentId, change } of unitsOn.get(day) ?? []) {
+      changes.set(instrumentId, (changes.get(instrumentId) ?? 0n) + change);
+    }
+    let broken = false;
+    for (const [id, change] of changes) {
+      const rest = (held.get(id) ?? 0n) - change;
+      if (rest === 0n || isRounding(rest, change)) held.delete(id);
+      else if (rest < 0n) broken = true;
+      else held.set(id, rest);
+    }
+    if (broken) break;
+    if (cash !== null) {
+      cash -= (moneyOn.get(day) ?? []).reduce((sum, m) => sum + m.amount, 0);
+      if (cash < 0) cash = null;
+    }
+    days.push({ date: addDays(day, -1), held: new Map(held), cash });
+  }
+  const known = cash !== null;
+  return days.reverse().map((day) => (known ? day : { ...day, cash: null }));
 }

@@ -1,4 +1,10 @@
-import { addDays, currencyExponent, decimalToScaled, divRound } from '@finance/core';
+import {
+  addDays,
+  currencyExponent,
+  decimalToScaled,
+  divRound,
+  MAX_PRICE_AGE_DAYS,
+} from '@finance/core';
 
 /* Prices and exchange rates by day, and what a quantity is worth. No I/O. */
 
@@ -42,3 +48,14 @@ export function worth(
   }
   return Number(divRound(numerator, denominator, 'halfAwayFromZero'));
 }
+
+/** `rows` by a key, each list in the order it came. */
+export function seriesBy<T extends { date: string }>(rows: readonly T[], key: (row: T) => string) {
+  return new Map([...Map.groupBy(rows, key)].map(([k, list]) => [k, new Series(list)]));
+}
+
+/** How much of a currency one pound bought on a day, for `worth`. */
+export const ratesOn =
+  (rates: ReadonlyMap<string, Series<{ date: string; perPound: string }>>, day: string) =>
+  (currency: string): string | null =>
+    currency === 'GBP' ? '1' : (rates.get(currency)?.on(day, MAX_PRICE_AGE_DAYS)?.perPound ?? null);

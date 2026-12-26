@@ -89,6 +89,20 @@ Files give orders, not holdings. For an account with no connection, `revalue` in
 - **A payment typed in by hand** wins over the same one in a file: same kind, day and amount.
 - **One source for each account.** A file and a connection give the same order another `ref`, and it would count twice. So files are refused on an account that a connection has filled, also after it is disconnected, and a connection never goes on in an account with files. To change from one to the other, start a new account and delete the old one.
 
+## Before the first read of a connection
+
+A provider says what an account holds now, not what it was worth last month. `fillPast` in [`past.ts`](../apps/api/src/ledger/past.ts) works out the days before the first read, and writes `holding_values` and `daily_values` (source `prices`). It runs after each read and with the daily prices, and always gives the same result.
+
+- **It goes back from the first read.** What was bought later is taken off, and what was sold is added. The cash goes back the same way, through orders and cash flows.
+- **It starts at the first order or cash flow,** and never before the first price. The free price service gives a year. Before that nothing is known, so nothing is drawn.
+- **A day gets a value only when everything held has a price,** as with files. A value typed in by hand wins.
+- **An estimate is named.** When the orders of a holding do not add up to what is held, some are missing. It then counts as held on days when it perhaps was not, and the screens say so.
+- **It stops where it must be wrong:** where more was bought than there is, or where a price nearly halves or doubles overnight, which is a share split that the orders do not show.
+- **Cash that falls below zero** means that a payment or an order is missing. The cash of all these days is then left out (`cash_minor` is null). The same goes for an account with no payment on record, because its cash would be what was paid in later.
+- **Gaps between reads stay gaps.** Only the time before the first read is filled in.
+
+[connections.md](connections.md#past-values-of-connected-accounts) says where the prices come from.
+
 ## Changing the schema
 
 Edit the schema, then make a migration and commit both:

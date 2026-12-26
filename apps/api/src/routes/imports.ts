@@ -9,7 +9,7 @@ import type { ImportFile } from '../imports/read-file';
 import { fileAccountIds, revalue } from '../ledger/revalue';
 import { chooseListing, joinInstruments, readAccountPrices } from '../prices/listings';
 import { PriceError } from '../prices/source';
-import { updatePrices } from '../prices/update';
+import { updatePast, updatePrices } from '../prices/update';
 import { safeErrorLabel } from '../security/safe-error';
 
 const Id = z.uuid();
@@ -39,9 +39,11 @@ export function importRoutes(deps: AppDeps) {
 
   /** The import or choice is stored by now, so a problem with prices must not fail the request. */
   const refresh = () =>
-    updatePrices(deps).catch((error: unknown) =>
-      deps.log('error', `price update failed: ${safeErrorLabel(error)}`),
-    );
+    updatePrices(deps)
+      .then(() => updatePast(deps))
+      .catch((error: unknown) =>
+        deps.log('error', `price update failed: ${safeErrorLabel(error)}`),
+      );
 
   const revalueAll = async () => {
     for (const id of await fileAccountIds(db)) await revalue(db, id, londonDay(now()));

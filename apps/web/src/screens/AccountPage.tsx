@@ -236,7 +236,7 @@ function ValueChart({ account, values }: { account: Account; values: readonly Da
 function AccountGrowth({ account }: { account: Account }) {
   const { period, setPeriod, from } = usePeriod();
   const query = useQuery(accountGrowthQuery(account.id, from));
-  const growth = query.data;
+  const growth = query.data?.growth;
   if (query.isError) {
     return <LoadProblem query={query} />;
   }
@@ -245,6 +245,7 @@ function AccountGrowth({ account }: { account: Account }) {
       {growth == null ? null : (
         <GrowthChart
           growth={growth}
+          past={query.data?.past ?? null}
           currency={account.currency}
           period={period}
           onPeriod={setPeriod}

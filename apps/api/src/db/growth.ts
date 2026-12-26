@@ -6,14 +6,15 @@ import {
   londonDay,
   netWorthOf,
   tracksGrowth,
+  type AccountGrowth,
   type AccountHistory,
   type AccountRecords,
   type BenchmarkAnswer,
-  type Growth,
   type IndexPrice,
   type TotalGrowth,
 } from '@finance/core';
 import { asc, eq, inArray } from 'drizzle-orm';
+import { describePast } from '../ledger/past';
 import type { Database } from './client';
 import { accounts, cashFlows, dailyValues, orders } from './schema/index';
 
@@ -135,6 +136,7 @@ async function allValues(db: Database) {
 /** All investment accounts in pounds since `from`, together and one by one. */
 export async function readTotalGrowth(db: Database, from: string | null): Promise<TotalGrowth> {
   const { found } = await investments(db);
+  const past = await Promise.all([...found.keys()].map((id) => describePast(db, id, from)));
   return {
     growth: growthOf([...found.values()], from),
     accounts: [...found].flatMap(([id, history]) => {
@@ -142,6 +144,7 @@ export async function readTotalGrowth(db: Database, from: string | null): Promis
       return growth === null ? [] : [{ id, summary: growth.summary }];
     }),
     worth: netWorthOf(await allValues(db), from),
+    past: past.filter((p) => p !== null),
   };
 }
 
@@ -168,12 +171,15 @@ export async function readAccountGrowth(
   db: Database,
   id: string,
   from: string | null,
-): Promise<{ growth: Growth | null } | null> {
+): Promise<AccountGrowth | null> {
   const [account] = await db
     .select({ type: accounts.type })
     .from(accounts)
     .where(eq(accounts.id, id));
   if (account === undefined) return null;
-  if (!tracksGrowth(account.type)) return { growth: null };
-  return { growth: growthOf([...(await histories(db, [id])).values()], from) };
+  if (!tracksGrowth(account.type)) return { growth: null, past: null };
+  return {
+    growth: growthOf([...(await histories(db, [id])).values()], from),
+    past: await describePast(db, id, from),
+  };
 }

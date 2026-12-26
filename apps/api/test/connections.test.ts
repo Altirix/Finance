@@ -138,12 +138,16 @@ const part = (refs: string[], cursor: unknown, more: boolean): HistoryPart => ({
   more,
 });
 
-function makeService(sealKey: Buffer | null = randomBytes(32)) {
+function makeService(
+  sealKey: Buffer | null = randomBytes(32),
+  afterRead: () => Promise<void> = () => Promise.resolve(),
+) {
   return createConnections({
     db,
     log: silentLog,
     now: () => clock,
     sealKey,
+    afterRead,
     connectors: [connector, manyConnector, bankConnector],
     wait: (_ms, signal) =>
       signal.aborted ? Promise.reject(new Error('stopped')) : Promise.resolve(),
@@ -185,6 +189,20 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('connecting', () => {
+  it('works out past values after the history, and a failure there is no problem', async () => {
+    provider.history = () => part(['a'], 'end', false);
+    const stored: number[] = [];
+    const service = makeService(randomBytes(32), async () => {
+      stored.push((await db.select().from(cashFlows)).length);
+      throw new Error('no prices');
+    });
+    const { connect, list } = await signedIn(service);
+    await connect();
+    await service.idle();
+    expect(stored).toEqual([1]);
+    expect((await list()).connections).toMatchObject([{ problem: null, reading: false }]);
+  });
+
   it('stores the account, reads its history part by part, and shows no key', async () => {
     provider.history = (cursor) =>
       cursor === null ? part(['a'], 'half', true) : part(['a', 'b'], 'end', false);

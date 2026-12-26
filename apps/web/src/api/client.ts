@@ -109,8 +109,8 @@ export const api = {
   accounts: async () => (await read('/accounts', AccountList)).accounts,
   account: (id: string) => read(accountPath(id), AccountDetail),
   growth: (from: string | null) => read(`/growth${since(from)}`, TotalGrowth),
-  accountGrowth: async (id: string, from: string | null) =>
-    (await read(`${accountPath(id)}/growth${since(from)}`, AccountGrowth)).growth,
+  accountGrowth: (id: string, from: string | null) =>
+    read(`${accountPath(id)}/growth${since(from)}`, AccountGrowth),
   benchmark: (from: string | null) => read(`/benchmark${since(from)}`, BenchmarkAnswer),
   setBenchmark: (benchmark: BenchmarkId) => send('PUT', '/benchmark', { benchmark }),
   overlap: () => read('/overlap', OverlapAnswer),

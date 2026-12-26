@@ -95,10 +95,11 @@ describe('growth', () => {
     const { date, amount } = SAMPLE_ACCOUNT.value;
     expect(await total()).toEqual({
       growth: null,
+      past: [],
       accounts: [],
       worth: [{ date, owned: amount, owed: 0 }],
     });
-    expect(await get(`/accounts/${bank}/growth`)).toEqual({ growth: null });
+    expect(await get(`/accounts/${bank}/growth`)).toEqual({ growth: null, past: null });
   });
 
   it('puts homes and debts in the net worth, and in no growth', async () => {
@@ -117,7 +118,7 @@ describe('growth', () => {
     expect((await total('?from=2026-12-12')).worth).toEqual([
       { date: '2026-12-12', owned: 30_100_000, owed: 20_000_000 },
     ]);
-    expect(await get(`/accounts/${mortgage}/growth`)).toEqual({ growth: null });
+    expect(await get(`/accounts/${mortgage}/growth`)).toEqual({ growth: null, past: null });
   });
 
   it('counts orders as payments for values made from prices with no cash', async () => {

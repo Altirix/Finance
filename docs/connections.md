@@ -44,6 +44,12 @@ InvestEngine and Freetrade holdings are found by their ISIN. AJ Bell files give 
 
 UK funds are priced too. EODHD lists them by ISIN under the exchange code `EUFUND`, and [its free plan](https://eodhd.com/financial-apis/api-for-historical-data-and-volumes) serves any ticker. This follows its documents; nobody has tried it with a real key yet. The account gets a daily value only when everything in it has a price. If the service has none for a fund, Prices says so, and you can type the account's value in. A holding that the plan refuses is asked for again the next day, and the others get their prices meanwhile.
 
+## Past values of connected accounts
+
+A connected account starts its chart with what it was worth before you connected it, up to a year back. That needs an `EODHD_API_KEY` too, and orders from the provider. Each holding is asked for once, with two requests, so an account with many holdings can take a few days on the free plan. After that the provider values the account and no prices are needed.
+
+SnapTrade gives no ISIN, so a holding is looked for by its symbol. The price has to fit the value that the broker gives, or it is not used. The account names what it has no price for: choose that under Prices on the account. Coins have no price here unless you choose one.
+
 ## Prices of an index
 
 How it grew compares your investments with the same payments in an index fund. Its prices need the same `EODHD_API_KEY`, and one request a day. The first read gives one year; the app keeps every price, so the comparison grows longer from there.

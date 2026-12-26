@@ -122,6 +122,8 @@ export interface ConnectionsOptions {
   now: () => Date;
   /** Null: nothing can be connected or read. */
   sealKey: Buffer | null;
+  /** Runs after each read, before it counts as done, so what it adds is on screen with the read. */
+  afterRead?: () => Promise<void>;
   /** Replaced in tests. */
   connectors?: readonly Connector[];
   fetch?: typeof fetch;
@@ -315,6 +317,11 @@ export function createConnections(options: ConnectionsOptions) {
       }
       const limit = AbortSignal.any([stop, AbortSignal.timeout(HISTORY_LIMIT_MS)]);
       await readHistory(id, connector, keyring, row.cursor, limit);
+      await options
+        .afterRead?.()
+        .catch((err: unknown) =>
+          log('error', `past values were not worked out: ${safeErrorLabel(err)}`),
+        );
       // The history alone says nothing about a problem that the accounts have.
       if (part === 'all') await updateConnection(db, id, { lastProblem });
       notBefore.delete(id);

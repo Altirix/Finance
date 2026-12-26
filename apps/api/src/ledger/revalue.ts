@@ -14,7 +14,7 @@ import {
   prices,
 } from '../db/schema/index';
 import { advance, inOrder, noPositions, type LedgerOrder } from './positions';
-import { Series, worth } from './series';
+import { ratesOn, Series, seriesBy, worth } from './series';
 
 /** The accounts whose holdings and values are worked out here: no connection, orders from files. */
 export async function fileAccountIds(db: Database): Promise<string[]> {
@@ -29,17 +29,6 @@ export async function fileAccountIds(db: Database): Promise<string[]> {
 export async function ledgerOf(tx: Database, accountId: string): Promise<LedgerOrder[]> {
   const rows = await tx.select().from(orders).where(eq(orders.accountId, accountId));
   return inOrder(rows.map((o) => ({ ...o, total: o.totalMinor })));
-}
-
-/** `rows` by a key, each list in the order it came. */
-function grouped<T extends { date: string }>(rows: readonly T[], key: (row: T) => string) {
-  const lists = new Map<string, T[]>();
-  for (const row of rows) {
-    const list = lists.get(key(row));
-    if (list === undefined) lists.set(key(row), [row]);
-    else list.push(row);
-  }
-  return new Map([...lists].map(([k, list]) => [k, new Series(list)]));
 }
 
 /** The cash on each day: the last balance a file gave, moved on by what is stored after it. */
@@ -101,8 +90,8 @@ export async function revalue(
       .from(prices)
       .where(inArray(prices.instrumentId, ids))
       .orderBy(asc(prices.date));
-    const priceOf = grouped(priceRows, (p) => p.instrumentId);
-    const rates = grouped(
+    const priceOf = seriesBy(priceRows, (p) => p.instrumentId);
+    const rates = seriesBy(
       await tx.select().from(fxRates).orderBy(asc(fxRates.date)),
       (r) => r.currency,
     );
@@ -125,10 +114,7 @@ export async function revalue(
     // `today` is always done, so the holdings are right also before the first price.
     for (let day = start < today ? start : today; day <= today; day = addDays(day, 1)) {
       next = advance(positions, ledger, next, day);
-      const perPound = (currency: string) =>
-        currency === 'GBP'
-          ? '1'
-          : (rates.get(currency)?.on(day, MAX_PRICE_AGE_DAYS)?.perPound ?? null);
+      const perPound = ratesOn(rates, day);
       let invested: number | null = missing.size === 0 ? 0 : null;
       for (const [instrumentId, { quantity, cost }] of positions.held) {
         const price = priceOf.get(instrumentId)?.on(day, MAX_PRICE_AGE_DAYS) ?? null;

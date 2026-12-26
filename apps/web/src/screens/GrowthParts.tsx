@@ -6,10 +6,12 @@ import {
   type Account,
   type Growth,
   type GrowthSummary,
+  type PastValues,
   type TotalGrowth,
   type WorthPoint,
 } from '@finance/core';
 import { useState, type ReactNode } from 'react';
+import { Link } from '../app/router';
 import { Card, PlainRows, Row, Rows, SectionLabel } from '../components/Card';
 import { dayText, today } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
@@ -82,6 +84,53 @@ export function NoChart({ period }: { period: Period }) {
   );
 }
 
+/** Under the chart of an account: which of its values were not read, and what they lack. */
+export function PastNote({ past }: { past: PastValues | null }) {
+  if (past === null) return null;
+  const { accountId, from, until, unpriced, estimated, withoutCash } = past;
+  if (from === null) {
+    return unpriced.length === 0 ? null : (
+      <p className="empty-line">
+        The past waits for daily prices of {listNames(unpriced)}. They can take a few days. If they
+        do not come, choose them under <Link to={`/accounts/${accountId}/prices`}>Prices</Link>.
+      </p>
+    );
+  }
+  return (
+    <p className="empty-line">
+      Values before {dayText(until)} are worked out from orders, payments and daily prices.
+      {estimated.length === 0
+        ? null
+        : ` They are an estimate: the orders of ${listNames(estimated)} do not add up to what you hold.`}
+      {withoutCash ? ' The cash of those days is not known, so it is left out.' : null}
+      {unpriced.length === 0 ? null : (
+        <>
+          {' '}
+          Days with {listNames(unpriced)} are missing, because there is no price. Choose one under{' '}
+          <Link to={`/accounts/${accountId}/prices`}>Prices</Link>.
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Under a chart of several accounts: whose past values were not read. */
+export function PastNotes(props: { past: readonly PastValues[]; accounts: readonly Account[] }) {
+  const made = props.past.filter((p) => p.from !== null);
+  const namesOf = (some: readonly PastValues[]) =>
+    listNames(
+      props.accounts.filter((a) => some.some((p) => p.accountId === a.id)).map((a) => a.name),
+    );
+  const rough = made.filter((p) => p.estimated.length > 0);
+  if (made.length === 0) return null;
+  return (
+    <p className="empty-line">
+      Before the first read of {namesOf(made)}, values are worked out from orders and daily prices.
+      {rough.length === 0 ? null : ` Those of ${namesOf(rough)} are an estimate.`}
+    </p>
+  );
+}
+
 interface PeriodChartProps extends PeriodPickerProps {
   id: string;
   title: string;
@@ -112,12 +161,13 @@ function PeriodChart({ id, title, amount, stale, children, ...picker }: PeriodCh
 
 interface GrowthChartProps extends PeriodPickerProps {
   growth: Growth;
+  past: PastValues | null;
   currency: string;
   stale: boolean;
 }
 
 /** The growth of a period as a sum and a chart. What it is made of is on How it grew. */
-export function GrowthChart({ growth, currency, ...rest }: GrowthChartProps) {
+export function GrowthChart({ growth, past, currency, ...rest }: GrowthChartProps) {
   const { summary, points } = growth;
   return (
     <PeriodChart
@@ -131,6 +181,7 @@ export function GrowthChart({ growth, currency, ...rest }: GrowthChartProps) {
       ) : (
         <HistoryChart label="Growth over time" currency={currency} {...growthLine(growth)} />
       )}
+      <PastNote past={past} />
     </PeriodChart>
   );
 }
@@ -148,16 +199,19 @@ interface WorthChartProps extends PeriodPickerProps {
   title: string;
   worth: readonly WorthPoint[];
   stale: boolean;
+  /** What to say under the chart. */
+  note: ReactNode;
 }
 
 /** What everything together was worth over a period, bank accounts, homes and debts too. */
-export function WorthChart({ worth, ...rest }: WorthChartProps) {
+export function WorthChart({ worth, note, ...rest }: WorthChartProps) {
   const points = worthToToday(worth);
   return points.length < 2 ? (
     <p className="empty-line">The chart starts the day after the first value.</p>
   ) : (
     <PeriodChart {...rest} id="worth-title">
       <HistoryChart label={rest.title} currency={HOME_CURRENCY} points={points} />
+      {note}
     </PeriodChart>
   );
 }

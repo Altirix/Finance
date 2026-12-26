@@ -24,6 +24,7 @@ Connect your accounts, import their files, or type in what they are worth. Finan
 ### Investments
 
 - **Total over time.** Everything you have, less what you owe, in one chart on the first page.
+- **The past filled in.** Connect an account, and its charts start with up to a year of past values, worked out from your orders, payments and daily prices.
 - **Growth.** The value of each account over time, the return, and the same payments in an index fund beside it.
 - **Gains.** What you made on each fund, share and coin, sold or still held, by tax year.
 - **Mix.** Shares, bonds, cash and crypto beside the split you want, and what to add to next.
