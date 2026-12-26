@@ -1,7 +1,9 @@
 import { formatMoney } from '@finance/core';
+import { amountsHidden } from './hidden-amounts';
 
 // The one place that turns minor units into text for a person. Digits come from core
-// `formatMoney` (integer maths).
+// `formatMoney` (integer maths). While amounts are hidden (hidden-amounts.ts) the digits are dots;
+// signs and percentages stay.
 
 const SYMBOLS: Readonly<Record<string, string>> = { GBP: '£', USD: '$', EUR: '€' };
 
@@ -10,13 +12,22 @@ export const currencySymbol = (code: string): string => SYMBOLS[code] ?? code;
 /** A narrow no-break space between symbol and digits: never breaks a line. */
 const MONEY_GAP = '\u202f';
 
+/** What stands for the digits of a hidden amount: always as long, so it says nothing of the size. */
+const DOTS = '••••';
+
 /** "£ 1,250.00", "−£ 5.00" with a real minus sign. */
 export function formatAmount(amount: number, currency: string): string {
   const [whole = '0', fraction] = formatMoney({ amount: Math.abs(amount), currency }).split('.');
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const digits = fraction === undefined ? grouped : `${grouped}.${fraction}`;
-  return `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${MONEY_GAP}${digits}`;
+  return withSymbol(amount, currency, digits);
 }
+
+const withSymbol = (amount: number, currency: string, digits: string): string =>
+  `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${MONEY_GAP}${amountsHidden() ? DOTS : digits}`;
+
+/** How many units are held or traded: with a public price it gives the amount away. */
+export const formatQuantity = (quantity: string): string => (amountsHidden() ? DOTS : quantity);
 
 /** Plain decimal text for an input field: 1250 GBP gives "12.50". */
 export const amountToInputText = (amount: number, currency: string): string =>
@@ -50,7 +61,7 @@ const WHOLE_MONEY = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 })
 export function formatRough(amount: number, currency: string): string {
   const major = Number(formatMoney({ amount: Math.abs(amount), currency }));
   const rough = WHOLE_MONEY.format(Number(major.toPrecision(3)));
-  return `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${MONEY_GAP}${rough}`;
+  return withSymbol(amount, currency, rough);
 }
 
 /** A change with its sign: "+£ 5.00", "−£ 5.00", and no sign for zero. */
@@ -72,5 +83,5 @@ const SHORT = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFract
 /** For the scale of a chart: "£12.5K". Never for an amount that matters to the penny. */
 export function formatShort(amount: number, currency: string): string {
   const major = Number(formatMoney({ amount: Math.abs(amount), currency }));
-  return `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${SHORT.format(major).toUpperCase()}`;
+  return `${amount < 0 ? '\u2212' : ''}${currencySymbol(currency)}${amountsHidden() ? DOTS : SHORT.format(major).toUpperCase()}`;
 }

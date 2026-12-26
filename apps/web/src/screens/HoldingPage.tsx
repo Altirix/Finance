@@ -18,7 +18,7 @@ import { dayText } from '../components/dates';
 import { HistoryChart } from '../components/HistoryChart';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
-import { formatAmount, formatChange } from '../components/money';
+import { formatAmount, formatChange, formatQuantity } from '../components/money';
 import { Screen } from '../components/Screen';
 import { GainSplit, GainValue, unknownText } from './GainParts';
 import { Change } from './GrowthParts';
@@ -40,7 +40,7 @@ function HoldingView(detail: InstrumentDetail) {
   const value = sumKnown(positions.map((p) => p.value));
   const cost = sumKnown(positions.map((p) => p.cost));
   const grown = positions.length === 0 ? null : holdingGain({ cost, value });
-  const quantity = addDecimals(positions.map((p) => p.quantity));
+  const quantity = formatQuantity(addDecimals(positions.map((p) => p.quantity)));
   return (
     <div className="stack">
       <AmountHero
@@ -99,7 +99,7 @@ function HoldingView(detail: InstrumentDetail) {
                   key={p.accountId}
                   to={`/accounts/${p.accountId}`}
                   label={p.accountName}
-                  sub={p.quantity}
+                  sub={formatQuantity(p.quantity)}
                   value={p.value === null ? 'No value' : formatAmount(p.value, currency)}
                 />
               ))}
@@ -150,7 +150,7 @@ function Orders({ orders, currency }: { orders: readonly Order[]; currency: stri
         {(order) => (
           <Row
             key={order.id}
-            label={`${order.side === 'buy' ? 'Bought' : 'Sold'} ${order.quantity}`}
+            label={`${order.side === 'buy' ? 'Bought' : 'Sold'} ${formatQuantity(order.quantity)}`}
             sub={`${dayText(order.date)} · ${order.accountName}`}
             value={formatAmount(order.total, currency)}
           />

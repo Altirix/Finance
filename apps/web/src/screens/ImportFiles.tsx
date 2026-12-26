@@ -8,6 +8,7 @@ import { Card, FileRow, Row, Rows } from '../components/Card';
 import { dayText } from '../components/dates';
 import { Loaded } from '../components/Loaded';
 import { LongRows } from '../components/LongRows';
+import { formatQuantity } from '../components/money';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
@@ -174,7 +175,13 @@ function Report({ report }: { report: ImportReport }) {
       {holdings.length === 0 ? null : (
         <Card id="held" title="Held after this import">
           <LongRows items={holdings} limit={ROWS_SHOWN}>
-            {(holding) => <Row key={holding.name} label={holding.name} value={holding.quantity} />}
+            {(holding) => (
+              <Row
+                key={holding.name}
+                label={holding.name}
+                value={formatQuantity(holding.quantity)}
+              />
+            )}
           </LongRows>
         </Card>
       )}

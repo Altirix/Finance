@@ -4,6 +4,8 @@ import {
   CalendarIcon,
   ChartIcon,
   DownloadIcon,
+  EyeIcon,
+  EyeOffIcon,
   HoldingsIcon,
   HourglassIcon,
   LinkIcon,
@@ -17,6 +19,7 @@ import {
 } from '../components/icons';
 import { today } from '../components/dates';
 import { downloadFile } from '../components/download';
+import { toggleHiddenFirst, useHiddenFirst } from '../components/hidden-amounts';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useTask } from '../components/useTask';
@@ -24,6 +27,7 @@ import { toggleTheme, useTheme } from '../features/theme/theme';
 
 export function More() {
   const dark = useTheme() === 'dark';
+  const hiddenFirst = useHiddenFirst();
   const exporting = useTask(problemText);
   return (
     <Screen title="More">
@@ -112,6 +116,19 @@ export function More() {
             here
             label={dark ? 'Use the light theme' : 'Use the dark theme'}
             onClick={toggleTheme}
+          />
+          <Row
+            Icon={hiddenFirst ? EyeIcon : EyeOffIcon}
+            here
+            label={
+              hiddenFirst ? 'Show amounts when Finance opens' : 'Hide amounts when Finance opens'
+            }
+            sub={
+              hiddenFirst
+                ? 'Now they are hidden until you press the eye'
+                : 'Until you press the eye beside a big amount'
+            }
+            onClick={toggleHiddenFirst}
           />
         </RowGroup>
         <Notice tone="error" role="alert">
