@@ -19,6 +19,7 @@ import { useNavigate } from '../app/router';
 import { navigateUp } from '../app/up';
 import { Card, Rows, SelectRow } from '../components/Card';
 import { FieldRow } from '../components/FieldRow';
+import { LinkedText } from '../components/LinkedText';
 import { Loaded } from '../components/Loaded';
 import { Notice } from '../components/Notice';
 import { SaveBar } from '../components/SaveRow';
@@ -106,7 +107,9 @@ function KeyCard(props: {
       <Card id="steps" title={stepsTitle(connector)}>
         <ol className="key-steps">
           {connector.steps.map((step) => (
-            <li key={step}>{step}</li>
+            <li key={step}>
+              <LinkedText>{step}</LinkedText>
+            </li>
           ))}
         </ol>
       </Card>

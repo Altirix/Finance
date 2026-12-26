@@ -108,7 +108,7 @@ export const CONNECTORS: ConnectorInfo[] = [
     untested: false,
     signIn: false,
     credentials: KEYS,
-    steps: ['Make a made-up key.'],
+    steps: ['Make a made-up key at keys.example.org.'],
   },
   {
     id: 'kraken',

@@ -49,6 +49,10 @@ it('connects a provider, and says what is wrong with a key', async () => {
 
   await user.click(await screen.findByRole('button', { name: 'Connect' }));
   expect(state.connected).toBeNull();
+  expect(screen.getByRole('link', { name: 'keys.example.org' })).toHaveAttribute(
+    'href',
+    'https://keys.example.org',
+  );
   await user.type(screen.getByLabelText('API key'), ' made-up-key ');
   await user.type(screen.getByLabelText('Secret key'), 'made-up-secret');
   expect(screen.getByLabelText('Secret key')).toHaveAttribute('type', 'password');

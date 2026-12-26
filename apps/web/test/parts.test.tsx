@@ -6,11 +6,41 @@ import { ApiError } from '../src/api/client';
 import { ErrorBoundary } from '../src/app/ErrorBoundary';
 import { recordEntry, resetTrail, upTarget } from '../src/app/up';
 import { Dropdown } from '../src/components/Dropdown';
+import { LinkedText } from '../src/components/LinkedText';
 import { Loaded } from '../src/components/Loaded';
 import { LongRows } from '../src/components/LongRows';
 import { listNames, plural } from '../src/components/words';
 import { startTheme, toggleTheme } from '../src/features/theme/theme';
 import { dayError, readAmount } from '../src/screens/amount-text';
+
+describe('LinkedText', () => {
+  const links = () =>
+    screen.queryAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
+
+  it('makes each address a link that opens in a new tab, without the punctuation', () => {
+    const text = 'Sign in at keys.example.org, and open example.co.uk/your-account/api-keys.';
+    const { container } = render(<LinkedText>{text}</LinkedText>);
+    expect(container).toHaveTextContent(text);
+    expect(links()).toEqual([
+      ['keys.example.org', 'https://keys.example.org'],
+      ['example.co.uk/your-account/api-keys', 'https://example.co.uk/your-account/api-keys'],
+    ]);
+    for (const link of screen.getAllByRole('link')) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noreferrer');
+    }
+  });
+
+  it.each([
+    'Sign in to the Crypto.com Exchange.',
+    'Tick only account:read, which starts with organizations/.',
+    'Write to someone@example.org.',
+  ])('leaves other text alone: %s', (text) => {
+    const { container } = render(<LinkedText>{text}</LinkedText>);
+    expect(container).toHaveTextContent(text);
+    expect(links()).toEqual([]);
+  });
+});
 
 describe('Dropdown', () => {
   const FRUIT = ['apple', 'pear', 'plum'] as const;
