@@ -6,7 +6,7 @@ import { createConnections } from '../src/connections/service';
 import { createAccount } from '../src/db/accounts';
 import type { Database } from '../src/db/client';
 import { recordAccountData } from '../src/db/record';
-import { accounts, cashFlows, connections } from '../src/db/schema/index';
+import { accounts, cashFlows, connections, dailyValues } from '../src/db/schema/index';
 import { silentLog } from '../src/log';
 import { ConnectorError, type Connector, type HistoryPart } from '../src/providers/types';
 import { openBrowser, openSignedIn, openTestDb, SAMPLE_ACCOUNT } from './support';
@@ -513,7 +513,7 @@ describe('a key that reads several accounts', () => {
     expect(await db.select().from(accounts)).toEqual([]);
   });
 
-  it('starts a new account when files filled the old one since', async () => {
+  it('goes on in the old account when files filled in more since, unless they are all it has', async () => {
     const { id, send, connect } = await connected();
     await send('DELETE', `/connections/${id}`);
     const [old] = await db.select().from(accounts).where(eq(accounts.externalId, 'isa'));
@@ -522,8 +522,14 @@ describe('a key that reads several accounts', () => {
       { accountId: old?.id ?? '', provider: 'ajbell', source: 'file' },
       { currency: 'GBP', cashFlows: [flow('from-a-file')] },
     );
+    const again = (await connect({ connector: 'snaptrade' })).json as { id: string };
+    const names = async () => (await stored()).map((line) => line.split(':')[0]);
+    expect(await names()).toEqual(['isa', 'lisa']);
+    await send('DELETE', `/connections/${again.id}`);
+    await db.delete(dailyValues);
+    await db.delete(cashFlows).where(eq(cashFlows.source, 'connection'));
     expect((await connect({ connector: 'snaptrade' })).status).toBe(201);
-    expect((await stored()).map((line) => line.split(':')[0])).toEqual(['isa', 'isa', 'lisa']);
+    expect(await names()).toEqual(['isa', 'isa', 'lisa']);
   });
 
   it('looks for more only where a key can have more, and with a key that opens', async () => {

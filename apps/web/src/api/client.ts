@@ -14,6 +14,7 @@ import {
   GoalList,
   GainsAnswer,
   ImportReport,
+  type ImportName,
   InstrumentDetail,
   ListingChosen,
   ListingSearch,
@@ -125,9 +126,16 @@ export const api = {
   deleteAccount: (id: string) => send('DELETE', accountPath(id)),
   setValue: (id: string, date: string, amount: number) =>
     send('PUT', `${accountPath(id)}/values/${date}`, { amount }),
+  dismissGap: (id: string) => send('POST', `${accountPath(id)}/gap/dismiss`),
   /** With `preview` nothing is stored: the answer says what an import would do. */
-  importFiles: async (id: string, files: readonly File[], preview: boolean) => {
+  importFiles: async (
+    id: string,
+    files: readonly File[],
+    preview: boolean,
+    names: readonly ImportName[] = [],
+  ) => {
     const form = new FormData();
+    form.append('names', JSON.stringify(names));
     for (const file of files) form.append('file', file);
     const path = `${accountPath(id)}/import${preview ? '?preview=1' : ''}`;
     return ImportReport.parse(await (await send('POST', path, form)).json());

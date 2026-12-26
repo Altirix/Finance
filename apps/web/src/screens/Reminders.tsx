@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { remindersQuery } from '../api/queries';
 import { List, Row } from '../components/Card';
 import { dayText, today } from '../components/dates';
-import { CalendarIcon, GaugeIcon, LinkIcon, ReceiptIcon } from '../components/icons';
+import { CalendarIcon, GaugeIcon, LinkIcon, ReceiptIcon, UploadIcon } from '../components/icons';
 import { LongRows } from '../components/LongRows';
 import { formatAmount } from '../components/money';
 
@@ -64,6 +64,13 @@ function rowOf(
         Icon: CalendarIcon,
         label: `${reminder.name} ${reminder.date < today() ? 'has ended' : 'ends'}`,
         sub: 'Decide where the money goes next',
+      };
+    case 'history_missing':
+      return {
+        to: `/accounts/${reminder.accountId}/import`,
+        Icon: UploadIcon,
+        label: `${reminder.account} has missing history`,
+        sub: 'Add files to fill it in',
       };
     case 'isa_left':
       return {

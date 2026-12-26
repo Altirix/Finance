@@ -33,9 +33,25 @@ Open an account at AJ Bell, InvestEngine or Freetrade and choose Import files. Y
 - **InvestEngine:** Reports, Trading statement, one portfolio, CSV. It has no payments in, fees or cash, so the account's value is its investments only.
 - **Freetrade:** the activity feed with all activity, as CSV, one for each account. It has no cash balance either.
 
-If SnapTrade reads your AJ Bell account, you need no files. If it stops working, add a new AJ Bell account, import the files there and delete the old one: files are refused on an account that a connection has filled.
+If SnapTrade reads your AJ Bell account, you need files only for [what it leaves out](#missing-history). If it stops working, add a new AJ Bell account, import the files there and delete the old one.
 
 Start with the oldest orders: what an account holds is worked out from all its orders.
+
+## Missing history
+
+A broker's connection can start years after you did. When something is missing, the account says so, Overview has a [reminder](reminders.md), and both lead to Import files, which lists it:
+
+- **Units** that are held, sold or merged, with no order that brought them in, or that are gone with no sale. It names the day it must have happened before, when the orders tell.
+- **Payments**, when something was bought more than 7 days before the first one. InvestEngine is left out, because its files have none.
+- **The cost** of a holding that no order explains, such as one from a merger whose first half is missing.
+
+Finance asks only for AJ Bell, InvestEngine and Freetrade accounts, because it can read no other provider's files, and only once a connection has read its whole history.
+
+Choose files for all the dates you can get. What the connection gave already is not added again ([the rules](data-model.md#files-beside-a-connection)). Before the import you see which holding each new name in the files stands for: correct it if it is wrong, because joining two names cannot be undone. You also see what is still missing after it.
+
+If you have no files for it, press "Stop reminding me" on Import files. The reminder comes back when something else is missing.
+
+The rules are in [`gaps.ts`](../packages/core/src/gaps.ts).
 
 ## Prices for accounts kept from files
 

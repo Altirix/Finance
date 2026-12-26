@@ -39,6 +39,7 @@ interface Move {
   side: OrderSide;
   /** Investments that came or went without cash: the same amount is a transfer, so cash stays. */
   transfer?: 'transfer_in' | 'transfer_out';
+  swap?: true;
 }
 
 const MOVES: readonly Move[] = [
@@ -47,8 +48,8 @@ const MOVES: readonly Move[] = [
   { pattern: /^transfer in\b/i, side: 'buy', transfer: 'transfer_in' },
   { pattern: /^transfer out\b/i, side: 'sell', transfer: 'transfer_out' },
   // A company or fund changed: the old holding goes out and the new one comes in.
-  { pattern: /^receipt of stock\b/i, side: 'buy' },
-  { pattern: /^removal of stock\b/i, side: 'sell' },
+  { pattern: /^receipt of stock\b/i, side: 'buy', swap: true },
+  { pattern: /^removal of stock\b/i, side: 'sell', swap: true },
 ];
 
 /** The provider's reference, or "" for the "-" it writes when there is none. */
@@ -89,6 +90,7 @@ export const ajBellTransactions: FileReader = {
         priceCurrency: 'GBP',
         total,
         fees: null,
+        ...(move.swap && { swap: true }),
       });
       if (move.transfer !== undefined && total > 0) {
         cashFlows.push({

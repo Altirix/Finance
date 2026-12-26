@@ -2,6 +2,7 @@ import {
   ACCOUNT_TYPES,
   accountTypeLabel,
   canBeFlexible,
+  givesFiles,
   holdsMoney,
   INSTITUTION_IDS,
   INSTITUTIONS,
@@ -33,7 +34,6 @@ import { useSubmit } from '../components/useSubmit';
 import { ownAmount, placeOf, typeGroups, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
 import { newConnectionPath } from './ConnectionForm';
-import { givesFiles } from './ImportFiles';
 
 const CURRENCIES = ['GBP', 'USD', 'EUR'] as const;
 type Currency = (typeof CURRENCIES)[number];

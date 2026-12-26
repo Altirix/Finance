@@ -52,10 +52,11 @@ it('leads from each reminder to where it is dealt with', async () => {
     { kind: 'saver_ending', saverId: ID, name: 'Open saver', date },
     { kind: 'isa_left', left: 500_000, date },
     { kind: 'lifetime_isa_left', left: 100_000, date },
+    { kind: 'history_missing', accountId: ID, account: 'Sample ISA' },
   ]);
   const list = within(await screen.findByRole('region', { name: 'Reminders' }));
   expect(list.getAllByRole('link')).toHaveLength(3);
-  await user.click(list.getByRole('button', { name: 'Show all 7' }));
+  await user.click(list.getByRole('button', { name: 'Show all 8' }));
   const connection = `/more/connections/${ID}`;
   for (const [name, to] of [
     [/^Kraken has stopped updating/, connection],
@@ -65,6 +66,7 @@ it('leads from each reminder to where it is dealt with', async () => {
     [/^Open saver ends/, '/more/savers'],
     [/5,000\.00 of ISA allowance left/, '/tax'],
     [/1,000\.00 of Lifetime ISA allowance left.*bonus of .*250\.00/, '/tax'],
+    [/^Sample ISA has missing history/, `/accounts/${ID}/import`],
   ] as const) {
     expect(list.getByRole('link', { name })).toHaveAttribute('href', to);
   }

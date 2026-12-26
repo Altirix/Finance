@@ -88,7 +88,17 @@ Files give orders, not holdings. For an account with no connection, `revalue` in
 - **Cash** is the last balance a file gave, moved on by the orders and cash flows after it. When no file gives a balance, `cash_minor` is null and the value is the investments only.
 - **A holding moved in** is a buy with a `transfer_in` of the same amount, so it needs no cash.
 - **A payment typed in by hand** wins over the same one in a file: same kind, day and amount.
-- **One source for each account.** A file and a connection give the same order another `ref`, and it would count twice. So files are refused on an account that a connection has filled, also after it is disconnected, and a connection never goes on in an account with files. To change from one to the other, start a new account and delete the old one.
+- **An account is kept from files or from a connection.** A connection never goes on in an account that only has files: start a new account and delete the old one. The other way round, files fill in what a connection did not give.
+
+## Files beside a connection
+
+A file and a connection give the same order another `ref`, and it would count twice. So `dropDoubles` in [`doubles.ts`](../apps/api/src/imports/doubles.ts) runs after each import and each read, and the connection's row always stays:
+
+- **Orders, splits and mergers:** a row of a file goes when the connection has one of the same holding, side and quantity at most 5 days away, or 14 for a merger. Each row of the connection stands for one of the file.
+- **Payments, dividends and fees:** a row of a file counts only before the first one the connection gave. From then on the connection's list has them all.
+- **A holding that was moved in** keeps its `transfer_in`, whatever the day.
+- **What is held, the cash and the values** come from the connection only. `isFromFiles` in `record.ts` tells the two kinds of account apart.
+- **Names:** AJ Bell's files have no ISIN, so a holding has another name there. [`names.ts`](../apps/api/src/imports/names.ts) looks for the same order in both, then for the same words, and the person checks the match before the import. Joining two names cannot be undone.
 
 ## Before the first read of a connection
 

@@ -65,7 +65,8 @@ export async function readAccountPrices(
 }
 
 /** Only files name an instrument without an ISIN or an id that lasts, so only those are joined. */
-const namedByFile = (key: string) => FILE_READERS.some((r) => key.startsWith(`${r.provider}:`));
+export const namedByFile = (key: string) =>
+  FILE_READERS.some((r) => key.startsWith(`${r.provider}:`));
 
 /**
  * Sets where the price of an instrument comes from. Its stored prices are dropped when that

@@ -169,6 +169,7 @@ export async function recordAccountData(
       kind: m.kind,
       date: m.date,
       quantity: m.quantity,
+      source,
     }));
     for (const rows of chunks(lastByKey(moveRows, (m) => m.ref))) {
       await tx
@@ -181,6 +182,7 @@ export async function recordAccountData(
             kind: sql`excluded.kind`,
             date: sql`excluded.date`,
             quantity: sql`excluded.quantity`,
+            source: sql`excluded.source`,
           },
         });
     }
@@ -240,15 +242,15 @@ export async function recordAccountData(
   });
 }
 
-/** True when orders, payments or other cash flows of the account came from this source. */
+/** True when values, orders, payments or other cash flows of the account came from this source. */
 export async function hasDataFrom(
   db: Database,
   accountId: string,
   source: Exclude<DataSource, 'manual'>,
 ): Promise<boolean> {
-  for (const table of [orders, cashFlows]) {
+  for (const table of [orders, cashFlows, dailyValues]) {
     const found = await db
-      .select({ ref: table.ref })
+      .select({ source: table.source })
       .from(table)
       .where(and(eq(table.accountId, accountId), eq(table.source, source)))
       .limit(1);
@@ -256,6 +258,13 @@ export async function hasDataFrom(
   }
   return false;
 }
+
+/**
+ * True when files are all that the account has, so its holdings are worked out from their orders.
+ * Beside a connection, files only fill in what it did not give.
+ */
+export const isFromFiles = async (db: Database, accountId: string): Promise<boolean> =>
+  (await hasDataFrom(db, accountId, 'file')) && !(await hasDataFrom(db, accountId, 'connection'));
 
 /** Stores the instruments the data names, and returns how to find the row of each. */
 async function storeInstruments(
