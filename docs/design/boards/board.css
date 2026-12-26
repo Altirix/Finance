@@ -351,7 +351,6 @@
 }
 .amount-hero__eye {
   margin-block: calc((1lh - var(--size-touch)) / 2);
-  color: var(--color-text-muted);
 }
 .amount-hero__line {
   display: flex;

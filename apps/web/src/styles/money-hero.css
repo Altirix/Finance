@@ -37,7 +37,6 @@
 
 .amount-hero__eye {
   margin-block: calc((1lh - var(--size-touch)) / 2);
-  color: var(--color-text-muted);
 }
 
 /* The amount with a round button after it (the refresh of the total). */
