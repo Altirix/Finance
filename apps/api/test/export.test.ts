@@ -206,7 +206,7 @@ it('gives everything in CSV files, and no secret', async () => {
     `2026-12-02T10:00:00.000Z,${isa},Sample ISA,buy,${fund},10.5,85.714285714285714285,GBP,900.00,0.00,GBP,order-1,file`,
   );
   expect(files['share-moves.csv']?.[1]).toBe(
-    `2026-12-03,${isa},Sample ISA,split,${fund},-0.5,move-1`,
+    `2026-12-03,${isa},Sample ISA,split,${fund},-0.5,move-1,file`,
   );
   expect(files['payments.csv']?.[1]).toBe(
     `2026-12-09,${isa},Sample ISA,fee,-1.20,GBP,,,,Quarterly,fee-1,file`,

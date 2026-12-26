@@ -1,7 +1,9 @@
 import {
+  givesFiles,
   holdsMoney,
   type Account,
   type DailyValue,
+  type HistoryGap,
   type Holding,
   type Payment,
 } from '@finance/core';
@@ -37,10 +39,10 @@ import { useToast } from '../components/Toast';
 import { useSubmit } from '../components/useSubmit';
 import { accountSub, ownAmount, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
+import { MissingRow } from './GapParts';
 import { GoalCard, GoalSheet, useGoal } from './GoalParts';
 import { GrowthChart, HowItGrewRow, usePeriod } from './GrowthParts';
 import { HoldingRow } from './HoldingRow';
-import { givesFiles } from './ImportFiles';
 import { History, PaymentSheet } from './Payments';
 import { RefreshButton, RefreshProblems, useRefresh } from './RefreshParts';
 
@@ -81,10 +83,11 @@ interface AccountViewProps {
   account: Account;
   values: readonly DailyValue[];
   holdings: readonly Holding[];
+  gap: HistoryGap | null;
   notify: (message: string) => void;
 }
 
-function AccountView({ account, values, holdings, notify }: AccountViewProps) {
+function AccountView({ account, values, holdings, gap, notify }: AccountViewProps) {
   const wide = useWide();
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const refresh = useRefresh(notify, account.id);
@@ -127,6 +130,7 @@ function AccountView({ account, values, holdings, notify }: AccountViewProps) {
       </AmountHero>
       <RefreshProblems refresh={refresh} />
       {actions}
+      {gap === null ? null : <MissingRow accountId={account.id} gap={gap} />}
       {money ? <AccountGrowth account={account} /> : null}
       {money ? null : <ValueChart account={account} values={values} />}
       <Beside>

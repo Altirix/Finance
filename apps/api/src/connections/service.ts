@@ -23,6 +23,7 @@ import {
 } from '../db/connections';
 import { recordAccountData } from '../db/record';
 import { notFound, Refusal } from '../http/errors';
+import { dropDoubles } from '../imports/doubles';
 import type { Log } from '../log';
 import { CONNECTORS } from '../providers/registry';
 import {
@@ -278,7 +279,12 @@ export function createConnections(options: ConnectionsOptions) {
     for (const { externalId, data, problem } of read) {
       const account = known.find((a) => a.externalId === externalId);
       if (account === undefined || problem !== undefined) continue;
-      await recordAccountData(db, { accountId: account.id, provider, source: 'connection' }, data);
+      const accountId = account.id;
+      await db.transaction(async (tx) => {
+        await recordAccountData(tx, { accountId, provider, source: 'connection' }, data);
+        // It may now give what files had filled in.
+        await dropDoubles(tx, accountId);
+      });
     }
   }
 
@@ -615,6 +621,9 @@ export function createConnections(options: ConnectionsOptions) {
       }
       resumed = true;
     },
+
+    /** True while a read of the connection runs. */
+    isReading: (id: string): boolean => running.has(id),
 
     /** Resolves when no read runs. For tests. */
     idle: async (): Promise<void> => {

@@ -80,7 +80,7 @@ Units can come or go without money (`share_moves`, [`share-moves.ts`](../package
 
 The two sides of a merger are found by their dates: one holding out and one in, at most 14 days apart. With several at once, or with one side missing, nothing says which belongs to which, so the cost stays unknown. Cash paid for a part of a share is not taken off the cost. A merger for both cash and shares is not worked out.
 
-Only SnapTrade gives these moves so far. In AJ Bell's files, "removal of stock" and "receipt of stock" are still a sale and a purchase.
+SnapTrade gives these moves. AJ Bell's files call them "removal of stock" and "receipt of stock": they count as moves on an account that SnapTrade reads, and are still a sale and a purchase on one kept from files alone.
 
 The yearly exempt amount and losses carried forward are on the Gains page too: see [allowances.md](allowances.md). Neither is a tax return. The app does not know about accumulation fund income, mergers paid partly in cash or time spent living abroad.
 

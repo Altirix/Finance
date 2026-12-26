@@ -12,13 +12,14 @@ import {
   setManualValue,
   setManualValues,
 } from '../db/accounts';
+import { dismissGap, readGap } from '../db/gaps';
 import { readAccountGrowth } from '../db/growth';
 import { notFound } from '../http/errors';
 import { readBody, readParam, readQuery, refuseFuture } from '../http/request';
 
 const Id = z.uuid();
 
-export function accountRoutes({ db, now }: AppDeps) {
+export function accountRoutes({ db, now, connections }: AppDeps) {
   return new Hono()
     .get('/', async (c) => c.json({ accounts: await listAccounts(db) }))
     .post('/', async (c) => {
@@ -33,9 +34,14 @@ export function accountRoutes({ db, now }: AppDeps) {
       return c.body(null, 204);
     })
     .get('/:id', async (c) => {
-      const detail = await readAccount(db, readParam(c, 'id', Id));
+      const id = readParam(c, 'id', Id);
+      const detail = await readAccount(db, id);
       if (detail === null) throw notFound();
-      return c.json(detail);
+      return c.json({ ...detail, gap: await readGap(db, id, connections.isReading) });
+    })
+    .post('/:id/gap/dismiss', async (c) => {
+      if (!(await dismissGap(db, readParam(c, 'id', Id)))) throw notFound();
+      return c.body(null, 204);
     })
     .get('/:id/growth', async (c) => {
       const id = readParam(c, 'id', Id);

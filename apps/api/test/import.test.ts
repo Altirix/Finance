@@ -8,12 +8,9 @@ import {
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createAccount } from '../src/db/accounts';
-import { recordAccountData } from '../src/db/record';
 import type { Database } from '../src/db/client';
 import {
-  accounts,
   cashFlows,
-  connections,
   dailyValues,
   fundCharges,
   holdingValues,
@@ -209,44 +206,6 @@ describe('importing files', () => {
     });
     expect(await db.select().from(orders)).toEqual([]);
     expect((await send({})).status).toBe(400);
-  });
-
-  it('refuses an account that a connection updates', async () => {
-    const { accountId, send } = await setUp('ajbell');
-    const [connection] = await db
-      .insert(connections)
-      .values({ connector: 'sample', label: 'Sample' })
-      .returning();
-    await db
-      .update(accounts)
-      .set({ connectionId: connection?.id })
-      .where(eq(accounts.id, accountId));
-    expect(await send(AJ)).toMatchObject({
-      status: 409,
-      json: { error: { code: 'account_connected' } },
-    });
-  });
-
-  it('refuses an account that a connection filled before', async () => {
-    const { accountId, send } = await setUp('ajbell');
-    const flow = {
-      ref: 'transaction:1',
-      kind: 'contribution' as const,
-      date: '2026-12-01',
-      amount: 100,
-      instrument: null,
-      note: null,
-    };
-    await recordAccountData(
-      db,
-      { accountId, provider: 'snaptrade', source: 'connection' },
-      { currency: 'GBP', cashFlows: [flow] },
-    );
-    expect(await send(AJ)).toMatchObject({
-      status: 409,
-      json: { error: { message: expect.stringContaining('into a new account') } },
-    });
-    expect(await db.select().from(orders)).toEqual([]);
   });
 });
 
