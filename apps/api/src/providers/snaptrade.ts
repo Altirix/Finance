@@ -482,6 +482,7 @@ export const snaptrade: Connector = {
   id: ID,
   name: 'AJ Bell and others',
   usualType: 'general',
+  reads: [...new Set(BROKERS.values())],
   manyAccounts: true,
   untested: true,
   credentials: [

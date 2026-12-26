@@ -10,14 +10,15 @@ import {
   MAX_ACCOUNT_NAME,
   type Account,
   type AccountType,
+  type ConnectionList,
   type InstitutionId,
 } from '@finance/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, problemText } from '../api/client';
-import { accountQuery, accountsChanged, queryClient } from '../api/queries';
-import { useNavigate, useParams } from '../app/router';
-import { navigateUp } from '../app/up';
+import { accountQuery, accountsChanged, connectionsQuery, queryClient } from '../api/queries';
+import { useLocation, useNavigate, useParams } from '../app/router';
+import { navigateUp, originState } from '../app/up';
 import { AmountInput } from '../components/AmountInput';
 import { Card, PlainRows, Row, Rows, SelectRow } from '../components/Card';
 import { ConfirmSheet } from '../components/ConfirmSheet';
@@ -31,6 +32,8 @@ import { Screen } from '../components/Screen';
 import { useSubmit } from '../components/useSubmit';
 import { ownAmount, placeOf, typeGroups, valueWord } from './account-groups';
 import { dayError, readAmount } from './amount-text';
+import { connectPath } from './ConnectionForm';
+import { givesFiles } from './ImportFiles';
 
 const CURRENCIES = ['GBP', 'USD', 'EUR'] as const;
 type Currency = (typeof CURRENCIES)[number];
@@ -40,6 +43,35 @@ const sameSide = (a: AccountType) => (b: AccountType) =>
   holdsMoney(a) === holdsMoney(b) && isDebt(a) === isDebt(b);
 
 const isInstitution = (id: string): id is InstitutionId => Object.hasOwn(INSTITUTIONS, id);
+
+/** How the value of a new account gets here: read from the provider, from its files, or typed. */
+const WAYS = {
+  connect: {
+    name: 'Read every day',
+    sub: 'You connect it next.',
+    button: 'Continue',
+  },
+  files: {
+    name: 'From files',
+    sub: 'You choose them next.',
+    button: 'Continue',
+  },
+  typed: { name: 'Type it in', sub: undefined, button: 'Add account' },
+} as const;
+type Way = keyof typeof WAYS;
+
+/** The connector for a provider: its own, else one that reads it among others. */
+const connectorFor = ({ connectors }: ConnectionList, institution: InstitutionId) =>
+  connectors.find((c) => c.id === institution) ??
+  connectors.find((c) => c.reads.includes(institution));
+
+/** The ways that a provider offers, the best one first. */
+function waysOf(list: ConnectionList, institution: InstitutionId): Way[] {
+  const connector = connectorFor(list, institution);
+  const files = givesFiles(institution) ? (['files'] as const) : [];
+  const connect = connector === undefined ? [] : (['connect'] as const);
+  return [...files, ...connect, 'typed'];
+}
 
 export function EditAccount() {
   const { accountId = '' } = useParams<'accountId'>();
@@ -52,9 +84,27 @@ export function EditAccount() {
   );
 }
 
-/** Adds an account by hand with the value it starts with, or changes the details of one. */
-export function AccountForm({ account }: { account?: Account }) {
+export function NewAccount() {
+  const list = useQuery(connectionsQuery);
+  if (list.data !== undefined) return <AccountForm connections={list.data} />;
+  return (
+    <Screen title="New account" backTo="/accounts">
+      <Loaded query={list}>{() => null}</Loaded>
+    </Screen>
+  );
+}
+
+type AccountFormProps =
+  | { account: Account; connections?: undefined }
+  | { account?: undefined; connections: ConnectionList };
+
+/**
+ * Changes the details of an account, or adds one. A new one goes on to the screen that imports it,
+ * or takes the value it starts with when that is typed in.
+ */
+function AccountForm({ account, connections }: AccountFormProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const stored = account?.institution ?? 'trading212';
   const [institution, setInstitution] = useState<InstitutionId>(
     isInstitution(stored) ? stored : 'other',
@@ -69,11 +119,22 @@ export function AccountForm({ account }: { account?: Account }) {
   const [amountText, setAmountText] = useState('');
   const [date, setDate] = useState(today);
 
+  const [pickedWay, setPickedWay] = useState<Way | null>(null);
+
+  const connector = connections === undefined ? undefined : connectorFor(connections, institution);
+  const ways: Way[] =
+    connections === undefined || !holdsMoney(type) ? ['typed'] : waysOf(connections, institution);
+  const way = pickedWay !== null && ways.includes(pickedWay) ? pickedWay : (ways[0] ?? 'typed');
+  /** A value is typed here. */
+  const typesValue = account === undefined && way === 'typed';
+  /** The provider's own form asks for the name and the rest. */
+  const connects = account === undefined && way === 'connect' && connector !== undefined;
+
   const amount = readAmount(amountText, currency);
   const errors = {
-    name: name.trim() === '' ? 'Enter a name' : null,
-    amount: account === undefined ? amount.error : null,
-    date: account === undefined ? dayError(date, today()) : null,
+    name: !connects && name.trim() === '' ? 'Enter a name' : null,
+    amount: typesValue ? amount.error : null,
+    date: typesValue ? dayError(date, today()) : null,
   };
   const back = account === undefined ? '/accounts' : `/accounts/${account.id}`;
 
@@ -81,6 +142,15 @@ export function AccountForm({ account }: { account?: Account }) {
     if (errors.amount !== null) return 'amount';
     if (errors.name !== null) return 'name';
     if (errors.date !== null) return 'date';
+    if (connects) {
+      // One key of this provider reads all its accounts, so a second connection would add them twice.
+      const known = connector.manyAccounts
+        ? connections.connections.find((c) => c.connector === connector.id)
+        : undefined;
+      const to =
+        known === undefined ? connectPath(connector.id, type) : `/more/connections/${known.id}`;
+      return () => navigate(to, { state: originState(location) });
+    }
     return async () => {
       const fields = {
         name: name.trim(),
@@ -92,6 +162,12 @@ export function AccountForm({ account }: { account?: Account }) {
         await api.changeAccount(account.id, fields);
         await accountsChanged();
         navigateUp(navigate, back);
+        return;
+      }
+      if (way === 'files') {
+        const id = await api.addAccount({ ...fields, currency: 'GBP' });
+        await accountsChanged();
+        await navigate(`/accounts/${id}/import`, { replace: true });
         return;
       }
       if (amount.amount === null) return;
@@ -112,7 +188,7 @@ export function AccountForm({ account }: { account?: Account }) {
   return (
     <Screen title={account === undefined ? 'New account' : 'Edit account'} backTo={back}>
       <form noValidate className="stack" onSubmit={form.onSubmit}>
-        {account === undefined ? (
+        {typesValue ? (
           <AmountInput
             id="amount"
             label={valueWord(type)}
@@ -136,23 +212,37 @@ export function AccountForm({ account }: { account?: Account }) {
                 name={institutionName}
                 onChange={(next) => {
                   setInstitution(next);
+                  setPickedWay(null);
                   if (!typePicked) setType(INSTITUTIONS[next].usualType);
                 }}
               />
             ) : null}
-            <SelectRow
-              id="type"
-              label="Type"
-              value={type}
-              options={types}
-              groups={typeGroups(types)}
-              name={accountTypeLabel}
-              onChange={(next) => {
-                setType(next);
-                setTypePicked(true);
-              }}
-            />
-            {canBeFlexible(type) ? (
+            {ways.length > 1 ? (
+              <SelectRow
+                id="way"
+                label="Value"
+                sub={WAYS[way].sub}
+                value={way}
+                options={ways}
+                name={(option) => WAYS[option].name}
+                onChange={setPickedWay}
+              />
+            ) : null}
+            {connects && connector.manyAccounts ? null : (
+              <SelectRow
+                id="type"
+                label="Type"
+                value={type}
+                options={types}
+                groups={typeGroups(types)}
+                name={accountTypeLabel}
+                onChange={(next) => {
+                  setType(next);
+                  setTypePicked(true);
+                }}
+              />
+            )}
+            {!connects && canBeFlexible(type) ? (
               <SelectRow
                 id="flexible"
                 label="Flexible ISA"
@@ -163,18 +253,20 @@ export function AccountForm({ account }: { account?: Account }) {
                 onChange={(option) => setFlexible(option === 'yes')}
               />
             ) : null}
-            <FieldRow
-              id="name"
-              name="name"
-              label="Name"
-              placeholder={`For example: ${holdsMoney(type) ? 'Stocks ISA' : accountTypeLabel(type)}`}
-              autoComplete="off"
-              maxLength={MAX_ACCOUNT_NAME}
-              value={name}
-              error={shown(errors.name)}
-              onChange={(event) => setName(event.target.value)}
-            />
-            {account === undefined ? (
+            {connects ? null : (
+              <FieldRow
+                id="name"
+                name="name"
+                label="Name"
+                placeholder={`For example: ${holdsMoney(type) ? 'Stocks ISA' : accountTypeLabel(type)}`}
+                autoComplete="off"
+                maxLength={MAX_ACCOUNT_NAME}
+                value={name}
+                error={shown(errors.name)}
+                onChange={(event) => setName(event.target.value)}
+              />
+            )}
+            {typesValue ? (
               <>
                 <SelectRow
                   id="currency"
@@ -200,7 +292,7 @@ export function AccountForm({ account }: { account?: Account }) {
             { id: 'date', label: 'Value on', value: date, error: shown(errors.date) },
           ])}
         />
-        <SaveBar form={form}>{account === undefined ? 'Add account' : 'Save'}</SaveBar>
+        <SaveBar form={form}>{account === undefined ? WAYS[way].button : 'Save'}</SaveBar>
       </form>
       {account === undefined ? null : <DeleteAccount account={account} />}
     </Screen>

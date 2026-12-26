@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { api, problemText } from '../api/client';
 import { goTo } from '../api/leave';
 import { accountsQuery, connectionsChanged, connectionsQuery } from '../api/queries';
-import { useNavigate } from '../app/router';
+import { useNavigate, useSearchParams } from '../app/router';
 import { navigateUp } from '../app/up';
 import { Card, Rows, SelectRow } from '../components/Card';
 import { FieldRow } from '../components/FieldRow';
@@ -152,13 +152,23 @@ function KeyCard(props: {
 }
 
 const NEW_ACCOUNT = 'new';
+const MONEY_TYPES = ACCOUNT_TYPES.filter(holdsMoney);
+
+/** The form with a provider, and a type of account, picked already. */
+export const connectPath = (connectorId: string, type: AccountType): string =>
+  `${LIST}/new?${new URLSearchParams({ provider: connectorId, type }).toString()}`;
 
 function NewConnectionFields(props: { list: ConnectionList; accounts: readonly Account[] }) {
   const { connectors, connections } = props.list;
   const navigate = useNavigate();
-  const [connectorId, setConnectorId] = useState(connectors[0]?.id ?? '');
+  const [asked] = useSearchParams();
+  const [connectorId, setConnectorId] = useState(
+    () => (connectors.find((c) => c.id === asked.get('provider')) ?? connectors[0])?.id ?? '',
+  );
   const connector = connectors.find((c) => c.id === connectorId);
-  const [pickedType, setPickedType] = useState<AccountType | null>(null);
+  const [pickedType, setPickedType] = useState<AccountType | null>(
+    () => MONEY_TYPES.find((t) => t === asked.get('type')) ?? null,
+  );
   const [typedName, setTypedName] = useState<string | null>(null);
   const [target, setTarget] = useState(NEW_ACCOUNT);
   /** What the provider wants to know before the sign-in, such as which bank. */
@@ -240,7 +250,7 @@ function NewConnectionFields(props: { list: ConnectionList; accounts: readonly A
               id="type"
               label="Type"
               value={type}
-              options={ACCOUNT_TYPES.filter(holdsMoney)}
+              options={MONEY_TYPES}
               name={accountTypeLabel}
               onChange={setPickedType}
             />

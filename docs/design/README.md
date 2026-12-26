@@ -168,6 +168,22 @@ A picture may differ from its board by 0.5%. Accepted differences:
 <tr><th>dark</th><td><img src="pictures/account-new.desktop.dark.board.webp" width="420" alt="Add account, desktop, dark: board"></td><td><img src="pictures/account-new.desktop.dark.app.webp" width="420" alt="Add account, desktop, dark: app"></td></tr>
 </table>
 
+## Add account, value typed in
+
+`/accounts/new`, after picking "Type it in" as Value
+
+<table>
+<tr><th></th><th>Board, phone</th><th>App, phone</th></tr>
+<tr><th>light</th><td><img src="pictures/account-new-typed.phone.light.board.webp" width="240" alt="Add account, value typed in, phone, light: board"></td><td><img src="pictures/account-new-typed.phone.light.app.webp" width="240" alt="Add account, value typed in, phone, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-new-typed.phone.dark.board.webp" width="240" alt="Add account, value typed in, phone, dark: board"></td><td><img src="pictures/account-new-typed.phone.dark.app.webp" width="240" alt="Add account, value typed in, phone, dark: app"></td></tr>
+</table>
+
+<table>
+<tr><th></th><th>Board, desktop</th><th>App, desktop</th></tr>
+<tr><th>light</th><td><img src="pictures/account-new-typed.desktop.light.board.webp" width="420" alt="Add account, value typed in, desktop, light: board"></td><td><img src="pictures/account-new-typed.desktop.light.app.webp" width="420" alt="Add account, value typed in, desktop, light: app"></td></tr>
+<tr><th>dark</th><td><img src="pictures/account-new-typed.desktop.dark.board.webp" width="420" alt="Add account, value typed in, desktop, dark: board"></td><td><img src="pictures/account-new-typed.desktop.dark.app.webp" width="420" alt="Add account, value typed in, desktop, dark: app"></td></tr>
+</table>
+
 ## Money in and out
 
 `/more/paid`

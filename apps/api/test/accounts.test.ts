@@ -33,6 +33,11 @@ describe('accounts', () => {
     });
   });
 
+  it('adds an account without a value, for files to fill', async () => {
+    const id = await add({ institution: 'ajbell', value: undefined });
+    expect(await read(id)).toMatchObject({ account: { latest: null }, values: [] });
+  });
+
   it('keeps a value for each day and shows the newest', async () => {
     const id = await add();
     await browser.send('PUT', `/accounts/${id}/values/2026-12-20`, { amount: 120_000 });

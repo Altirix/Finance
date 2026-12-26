@@ -1,4 +1,4 @@
-import { AccountForm, EditAccount } from '../screens/AccountForm';
+import { EditAccount, NewAccount } from '../screens/AccountForm';
 import { AccountPage } from '../screens/AccountPage';
 import { Accounts } from '../screens/Accounts';
 import { Bills } from '../screens/Bills';
@@ -46,7 +46,7 @@ export const routes: RouteObject[] = [
           { path: '/overview/growth', element: <HowItGrew /> },
           { path: '/overview/values/new', element: <ValuesForm /> },
           { path: '/accounts', element: <Accounts /> },
-          { path: '/accounts/new', element: <AccountForm /> },
+          { path: '/accounts/new', element: <NewAccount /> },
           { path: '/accounts/:accountId', element: <AccountPage /> },
           { path: '/accounts/:accountId/import', element: <ImportFiles /> },
           { path: '/accounts/:accountId/prices', element: <Prices /> },

@@ -180,7 +180,7 @@ export async function openSignedIn(db: Database, options: BrowserOptions = {}) {
   return browser;
 }
 
-export const SAMPLE_ACCOUNT: NewAccount = {
+export const SAMPLE_ACCOUNT: NewAccount & Required<Pick<NewAccount, 'value'>> = {
   name: 'Sample ISA',
   institution: 'trading212',
   type: 'isa_stocks',
