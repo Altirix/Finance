@@ -1,3 +1,4 @@
+import { costFromOrders, londonDay, withShareMoves } from '@finance/core';
 import { describe, expect, it } from 'vitest';
 import { snaptrade, snapTradeSignature } from '../src/providers/snaptrade';
 import {
@@ -407,6 +408,29 @@ describe('SnapTrade history', () => {
     expect(shareMoves[0]).toMatchObject({ ref: 'transaction:T1', date: '2026-07-01' });
   });
 
+  it('knows what shares cost in pounds that split twice', async () => {
+    const dollars = {
+      instrument: stock('i1', { currency: 'USD' }),
+      priced_in: { kind: 'cash', code: 'USD' },
+    };
+    const { orders, shareMoves, cashFlows } = await open([
+      item('BUY', '-32', { ...dollars, units: '1.75', date: '2024-08-01T00:00:00Z' }),
+      // Some brokers write the worth of the new shares beside a split.
+      item('SPLIT', '900', { ...dollars, units: '18', date: '2024-06-10T00:00:00Z' }),
+      item('SPLIT', '0', { ...dollars, units: '1.5', date: '2021-07-20T00:00:00Z' }),
+      item('BUY', '-160', { ...dollars, units: '0.5', date: '2021-01-04T00:00:00Z' }),
+    ]).read();
+    expect(cashFlows).toEqual([]);
+    const ledger = withShareMoves(
+      orders
+        .map((o) => ({ ...o, instrumentId: o.instrument.localId, date: londonDay(o.executedAt) }))
+        .reverse(),
+      shareMoves.map((m) => ({ ...m, instrumentId: m.instrument.localId })),
+    );
+    // 192 dollars at 1.6 to the pound, for 0.5 × 4 × 10 + 1.75 shares.
+    expect(costFromOrders(ledger.get('i1') ?? [], '21.75')).toBe(12_000);
+  });
+
   it('reads everything again when an older version of the code read it', async () => {
     const { read, asked } = open([]);
     const readTo = { [A1]: Date.parse('2026-12-20T00:00:00Z') };
@@ -451,7 +475,7 @@ describe('SnapTrade history', () => {
     });
     const { cursor, cashFlows } = await read();
     expect(cashFlows).toHaveLength(1);
-    expect(cursor).toEqual({ readTo: {}, left: null, version: 2 });
+    expect(cursor).toEqual({ readTo: {}, left: null, version: 3 });
   });
 
   it('skips a broker that is signed out, or an account that is gone', async () => {

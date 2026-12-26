@@ -66,8 +66,8 @@ const BROKERS = new Map<string, InstitutionId>([
   ['binance', 'binance'],
 ]);
 
-/** 2: units that moved without money are read too. */
-const HISTORY_VERSION = 2;
+/** 2: units that moved without money are read too. 3: also a split with an amount. */
+const HISTORY_VERSION = 3;
 
 /** The most that one page can have. */
 const PAGE_SIZE = 1000;
@@ -440,7 +440,8 @@ async function addTransaction(
   const at = new Date(item.date);
   const { amount, units, fee } = item;
   const currency = item.priced_in?.code ?? item.instrument?.currency ?? POUNDS;
-  if (amount == null || isZero(amount)) {
+  // No cash moves in a split: some brokers still write what the shares are worth.
+  if (amount == null || isZero(amount) || item.type === 'SPLIT') {
     const move = toShareMove(item, ref);
     if (move !== null) data.shareMoves.push(move);
     return;
