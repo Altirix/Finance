@@ -986,7 +986,8 @@
      "owned": 36556916,
      "owed": 19204250
     }
-   ]
+   ],
+   "past": []
   },
   "/holdings": {
    "positions": [
@@ -4780,7 +4781,8 @@
       "added": 1510000
      }
     ]
-   }
+   },
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000002/growth": {
    "growth": {
@@ -4820,7 +4822,8 @@
       "added": 2604000
      }
     ]
-   }
+   },
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000003/growth": {
    "growth": {
@@ -4850,7 +4853,8 @@
       "added": -18000
      }
     ]
-   }
+   },
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000004/growth": {
    "growth": {
@@ -4880,7 +4884,8 @@
       "added": 505000
      }
     ]
-   }
+   },
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000005/growth": {
    "growth": {
@@ -4910,7 +4915,8 @@
       "added": 640000
      }
     ]
-   }
+   },
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000006/growth": {
    "growth": {
@@ -4940,22 +4946,28 @@
       "added": 215000
      }
     ]
-   }
+   },
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000007/growth": {
-   "growth": null
+   "growth": null,
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000008/growth": {
-   "growth": null
+   "growth": null,
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000009/growth": {
-   "growth": null
+   "growth": null,
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000010/growth": {
-   "growth": null
+   "growth": null,
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000011/growth": {
-   "growth": null
+   "growth": null,
+   "past": null
   },
   "/accounts/00000000-0000-4000-8000-000000000001/payments": {
    "payments": [

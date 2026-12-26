@@ -69,6 +69,7 @@ import {
   type PriceListing,
   type InstrumentDetail,
   type PaidHistory,
+  type PastValues,
   type Payment,
   type Reminder,
   type DividendFlow,
@@ -199,6 +200,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     benchmark: 'all_world' as BenchmarkAnswer['benchmark'],
     pricesReady: true,
     indexPrices: [] as IndexPrice[],
+    past: [] as PastValues[],
     taxYears: new Map<number, TaxYearChange>(),
     taxBands: new Map<number, TaxBand | null>(),
     dividends: [] as DividendFlow[],
@@ -626,6 +628,7 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
           all.map((s) => s.values.map((v) => ({ date: v.date, value: v.amount }))),
           from,
         ),
+        past: state.past,
       });
     }
     if (route === 'GET /benchmark') return Response.json(benchmark(from));
@@ -665,7 +668,10 @@ export function installFakeApi(options: { signedIn?: boolean } = {}) {
     const instrument = state.instruments.get(/^GET \/holdings\/(.+)$/.exec(route)?.[1] ?? '');
     if (instrument !== undefined) return Response.json(instrument);
     const grown = state.accounts.get(/^GET \/accounts\/(.+)\/growth$/.exec(route)?.[1] ?? '');
-    if (grown !== undefined) return Response.json({ growth: growth([grown], from) });
+    if (grown !== undefined) {
+      const past = state.past.find((p) => p.accountId === grown.account.id) ?? null;
+      return Response.json({ growth: growth([grown], from), past });
+    }
     if (route === 'POST /accounts/values') {
       const { date, values } = NewValues.parse(body);
       for (const { accountId, amount } of values) {

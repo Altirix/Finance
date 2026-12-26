@@ -180,6 +180,129 @@
       }
     },
     {
+      "id": "account-past",
+      "name": "Account, with values before its first read",
+      "path": "/accounts/{Lifetime ISA}",
+      "heights": {
+        "phone": 1900
+      },
+      "answers": {
+        "/accounts/00000000-0000-4000-8000-000000000004/growth": {
+          "growth": {
+            "summary": {
+              "from": "2026-04-20",
+              "to": "2026-12-10",
+              "start": 380000,
+              "paidIn": 100000,
+              "bonus": 25000,
+              "income": 0,
+              "costs": 0,
+              "gain": 7000,
+              "value": 512000,
+              "returned": 0.0171,
+              "yearly": null,
+              "hasPayments": true
+            },
+            "points": [
+              {
+                "date": "2026-04-20",
+                "value": 380000,
+                "added": 380000
+              },
+              {
+                "date": "2026-05-04",
+                "value": 381200,
+                "added": 380000
+              },
+              {
+                "date": "2026-05-18",
+                "value": 378500,
+                "added": 380000
+              },
+              {
+                "date": "2026-06-01",
+                "value": 376100,
+                "added": 380000
+              },
+              {
+                "date": "2026-06-15",
+                "value": 380900,
+                "added": 380000
+              },
+              {
+                "date": "2026-06-29",
+                "value": 382800,
+                "added": 380000
+              },
+              {
+                "date": "2026-07-13",
+                "value": 384700,
+                "added": 380000
+              },
+              {
+                "date": "2026-07-27",
+                "value": 383600,
+                "added": 380000
+              },
+              {
+                "date": "2026-08-10",
+                "value": 385900,
+                "added": 380000
+              },
+              {
+                "date": "2026-08-24",
+                "value": 513800,
+                "added": 505000
+              },
+              {
+                "date": "2026-09-07",
+                "value": 511200,
+                "added": 505000
+              },
+              {
+                "date": "2026-09-21",
+                "value": 509100,
+                "added": 505000
+              },
+              {
+                "date": "2026-10-05",
+                "value": 511900,
+                "added": 505000
+              },
+              {
+                "date": "2026-10-19",
+                "value": 513300,
+                "added": 505000
+              },
+              {
+                "date": "2026-11-02",
+                "value": 510200,
+                "added": 505000
+              },
+              {
+                "date": "2026-11-16",
+                "value": 510900,
+                "added": 505000
+              },
+              {
+                "date": "2026-12-10",
+                "value": 512000,
+                "added": 505000
+              }
+            ]
+          },
+          "past": {
+            "accountId": "00000000-0000-4000-8000-000000000004",
+            "from": "2026-04-20",
+            "until": "2026-12-10",
+            "unpriced": [],
+            "estimated": ["Example Devices"],
+            "withoutCash": false
+          }
+        }
+      }
+    },
+    {
       "id": "account-goal-edit",
       "name": "Change a goal",
       "path": "/accounts/{Lifetime ISA}",

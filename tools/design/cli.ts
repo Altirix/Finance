@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type Page, type Request } from 'playwright';
 import { format, resolveConfig } from 'prettier';
 import { createServer } from 'vite';
 import { driftOf, markupNow, stylesNow, toWebp } from './drift.ts';
@@ -44,11 +44,23 @@ function windowOf(browser: Browser, screen: Screen, size: Size, theme: Theme) {
   });
 }
 
+/** With no request for this long, a dialog has all its data. */
+const QUIET_MS = 500;
+
 /** The screen in the app, on the fixture's day and with its answers in place of an API. */
 async function openApp(context: BrowserContext, origin: string, screen: Screen): Promise<Page> {
   const page = await context.newPage();
   const answers = { ...fixture.answers, ...screen.answers };
   const faults: string[] = [];
+  const waiting = new Set<Request>();
+  let lastAnswer = 0;
+  const answered = (request: Request) => {
+    waiting.delete(request);
+    lastAnswer = Date.now();
+  };
+  page.on('request', (request) => waiting.add(request));
+  page.on('requestfinished', answered);
+  page.on('requestfailed', answered);
   page.on('pageerror', (error) => faults.push(error.message));
   await page.route('**/v1/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace('/v1', '');
@@ -63,6 +75,11 @@ async function openApp(context: BrowserContext, origin: string, screen: Screen):
   for (const name of screen.press ?? []) {
     await page.getByRole('button', { name, exact: true }).click();
     await page.getByRole('dialog').waitFor();
+    // What opened can ask for data of its own. The load state "networkidle" is only for the page.
+    const opened = Date.now();
+    while (waiting.size > 0 || Date.now() - Math.max(opened, lastAnswer) < QUIET_MS) {
+      await page.waitForTimeout(50);
+    }
   }
   for (const [label, option] of Object.entries(screen.pick ?? {})) {
     await page.getByRole('combobox', { name: label, exact: true }).click();

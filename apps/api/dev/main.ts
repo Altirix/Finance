@@ -14,6 +14,7 @@ import { fundJob } from '../src/funds/update';
 import { makeLog } from '../src/log';
 import { eodhd } from '../src/prices/eodhd';
 import { priceJob } from '../src/prices/timer';
+import { updatePast } from '../src/prices/update';
 import { serveUntilStopped } from '../src/serve';
 import { addSampleData } from './sample-data';
 import { startSampleSso } from './sample-sso';
@@ -46,9 +47,15 @@ try {
   if (!isRecord(err) || err.code !== 'EEXIST') throw err;
 }
 const log = makeLog('info');
-const connections = createConnections({ db, log, now, sealKey: readFileSync(SEAL_KEY_FILE) });
 const key = process.env.EODHD_API_KEY;
 const prices = key ? eodhd(key) : null;
+const connections = createConnections({
+  db,
+  log,
+  now,
+  sealKey: readFileSync(SEAL_KEY_FILE),
+  afterRead: () => updatePast({ db, log, now, prices }),
+});
 const daily = startDailyUpdate({
   log,
   jobs: [connections.readDue, priceJob({ db, log, now, prices }), fundJob({ db, log, now, fetch })],

@@ -9,6 +9,7 @@ import { fundJob } from './funds/update';
 import { makeLog } from './log';
 import { eodhd } from './prices/eodhd';
 import { priceJob } from './prices/timer';
+import { updatePast } from './prices/update';
 import { serveUntilStopped } from './serve';
 
 async function main(): Promise<void> {
@@ -22,8 +23,14 @@ async function main(): Promise<void> {
     log('warn', 'CREDENTIALS_KEY is not set, so no provider can be connected');
   }
   const now = () => new Date();
-  const connections = createConnections({ db, log, now, sealKey: config.credentialsKey });
   const prices = config.eodhdKey === null ? null : eodhd(config.eodhdKey);
+  const connections = createConnections({
+    db,
+    log,
+    now,
+    sealKey: config.credentialsKey,
+    afterRead: () => updatePast({ db, log, now, prices }),
+  });
   const daily = startDailyUpdate({
     log,
     jobs: [

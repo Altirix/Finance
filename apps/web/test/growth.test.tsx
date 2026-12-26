@@ -7,6 +7,7 @@ import {
   taxYearStart,
   type Holding,
   type NewAccount,
+  type PastValues,
   type YearGains,
 } from '@finance/core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -300,5 +301,51 @@ describe('figures', () => {
     expect(formatPercent(-0.1234)).toBe('−12.3%');
     expect(formatPercent(0.0001)).toBe('0.0%');
     expect(formatShort(1_250_000, 'GBP')).toBe('£12.5K');
+  });
+});
+
+describe('values before the first read', () => {
+  const past = (accountId: string, change: Partial<PastValues> = {}): PastValues => ({
+    accountId,
+    from: ago(6),
+    until: ago(1),
+    unpriced: [],
+    estimated: [],
+    withoutCash: false,
+    ...change,
+  });
+
+  it('says which values are worked out, and what makes them an estimate', async () => {
+    const api = installFakeApi();
+    const id = addGrownIsa(api);
+    api.state.past = [
+      past(id, { estimated: ['Example Fund'], unpriced: ['Example Share'], withoutCash: true }),
+    ];
+    open(`/accounts/${id}`);
+    const note = await screen.findByText(/are worked out from orders, payments and daily prices/);
+    expect(note).toHaveTextContent('the orders of Example Fund do not add up');
+    expect(note).toHaveTextContent('The cash of those days is not known');
+    expect(note).toHaveTextContent('Days with Example Share are missing');
+    expect(within(note).getByRole('link')).toHaveAttribute('href', `/accounts/${id}/prices`);
+  });
+
+  it('says what it waits for when nothing could be worked out', async () => {
+    const api = installFakeApi();
+    const id = api.add(ISA);
+    api.state.past = [past(id, { from: null, unpriced: ['Example Fund', 'Example Share'] })];
+    open(`/accounts/${id}`);
+    const note = await screen.findByText(/The past waits for daily prices of/);
+    expect(note).toHaveTextContent('Example Fund and Example Share');
+  });
+
+  it.each(['/overview', '/overview/growth'])('names the accounts on %s', async (path) => {
+    const api = installFakeApi();
+    const id = addGrownIsa(api);
+    const other = api.add({ ...ISA, name: 'Other ISA' });
+    api.state.past = [past(id, { estimated: ['Example Fund'] }), past(other)];
+    open(path);
+    const note = await screen.findByText(/Before the first read of/);
+    expect(note).toHaveTextContent('Sample ISA and Other ISA');
+    expect(note).toHaveTextContent('Those of Sample ISA are an estimate.');
   });
 });

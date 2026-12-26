@@ -1,6 +1,6 @@
 import { londonHour } from '@finance/core';
 import { updateBenchmark } from './benchmark';
-import { updatePrices, type PriceDeps } from './update';
+import { updatePast, updatePrices, type PriceDeps } from './update';
 
 const HOUR_MS = 3_600_000;
 /** The price service has the closing prices of the evening before by then. */
@@ -20,5 +20,6 @@ export function priceJob(deps: PriceDeps): () => Promise<void> {
     // The values of accounts come first when the day's requests run out.
     await updatePrices(deps);
     await updateBenchmark(deps);
+    await updatePast(deps);
   };
 }

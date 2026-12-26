@@ -29,7 +29,7 @@ import { useToast } from '../components/Toast';
 import { plural } from '../components/words';
 import { accountShares, groupParts, totalOf } from './account-groups';
 import { Goals } from './GoalParts';
-import { GrowthNotes, HowItGrewRow, usePeriod, WorthChart } from './GrowthParts';
+import { GrowthNotes, HowItGrewRow, PastNotes, usePeriod, WorthChart } from './GrowthParts';
 import { NoAccounts } from './NoAccounts';
 import { keptByHand } from './payment-text';
 import { Reminders } from './Reminders';
@@ -66,6 +66,7 @@ export function Overview() {
                   period={period}
                   onPeriod={setPeriod}
                   stale={growth.isPlaceholderData}
+                  note={<PastNotes past={growth.data.past} accounts={data} />}
                 />
               ) : growth.isError ? (
                 <LoadProblem query={growth} />

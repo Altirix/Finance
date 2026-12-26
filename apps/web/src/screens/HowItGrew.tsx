@@ -43,6 +43,8 @@ import {
   GrowthNotes,
   howItGrewPath,
   NoChart,
+  PastNote,
+  PastNotes,
   PeriodPicker,
   usePeriod,
   type Period,
@@ -79,7 +81,7 @@ function GrowthPage({ accounts }: { accounts: readonly Account[] }) {
   const beside = useQuery(benchmarkQuery(from));
   const change = useTask(problemText);
   const shown = account === undefined ? total : one;
-  const growth = account === undefined ? total.data?.growth : one.data;
+  const growth = account === undefined ? total.data?.growth : one.data?.growth;
   const currency = account?.currency ?? HOME_CURRENCY;
   const show = (id: string) =>
     inBackground(
@@ -147,6 +149,11 @@ function GrowthPage({ accounts }: { accounts: readonly Account[] }) {
             index={account === undefined ? (beside.data?.total?.points ?? []) : []}
             stale={shown.isPlaceholderData || beside.isPlaceholderData || change.busy}
           />
+          {account === undefined ? (
+            <PastNotes past={total.data?.past ?? []} accounts={accounts} />
+          ) : (
+            <PastNote past={one.data?.past ?? null} />
+          )}
         </>
       )}
       <Beside>

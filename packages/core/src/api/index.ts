@@ -252,11 +252,35 @@ export const GrowthPoint = z.object({
 });
 export type GrowthPoint = z.infer<typeof GrowthPoint>;
 
+/**
+ * The values of a connected account before its first read. No provider gives them, so they are
+ * worked out from what it holds, its orders and payments, and daily prices.
+ */
+export const PastValues = z.object({
+  accountId: z.uuid(),
+  /** The first day that was worked out. Null: none could be, so far. */
+  from: IsoDay.nullable(),
+  /** The first day that was read. */
+  until: IsoDay,
+  /** Holdings without any daily price. Days with one of them have no value. */
+  unpriced: z.array(z.string()),
+  /** Holdings whose orders do not add up to what is held, so the values are an estimate. */
+  estimated: z.array(z.string()),
+  /** The cash of these days is not known, so it is not in the values. */
+  withoutCash: z.boolean(),
+});
+export type PastValues = z.infer<typeof PastValues>;
+
 export const Growth = z.object({ summary: GrowthSummary, points: z.array(GrowthPoint) });
 export type Growth = z.infer<typeof Growth>;
 
 /** The growth of one account; null when it has no value, or is a bank account. */
-export const AccountGrowth = z.object({ growth: Growth.nullable() });
+export const AccountGrowth = z.object({
+  growth: Growth.nullable(),
+  /** Null: every value was read or typed in, or none of the period is before the first read. */
+  past: PastValues.nullable(),
+});
+export type AccountGrowth = z.infer<typeof AccountGrowth>;
 
 /** Everything owned and owed on a day, both above zero. */
 export const WorthPoint = z.object({ date: IsoDay, owned: MinorAmount, owed: MinorAmount });
@@ -268,6 +292,7 @@ export const TotalGrowth = z.object({
   accounts: z.array(z.object({ id: z.uuid(), summary: GrowthSummary })),
   /** Every account in pounds, bank accounts, homes and debts too (net-worth.ts). */
   worth: z.array(WorthPoint),
+  past: z.array(PastValues),
 });
 export type TotalGrowth = z.infer<typeof TotalGrowth>;
 
