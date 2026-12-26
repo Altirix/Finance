@@ -17,6 +17,7 @@ import {
   orders,
   priceListings,
   prices,
+  shareMoves,
 } from '../db/schema/index';
 import { FILE_READERS } from '../providers/registry';
 
@@ -139,6 +140,7 @@ export async function joinInstruments(
     const stays = gone === mine ? into : mine;
     const move = { instrumentId: stays.id };
     await tx.update(orders).set(move).where(eq(orders.instrumentId, gone.id));
+    await tx.update(shareMoves).set(move).where(eq(shareMoves.instrumentId, gone.id));
     await tx.update(cashFlows).set(move).where(eq(cashFlows.instrumentId, gone.id));
     const [charge] = await tx
       .select({ charge: fundCharges.charge })

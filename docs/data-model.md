@@ -22,6 +22,7 @@ The tables are in [`apps/api/src/db/schema/index.ts`](../apps/api/src/db/schema/
 | `holding_values`     | What an account held on a day.                                                                                                                               |
 | `daily_values`       | What a whole account was worth on a day, cash included.                                                                                                      |
 | `orders`             | A buy or a sell.                                                                                                                                             |
+| `share_moves`        | Units that came or went without money, in a split or a merger ([gains.md](gains.md)).                                                                        |
 | `cash_flows`         | Money in or out that is not an order.                                                                                                                        |
 | `prices`             | A closing price, for holdings whose provider gives no value.                                                                                                 |
 | `price_listings`     | Where the price service finds an instrument, and the day it was last asked.                                                                                  |

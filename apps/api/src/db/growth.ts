@@ -17,7 +17,8 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import type { Database } from './client';
 import { accounts, cashFlows, dailyValues, orders } from './schema/index';
 
-function groupBy<T extends { accountId: string }>(rows: readonly T[]): Map<string, T[]> {
+/** The rows of each account, in the order they came. */
+export function groupBy<T extends { accountId: string }>(rows: readonly T[]): Map<string, T[]> {
   const groups = new Map<string, T[]>();
   for (const row of rows) {
     const group = groups.get(row.accountId);

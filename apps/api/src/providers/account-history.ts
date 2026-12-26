@@ -11,6 +11,8 @@ const OVERLAP_MS = 30 * 86_400_000;
 const Cursor = z.object({
   readTo: z.record(z.string(), z.number()),
   left: z.array(z.string()).nullable(),
+  /** Which version of the provider's code read it. */
+  version: z.number().default(1),
 });
 
 /** What was read of one account. `complete` is false while the provider still collects more. */
@@ -22,13 +24,17 @@ export interface AccountHistory {
 /**
  * One account in each part of a history, for a key that reads several. `read` gets the first day to
  * ask for, or null for everything, and returns null for an account that cannot be read now.
+ * Raise `version` when the code reads something it left out before: everything is then read again.
  */
 export async function accountByAccount(
   context: HistoryContext,
   read: (externalId: string, from: string | null) => Promise<AccountHistory | null>,
+  version = 1,
 ): Promise<HistoryPart> {
   const stored = Cursor.safeParse(context.cursor);
-  const { readTo, left } = stored.success ? stored.data : { readTo: {}, left: null };
+  const before = stored.success && stored.data.version === version ? stored.data : null;
+  const readTo = before?.readTo ?? {};
+  const left = before?.left ?? null;
   const [externalId, ...rest] = left ?? context.accounts.map((a) => a.externalId);
   const last = externalId === undefined ? undefined : readTo[externalId];
   const from = last === undefined ? null : new Date(last - OVERLAP_MS).toISOString().slice(0, 10);
@@ -42,6 +48,7 @@ export async function accountByAccount(
           ? { ...readTo, [externalId]: context.now.getTime() }
           : readTo,
       left: rest.length === 0 ? null : rest,
+      version,
     },
     more: rest.length > 0,
   };

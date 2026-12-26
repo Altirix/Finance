@@ -44,6 +44,7 @@ const EXPORTED = [
   'cash_balances',
   'daily_values',
   'orders',
+  'share_moves',
   'cash_flows',
   'prices',
   'fx_rates',
@@ -85,6 +86,9 @@ async function fill(db: Database): Promise<{ isa: string; saver: string }> {
           total: 90_000,
           fees: 0,
         },
+      ],
+      shareMoves: [
+        { ref: 'move-1', instrument: FUND, kind: 'split', date: '2026-12-03', quantity: '-0.5' },
       ],
       cashFlows: [
         {
@@ -200,6 +204,9 @@ it('gives everything in CSV files, and no secret', async () => {
   );
   expect(files['orders.csv']?.[1]).toBe(
     `2026-12-02T10:00:00.000Z,${isa},Sample ISA,buy,${fund},10.5,85.714285714285714285,GBP,900.00,0.00,GBP,order-1,file`,
+  );
+  expect(files['share-moves.csv']?.[1]).toBe(
+    `2026-12-03,${isa},Sample ISA,split,${fund},-0.5,move-1`,
   );
   expect(files['payments.csv']?.[1]).toBe(
     `2026-12-09,${isa},Sample ISA,fee,-1.20,GBP,,,,Quarterly,fee-1,file`,

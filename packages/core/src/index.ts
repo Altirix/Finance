@@ -27,6 +27,7 @@ export * from './net-worth';
 export * from './paid';
 export * from './reminders';
 export * from './savers';
+export * from './share-moves';
 export * from './shares';
 export * from './spending';
 export * from './tax-estimate';

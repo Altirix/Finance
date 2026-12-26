@@ -14,6 +14,7 @@ import {
   instrumentAliases,
   instruments,
   orders,
+  shareMoves,
 } from './schema/index';
 
 /** Rows in one statement: Postgres takes at most 65,535 parameters. */
@@ -40,7 +41,7 @@ export class RecordError extends Error {
  *
  * - a day's value replaces the stored one, unless that was typed in by hand;
  * - holdings replace the current list, unless a newer day is already stored;
- * - orders and cash flows are found again by their `ref`; a cash flow corrected by hand stays;
+ * - orders, moved units and cash flows are found again by their `ref`; a cash flow corrected by hand stays;
  * - so are a bank's payments, and the category the person picked for one stays.
  *
  * `provider` is the id of the connector or file reader.
@@ -161,6 +162,29 @@ export async function recordAccountData(
         });
     }
 
+    const moveRows = (data.shareMoves ?? []).map((m) => ({
+      accountId,
+      ref: m.ref,
+      instrumentId: idOf(m.instrument),
+      kind: m.kind,
+      date: m.date,
+      quantity: m.quantity,
+    }));
+    for (const rows of chunks(lastByKey(moveRows, (m) => m.ref))) {
+      await tx
+        .insert(shareMoves)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [shareMoves.accountId, shareMoves.ref],
+          set: {
+            instrumentId: sql`excluded.instrument_id`,
+            kind: sql`excluded.kind`,
+            date: sql`excluded.date`,
+            quantity: sql`excluded.quantity`,
+          },
+        });
+    }
+
     const flowRows = (data.cashFlows ?? []).map((f) => ({
       accountId,
       ref: f.ref,
@@ -242,6 +266,7 @@ async function storeInstruments(
   const named = [
     ...(data.holdings?.items ?? []).map((h) => h.instrument),
     ...(data.orders ?? []).map((o) => o.instrument),
+    ...(data.shareMoves ?? []).map((m) => m.instrument),
     ...(data.cashFlows ?? []).flatMap((f) => (f.instrument === null ? [] : [f.instrument])),
   ];
   const wanted = lastByKey(

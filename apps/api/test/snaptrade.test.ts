@@ -380,6 +380,44 @@ describe('SnapTrade history', () => {
     expect(cashFlows).toEqual([]);
   });
 
+  it('reads units that came or went without money', async () => {
+    const { orders, shareMoves, cashFlows } = await open([
+      item('SPLIT', '0', { transaction_id: 'T1', instrument: stock('i1'), units: '30' }),
+      item('STOCK_DIVIDEND', '0', { instrument: stock('i1'), units: '1' }),
+      // The two sides of a merger, in the types brokers use for one.
+      item('ADJUSTMENT', '0', { instrument: stock('i2'), units: '-10', amount: null }),
+      item('BUY', '0', { instrument: stock('i3'), units: '17' }),
+      item('SELL', '0', { instrument: stock('i4'), units: '5' }),
+      // About cash or options, from another broker, or without units.
+      item('DIVIDEND', '0', { instrument: stock('i1'), units: '40' }),
+      item('OPTIONEXPIRATION', '0', { instrument: stock('i1'), units: '1' }),
+      item('EXTERNAL_ASSET_TRANSFER_IN', '0', { instrument: stock('i1'), units: '3' }),
+      item('ADJUSTMENT', '0', { instrument: stock('i1') }),
+      item('ADJUSTMENT', '0', { units: '4' }),
+    ]).read();
+    expect(orders).toEqual([]);
+    expect(cashFlows).toEqual([]);
+    expect(shareMoves.map((m) => [m.instrument.localId, m.kind, m.quantity])).toEqual([
+      ['i1', 'split', '30'],
+      ['i1', 'split', '1'],
+      ['i2', 'swap', '-10'],
+      ['i3', 'swap', '17'],
+      ['i4', 'swap', '-5'],
+    ]);
+    expect(shareMoves[0]).toMatchObject({ ref: 'transaction:T1', date: '2026-07-01' });
+  });
+
+  it('reads everything again when an older version of the code read it', async () => {
+    const { read, asked } = open([]);
+    const readTo = { [A1]: Date.parse('2026-12-20T00:00:00Z') };
+    const { cursor } = await read({ readTo, left: null });
+    await read(cursor);
+    const starts = asked
+      .filter((a) => a.path.endsWith('/transactions'))
+      .map((a) => a.query.get('startDate'));
+    expect(starts).toEqual([null, '2026-11-21']);
+  });
+
   it('counts equal transactions without an id, on every page', async () => {
     const equal = [item('INTEREST', '1'), item('INTEREST', '1'), item('INTEREST', '1')];
     const first = await open(equal, {}, 2).read();
@@ -413,7 +451,7 @@ describe('SnapTrade history', () => {
     });
     const { cursor, cashFlows } = await read();
     expect(cashFlows).toHaveLength(1);
-    expect(cursor).toEqual({ readTo: {}, left: null });
+    expect(cursor).toEqual({ readTo: {}, left: null, version: 2 });
   });
 
   it('skips a broker that is signed out, or an account that is gone', async () => {
